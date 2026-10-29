@@ -68,7 +68,6 @@ struct _UnkObjectStruct_2 {
 // Size: 0x154
 class GSobject : public GShierMemObject {
     friend struct _UnkModelStruct_1;
-    friend class GSvolume;
 
 private:
     /* 0x000 */ GSscene *mParentScene;
@@ -142,6 +141,10 @@ private:
         mModelList.append(model);
     }
 
+public:
+    GSobject(GSscene *parentScene, GSobjectData *data);
+    ~GSobject();
+
     GSnull *getNode(u16 index) const {
         if (!mNodes) {
             return NULL;
@@ -151,10 +154,6 @@ private:
         }
         return mNodes[index];
     }
-
-public:
-    GSobject(GSscene *parentScene, GSobjectData *data);
-    ~GSobject();
 
     void fn_801F4C98(bool arg0);
     void startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed, bool arg2, bool arg3, bool arg4);

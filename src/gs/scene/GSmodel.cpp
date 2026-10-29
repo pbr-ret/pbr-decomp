@@ -151,7 +151,7 @@ void _UnkModelStruct_1::fn_801EE89C(Unk801EFD3C *buffers, GSobject *object) {
         while (count--) {
             vtxCount = single->mVertexCount;
             GSjoint *joint = static_cast<GSjoint *>(object->getNode(single->mJoint));
-            fn_8021CAFC(joint->_13c, src, dst, vtxCount);
+            fn_8021CAFC(joint->get_13c(), src, dst, vtxCount);
             single++;
             dst += vtxCount;
             src += vtxCount;
@@ -167,7 +167,7 @@ void _UnkModelStruct_1::fn_801EE89C(Unk801EFD3C *buffers, GSobject *object) {
             vtxCount = pair->mVertexCount;
             GSjoint *joint0 = static_cast<GSjoint *>(object->getNode(pair->mJoints[0]));
             GSjoint *joint1 = static_cast<GSjoint *>(object->getNode(pair->mJoints[1]));
-            fn_8021CD98(joint0->_13c, joint1->_13c, pairWeights, src, dst, vtxCount);
+            fn_8021CD98(joint0->get_13c(), joint1->get_13c(), pairWeights, src, dst, vtxCount);
             pair++;
             pairWeights += vtxCount;
             dst += vtxCount;
@@ -186,14 +186,14 @@ void _UnkModelStruct_1::fn_801EE89C(Unk801EFD3C *buffers, GSobject *object) {
             GSjoint *joint0 = static_cast<GSjoint *>(object->getNode(vertex->mJoints[0]));
             if (vertex->mWeights[1]) {
                 GSjoint *joint1 = static_cast<GSjoint *>(object->getNode(vertex->mJoints[1]));
-                fn_801EE1C4(joint0->_10c,
-                            joint1->_10c,
+                fn_801EE1C4(joint0->get_10c(),
+                            joint1->get_10c(),
                             vertex->mWeights[0],
                             vertex->mWeights[1],
                             &((GSposNrm *)buffers->_4)[index],
                             &((GSposNrm *)mModelData->mVertices)[index]);
             } else {
-                fn_801EE0A4(joint0->_10c,
+                fn_801EE0A4(joint0->get_10c(),
                             vertex->mWeights[0],
                             &((GSposNrm *)buffers->_4)[index],
                             &((GSposNrm *)mModelData->mVertices)[index]);
@@ -223,7 +223,7 @@ void _UnkModelStruct_1::fn_801EEB38(Unk801EFD3C *buffers, GSobject *object) {
         while (count--) {
             vtxCount = single->mVertexCount;
             GSjoint *joint = static_cast<GSjoint *>(object->getNode(single->mJoint));
-            fn_8021CB80(joint->_13c, src, dst, vtxCount);
+            fn_8021CB80(joint->get_13c(), src, dst, vtxCount);
             single++;
             dst += vtxCount;
             src += vtxCount;
@@ -239,7 +239,7 @@ void _UnkModelStruct_1::fn_801EEB38(Unk801EFD3C *buffers, GSobject *object) {
             vtxCount = pair->mVertexCount;
             GSjoint *joint0 = static_cast<GSjoint *>(object->getNode(pair->mJoints[0]));
             GSjoint *joint1 = static_cast<GSjoint *>(object->getNode(pair->mJoints[1]));
-            fn_8021CF04(joint0->_13c, joint1->_13c, pairWeights, src, dst, vtxCount);
+            fn_8021CF04(joint0->get_13c(), joint1->get_13c(), pairWeights, src, dst, vtxCount);
             pair++;
             pairWeights += vtxCount;
             dst += vtxCount;
@@ -258,14 +258,14 @@ void _UnkModelStruct_1::fn_801EEB38(Unk801EFD3C *buffers, GSobject *object) {
             GSjoint *joint0 = static_cast<GSjoint *>(object->getNode(vertex->mJoints[0]));
             if (vertex->mWeights[1]) {
                 GSjoint *joint1 = static_cast<GSjoint *>(object->getNode(vertex->mJoints[1]));
-                fn_801EE578(joint0->_10c,
-                            joint1->_10c,
+                fn_801EE578(joint0->get_10c(),
+                            joint1->get_10c(),
                             vertex->mWeights[0],
                             vertex->mWeights[1],
                             &((GSposNbt *)buffers->_4)[index],
                             &((GSposNbt *)mModelData->mVertices)[index]);
             } else {
-                fn_801EE3A8(joint0->_10c,
+                fn_801EE3A8(joint0->get_10c(),
                             vertex->mWeights[0],
                             &((GSposNbt *)buffers->_4)[index],
                             &((GSposNbt *)mModelData->mVertices)[index]);

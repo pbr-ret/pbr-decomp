@@ -147,7 +147,7 @@ void GSvolume::fn_801DF528() {
         while (count--) {
             vtxCount = single->mVertexCount;
             GSjoint *joint = static_cast<GSjoint *>(mParentObject->getNode(single->mJoint));
-            fn_8021CAA0(joint->_13c, src, dst, vtxCount);
+            fn_8021CAA0(joint->get_13c(), src, dst, vtxCount);
             single++;
             dst += vtxCount;
             src += vtxCount;
@@ -163,7 +163,7 @@ void GSvolume::fn_801DF528() {
             vtxCount = pair->mVertexCount;
             GSjoint *joint0 = static_cast<GSjoint *>(mParentObject->getNode(pair->mJoints[0]));
             GSjoint *joint1 = static_cast<GSjoint *>(mParentObject->getNode(pair->mJoints[1]));
-            fn_8021CC54(joint0->_13c, joint1->_13c, pairWeights, src, dst, vtxCount);
+            fn_8021CC54(joint0->get_13c(), joint1->get_13c(), pairWeights, src, dst, vtxCount);
             pair++;
             pairWeights += vtxCount;
             dst += vtxCount;
@@ -182,14 +182,14 @@ void GSvolume::fn_801DF528() {
             GSjoint *joint0 = static_cast<GSjoint *>(mParentObject->getNode(vertex->mJoints[0]));
             if (vertex->mWeights[1]) {
                 GSjoint *joint1 = static_cast<GSjoint *>(mParentObject->getNode(vertex->mJoints[1]));
-                fn_801DF3F8(joint0->_10c,
-                            joint1->_10c,
+                fn_801DF3F8(joint0->get_10c(),
+                            joint1->get_10c(),
                             vertex->mWeights[0],
                             vertex->mWeights[1],
                             &_13c[index],
                             &_144->_38[index]);
             } else {
-                blendVec(joint0->_10c, vertex->mWeights[0], &_13c[index], &_144->_38[index]);
+                blendVec(joint0->get_10c(), vertex->mWeights[0], &_13c[index], &_144->_38[index]);
             }
             vertex++;
         }
