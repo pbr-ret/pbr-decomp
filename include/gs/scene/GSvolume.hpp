@@ -5,10 +5,10 @@
 #include <revolution.h>
 
 // Size: 0x148
-class GSvolumeNode : public GSnull {
+class GSvolume : public GSnull {
 private:
     /* 0x104 */ u8 _pad_104[0x44];
 
 public:
-    GSvolumeNode(GSobject *parentObject, GSnodeData *data);
+    GSvolume(GSobject *parentObject, GSnodeData *data);
 };

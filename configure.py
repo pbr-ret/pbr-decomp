@@ -883,7 +883,7 @@ config.libs = [
             Object(Matching, "gs/scene/GSanimationPlayer.cpp"),  # 801DD5C8
             Object(Matching, "gs/scene/GSanimationObject.cpp"),  # 801DD8C0
             Object(NonMatching, "gs/scene/GScamera.cpp"),
-            Object(NonMatching, "gs/scene/GSvolumeNode.cpp"),
+            Object(NonMatching, "gs/scene/GSvolume.cpp"),
             Object(NonMatching, "gs/GSsceneData.cpp"),  # 801E0A54
             Object(Matching, "gs/scene/GSjoint.cpp"),
             Object(NonMatching, "gs/scene/GSlight.cpp"),

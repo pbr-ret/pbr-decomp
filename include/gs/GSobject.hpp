@@ -8,7 +8,7 @@
 #include "gs/scene/GSmodel.hpp"
 #include "gs/scene/GSnull.hpp"
 #include "gs/scene/GSparticle.hpp"
-#include "gs/scene/GSvolumeNode.hpp"
+#include "gs/scene/GSvolume.hpp"
 
 #include <revolution.h>
 
@@ -311,7 +311,7 @@ public:
         return mVolumeCount;
     }
 
-    GSvolumeNode *getVolume(u16 index) const {
+    GSvolume *getVolume(u16 index) const {
         u16 *lookup = mVolumeLookup;
         if (!lookup) {
             return NULL;
@@ -319,7 +319,7 @@ public:
         if (index >= mVolumeCount) {
             return NULL;
         }
-        return static_cast<GSvolumeNode *>(getNode(lookup[index]));
+        return static_cast<GSvolume *>(getNode(lookup[index]));
     }
 
     // TODO(samm) Name?

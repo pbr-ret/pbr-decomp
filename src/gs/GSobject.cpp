@@ -19,7 +19,7 @@
 #include "gs/scene/GSmodel.hpp"
 #include "gs/scene/GSnull.hpp"
 #include "gs/scene/GSparticle.hpp"
-#include "gs/scene/GSvolumeNode.hpp"
+#include "gs/scene/GSvolume.hpp"
 
 #include <cstring>
 
@@ -260,7 +260,7 @@ GSobject::GSobject(GSscene *parentScene, GSobjectData *data)
         case GS_NODE_CAMERA:   rootNode = new GScamera(this, data->mRootNode); break;
         case GS_NODE_JOINT:    rootNode = new GSjoint(this, data->mRootNode); break;
         case GS_NODE_LIGHT:    rootNode = new GSlight(this, data->mRootNode); break;
-        case GS_NODE_VOLUME:   rootNode = new GSvolumeNode(this, data->mRootNode); break;
+        case GS_NODE_VOLUME:   rootNode = new GSvolume(this, data->mRootNode); break;
         case GS_NODE_PARTICLE: rootNode = new GSparticle(this, data->mRootNode); break;
         case GS_NODE_NULL:
         default:               rootNode = new GSnull(this, data->mRootNode); break;
@@ -1967,7 +1967,7 @@ void GSobject::fn_801F95D8(GScamera *camera) {
 void GSobject::fn_801F9744() {
     u16 count = getVolumeCount();
     for (u16 i = 0; i < count; i++) {
-        GSvolumeNode *volume = getVolume(i);
+        GSvolume *volume = getVolume(i);
         if (volume) {
             _UnkClass801FA38C::fn_801FA4A0(volume);
         }
@@ -1978,7 +1978,7 @@ void GSobject::fn_801F9744() {
 void GSobject::fn_801F9808() {
     u16 count = getVolumeCount();
     for (u16 i = 0; i < count; i++) {
-        GSvolumeNode *volume = getVolume(i);
+        GSvolume *volume = getVolume(i);
         if (volume) {
             _UnkClass801FA38C::fn_801FA5DC(volume);
         }
