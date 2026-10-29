@@ -289,7 +289,6 @@ void fn_80038020(void *p);
 void fn_8003881C(void *p, GSvec *v);
 u32 fn_80039838(void *p, u32 a);
 GSvec fn_8003B674(void *p, int i);
-f32 PSVECMag(const Vec *v);
 
 void fn_8003CB04(void *p) {
     if (OBJ(p)) {

@@ -110,6 +110,7 @@ void C_MTXLookAt(Mtx m, const Vec *camPos, const Vec *camUp, const Vec *target);
 void PSVECAdd(const Vec *a, const Vec *b, Vec *ab);
 void PSVECCrossProduct(const Vec *a, const Vec *b, Vec *axb);
 f32 PSVECDotProduct(const Vec *a, const Vec *b);
+f32 PSVECMag(const Vec *v);
 void PSVECNormalize(const Vec *src, Vec *dst);
 void PSVECScale(const Vec *src, Vec *dst, f32 scale);
 f32 PSVECSquareMag(Vec *vec);
@@ -122,6 +123,7 @@ void C_VECAdd(const Vec *a, const Vec *b, Vec *ab);
 void C_VECCrossProduct(const Vec *a, const Vec *b, Vec *axb);
 f32 C_VECDotProduct(const Vec *a, const Vec *b);
 void C_VECHalfAngle(const Vec *a, const Vec *b, Vec *half);
+f32 C_VECMag(const Vec *v);
 void C_VECNormalize(const Vec *src, Vec *dst);
 void C_VECScale(const Vec *src, Vec *dst, f32 scale);
 f32 C_VECSquareMag(Vec *vec);
@@ -131,6 +133,7 @@ void C_VECSubtract(const Vec *a, const Vec *b, Vec *ab);
 #define VECAdd C_VECAdd
 #define VECCrossProduct C_VECCrossProduct
 #define VECDotProduct C_VECDotProduct
+#define VECMag C_VECMag
 #define VECNormalize C_VECNormalize
 #define VECScale C_VECScale
 #define VECSquareMag C_VECSquareMag
@@ -139,6 +142,7 @@ void C_VECSubtract(const Vec *a, const Vec *b, Vec *ab);
 #define VECAdd PSVECAdd
 #define VECCrossProduct PSVECCrossProduct
 #define VECDotProduct PSVECDotProduct
+#define VECMag PSVECMag
 #define VECNormalize PSVECNormalize
 #define VECScale PSVECScale
 #define VECSquareMag PSVECSquareMag

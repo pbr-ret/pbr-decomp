@@ -12,10 +12,6 @@
 
 #include "common.hpp"
 
-extern "C" {
-f32 PSVECMag(const Vec *v);
-}
-
 #define VOLUME_DATA_FLAG_OWN_VERTICES (1 << 1)
 
 GSvolume::GSvolume(GSobject *parentObject, GSnodeData *data)
@@ -218,7 +214,7 @@ void GSvolume::fn_801DF85C() {
         GSvec edge1 = *v2 - *v0;
         *normal = edge0.cross(&edge1);
 
-        f32 mag = PSVECMag(normal);
+        f32 mag = VECMag(normal);
         if (mag > EPSILON) {
             *normal *= 1.f / ensure_nonzero(mag);
         }
