@@ -886,6 +886,7 @@ config.libs = [
             Object(NonMatching, "gs/scene/GSvolume.cpp"),
             Object(NonMatching, "gs/GSsceneData.cpp"),  # 801E0A54
             Object(Matching, "gs/scene/GSjoint.cpp"),
+            Object(NonMatching, "gs/scene/GSlensFlare.cpp"),
             Object(NonMatching, "gs/scene/GSlight.cpp"),
             Object(NonMatching, "gs/scene/GSmaterial.cpp"),
             Object(NonMatching, "gs/scene/GSmesh.cpp"),
@@ -1065,7 +1066,6 @@ config.libs = [
             Object(NonMatching, ".unsorted/801C9584.cpp"),
             Object(Matching, ".unsorted/801E07E8.cpp"),
             Object(Matching, ".unsorted/801E0810.cpp"),
-            Object(NonMatching, ".unsorted/801E474C.cpp"),
             Object(NonMatching, ".unsorted/801FA38C.cpp"),
             Object(NonMatching, ".unsorted/801FB42C.cpp"),
             Object(NonMatching, ".unsorted/801FF308.cpp"),
