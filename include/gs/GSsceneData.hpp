@@ -362,7 +362,8 @@ struct GSvolumeData : public GSnodeData {
 
 // size: >= 0x40
 struct GSparticleData : public GSnodeData {
-    /* 0x30 */ u8 _unk30[0x4];
+    // Bits 0-2: the particle's GSnull inherit flags
+    /* 0x30 */ u32 _30;
     /* 0x34 */ void *_34;
     /* 0x38 */ void *_38;
     /* 0x3C */ void *_3c;
