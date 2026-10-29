@@ -1,7 +1,6 @@
 #include "gs/GSobject.hpp"
 
 #include ".unsorted/80032FE8.hpp"
-#include ".unsorted/801FA38C.hpp"
 #include ".unsorted/80205954.hpp"
 #include "gs/GShierarchyModule.hpp"
 #include "gs/GSmath.hpp"
@@ -11,6 +10,7 @@
 #include "gs/render/GSrenderPass.hpp"
 #include "gs/render/GSrenderTarget.hpp"
 #include "gs/render/GStexture.hpp"
+#include "gs/scene/801FA38C.hpp"
 #include "gs/scene/GSanimationPlayer.hpp"
 #include "gs/scene/GScamera.hpp"
 #include "gs/scene/GSjoint.hpp"
