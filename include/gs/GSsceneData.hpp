@@ -229,7 +229,7 @@ struct Unk801E24F8Vertex {
     /* 0x6 */ u16 mWeights[2];
 };
 
-// size: >= 0x1C
+// size: 0x1C
 struct Unk801E24F8 {
     /* 0x00 */ u16 mSingleCount;
     /* 0x04 */ Unk801E24F8Single *mSingles;
@@ -328,22 +328,34 @@ struct GScameraData : public GSnodeData {
     /* 0x4C */ void *_4c;
 };
 
+// A face of a volume: a convex polygon of _3 vertices
+// size: 0x8
+struct _UnkVolumeData_1 {
+    // Index into the face normals
+    /* 0x0 */ u16 _0;
+    // TODO Name. Whether the face is hit from behind as well
+    /* 0x2 */ u8 _2;
+    // Vertex count
+    /* 0x3 */ u8 _3;
+    // Indices into the vertices
+    /* 0x4 */ u16 *_4;
+};
+
 // size: >= 0x70
 struct GSvolumeData : public GSnodeData {
-    /* 0x30 */ u8 _unk30[0x4];
+    // TODO Name. Bit 1: the volume keeps its own copy of the vertices and face normals
+    /* 0x30 */ u16 _30;
+    // Vertex count
+    /* 0x32 */ u16 _32;
+    // Face count; also the face normal count
     /* 0x34 */ u16 _34;
-    /* 0x38 */ void *_38;
-    /* 0x3C */ void *_3c;
-    /* 0x40 */ Unk801E294C *_40;
+    /* 0x38 */ GSvec *_38;
+    /* 0x3C */ GSvec *_3c;
+    /* 0x40 */ _UnkVolumeData_1 *_40;
     /* 0x44 */ void *_44;
-    /* 0x48 */ u8 _unk48[0x4];
-    /* 0x4C */ void *_4c;
-    /* 0x50 */ u8 _unk50[0x4];
-    /* 0x54 */ void *_54;
-    /* 0x58 */ void *_58;
-    /* 0x5C */ u8 _unk5c[0x4];
-    /* 0x60 */ void *_60;
-    /* 0x64 */ void *_64;
+    // Skin weights, as GSmodelData::mWeights
+    /* 0x48 */ Unk801E24F8 _48;
+    /* 0x64 */ GSmtx *_64;
     /* 0x68 */ _UnkModelData_1 *_68;
     /* 0x6C */ void *_6c;
 };

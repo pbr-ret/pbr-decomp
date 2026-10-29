@@ -858,6 +858,10 @@ src/gs/scene/GScamera.cpp:
 src/gs/scene/GSvolume.cpp:
 	.text       start:0x801DF040 end:0x801E07E8
 	.ctors      start:0x803E2064 end:0x803E2068
+	.data       start:0x80423410 end:0x80423458
+	.sdata      start:0x8063D730 end:0x8063D738
+	.sbss       start:0x8063F360 end:0x8063F368
+	.sdata2     start:0x80641C48 end:0x80641C80
 
 src/.unsorted/801E07E8.cpp:
 	.text       start:0x801E07E8 end:0x801E0810

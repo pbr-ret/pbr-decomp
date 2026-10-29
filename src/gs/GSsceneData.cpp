@@ -937,13 +937,13 @@ void fn_801E2B40(GSvolumeData *nodeData, const Version *version, u32 baseAddr) {
     fixPointer(&nodeData->_3c, baseAddr);
     fixPointer(&nodeData->_40, baseAddr);
     fixPointer(&nodeData->_44, baseAddr);
-    fixPointer(&nodeData->_4c, baseAddr);
-    fixPointer(&nodeData->_54, baseAddr);
-    fixPointer(&nodeData->_58, baseAddr);
-    fixPointer(&nodeData->_60, baseAddr);
+    fixPointer(&nodeData->_48.mSingles, baseAddr);
+    fixPointer(&nodeData->_48.mPairs, baseAddr);
+    fixPointer(&nodeData->_48.mPairWeights, baseAddr);
+    fixPointer(&nodeData->_48.mVertices, baseAddr);
     fixPointer(&nodeData->_64, baseAddr);
 
-    Unk801E294C *entry = nodeData->_40;
+    _UnkVolumeData_1 *entry = nodeData->_40;
     u16 count = nodeData->_34;
     while (count--) {
         fixPointer(&entry->_4, baseAddr);

@@ -10,6 +10,7 @@
 // size: 0x188
 class GSjoint : public GSnull {
     friend struct _UnkModelStruct_1;
+    friend class GSvolume;
 
 private:
     // TODO Name. Bit 0: _16c must be rebuilt from _17c

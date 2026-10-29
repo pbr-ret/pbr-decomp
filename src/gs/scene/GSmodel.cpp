@@ -24,15 +24,6 @@ extern GSmtx lbl_804932B0;
 /* 0x80491A3C */ GSmeshRenderSettings lbl_80491A3C(false);
 /* 0x80491A68 */ GSmaterial lbl_80491A68(&lbl_804919B0, &lbl_80491A3C);
 
-// The SDK only provides OSSetGQR6 and OSSetGQR7; this is the same for GQR3.
-static inline void setGQR3(register u32 type, register u32 scale) {
-    register u32 val = ((scale << 8 | type) << 16) | ((scale << 8) | type);
-
-    // clang-format off
-    asm { mtspr 0x393, val }
-    // clang-format on
-}
-
 static inline bool isZero(const GSvec &vec) {
     if (!FLOAT_EQUAL(vec.x, 0.f) || !FLOAT_EQUAL(vec.y, 0.f) || !FLOAT_EQUAL(vec.z, 0.f)) {
         return false;
