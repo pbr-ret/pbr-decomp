@@ -329,7 +329,7 @@ struct GScameraData : public GSnodeData {
 };
 
 // size: >= 0x70
-struct GSparticleData : public GSnodeData {
+struct GSvolumeData : public GSnodeData {
     /* 0x30 */ u8 _unk30[0x4];
     /* 0x34 */ u16 _34;
     /* 0x38 */ void *_38;
@@ -349,7 +349,7 @@ struct GSparticleData : public GSnodeData {
 };
 
 // size: >= 0x40
-struct GSvolumeData : public GSnodeData {
+struct GSparticleData : public GSnodeData {
     /* 0x30 */ u8 _unk30[0x4];
     /* 0x34 */ void *_34;
     /* 0x38 */ void *_38;
@@ -566,10 +566,10 @@ void fn_801E2A90(GSjointData *nodeData, const Version *version, u32 baseAddr);
 void fn_801E2AE4(GSjointData *nodeData);
 void fn_801E2AE8(GScameraData *nodeData, const Version *version, u32 baseAddr);
 void fn_801E2B3C(GScameraData *nodeData);
-void fn_801E2B40(GSparticleData *nodeData, const Version *version, u32 baseAddr);
-void fn_801E2D84(GSparticleData *nodeData);
-void fn_801E2D88(GSvolumeData *nodeData, const Version *version, u32 baseAddr);
-void fn_801E2E20(GSvolumeData *nodeData);
+void fn_801E2B40(GSvolumeData *nodeData, const Version *version, u32 baseAddr);
+void fn_801E2D84(GSvolumeData *nodeData);
+void fn_801E2D88(GSparticleData *nodeData, const Version *version, u32 baseAddr);
+void fn_801E2E20(GSparticleData *nodeData);
 void fn_801E2E34(GSanimationData *animationData, const Version *version, u32 baseAddr);
 void fn_801E2F28(GSanimationData *animationData);
 void fn_801E2F60(GSobjectData *objectData, const Version *version, u32 baseAddr, bool arg3);
