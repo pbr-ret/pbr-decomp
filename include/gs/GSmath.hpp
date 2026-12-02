@@ -180,6 +180,16 @@ struct GSvec : public Vec {
         return result;
     }
 
+    f32 dot(const GSvec &other) const {
+        return VECDotProduct(this, &other);
+    }
+
+    GSvec halfAngle(const GSvec &other) const {
+        GSvec result;
+        VECHalfAngle(this, &other, &result);
+        return result;
+    }
+
     GSvec cross(const GSvec *other) const {
         GSvec result;
         VECCrossProduct(this, other, &result);
@@ -510,7 +520,7 @@ extern GSvec sYAxis;
 extern GSvec sZAxis;
 
 // GSboundingBox.cpp
-void calcBoundingBoxCenter(GSvec *dst, const GSboundingBox *aabb);
+GSvec calcBoundingBoxCenter(const GSboundingBox *aabb);
 void expandBoundingBox(GSboundingBox *dst, const GSboundingBox *src);
 u32 fn_80220B18(GSboundingBox *arg0);
 

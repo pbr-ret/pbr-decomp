@@ -179,9 +179,7 @@ void GSmodel::update(f32 deltaTime) {
         fn_801F15EC(0, 0, 0.f);
     }
 
-    GSvec center;
-    GSmath::calcBoundingBoxCenter(&center, &mBoundingBox);
-    mCenter = center;
+    mCenter = GSmath::calcBoundingBoxCenter(&mBoundingBox);
 
     GSmesh *mesh = mFirstMesh;
     while (mesh) {
@@ -209,9 +207,7 @@ void GSmodel::initTransform(bool recursive) {
     mBoundingBox.mMin = _unk1->mBoundingBoxMin;
     mBoundingBox.mMax = _unk1->mBoundingBoxMax;
 
-    GSvec center;
-    GSmath::calcBoundingBoxCenter(&center, &mBoundingBox);
-    mCenter = center;
+    mCenter = GSmath::calcBoundingBoxCenter(&mBoundingBox);
 
     GSmesh *mesh = mFirstMesh;
     while (mesh) {

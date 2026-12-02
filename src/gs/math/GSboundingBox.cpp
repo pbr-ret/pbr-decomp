@@ -28,14 +28,14 @@ static void calcBoundingBoxCorners(const GSboundingBox *aabb) {
     }
 }
 
-void calcBoundingBoxCenter(GSvec *dst, const GSboundingBox *aabb) {
-    GSvec center;
-    VECAdd(&aabb->mMin, &aabb->mMax, &center);
-    VECScale(&center, dst, 0.5f);
+GSvec calcBoundingBoxCenter(const GSboundingBox *aabb) {
+    GSvec center = (aabb->mMin + aabb->mMax) * 0.5f;
 
     if (aabb->mTransform) {
-        aabb->mTransform->multVec(*dst, *dst);
+        aabb->mTransform->multVec(center, center);
     }
+
+    return center;
 }
 
 void expandBoundingBox(GSboundingBox *dst, const GSboundingBox *src) {

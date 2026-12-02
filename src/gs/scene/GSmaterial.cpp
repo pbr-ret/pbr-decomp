@@ -873,15 +873,13 @@ void GSmaterial::fn_801E9114(GScamera *arg0, bool useTexture) {
         mtx.setIdentity();
     } else {
         GSvec viewDir = -GSmath::sZAxis;
-        GSvec half;
-        VECHalfAngle(&dir, &viewDir, &half);
+        GSvec half = dir.halfAngle(viewDir);
         half.x = -half.x;
         half.y = -half.y;
         half.z = -half.z;
 
-        GSvec axis;
-        VECCrossProduct(&half, &viewDir, &axis);
-        f32 dot = VECDotProduct(&half, &viewDir);
+        GSvec axis = half.cross(&viewDir);
+        f32 dot = half.dot(viewDir);
 
         f32 angle;
         if (dot >= 1.f) {

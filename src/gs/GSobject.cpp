@@ -566,11 +566,9 @@ void GSobject::init() {
     }
 
     if (mData->mBoundingBox) {
-        GSvec center;
         mBoundingBox.mMin = mData->mBoundingBox->mMin;
         mBoundingBox.mMax = mData->mBoundingBox->mMax;
-        GSmath::calcBoundingBoxCenter(&center, &mBoundingBox);
-        mCenter = center;
+        mCenter = GSmath::calcBoundingBoxCenter(&mBoundingBox);
     } else {
         calcBoundingBox();
     }
@@ -594,9 +592,7 @@ void GSobject::update(f32 deltaTime, bool updateNodes) {
         calcBoundingBox();
     }
 
-    GSvec center;
-    GSmath::calcBoundingBoxCenter(&center, &mBoundingBox);
-    mCenter = center;
+    mCenter = GSmath::calcBoundingBoxCenter(&mBoundingBox);
 
     const GSmtx *_unk1;
     if (mNodes && mNodes[0]) {

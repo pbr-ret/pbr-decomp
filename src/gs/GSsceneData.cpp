@@ -650,8 +650,8 @@ void fn_801E1CD0(GSnodeData *nodeData, const Version *version, u32 baseAddr) {
                 _unk1 = -pivots->mScalePivot;
                 _unk2 = pivots->mScalePivot;
 
-                VECAdd(&_unk2, &pivots->mScaleToRot, &_unk2);
-                VECSubtract(&_unk2, &pivots->mRotToTrans, &_unk2);
+                _unk2 += pivots->mScaleToRot;
+                _unk2 -= pivots->mRotToTrans;
 
                 _unk3 = pivots->mRotToTrans;
                 VECAdd(&_unk3, &pivots->_24, &_unk3);
