@@ -69,6 +69,10 @@ struct GSvec2 : Vec2 {
         this->x = x;
         this->y = y;
     }
+
+    GSvec2 operator*(f32 scale) const {
+        return GSvec2(x * scale, y * scale);
+    }
 };
 
 struct GSvec : public Vec {
@@ -127,6 +131,20 @@ struct GSvec : public Vec {
         VECNormalize(this, this);
     }
 
+    bool isZero() const {
+        if (!FLOAT_EQUAL(x, 0.f) || !FLOAT_EQUAL(y, 0.f) || !FLOAT_EQUAL(z, 0.f)) {
+            return false;
+        }
+        return true;
+    }
+
+    bool isEqual(const GSvec &other) const {
+        if (!FLOAT_EQUAL(x, other.x) || !FLOAT_EQUAL(y, other.y) || !FLOAT_EQUAL(z, other.z)) {
+            return false;
+        }
+        return true;
+    }
+
     GSvec operator-() const {
         return GSvec(-x, -y, -z);
     }
@@ -135,6 +153,10 @@ struct GSvec : public Vec {
         GSvec result;
         VECAdd(this, &other, &result);
         return result;
+    }
+
+    void subtract(const GSvec &other, GSvec &dst) const {
+        VECSubtract(this, &other, &dst);
     }
 
     GSvec operator-(const GSvec &other) const {
@@ -196,6 +218,10 @@ struct GSquat : public Quaternion {
         GSquat result;
         QUATMultiply(this, &other, &result);
         return result;
+    }
+
+    void setRotAxisRad(const GSvec &axis, f32 rad) {
+        QUATRotAxisRad(this, &axis, rad);
     }
 
     void set(f32 x, f32 y, f32 z, f32 w) {
