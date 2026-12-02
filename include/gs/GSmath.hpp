@@ -98,8 +98,8 @@ struct GSvec : public Vec {
         return *this;
     }
 
-    // TODO For the file data structs still typed Vec (GSsceneData, GScamera data);
-    // remove once those are known to be GSvec.
+    // TODO For game code and unions still typed Vec; remove once those are
+    // known to be GSvec.
     GSvec &operator=(const Vec &vec) {
         x = vec.x;
         y = vec.y;

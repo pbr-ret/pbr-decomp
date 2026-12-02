@@ -102,9 +102,9 @@ struct GSnodeData {
     /* 0x04 */ char *mName;
     /* 0x08 */ u16 mIndex;
     /* 0x0A */ u16 mFlags;
-    /* 0x0C */ Vec *mTranslation;
-    /* 0x10 */ Vec *mRotation;
-    /* 0x14 */ Vec *mScale;
+    /* 0x0C */ GSvec *mTranslation;
+    /* 0x10 */ GSvec *mRotation;
+    /* 0x14 */ GSvec *mScale;
     /* 0x18 */ _TransformPivots *mTransformPivots;
     /* 0x1C */ f32 _1c;
     /* 0x20 */ GSkeyframeData *mAnimData;
@@ -259,9 +259,9 @@ struct GSjointData : public GSnodeData {
 
 // size: 0x24
 struct _UnkCameraData_1 {
-    /* 0x00 */ Vec _0;
-    /* 0x0C */ Vec _c;
-    /* 0x18 */ Vec _18;
+    /* 0x00 */ GSvec _0;
+    /* 0x0C */ GSvec _c;
+    /* 0x18 */ GSvec _18;
 };
 
 // size: >= 0x50
