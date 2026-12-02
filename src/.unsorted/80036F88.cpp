@@ -1296,7 +1296,6 @@ inline void clearAnimFlag(void *c) {
 extern "C" {
 
 void fn_802233C8(Mtx m, const GSvec *a, u32 b);
-void C_QUATMtx(Quaternion *q, const Mtx m);
 
 void fn_8003A958(void *p, const GSvec &a, u32 b) {
     if (OBJ(p)) {
@@ -1305,7 +1304,7 @@ void fn_8003A958(void *p, const GSvec &a, u32 b) {
             Mtx m;
             GSquat q;
             fn_802233C8(m, &a, 0);
-            C_QUATMtx(&q, m);
+            QUATMtx(&q, m);
             *(GSquat *)((u8 *)n + 0x2c) = q;
             U16(n, 0x10) &= ~4;
             n->markNeedsUpdate(true);

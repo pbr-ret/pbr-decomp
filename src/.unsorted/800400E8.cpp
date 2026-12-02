@@ -1617,7 +1617,7 @@ void fn_80043B68(Unk80040EA4 *e, f32 t) {
     GSvec f;
     GSvec s2;
     GSvec up;
-    Quaternion q;
+    GSquat q;
     Vec cr;
     GSvec p2;
     GSvec E;
@@ -1709,7 +1709,7 @@ void fn_80043B68(Unk80040EA4 *e, f32 t) {
     }
     C_QUATRotAxisRad(&q, &f, e->_6dc);
     r = up;
-    GSmath::rotateVec3ByQuat(&r, (GSquat *)&q);
+    GSmath::rotateVec3ByQuat(&r, &q);
     up = r;
     if (e->_6f8) {
         p2 = e->_4e8[0]._14;
