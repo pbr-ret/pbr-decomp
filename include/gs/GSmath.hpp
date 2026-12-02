@@ -411,6 +411,12 @@ struct GSmatrix : public _UnkMatrixBase {
         MTXScale(mMatrix, vec.x, vec.y, vec.z);
     }
 
+    // translate(f32, f32, f32) or translate(-vec) loads the components in a
+    // different order (GSmaterial::fn_801E9C74).
+    void translateInv(const GSvec &vec) {
+        MTXTransApply(mMatrix, mMatrix, -vec.x, -vec.y, -vec.z);
+    }
+
     void translate(const GSvec &vec) {
         MTXTransApply(mMatrix, mMatrix, vec.x, vec.y, vec.z);
     }

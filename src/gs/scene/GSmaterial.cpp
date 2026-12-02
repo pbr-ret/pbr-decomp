@@ -1012,7 +1012,7 @@ GSmatrix *GSmaterial::fn_801E9C74(u8 index, _UnkMaterialData_2 *data) {
     u16 mask = (1 << index);
     if (_1c & mask) {
         mtx->setScale(GSvec(data->_10, data->_14, 1.f));
-        MTXTransApply(*mtx, *mtx, -center.x, -center.y, -center.z);
+        mtx->translateInv(center);
 
         GSmatrix rot;
         rot.setRotRad('Z', data->_c);
