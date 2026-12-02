@@ -18,7 +18,7 @@ extern GSmaterialData *lbl_8063F3AC;
 extern u8 lbl_8063F3B0;
 extern GSmatrix lbl_804932B0;
 
-/* 0x80491970 */ Unk80491970 lbl_80491970(GSvec(0.5f, -0.5f, 0.f), GSvec(0.5f, 0.5f, 1.f));
+/* 0x80491970 */ GSmatrix lbl_80491970(GSvec(0.5f, -0.5f, 0.f), GSvec(0.5f, 0.5f, 1.f));
 /* 0x8063D768 */ Unk8063D768 lbl_8063D768 = {1};
 
 GSmaterial::GSmaterial(GSmaterialData *matData, GSmeshRenderSettings *renderSettings)
@@ -44,7 +44,7 @@ GSmaterial::GSmaterial(GSmaterialData *matData, GSmeshRenderSettings *renderSett
       _2c(0, 0, 0, 0),
       mBaseColor(128, 128, 128, 255) {
     if (matData->_5b) {
-        _18 = new Unk80491970[matData->_5b];
+        _18 = new GSmatrix[matData->_5b];
     }
 
     if (matData->mKeyframes) {
@@ -686,8 +686,7 @@ void GSmaterial::fn_801E7FA4(GScamera *arg0, GSmatrix *arg1, u32 arg2) {
             mCurrTevStage++;
         }
     } else {
-        GSmatrix bumpMtx;
-        bumpMtx.scaleApply(*arg1, mMatData->_68);
+        GSmatrix bumpMtx = arg1->scaleApply(mMatData->_68);
         bumpMtx.preConcat(*arg0->get_1d4());
         bumpMtx.clearTranslation();
         GSrender::sInstance->setNormalMtx(&bumpMtx);

@@ -44,7 +44,7 @@ public: // TODO Make private
 
     void fn_801DE1F8();
     void fn_801DE524();
-    Unk80491970 fn_801DEA3C(const GSmatrix &src, bool yawOnly) const;
+    GSmatrix fn_801DEA3C(const GSmatrix &src, bool yawOnly) const;
 
     static void fn_801DEEF8(GSanimationObject *animObj, GSchannelData *channel, f32 cursor, bool blend);
 

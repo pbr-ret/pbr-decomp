@@ -206,11 +206,24 @@ struct GSquat : public Quaternion {
     }
 };
 
-struct GSmatrix {
-private:
+// TODO Name unknown. new GSmatrix[n] passes GSmatrix's empty constructor to
+// __construct_new_array, as retail does, only if GSmatrix has a base class.
+struct _UnkMatrixBase {
     Mtx mMatrix;
+};
 
-public:
+struct GSmatrix : public _UnkMatrixBase {
+    GSmatrix() {}
+
+    GSmatrix(const GSmatrix &other) {
+        MTXCopy(other, mMatrix);
+    }
+
+    GSmatrix(GSvec scale, GSvec trans) {
+        MTXScale(mMatrix, scale.x, scale.y, scale.z);
+        MTXTransApply(mMatrix, mMatrix, trans.x, trans.y, trans.z);
+    }
+
     operator Mtx &() {
         return mMatrix;
     }
@@ -250,6 +263,18 @@ public:
         return result;
     }
 
+    GSmatrix inverse() const {
+        GSmatrix result;
+        MTXInverse(mMatrix, result);
+        return result;
+    }
+
+    GSmatrix transpose() const {
+        GSmatrix result;
+        MTXTranspose(mMatrix, result);
+        return result;
+    }
+
     GSmatrix invXpose() const {
         GSmatrix result;
         MTXInvXpose(mMatrix, result);
@@ -260,8 +285,10 @@ public:
         MTXScaleApply(mMatrix, mMatrix, vec.x, vec.y, vec.z);
     }
 
-    void scaleApply(const GSmatrix &src, f32 scale) {
-        MTXScaleApply(src, mMatrix, scale, scale, scale);
+    GSmatrix scaleApply(f32 scale) const {
+        GSmatrix result;
+        MTXScaleApply(mMatrix, result, scale, scale, scale);
+        return result;
     }
 
     GSmatrix &preConcat(const GSmatrix &other) {
@@ -275,26 +302,16 @@ public:
         mMatrix[2][3] = 0.f;
     }
 
-    void setScale(GSvec vec) {
+    void setQuat(const GSquat &quat) {
+        MTXQuat(mMatrix, &quat);
+    }
+
+    void setScale(const GSvec &vec) {
         MTXScale(mMatrix, vec.x, vec.y, vec.z);
     }
 
     void translate(GSvec vec) {
         MTXTransApply(mMatrix, mMatrix, vec.x, vec.y, vec.z);
-    }
-};
-
-// size: 0x30
-struct Unk80491970 : public GSmatrix {
-    Unk80491970() {}
-
-    Unk80491970(const GSmatrix &other) {
-        MTXCopy(other, *this);
-    }
-
-    Unk80491970(GSvec scale, GSvec trans) {
-        MTXScale(*this, scale.x, scale.y, scale.z);
-        MTXTransApply(*this, *this, trans.x, trans.y, trans.z);
     }
 };
 

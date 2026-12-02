@@ -257,10 +257,7 @@ void GScamera::updateTransform() {
     }
 
     if ((_104 & CAMERA_FLAG_VIEW_DIRTY) || transformDirty) {
-        GSmatrix inv;
-        GSmatrix viewInv;
-        GSmatrix viewInvXpose;
-        MTXInverse(mTransform, inv);
+        GSmatrix inv = mTransform.inverse();
         _188 = inv * _1ac;
         _194 = inv.multVecSR(_1b8);
         _1a0 = inv * _1c4;
@@ -281,18 +278,16 @@ void GScamera::updateTransform() {
         }
 
         MTXLookAt(_1d4, &_1ac, &_1b8, &_1c4);
-        MTXInverse(_1d4, viewInv);
-        _204 = viewInv;
-        MTXTranspose(_204, viewInvXpose);
-        _234 = viewInvXpose;
+        _204 = _1d4.inverse();
+        _234 = _204.transpose();
         _104 &= ~CAMERA_FLAG_VIEW_DIRTY;
     }
 }
 
 // TODO Turns src to face the camera, keeping its scale and position; with yawOnly, only around the Y axis
-Unk80491970 GScamera::fn_801DEA3C(const GSmatrix &src, bool yawOnly) const {
+GSmatrix GScamera::fn_801DEA3C(const GSmatrix &src, bool yawOnly) const {
     GSmatrix mtx;
-    Mtx rotMtx;
+    GSmatrix rotMtx;
     GSvec position;
     GSvec dir;
     GSvec scale;
@@ -302,7 +297,7 @@ Unk80491970 GScamera::fn_801DEA3C(const GSmatrix &src, bool yawOnly) const {
     scale.x = safe_sqrt(m[0][0] * m[0][0] + m[1][0] * m[1][0] + m[2][0] * m[2][0]);
     scale.y = safe_sqrt(m[0][1] * m[0][1] + m[1][1] * m[1][1] + m[2][1] * m[2][1]);
     scale.z = safe_sqrt(m[0][2] * m[0][2] + m[1][2] * m[1][2] + m[2][2] * m[2][2]);
-    MTXScale(mtx, scale.x, scale.y, scale.z);
+    mtx.setScale(scale);
 
     position.x = m[0][3];
     position.y = m[1][3];
@@ -320,10 +315,10 @@ Unk80491970 GScamera::fn_801DEA3C(const GSmatrix &src, bool yawOnly) const {
             angle = -angle;
         }
         QUATRotAxisRad(&rotQuat, &GSmath::sYAxis, angle);
-        MTXQuat(rotMtx, &rotQuat);
-        MTXConcat(rotMtx, mtx, mtx);
+        rotMtx.setQuat(rotQuat);
+        mtx.preConcat(rotMtx);
     } else {
-        MTXConcat(_204, mtx, mtx);
+        mtx.preConcat(_204);
     }
 
     mtx(0, 3) = position.x;
