@@ -232,7 +232,7 @@ struct GSmatrix : public _UnkMatrixBase {
         return mMatrix;
     }
 
-    f32 operator()(u32 x, u32 y) const {
+    const f32 &operator()(u32 x, u32 y) const {
         return mMatrix[x][y];
     }
 
@@ -267,6 +267,33 @@ struct GSmatrix : public _UnkMatrixBase {
         GSmatrix result;
         MTXInverse(mMatrix, result);
         return result;
+    }
+
+    void setIdentity() {
+        MTXIdentity(mMatrix);
+    }
+
+    void lookAt(const GSvec &camPos, const GSvec &camUp, const GSvec &target) {
+        MTXLookAt(mMatrix, &camPos, &camUp, &target);
+    }
+
+    GSvec getScale() const {
+        GSvec scale;
+        scale.x =
+            safe_sqrt(mMatrix[0][0] * mMatrix[0][0] + mMatrix[1][0] * mMatrix[1][0] + mMatrix[2][0] * mMatrix[2][0]);
+        scale.y =
+            safe_sqrt(mMatrix[0][1] * mMatrix[0][1] + mMatrix[1][1] * mMatrix[1][1] + mMatrix[2][1] * mMatrix[2][1]);
+        scale.z =
+            safe_sqrt(mMatrix[0][2] * mMatrix[0][2] + mMatrix[1][2] * mMatrix[1][2] + mMatrix[2][2] * mMatrix[2][2]);
+        return scale;
+    }
+
+    GSvec getTrans() const {
+        GSvec trans;
+        trans.x = mMatrix[0][3];
+        trans.y = mMatrix[1][3];
+        trans.z = mMatrix[2][3];
+        return trans;
     }
 
     GSmatrix transpose() const {
