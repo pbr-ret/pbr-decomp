@@ -296,7 +296,7 @@ Unk80491970 GScamera::fn_801DEA3C(const GSmatrix &src, bool yawOnly) const {
     GSvec position;
     GSvec dir;
     GSvec scale;
-    Quaternion rotQuat;
+    GSquat rotQuat;
 
     const Mtx &m = src;
     scale.x = safe_sqrt(m[0][0] * m[0][0] + m[1][0] * m[1][0] + m[2][0] * m[2][0]);
