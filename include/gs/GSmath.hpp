@@ -131,6 +131,15 @@ struct GSvec : public Vec {
         VECNormalize(this, this);
     }
 
+    // Normalizes unless the vector is about zero.
+    void safeNormalize() {
+        f32 sqMag = VECSquareMag(this);
+        if (sqMag > EPSILON) {
+            f32 mag = safe_sqrt(sqMag);
+            VECScale(this, this, 1.f / ensure_nonzero(mag));
+        }
+    }
+
     bool isZero() const {
         if (!FLOAT_EQUAL(x, 0.f) || !FLOAT_EQUAL(y, 0.f) || !FLOAT_EQUAL(z, 0.f)) {
             return false;
