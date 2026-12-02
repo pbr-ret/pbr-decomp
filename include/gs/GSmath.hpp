@@ -423,6 +423,21 @@ struct GSmtx : public _UnkMatrixBase {
     }
 };
 
+// Name from XD's map: GSmath/GSmtx44.o, and P7GSmtx44 in a project.o
+// function's mangled name.
+// size: 0x40
+struct GSmtx44 {
+    /* 0x00 */ Mtx44 mMatrix;
+
+    const f32 &operator()(u32 x, u32 y) const {
+        return mMatrix[x][y];
+    }
+
+    f32 &operator()(u32 x, u32 y) {
+        return mMatrix[x][y];
+    }
+};
+
 // TODO(samm) Name? Move? Vec vs. GSvec?
 struct GSboundingBox {
     /* 0x00 */ GSvec mMin;

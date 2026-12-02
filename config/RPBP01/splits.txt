@@ -1049,6 +1049,7 @@ src/.unsorted/802233C8.cpp:
 src/.unsorted/80223694.cpp:
 	.text       start:0x80223694 end:0x802236C0
 	.ctors      start:0x803E2108 end:0x803E210C
+	.sbss       start:0x8063F588 end:0x8063F590
 
 src/.unsorted/802236C0.cpp:
 	.text       start:0x802236C0 end:0x80223830

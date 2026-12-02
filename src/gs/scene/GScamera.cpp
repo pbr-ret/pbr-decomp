@@ -139,24 +139,24 @@ void GScamera::fn_801DE1F8() {
                 f32 offset = 0.5f * ((1.f - widescreen) * (_174 - _170));
                 if (zoom > 1.f) {
                     invZoom = 1.f / zoom;
-                    fn_80223698(_10c,
-                                _168 * invZoom,
-                                _16c * invZoom,
-                                offset + _170 * widescreen,
-                                offset + _174 * widescreen,
-                                _17c,
-                                _180);
+                    GSmtx44Ortho(&_10c,
+                                 _168 * invZoom,
+                                 _16c * invZoom,
+                                 offset + _170 * widescreen,
+                                 offset + _174 * widescreen,
+                                 _17c,
+                                 _180);
                 } else {
                     zoom *= widescreen;
-                    fn_80223698(_10c, _168, _16c, offset + _170 * zoom, offset + _174 * zoom, _17c, _180);
+                    GSmtx44Ortho(&_10c, _168, _16c, offset + _170 * zoom, offset + _174 * zoom, _17c, _180);
                 }
                 _14c[0] = 1.f;
-                _14c[1] = _10c[0][0];
-                _14c[2] = _10c[0][3];
-                _14c[3] = _10c[1][1];
-                _14c[4] = _10c[1][3];
-                _14c[5] = _10c[2][2];
-                _14c[6] = _10c[2][3];
+                _14c[1] = _10c(0, 0);
+                _14c[2] = _10c(0, 3);
+                _14c[3] = _10c(1, 1);
+                _14c[4] = _10c(1, 3);
+                _14c[5] = _10c(2, 2);
+                _14c[6] = _10c(2, 3);
                 break;
             }
             case GS_CAMERA_FRUSTUM: {
@@ -164,24 +164,24 @@ void GScamera::fn_801DE1F8() {
                 f32 offset = 0.5f * ((1.f - widescreen) * (_174 - _170));
                 if (zoom > 1.f) {
                     invZoom = 1.f / zoom;
-                    fn_80223694(_10c,
-                                _168 * invZoom,
-                                _16c * invZoom,
-                                offset + _170 * widescreen,
-                                offset + _174 * widescreen,
-                                _17c,
-                                _180);
+                    GSmtx44Frustum(&_10c,
+                                   _168 * invZoom,
+                                   _16c * invZoom,
+                                   offset + _170 * widescreen,
+                                   offset + _174 * widescreen,
+                                   _17c,
+                                   _180);
                 } else {
                     zoom *= widescreen;
-                    fn_80223694(_10c, _168, _16c, offset + _170 * zoom, offset + _174 * zoom, _17c, _180);
+                    GSmtx44Frustum(&_10c, _168, _16c, offset + _170 * zoom, offset + _174 * zoom, _17c, _180);
                 }
                 _14c[0] = 0.f;
-                _14c[1] = _10c[0][0];
-                _14c[2] = _10c[0][2];
-                _14c[3] = _10c[1][1];
-                _14c[4] = _10c[1][2];
-                _14c[5] = _10c[2][2];
-                _14c[6] = _10c[2][3];
+                _14c[1] = _10c(0, 0);
+                _14c[2] = _10c(0, 2);
+                _14c[3] = _10c(1, 1);
+                _14c[4] = _10c(1, 2);
+                _14c[5] = _10c(2, 2);
+                _14c[6] = _10c(2, 3);
                 break;
             }
             case GS_CAMERA_PERSPECTIVE:
@@ -190,18 +190,18 @@ void GScamera::fn_801DE1F8() {
                     f32 fovY = 2.f * atan2f(tanf(0.017453292f * (0.5f * _168)) / zoom, 1.f);
                     fovY = RAD_TO_DEG(fovY);
                     zoom *= widescreen;
-                    fn_8022369C(_10c, fovY, _16c * zoom, _17c, _180);
+                    GSmtx44Perspective(&_10c, fovY, _16c * zoom, _17c, _180);
                 } else {
                     zoom *= widescreen;
-                    fn_8022369C(_10c, _168, _16c * zoom, _17c, _180);
+                    GSmtx44Perspective(&_10c, _168, _16c * zoom, _17c, _180);
                 }
                 _14c[0] = 0.f;
-                _14c[1] = _10c[0][0];
-                _14c[2] = _10c[0][2];
-                _14c[3] = _10c[1][1];
-                _14c[4] = _10c[1][2];
-                _14c[5] = _10c[2][2];
-                _14c[6] = _10c[2][3];
+                _14c[1] = _10c(0, 0);
+                _14c[2] = _10c(0, 2);
+                _14c[3] = _10c(1, 1);
+                _14c[4] = _10c(1, 2);
+                _14c[5] = _10c(2, 2);
+                _14c[6] = _10c(2, 3);
                 break;
         }
         _104 &= ~CAMERA_FLAG_PROJECTION_DIRTY;
