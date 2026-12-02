@@ -124,15 +124,15 @@ void GSinput::fn_80243A48(GScontrolStick *param1) {
     param1->mCurrentPos.y = 0.0f;
 }
 
-static inline void sub_vec2(Vec2 *a, Vec2 *b, Vec2 *out) {
+static inline void sub_vec2(GSvec2 *a, GSvec2 *b, GSvec2 *out) {
     out->x = a->x - b->x;
     out->y = a->y - b->y;
 }
 
 // TODO fix reg swaps & instruction ordering (more inlining?)
-void GSinput::fn_80243A7C(GScontrolStick *param1, Vec2 *targetPos) {
+void GSinput::fn_80243A7C(GScontrolStick *param1, GSvec2 *targetPos) {
     // This variable never actually gets used
-    Vec2 var1;
+    GSvec2 var1;
     sub_vec2(&param1->mTargetPos, targetPos, &var1);
     if (var1.x < 0.0f) {
         var1.x = -var1.x;

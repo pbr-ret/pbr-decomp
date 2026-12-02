@@ -1,4 +1,7 @@
 #pragma once
+
+#include "gs/GSmath.hpp"
+
 #include <revolution/kpad.h>
 #include <revolution/wpad.h>
 
@@ -39,9 +42,9 @@ struct GScontrolStick {
     /* 0x0 */ u8 mNumSteps;
     /* 0x4 */ s32 _4;
     /* 0x8 */ u8 _8;
-    /* 0xc */ Vec2 mPosDelta;
-    /* 0x14 */ Vec2 mTargetPos;
-    /* 0x1c */ Vec2 mCurrentPos;
+    /* 0xc */ GSvec2 mPosDelta;
+    /* 0x14 */ GSvec2 mTargetPos;
+    /* 0x1c */ GSvec2 mCurrentPos;
 };
 
 struct UnkStruct8 {
@@ -80,8 +83,8 @@ struct GSinputDevice {
     /* 0x0 */ bool mEnabled;
     /* 0x4 */ s32 mChannel;
     /* 0x8 */ u32 mDeviceType;
-    /* 0xc */ Vec2 mStick1PosRaw;
-    /* 0x14 */ Vec2 mStick2PosRaw;
+    /* 0xc */ GSvec2 mStick1PosRaw;
+    /* 0x14 */ GSvec2 mStick2PosRaw;
     /* 0x1c */ u32 mButtonsDown;
     /* 0x20 */ u32 mButtons;
     /* 0x24 */ u32 mButtonsLast;
@@ -97,8 +100,8 @@ struct GSinputDevice {
     /* 0x8a4 */ GSinputUnkStruct3 _8a4;
     /* 0x8c0 */ GScontrolStick mStick1;
     /* 0x8e4 */ GScontrolStick mStick2;
-    /* 0x908 */ Vec2 mStick1Pos;
-    /* 0x910 */ Vec2 mStick2Pos;
+    /* 0x908 */ GSvec2 mStick1Pos;
+    /* 0x910 */ GSvec2 mStick2Pos;
     /* 0x918 */ GSinputUnkStruct5 _918;
 
     void resetData();
@@ -150,7 +153,7 @@ void fn_80243890(GSinputUnkStruct3 *param1);
 void fn_802438AC(GSinputUnkStruct3 *param1, u32 buttons, u32 buttonsDown, f32 param4);
 GScontrolStick *fn_80243A18(GScontrolStick *param1);
 void fn_80243A48(GScontrolStick *param1);
-void fn_80243A7C(GScontrolStick *param1, Vec2 *param2);
+void fn_80243A7C(GScontrolStick *param1, GSvec2 *param2);
 
 GSinputManager *getInputManager();
 GSinputDevice *getDevice(s32 channel);
