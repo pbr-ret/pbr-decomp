@@ -190,6 +190,14 @@ struct GSquat : public Quaternion {
         return *this;
     }
 
+    // Proven by fn_8020D130: QUATMultiply into a named local gives the same
+    // code in a frame 16 bytes too small; a by-value inline matches.
+    GSquat operator*(const GSquat &other) const {
+        GSquat result;
+        QUATMultiply(this, &other, &result);
+        return result;
+    }
+
     void set(f32 x, f32 y, f32 z, f32 w) {
         this->x = x;
         this->y = y;
