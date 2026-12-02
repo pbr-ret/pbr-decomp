@@ -1059,7 +1059,7 @@ void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmatrix *arg1) {
             GSrender::sInstance->fn_802345F8(_unk4, &_unk1, true);
             GSrender::sInstance->fn_802346FC(i, 0, 1, 10, 1, _unk4);
         } else {
-            GSrender::sInstance->configureTexCoordGen(i, _unk2->_0, _unk2->_1, *_unk3, false, NULL);
+            GSrender::sInstance->configureTexCoordGen(i, _unk2->_0, _unk2->_1, _unk3, false, NULL);
         }
     }
 

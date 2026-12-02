@@ -889,7 +889,7 @@ public:
                                GXAttnFn attnFn,
                                GXDiffuseFn diffFn);
     void configureTevStage(u8 stage, GStevMode mode);
-    void configureTexCoordGen(u8 texCoord, u8 type, u8 src, Mtx texMtx, GXBool normalize, Mtx postMtx);
+    void configureTexCoordGen(u8 texCoord, u8 type, u8 src, GSmatrix *texMtx, GXBool normalize, GSmatrix *postMtx);
     void fn_802345F8(u32 arg0, GSmatrix *arg1, bool arg2);
     void fn_802346FC(u8 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5);
     void fn_80234FE0(f32, f32, f32, f32, f32, f32);
