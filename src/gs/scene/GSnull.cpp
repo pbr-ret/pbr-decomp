@@ -641,7 +641,7 @@ void GSnull::updateTransform() {
             GSmath::eulerToQuat(&mLocalRotationQuat, &mLocalRotationEuler);
             mFlags &= ~FLAG_UPDATE_LOCAL_ROTATION_QUAT;
         }
-        GSmatrix mtx;
+        GSmtx mtx;
         mtx.setQuat(mLocalRotationQuat);
         mTransform.preConcat(mtx);
 
@@ -654,7 +654,7 @@ void GSnull::updateTransform() {
             GSmath::eulerToQuat(&mLocalRotationQuat, &mLocalRotationEuler);
             mFlags &= ~FLAG_UPDATE_LOCAL_ROTATION_QUAT;
         }
-        GSmatrix mtx;
+        GSmtx mtx;
         mtx.setQuat(mLocalRotationQuat);
         mTransform.preConcat(mtx);
     }

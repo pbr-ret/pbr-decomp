@@ -51,7 +51,7 @@ protected:
     /* 0x0C4 */ GSnull *mNext;
     /* 0x0C8 */ GSnull *mPrev;
     /* 0x0CC */ GSnull *mFirstChild;
-    /* 0x0D0 */ GSmatrix mTransform;
+    /* 0x0D0 */ GSmtx mTransform;
 
     static GSnull *sRootNodeList;
     static GSnull *sRootNode;
@@ -68,7 +68,7 @@ protected:
     }
 
     void applyParentRotation() {
-        GSmatrix mtx;
+        GSmtx mtx;
         mtx.setQuat(mParentRotation);
         mTransform.preConcat(mtx);
     }
@@ -127,7 +127,7 @@ public:
         return (GSnodeType)mNodeType;
     }
 
-    GSmatrix *getTransform() {
+    GSmtx *getTransform() {
         return &mTransform;
     }
 

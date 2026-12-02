@@ -229,7 +229,7 @@ struct GSmodelData {
 
 struct GSmodelNodeData : public GSnodeData {
     /* 0x30 */ GSmodelData *mModelData;
-    /* 0x34 */ GSmatrix *_34;
+    /* 0x34 */ GSmtx *_34;
     /* 0x38 */ void *_38;
 };
 

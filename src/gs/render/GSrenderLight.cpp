@@ -119,8 +119,8 @@ void GSrenderLight::load(u8 index, GScamera *param2) {
     GSvec dir(mDirection);
 
     if (param2 != NULL) {
-        const GSmatrix &mtx1 = param2->_1d4;
-        const GSmatrix &mtx2 = param2->_234;
+        const GSmtx &mtx1 = param2->_1d4;
+        const GSmtx &mtx2 = param2->_234;
         if ((_0 & (1 << 1)) != 0) {
             mtx2.multVec(dir, dir);
             f32 sqMag = VECSquareMag(&dir);

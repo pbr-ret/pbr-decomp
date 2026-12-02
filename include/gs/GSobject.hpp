@@ -56,10 +56,10 @@ struct _UnkObjectStruct_2 {
     /* 0x038 */ u8 _pad_38[0x6];
     /* 0x03E */ u8 _3e;
     /* 0x03F */ u8 _3f;
-    /* 0x040 */ GSmatrix _40;
+    /* 0x040 */ GSmtx _40;
 
     // TODO(samm) Move?
-    bool fn_801F8368(const GSmatrix *arg0, f32 deltaTime);
+    bool fn_801F8368(const GSmtx *arg0, f32 deltaTime);
 };
 
 // Size: 0x154
@@ -84,9 +84,9 @@ private:
     /* 0x040 */ u32 _40;
     /* 0x044 */ GStexture *_44;
     /* 0x048 */ GStexture *_48;
-    /* 0x04C */ GSmatrix mPositionMtx;
-    /* 0x07C */ GSmatrix mRotationMtx;
-    /* 0x0AC */ GSmatrix mScaleMtx;
+    /* 0x04C */ GSmtx mPositionMtx;
+    /* 0x07C */ GSmtx mRotationMtx;
+    /* 0x0AC */ GSmtx mScaleMtx;
     /* 0x0DC */ u16 mFlags;
     /* 0x0DE */ u16 mNodeCount;
     /* 0x0E0 */ u16 mCameraCount;

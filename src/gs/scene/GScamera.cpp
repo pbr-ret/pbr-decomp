@@ -39,7 +39,7 @@ enum GScameraProjection {
 #define CHANNEL_194 12
 
 // TODO Defined in an unsplit unit
-extern GSmatrix lbl_804932E0;
+extern GSmtx lbl_804932E0;
 
 static inline bool isZero(const Vec &vec) {
     if (!FLOAT_EQUAL(vec.x, 0.f) || !FLOAT_EQUAL(vec.y, 0.f) || !FLOAT_EQUAL(vec.z, 0.f)) {
@@ -249,7 +249,7 @@ void GScamera::updateTransform() {
     }
 
     if ((_104 & CAMERA_FLAG_VIEW_DIRTY) || transformDirty) {
-        GSmatrix inv = mTransform.inverse();
+        GSmtx inv = mTransform.inverse();
         _188 = inv * _1ac;
         _194 = inv.multVecSR(_1b8);
         _1a0 = inv * _1c4;
@@ -277,9 +277,9 @@ void GScamera::updateTransform() {
 }
 
 // TODO Turns src to face the camera, keeping its scale and position; with yawOnly, only around the Y axis
-GSmatrix GScamera::fn_801DEA3C(const GSmatrix &src, bool yawOnly) const {
-    GSmatrix mtx;
-    GSmatrix rotMtx;
+GSmtx GScamera::fn_801DEA3C(const GSmtx &src, bool yawOnly) const {
+    GSmtx mtx;
+    GSmtx rotMtx;
     GSvec position;
     GSvec dir;
 

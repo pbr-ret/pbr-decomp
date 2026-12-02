@@ -4,7 +4,7 @@
 #include "gs/scene/GSmaterial.hpp"
 
 struct GSmeshData;
-struct GSmatrix;
+struct GSmtx;
 class GSmodel;
 class _UnkClass8023C09C;
 
@@ -32,8 +32,8 @@ public:
 
     /* 0x8 */ virtual ~GSmesh();
 
-    bool fn_801ED62C(GScamera *arg0, GSmatrix *arg1, bool inverted, u32 arg3);
-    bool fn_801EDDFC(GScamera *arg0, GSmatrix *arg1, bool inverted);
+    bool fn_801ED62C(GScamera *arg0, GSmtx *arg1, bool inverted, u32 arg3);
+    bool fn_801EDDFC(GScamera *arg0, GSmtx *arg1, bool inverted);
     bool fn_801EDEDC(bool inverted);
     bool fn_801EDF84(bool inverted);
 

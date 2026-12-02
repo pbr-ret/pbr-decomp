@@ -9,9 +9,9 @@ struct GSrenderStruct8;
 
 struct GSrenderStruct8 {
     /* 0x0 */ u32 mFlags;
-    /* 0x4 */ GSmatrix mPosMtx;
+    /* 0x4 */ GSmtx mPosMtx;
     /* 0x34 */ u8 _pad_34[48];
-    /* 0x64 */ GSmatrix mNrmMtx;
+    /* 0x64 */ GSmtx mNrmMtx;
 };
 
 // Size: 0xc
@@ -26,7 +26,7 @@ public:
     _UnkClass80236704(u32 param1);
     ~_UnkClass80236704();
 
-    void fn_80236878(GSmatrix *arg0);
+    void fn_80236878(GSmtx *arg0);
 
     GSrenderStruct8 *get_4() const {
         return _4;

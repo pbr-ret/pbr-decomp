@@ -46,7 +46,7 @@ void expandBoundingBox(GSboundingBox *dst, const GSboundingBox *src) {
         corner = sActiveBox[i];
 
         if (dst->mTransform) {
-            GSmatrix inv = dst->mTransform->inverse();
+            GSmtx inv = dst->mTransform->inverse();
             inv.multVec(corner, corner);
         }
 

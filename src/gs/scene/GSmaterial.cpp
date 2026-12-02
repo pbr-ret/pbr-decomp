@@ -16,9 +16,9 @@
 extern GSmeshRenderSettings *sLastMeshRenderSettings;
 extern GSmaterialData *lbl_8063F3AC;
 extern u8 lbl_8063F3B0;
-extern GSmatrix lbl_804932B0;
+extern GSmtx lbl_804932B0;
 
-/* 0x80491970 */ GSmatrix lbl_80491970(GSvec(0.5f, -0.5f, 0.f), GSvec(0.5f, 0.5f, 1.f));
+/* 0x80491970 */ GSmtx lbl_80491970(GSvec(0.5f, -0.5f, 0.f), GSvec(0.5f, 0.5f, 1.f));
 /* 0x8063D768 */ Unk8063D768 lbl_8063D768 = {1};
 
 GSmaterial::GSmaterial(GSmaterialData *matData, GSmeshRenderSettings *renderSettings)
@@ -44,7 +44,7 @@ GSmaterial::GSmaterial(GSmaterialData *matData, GSmeshRenderSettings *renderSett
       _2c(0, 0, 0, 0),
       mBaseColor(128, 128, 128, 255) {
     if (matData->_5b) {
-        _18 = new GSmatrix[matData->_5b];
+        _18 = new GSmtx[matData->_5b];
     }
 
     if (matData->mKeyframes) {
@@ -610,7 +610,7 @@ void GSmaterial::fn_801E74B0(_UnkMaterialData_1 *arg0) {
 }
 
 // TODO role: adds the lighting TEV stages, with bump-mapped stages when bump mapping is on and a light is enabled
-void GSmaterial::fn_801E7FA4(GScamera *arg0, GSmatrix *arg1, u32 arg2) {
+void GSmaterial::fn_801E7FA4(GScamera *arg0, GSmtx *arg1, u32 arg2) {
     bool hadStages = mCurrTevStage != 0;
 
     if (_2c.a != 0) {
@@ -686,7 +686,7 @@ void GSmaterial::fn_801E7FA4(GScamera *arg0, GSmatrix *arg1, u32 arg2) {
             mCurrTevStage++;
         }
     } else {
-        GSmatrix bumpMtx = arg1->scaleApply(mMatData->_68);
+        GSmtx bumpMtx = arg1->scaleApply(mMatData->_68);
         bumpMtx.preConcat(*arg0->get_1d4());
         bumpMtx.clearTranslation();
         GSrender::sInstance->setNormalMtx(&bumpMtx);
@@ -868,7 +868,7 @@ void GSmaterial::fn_801E9114(GScamera *arg0, bool useTexture) {
         return;
     }
 
-    GSmatrix mtx;
+    GSmtx mtx;
     if (FLOAT_EQUAL(cosAngle, 1.f)) {
         mtx.setIdentity();
     } else {
@@ -1001,20 +1001,20 @@ void GSmaterial::fn_801E9C18(GScamera *arg0) {
 }
 
 // TODO role: returns the texture matrix of a slot, rebuilding it from scale, rotation and translation if marked dirty
-GSmatrix *GSmaterial::fn_801E9C74(u8 index, _UnkMaterialData_2 *data) {
+GSmtx *GSmaterial::fn_801E9C74(u8 index, _UnkMaterialData_2 *data) {
     if (!_18) {
         return &lbl_804932B0;
     }
 
     /* 0x804919A0 */ static GSvec center(0.5f, 0.5f, 0.f);
 
-    GSmatrix *mtx = &_18[index];
+    GSmtx *mtx = &_18[index];
     u16 mask = (1 << index);
     if (_1c & mask) {
         mtx->setScale(GSvec(data->_10, data->_14, 1.f));
         mtx->translateInv(center);
 
-        GSmatrix rot;
+        GSmtx rot;
         rot.setRotRad('Z', data->_c);
         mtx->preConcat(rot);
 
@@ -1028,14 +1028,14 @@ GSmatrix *GSmaterial::fn_801E9C74(u8 index, _UnkMaterialData_2 *data) {
 }
 
 // TODO role: sets up texture coordinate generation for every slot and for the extra textures
-void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmatrix *arg1) {
-    GSmatrix _unk1;
+void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmtx *arg1) {
+    GSmtx _unk1;
 
     mTexGenCount = mMatData->_5b;
 
     for (u8 i = 0; i < mTexGenCount; i++) {
         _UnkMaterialData_2 *_unk2 = mMatData->_2c[i];
-        GSmatrix *_unk3 = fn_801E9C74(i, _unk2);
+        GSmtx *_unk3 = fn_801E9C74(i, _unk2);
 
         GSrender::sInstance->setTexOffsetEnabled(i, false, false);
 
@@ -1077,7 +1077,7 @@ void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmatrix *arg1) {
         _UnkClass80236704 *_unk4 = GSrender::sInstance->get_16e8();
         _unk4->updateNrmMtx();
 
-        GSmatrix _unk6(_unk4->_4->mNrmMtx);
+        GSmtx _unk6(_unk4->_4->mNrmMtx);
 
         if (_27) {
             _unk6.scale(GSvec(1.f, 1.f, 0.75f));
@@ -1122,7 +1122,7 @@ void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmatrix *arg1) {
             _unk1(2, 2) = 0.f;
             _unk1(2, 3) = 1.f;
 
-            GSmatrix _unk2;
+            GSmtx _unk2;
             u8 _unk9 = (arg0->_104 & 0x3);
             switch (_unk9) {
                 case 1: {
@@ -1455,7 +1455,7 @@ void GSmaterial::fn_801EB668(bool inverted) {
 }
 
 // TODO role: full setup for drawing with layer TEV stages and a single register color channel
-void GSmaterial::fn_801EB87C(GScamera *arg0, GSmatrix *arg1) {
+void GSmaterial::fn_801EB87C(GScamera *arg0, GSmtx *arg1) {
     u8 i, count;
 
     count = mMatData->_58;
@@ -1530,7 +1530,7 @@ void GSmaterial::fn_801EB87C(GScamera *arg0, GSmatrix *arg1) {
 }
 
 // TODO role: loads konst colors, swap tables and textures, then tex gens and channels; false if fully transparent
-bool GSmaterial::fn_801EC050(GScamera *arg0, GSmatrix *arg1, bool arg2) {
+bool GSmaterial::fn_801EC050(GScamera *arg0, GSmtx *arg1, bool arg2) {
     if (arg2 && !(mMatData->_5d & (1 << 3))) {
         GSrender::sInstance->setFogEnabled(false);
     }
@@ -1578,7 +1578,7 @@ bool GSmaterial::fn_801EC050(GScamera *arg0, GSmatrix *arg1, bool arg2) {
 }
 
 // TODO role: builds the TEV stages unless already current; false if no stage was needed
-bool GSmaterial::fn_801EC538(GScamera *arg0, GSmatrix *arg1, bool arg2, bool arg3, u32 arg4) {
+bool GSmaterial::fn_801EC538(GScamera *arg0, GSmtx *arg1, bool arg2, bool arg3, u32 arg4) {
     lbl_8063D768._0 = 1;
     mCurrTevStage = 0;
 

@@ -27,7 +27,7 @@ protected:
     /* 0x0C */ GSmaterialData *mMatData;
     /* 0x10 */ GSmeshRenderSettings *mRenderSettings;
     /* 0x14 */ GStexture *_14;
-    /* 0x18 */ GSmatrix *_18;
+    /* 0x18 */ GSmtx *_18;
     /* 0x1C */ u8 _1c;
     /* 0x1D */ u8 mTexGenCount;
     /* 0x1E */ u8 mChannelCount;
@@ -62,22 +62,22 @@ public:
 
     void fn_801E6F78(GStexture *baseTex, GStexture *spotTex, u32 spotOffsets, const bool *darken);
     void fn_801E74B0(_UnkMaterialData_1 *arg0);
-    void fn_801E7FA4(GScamera *arg0, GSmatrix *arg1, u32 arg2);
+    void fn_801E7FA4(GScamera *arg0, GSmtx *arg1, u32 arg2);
     void fn_801E8858(bool useTexture);
     void fn_801E8BA4(bool useTexture);
     void fn_801E9114(GScamera *arg0, bool useTexture);
     void fn_801E98E0();
     void fn_801E9C18(GScamera *arg0);
-    GSmatrix *fn_801E9C74(u8 arg0, _UnkMaterialData_2 *arg1);
-    void fn_801E9DCC(const GScamera *arg0, GSmatrix *arg1);
+    GSmtx *fn_801E9C74(u8 arg0, _UnkMaterialData_2 *arg1);
+    void fn_801E9DCC(const GScamera *arg0, GSmtx *arg1);
     void fn_801EA44C();
     void fn_801EAA94();
     void fn_801EABE8(bool inverted);
     void fn_801EB044(bool inverted, bool blend, bool zComp);
     void fn_801EB668(bool inverted);
-    void fn_801EB87C(GScamera *arg0, GSmatrix *arg1);
-    bool fn_801EC050(GScamera *arg0, GSmatrix *arg1, bool arg2);
-    bool fn_801EC538(GScamera *arg0, GSmatrix *arg1, bool arg2, bool arg3, u32 arg4);
+    void fn_801EB87C(GScamera *arg0, GSmtx *arg1);
+    bool fn_801EC050(GScamera *arg0, GSmtx *arg1, bool arg2);
+    bool fn_801EC538(GScamera *arg0, GSmtx *arg1, bool arg2, bool arg3, u32 arg4);
     void fn_801ECBA8();
 
     GSmeshRenderSettings *getRenderSettings() const {
