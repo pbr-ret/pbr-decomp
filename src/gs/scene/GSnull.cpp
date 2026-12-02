@@ -55,60 +55,6 @@ GSnull *GSnull::sRootNodeList;
 GSnull *GSnull::sRootNode;
 u8 GSnull::sDepth;
 
-// TODO(samm) Move to GSmath.hpp once fully matching
-
-inline GSvec getMtxScale(const Mtx mtx) {
-    GSvec scale;
-    scale.x = safe_sqrt(mtx[0][0] * mtx[0][0] + mtx[1][0] * mtx[1][0] + mtx[2][0] * mtx[2][0]);
-    scale.y = safe_sqrt(mtx[0][1] * mtx[0][1] + mtx[1][1] * mtx[1][1] + mtx[2][1] * mtx[2][1]);
-    scale.z = safe_sqrt(mtx[0][2] * mtx[0][2] + mtx[1][2] * mtx[1][2] + mtx[2][2] * mtx[2][2]);
-    return scale;
-}
-
-inline GSquat getMtxRot(const Mtx mtx) {
-    Mtx copy;
-    MTXCopy(mtx, copy);
-
-    GSvec scale = getMtxScale(copy);
-
-    // TODO(samm) Inlining/macro?
-    f32 x;
-    if (scale.x > -EPSILON && scale.x < EPSILON) {
-        x = (scale.x < 0.f) ? -EPSILON : EPSILON;
-    } else {
-        x = scale.x;
-    }
-
-    f32 y;
-    if (scale.y > -EPSILON && scale.y < EPSILON) {
-        y = (scale.y < 0.f) ? -EPSILON : EPSILON;
-    } else {
-        y = scale.y;
-    }
-
-    f32 z;
-    if (scale.z > -EPSILON && scale.z < EPSILON) {
-        z = (scale.z < 0.f) ? -EPSILON : EPSILON;
-    } else {
-        z = scale.z;
-    }
-
-    MTXScaleApply(copy, copy, 1.f / x, 1.f / y, 1.f / z);
-
-    GSquat rotation;
-    QUATMtx(&rotation, copy);
-
-    return rotation;
-}
-
-inline GSvec getMtxTrans(const Mtx mtx) {
-    GSvec trans;
-    trans.x = mtx[0][3];
-    trans.y = mtx[1][3];
-    trans.z = mtx[2][3];
-    return trans;
-}
-
 inline void blendTranslation(const GSvec *a, const GSvec *b, GSvec *out, f32 blendFactor) {
     GSvec _unk1, _unk2;
     VECSubtract(b, a, &_unk1);
@@ -165,7 +111,7 @@ GSnull::GSnull(GSnodeType type)
       mPrev(NULL),
       mFirstChild(NULL) {
     registerAsRoot();
-    MTXIdentity(mTransform);
+    mTransform.setIdentity();
 }
 
 GSnull::GSnull(GSobject *parentObject, GSnodeData *data)
@@ -196,7 +142,7 @@ GSnull::GSnull(GSobject *parentObject, GSnodeData *data)
     mNodeType = data->mNodeType;
 
     mTransformPivots = data->mTransformPivots;
-    MTXIdentity(mTransform);
+    mTransform.setIdentity();
 
     if (!sRootNode) {
         sRootNode = this;
@@ -552,16 +498,16 @@ void GSnull::applyParentTransform() {
     }
 
     if ((mInheritFlags & 0x1FF) == (FLAG_INHERIT_SCALE | FLAG_INHERIT_ROTATION | FLAG_INHERIT_TRANSLATION)) {
-        MTXConcat(mParent->mTransform, mTransform, mTransform);
+        mTransform.preConcat(mParent->mTransform);
     } else {
         GSnull *root = mParent->mRoot;
 
         if ((mInheritFlags & FLAG_INHERIT_SCALE)) {
             if (!(mInheritState & STATE_SCALE_CACHED)) {
                 if ((mInheritFlags & FLAG_INHERIT_ROOT_SCALE)) {
-                    mParentScale = getMtxScale(root->mTransform);
+                    mParentScale = root->mTransform.getScale();
                 } else {
-                    mParentScale = getMtxScale(mParent->mTransform);
+                    mParentScale = mParent->mTransform.getScale();
                 }
 
                 if ((mInheritFlags & FLAG_CACHE_INHERITED_SCALE)) {
@@ -574,9 +520,9 @@ void GSnull::applyParentTransform() {
         if ((mInheritFlags & FLAG_INHERIT_ROTATION)) {
             if (!(mInheritState & STATE_ROTATION_CACHED)) {
                 if ((mInheritFlags & FLAG_INHERIT_ROOT_ROTATION)) {
-                    mParentRotation = getMtxRot(root->mTransform);
+                    mParentRotation = root->mTransform.getRotation();
                 } else {
-                    mParentRotation = getMtxRot(mParent->mTransform);
+                    mParentRotation = mParent->mTransform.getRotation();
                 }
 
                 if ((mInheritFlags & FLAG_CACHE_INHERITED_ROTATION)) {
@@ -589,9 +535,9 @@ void GSnull::applyParentTransform() {
         if ((mInheritFlags & FLAG_INHERIT_TRANSLATION)) {
             if (!(mInheritState & STATE_TRANSLATION_CACHED)) {
                 if ((mInheritFlags & FLAG_INHERIT_ROOT_TRANSLATION)) {
-                    mParentTranslation = getMtxTrans(root->mTransform);
+                    mParentTranslation = root->mTransform.getTrans();
                 } else {
-                    mParentTranslation = getMtxTrans(mParent->mTransform);
+                    mParentTranslation = mParent->mTransform.getTrans();
                 }
 
                 if ((mInheritFlags & FLAG_CACHE_INHERITED_TRANSLATION)) {
@@ -610,7 +556,7 @@ void GSnull::applyParentTransform() {
 
 void GSnull::applyBlending(f32 blendFactor) {
     if (mRotationCache) {
-        mRotationCache->mBase = mRotationCache->mBlend = getMtxRot(mTransform);
+        mRotationCache->mBase = mRotationCache->mBlend = mTransform.getRotation();
     }
 
     if (!(mFlags & (FLAG_UPDATE_BLEND_TRANSLATION | FLAG_UPDATE_BLEND_ROTATION | FLAG_UPDATE_BLEND_SCALE)) ||
@@ -639,7 +585,7 @@ void GSnull::applyBlending(f32 blendFactor) {
             mRotationCache->mBlend = mBlendRotationQuat;
 
             if (mParent && unkBool() && mParent->mRoot == mRoot && mParent->mRotationCache) {
-                GSquat _unk1 = getMtxRot(mParent->mTransform);
+                GSquat _unk1 = mParent->mTransform.getRotation();
                 QUATInverse(&_unk1, &_unk1);
 
                 // Project rotations into model space
@@ -681,47 +627,38 @@ void GSnull::updateTransform() {
     applyBlending(mBlendFactor);
 
     if (mTransformPivots) {
-        // TODO(samm) Only this being inlined feels weird
         // Move to scale pivot
-        initTranslation(mTransformPivots->mScalePivot.x,
-                        mTransformPivots->mScalePivot.y,
-                        mTransformPivots->mScalePivot.z);
+        mTransform.setTrans(mTransformPivots->mScalePivot.x,
+                            mTransformPivots->mScalePivot.y,
+                            mTransformPivots->mScalePivot.z);
 
-        MTXScaleApply(mTransform, mTransform, mLocalScale.x, mLocalScale.y, mLocalScale.z);
+        mTransform.scale(mLocalScale);
 
         // Move from scale pivot to rotation pivot
-        MTXTransApply(mTransform,
-                      mTransform,
-                      mTransformPivots->mScaleToRot.x,
-                      mTransformPivots->mScaleToRot.y,
-                      mTransformPivots->mScaleToRot.z);
+        mTransform.translate(mTransformPivots->mScaleToRot);
 
         if ((mFlags & FLAG_UPDATE_LOCAL_ROTATION_QUAT)) {
             GSmath::eulerToQuat(&mLocalRotationQuat, &mLocalRotationEuler);
             mFlags &= ~FLAG_UPDATE_LOCAL_ROTATION_QUAT;
         }
-        Mtx mtx;
-        MTXQuat(mtx, &mLocalRotationQuat);
-        MTXConcat(mtx, mTransform, mTransform);
+        GSmatrix mtx;
+        mtx.setQuat(mLocalRotationQuat);
+        mTransform.preConcat(mtx);
 
         // Move from rotation pivot to translation pivot
-        MTXTransApply(mTransform,
-                      mTransform,
-                      mTransformPivots->mRotToTrans.x,
-                      mTransformPivots->mRotToTrans.y,
-                      mTransformPivots->mRotToTrans.z);
+        mTransform.translate(mTransformPivots->mRotToTrans);
     } else {
-        MTXScale(mTransform, mLocalScale.x, mLocalScale.y, mLocalScale.z);
+        mTransform.setScale(mLocalScale);
 
         if ((mFlags & FLAG_UPDATE_LOCAL_ROTATION_QUAT)) {
             GSmath::eulerToQuat(&mLocalRotationQuat, &mLocalRotationEuler);
             mFlags &= ~FLAG_UPDATE_LOCAL_ROTATION_QUAT;
         }
-        Mtx mtx;
-        MTXQuat(mtx, &mLocalRotationQuat);
-        MTXConcat(mtx, mTransform, mTransform);
+        GSmatrix mtx;
+        mtx.setQuat(mLocalRotationQuat);
+        mTransform.preConcat(mtx);
     }
-    MTXTransApply(mTransform, mTransform, mLocalTranslation.x, mLocalTranslation.y, mLocalTranslation.z);
+    mTransform.translate(mLocalTranslation);
 
     applyParentTransform();
 

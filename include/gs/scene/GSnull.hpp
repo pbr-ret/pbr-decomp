@@ -63,22 +63,18 @@ protected:
         return mNodeData ? ((mNodeData->mFlags >> 3) & 0x1) : true;
     }
 
-    void initTranslation(f32 x, f32 y, f32 z) {
-        MTXTrans(mTransform, x, y, z);
-    }
-
     void applyParentScale() {
-        MTXScaleApply(mTransform, mTransform, mParentScale.x, mParentScale.y, mParentScale.z);
+        mTransform.scale(mParentScale);
     }
 
     void applyParentRotation() {
-        Mtx mtx;
-        MTXQuat(mtx, &mParentRotation);
-        MTXConcat(mtx, mTransform, mTransform);
+        GSmatrix mtx;
+        mtx.setQuat(mParentRotation);
+        mTransform.preConcat(mtx);
     }
 
     void applyParentTranslation() {
-        MTXTransApply(mTransform, mTransform, mParentTranslation.x, mParentTranslation.y, mParentTranslation.z);
+        mTransform.translate(mParentTranslation);
     }
 
     GSnull *nextPreorder() const;

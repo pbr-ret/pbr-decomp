@@ -269,6 +269,10 @@ struct GSmatrix : public _UnkMatrixBase {
         return result;
     }
 
+    void setTrans(f32 x, f32 y, f32 z) {
+        MTXTrans(mMatrix, x, y, z);
+    }
+
     void setIdentity() {
         MTXIdentity(mMatrix);
     }
@@ -296,6 +300,40 @@ struct GSmatrix : public _UnkMatrixBase {
         return trans;
     }
 
+    GSquat getRotation() const {
+        GSmatrix copy(*this);
+
+        GSvec scale = copy.getScale();
+
+        f32 x;
+        if (scale.x > -EPSILON && scale.x < EPSILON) {
+            x = (scale.x < 0.f) ? -EPSILON : EPSILON;
+        } else {
+            x = scale.x;
+        }
+
+        f32 y;
+        if (scale.y > -EPSILON && scale.y < EPSILON) {
+            y = (scale.y < 0.f) ? -EPSILON : EPSILON;
+        } else {
+            y = scale.y;
+        }
+
+        f32 z;
+        if (scale.z > -EPSILON && scale.z < EPSILON) {
+            z = (scale.z < 0.f) ? -EPSILON : EPSILON;
+        } else {
+            z = scale.z;
+        }
+
+        MTXScaleApply(copy, copy, 1.f / x, 1.f / y, 1.f / z);
+
+        GSquat rotation;
+        QUATMtx(&rotation, copy);
+
+        return rotation;
+    }
+
     GSmatrix transpose() const {
         GSmatrix result;
         MTXTranspose(mMatrix, result);
@@ -308,7 +346,7 @@ struct GSmatrix : public _UnkMatrixBase {
         return result;
     }
 
-    void scale(GSvec vec) {
+    void scale(const GSvec &vec) {
         MTXScaleApply(mMatrix, mMatrix, vec.x, vec.y, vec.z);
     }
 
@@ -337,7 +375,7 @@ struct GSmatrix : public _UnkMatrixBase {
         MTXScale(mMatrix, vec.x, vec.y, vec.z);
     }
 
-    void translate(GSvec vec) {
+    void translate(const GSvec &vec) {
         MTXTransApply(mMatrix, mMatrix, vec.x, vec.y, vec.z);
     }
 };
