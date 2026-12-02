@@ -897,6 +897,7 @@ config.libs = [
             Object(NonMatching, "gs/GShierarchyModule.cpp"),  # 802000BC
             Object(NonMatching, "gs/GSmenuModule.cpp"),
             Object(NonMatching, "gs/math/GSboundingBox.cpp"),
+            Object(Matching, "gs/math/GSmtx44.cpp"),  # 80223694
             Object(Matching, "gs/math/GSrand.cpp"),  # 80223830
             Object(Matching, "gs/math/GStrig.cpp"),
             Object(Matching, "gs/math/GSquat.cpp"),
@@ -1089,7 +1090,6 @@ config.libs = [
             Object(NonMatching, ".unsorted/8021FB44.cpp"),
             Object(NonMatching, ".unsorted/80220DC4.cpp"),
             Object(NonMatching, ".unsorted/802233C8.cpp"),
-            Object(Matching, ".unsorted/80223694.cpp"),
             Object(NonMatching, ".unsorted/802236C0.cpp"),
             Object(NonMatching, ".unsorted/8022494C.cpp"),
             Object(NonMatching, ".unsorted/80224B10.cpp"),

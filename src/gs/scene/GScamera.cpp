@@ -1,6 +1,5 @@
 #include "gs/scene/GScamera.hpp"
 
-#include ".unsorted/80223694.hpp"
 #include "gs/GSmath.hpp"
 #include "gs/GSsceneData.hpp"
 #include "gs/GSvideo.hpp"

@@ -438,6 +438,11 @@ struct GSmtx44 {
     }
 };
 
+// GSmtx44.cpp; names from XD's map (GSmath/GSmtx44.o)
+void GSmtx44Frustum(GSmtx44 *m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
+void GSmtx44Ortho(GSmtx44 *m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
+void GSmtx44Perspective(GSmtx44 *m, f32 fovY, f32 aspect, f32 n, f32 f);
+
 // TODO(samm) Name? Move? Vec vs. GSvec?
 struct GSboundingBox {
     /* 0x00 */ GSvec mMin;

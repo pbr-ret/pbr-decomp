@@ -1046,7 +1046,7 @@ src/.unsorted/802233C8.cpp:
 	.text       start:0x802233C8 end:0x80223694
 	.ctors      start:0x803E2104 end:0x803E2108
 
-src/.unsorted/80223694.cpp:
+src/gs/math/GSmtx44.cpp:
 	.text       start:0x80223694 end:0x802236C0
 	.ctors      start:0x803E2108 end:0x803E210C
 	.sbss       start:0x8063F588 end:0x8063F590
