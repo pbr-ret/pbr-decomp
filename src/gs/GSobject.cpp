@@ -197,9 +197,9 @@ GSobject::GSobject(GSscene *parentScene, GSobjectData *data)
     _44 = NULL;
     _48 = NULL;
 
-    MTXIdentity(mPositionMtx);
-    MTXIdentity(mRotationMtx);
-    MTXScale(mScaleMtx, lbl_8049362C.x, lbl_8049362C.y, lbl_8049362C.z);
+    mPositionMtx.setIdentity();
+    mRotationMtx.setIdentity();
+    mScaleMtx.setScale(lbl_8049362C);
 
     mBaseAnimId = GS_ANIM_NULL;
     mBaseAnimType = GS_ANIM_TYPE_ONESHOT;
@@ -605,8 +605,7 @@ void GSobject::update(f32 deltaTime, bool updateNodes) {
         _unk1 = &lbl_804932B0;
     }
 
-    GSmatrix _unk2;
-    MTXInverse(*_unk1, _unk2);
+    GSmatrix _unk2 = _unk1->inverse();
 
     if (_2c && _ee) {
         _UnkObjectStruct_2 *_unk3 = *_2c;
@@ -645,9 +644,9 @@ bool _UnkObjectStruct_2::fn_801F8368(const GSmatrix *arg0, f32 deltaTime) {
     _UnkObjectStruct_3 *_unk3 = _4;
     if (_unk3) {
         _8 = _unk3->_unkVec3_2();
-        MTXMultVec(*arg0, &_8, &_8);
+        arg0->multVec(_8, _8);
         _14 = _unk3->_unkVec3_1();
-        MTXMultVecSR(*arg0, &_14, &_14);
+        arg0->multVecSR(_14, _14);
     }
 
     GSvec _unk4;
@@ -688,14 +687,12 @@ bool _UnkObjectStruct_2::fn_801F8368(const GSmatrix *arg0, f32 deltaTime) {
     GSvec target = _8 + _14 + _unk8;
     GSvec camPos = _8 + _unk8;
 
-    MTXLookAt(_40, &camPos, &camUp, &target);
-    Mtx _unk13;
-    MTXLightOrtho(_unk13, -_unk1.y, _unk1.y, _unk1.x, -_unk1.x, 0.5f, 0.5f, 0.5f, 0.5f);
+    _40.lookAt(camPos, camUp, target);
+    GSmatrix _unk13;
+    _unk13.lightOrtho(-_unk1.y, _unk1.y, _unk1.x, -_unk1.x, 0.5f, 0.5f, 0.5f, 0.5f);
 
-    Mtx _unk14;
-    MTXConcat(_40, *arg0, _unk14);
-    MTXCopy(_unk14, _40);
-    MTXConcat(_unk13, _40, _40);
+    _40 = _40 * *arg0;
+    _40.preConcat(_unk13);
 
     return true;
 }

@@ -13,9 +13,9 @@ enum GSlightType {
 
 struct GSlightStruct1 {
     u8 _0[0x1d4];
-    /* 0x1d4 */ Mtx _1d4;
+    /* 0x1d4 */ GSmatrix _1d4;
     u8 _204[0x30];
-    /* 0x234 */ Mtx _234;
+    /* 0x234 */ GSmatrix _234;
 };
 
 // TODO(samm) Name? (GSlight taken)

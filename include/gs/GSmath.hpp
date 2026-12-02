@@ -257,6 +257,14 @@ struct GSmatrix : public _UnkMatrixBase {
         return result;
     }
 
+    void multVec(const GSvec &src, GSvec &dst) const {
+        MTXMultVec(mMatrix, &src, &dst);
+    }
+
+    void multVecSR(const GSvec &src, GSvec &dst) const {
+        MTXMultVecSR(mMatrix, &src, &dst);
+    }
+
     GSvec multVecSR(const GSvec &vec) const {
         GSvec result;
         MTXMultVecSR(mMatrix, &vec, &result);
@@ -277,6 +285,26 @@ struct GSmatrix : public _UnkMatrixBase {
         MTXIdentity(mMatrix);
     }
 
+    void setRotRad(char axis, f32 rad) {
+        MTXRotRad(mMatrix, axis, rad);
+    }
+
+    void setRotAxisRad(const GSvec &axis, f32 rad) {
+        MTXRotAxisRad(mMatrix, &axis, rad);
+    }
+
+    void lightPerspective(f32 fovY, f32 aspect, f32 scaleS, f32 scaleT, f32 transS, f32 transT) {
+        MTXLightPerspective(mMatrix, fovY, aspect, scaleS, scaleT, transS, transT);
+    }
+
+    void lightFrustum(f32 t, f32 b, f32 l, f32 r, f32 n, f32 scaleS, f32 scaleT, f32 transS, f32 transT) {
+        MTXLightFrustum(mMatrix, t, b, l, r, n, scaleS, scaleT, transS, transT);
+    }
+
+    void lightOrtho(f32 t, f32 b, f32 l, f32 r, f32 scaleS, f32 scaleT, f32 transS, f32 transT) {
+        MTXLightOrtho(mMatrix, t, b, l, r, scaleS, scaleT, transS, transT);
+    }
+
     void lookAt(const GSvec &camPos, const GSvec &camUp, const GSvec &target) {
         MTXLookAt(mMatrix, &camPos, &camUp, &target);
     }
@@ -290,6 +318,14 @@ struct GSmatrix : public _UnkMatrixBase {
         scale.z =
             safe_sqrt(mMatrix[0][2] * mMatrix[0][2] + mMatrix[1][2] * mMatrix[1][2] + mMatrix[2][2] * mMatrix[2][2]);
         return scale;
+    }
+
+    GSvec getColumn(int col) const {
+        GSvec vec;
+        vec.x = mMatrix[0][col];
+        vec.y = mMatrix[1][col];
+        vec.z = mMatrix[2][col];
+        return vec;
     }
 
     GSvec getTrans() const {

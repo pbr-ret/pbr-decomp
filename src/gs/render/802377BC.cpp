@@ -191,9 +191,7 @@ void GSrender::loadModelViewMatrix() {
 
         _UnkClass80236704 *_unk2 = _16e8;
         if ((_unk2->_4->mFlags & (1 << 1))) {
-            Mtx nrmMtx;
-            MTXInvXpose(_unk2->_4->mPosMtx, nrmMtx);
-            MTXCopy(nrmMtx, _unk2->_4->mNrmMtx);
+            _unk2->_4->mNrmMtx = _unk2->_4->mPosMtx.invXpose();
             _unk2->_4->mFlags &= ~(1 << 1);
         }
 

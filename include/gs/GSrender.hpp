@@ -941,9 +941,9 @@ GSvertexFormat *fn_8023CF1C(u32 arg0);
 inline void GSrender::setNormalMtx(GSmatrix *mtx) {
     _UnkClass80236704 *_unk1 = get_16e8();
     if (mtx) {
-        MTXCopy(*mtx, _unk1->_4->mNrmMtx);
+        _unk1->_4->mNrmMtx = *mtx;
     } else {
-        MTXIdentity(_unk1->_4->mNrmMtx);
+        _unk1->_4->mNrmMtx.setIdentity();
     }
     _unk1->_4->mFlags &= ~(1 << 1);
     _unk1->_4->mFlags |= (1 << 2);

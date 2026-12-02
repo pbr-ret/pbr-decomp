@@ -32,14 +32,6 @@ static inline bool isZero(const Vec &vec) {
     return true;
 }
 
-static inline GSvec getMtxColumn(const Mtx mtx, int col) {
-    GSvec vec;
-    vec.x = mtx[0][col];
-    vec.y = mtx[1][col];
-    vec.z = mtx[2][col];
-    return vec;
-}
-
 static inline void negate(Vec *dst, const Vec &src) {
     dst->x = -src.x;
     dst->y = -src.y;
@@ -173,7 +165,7 @@ void GSlight::fn_801E64DC(const GSvec *target) {
         return;
     }
 
-    GSvec dir = *target - getMtxColumn(mTransform, 3);
+    GSvec dir = *target - mTransform.getTrans();
 
     if (isZero(dir)) {
         dir.set(0.f, -1.f, 0.f);
@@ -198,21 +190,21 @@ void GSlight::update(f32 deltaTime) {
         switch (mType) {
             case GS_LIGHT_NODE_POINT:
                 if (_130) {
-                    position = getMtxColumn(mTransform, 3);
+                    position = mTransform.getTrans();
                     _130->initPointLight(mColor, position, mDistAttnFn, mRefDistance, mRefBrightness);
                 }
             case GS_LIGHT_NODE_DIRECTIONAL:
                 if (_134) {
-                    negate(&dir, getMtxColumn(mTransform, 2));
+                    negate(&dir, mTransform.getColumn(2));
                     safeNormalize(&dir);
                     _134->initSpecLight(mColor, dir, 50.f);
                 }
                 break;
             case GS_LIGHT_NODE_SPOT: {
-                negate(&dir, getMtxColumn(mTransform, 2));
+                negate(&dir, mTransform.getColumn(2));
                 safeNormalize(&dir);
                 if (_130) {
-                    position = getMtxColumn(mTransform, 3);
+                    position = mTransform.getTrans();
                     _130->initSpotLight(mColor,
                                         position,
                                         dir,
@@ -242,18 +234,17 @@ GSvec GSlight::fn_801E6944() const {
         case GS_LIGHT_NODE_DIRECTIONAL: position = fn_801E69D8() * -1e18f; break;
         case GS_LIGHT_NODE_POINT:
         case GS_LIGHT_NODE_SPOT:
-        default:                        position = getMtxColumn(mTransform, 3); break;
+        default:                        position = mTransform.getTrans(); break;
     }
     return position;
 }
 
 // TODO Direction the light points in
 GSvec GSlight::fn_801E69D8() const {
-    const Mtx &mtx = mTransform;
     GSvec dir;
-    dir.x = -mtx[0][2];
-    dir.y = -mtx[1][2];
-    dir.z = -mtx[2][2];
+    dir.x = -mTransform(0, 2);
+    dir.y = -mTransform(1, 2);
+    dir.z = -mTransform(2, 2);
     safeNormalize(&dir);
     return dir;
 }
@@ -262,9 +253,9 @@ GSvec GSlight::fn_801E69D8() const {
 GSvec GSlight::fn_801E6A94(const GSvec *point) const {
     GSvec dir;
     if (mType == GS_LIGHT_NODE_DIRECTIONAL) {
-        negate(&dir, getMtxColumn(mTransform, 2));
+        negate(&dir, mTransform.getColumn(2));
     } else {
-        dir = *point - getMtxColumn(mTransform, 3);
+        dir = *point - mTransform.getTrans();
     }
     safeNormalize(&dir);
     return dir;

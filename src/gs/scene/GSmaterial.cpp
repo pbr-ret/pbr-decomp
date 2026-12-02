@@ -861,7 +861,7 @@ void GSmaterial::fn_801E9114(GScamera *arg0, bool useTexture) {
 
     GSvec dir;
     dir = renderLight->mDirection;
-    MTXMultVecSR(arg0->_1d4, &dir, &dir);
+    arg0->_1d4.multVecSR(dir, dir);
 
     f32 cosAngle = -dir.z;
     if (FLOAT_EQUAL(1.f + cosAngle, 0.f)) {
@@ -870,7 +870,7 @@ void GSmaterial::fn_801E9114(GScamera *arg0, bool useTexture) {
 
     GSmatrix mtx;
     if (FLOAT_EQUAL(cosAngle, 1.f)) {
-        MTXIdentity(mtx);
+        mtx.setIdentity();
     } else {
         GSvec viewDir = -GSmath::sZAxis;
         GSvec half;
@@ -892,7 +892,7 @@ void GSmaterial::fn_801E9114(GScamera *arg0, bool useTexture) {
             angle = acosf(dot);
         }
 
-        MTXRotAxisRad(mtx, &axis, angle);
+        mtx.setRotAxisRad(axis, angle);
     }
 
     mtx(0, 0) *= 0.5f;
@@ -1015,10 +1015,10 @@ GSmatrix *GSmaterial::fn_801E9C74(u8 index, _UnkMaterialData_2 *data) {
         MTXTransApply(*mtx, *mtx, -center.x, -center.y, -center.z);
 
         GSmatrix rot;
-        MTXRotRad(rot, 'Z', data->_c);
-        MTXConcat(rot, *mtx, *mtx);
+        rot.setRotRad('Z', data->_c);
+        mtx->preConcat(rot);
 
-        MTXTransApply(*mtx, *mtx, center.x, center.y, center.z);
+        mtx->translate(center);
         mtx->translate(GSvec(data->_4, data->_8, 0.f));
 
         _1c &= ~mask;
@@ -1077,8 +1077,7 @@ void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmatrix *arg1) {
         _UnkClass80236704 *_unk4 = GSrender::sInstance->get_16e8();
         _unk4->updateNrmMtx();
 
-        GSmatrix _unk6;
-        MTXCopy(_unk4->_4->mNrmMtx, _unk6);
+        GSmatrix _unk6(_unk4->_4->mNrmMtx);
 
         if (_27) {
             _unk6.scale(GSvec(1.f, 1.f, 0.75f));
@@ -1130,29 +1129,24 @@ void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmatrix *arg1) {
                     f32 fovy = (_unk9 == 1) ? arg0->_168 : 1.f;
                     f32 aspect =
                         (_unk9 == 1) ? arg0->_16c : fabsf(arg0->_174 - arg0->_170) / fabsf(arg0->_16c - arg0->_168);
-                    MTXLightPerspective(_unk2, fovy, aspect, 0.5f, 0.5f, 0.5f, 0.5f);
+                    _unk2.lightPerspective(fovy, aspect, 0.5f, 0.5f, 0.5f, 0.5f);
                 } break;
                 case 3:
-                    MTXLightFrustum(_unk2,
-                                    arg0->_168,
-                                    arg0->_16c,
-                                    arg0->_170,
-                                    arg0->_174,
-                                    arg0->_17c,
-                                    0.5f,
-                                    0.5f,
-                                    0.5f,
-                                    0.5f);
+                    _unk2.lightFrustum(arg0->_168,
+                                       arg0->_16c,
+                                       arg0->_170,
+                                       arg0->_174,
+                                       arg0->_17c,
+                                       0.5f,
+                                       0.5f,
+                                       0.5f,
+                                       0.5f);
                     break;
-                case 2:
-                    MTXLightOrtho(_unk2, arg0->_168, arg0->_16c, arg0->_170, arg0->_174, 0.5f, 0.5f, 0.5f, 0.5f);
-                    break;
-                default: MTXIdentity(_unk2); break;
+                case 2: _unk2.lightOrtho(arg0->_168, arg0->_16c, arg0->_170, arg0->_174, 0.5f, 0.5f, 0.5f, 0.5f); break;
+                default: _unk2.setIdentity(); break;
             }
 
-            GSmatrix _unk3;
-            MTXConcat(_unk1, _unk2, _unk3);
-            MTXCopy(_unk3, _unk1);
+            _unk1 = _unk1 * _unk2;
         }
 
         GSrender::sInstance->fn_802345F8(11, &_unk6, true);

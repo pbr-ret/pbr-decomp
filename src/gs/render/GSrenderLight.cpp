@@ -118,10 +118,10 @@ void GSrenderLight::load(u8 index, GSlightStruct1 *param2) {
     GSvec dir(mDirection);
 
     if (param2 != NULL) {
-        MtxPtr mtx1 = param2->_1d4;
-        MtxPtr mtx2 = param2->_234;
+        const GSmatrix &mtx1 = param2->_1d4;
+        const GSmatrix &mtx2 = param2->_234;
         if ((_0 & (1 << 1)) != 0) {
-            MTXMultVec(mtx2, &dir, &dir);
+            mtx2.multVec(dir, dir);
             f32 sqMag = VECSquareMag(&dir);
             if (sqMag > EPSILON) {
                 f32 mag = safe_sqrt(sqMag);
@@ -132,7 +132,7 @@ void GSrenderLight::load(u8 index, GSlightStruct1 *param2) {
         }
 
         if ((_0 & (1 << 0)) != 0) {
-            MTXMultVec(mtx1, &pos, &pos);
+            mtx1.multVec(pos, pos);
             _1 |= (1 << 1);
         }
     }
