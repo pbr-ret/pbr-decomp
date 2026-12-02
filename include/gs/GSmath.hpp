@@ -229,6 +229,21 @@ struct GSquat : public Quaternion {
         return result;
     }
 
+    GSquat &operator*=(const GSquat &other) {
+        QUATMultiply(this, &other, this);
+        return *this;
+    }
+
+    void invert() {
+        QUATInverse(this, this);
+    }
+
+    GSquat slerp(const GSquat &other, f32 t) const {
+        GSquat result;
+        QUATSlerp(this, &other, &result, t);
+        return result;
+    }
+
     void setRotAxisRad(const GSvec &axis, f32 rad) {
         QUATRotAxisRad(this, &axis, rad);
     }
