@@ -156,6 +156,10 @@ struct GSvec : public Vec {
     }
 };
 
+// The name follows GSvec; PBR has no RTTI for it. That a class exists is
+// shown by GSnull's constructors, which build their rotation members with
+// (0, 0, 0, 1) in the initializer list. The C struct Quaternion has no
+// constructors.
 struct GSquat : public Quaternion {
     GSquat() {}
 
@@ -166,6 +170,9 @@ struct GSquat : public Quaternion {
         this->w = w;
     }
 
+    // Not required by any matched function; kept memberwise like GSvec's.
+    // Retail never copies a quaternion with lwz/stw, which an implicit copy
+    // constructor would do.
     GSquat(const GSquat &other) {
         x = other.x;
         y = other.y;
@@ -173,6 +180,8 @@ struct GSquat : public Quaternion {
         w = other.w;
     }
 
+    // From the Quaternion in GSanimTrackData's cache union, which cannot hold
+    // a GSquat. A converting constructor instead breaks animSampleQuat.
     GSquat &operator=(const Quaternion &quat) {
         x = quat.x;
         y = quat.y;
