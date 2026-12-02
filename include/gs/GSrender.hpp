@@ -412,7 +412,7 @@ private:
     /* 0x1638 */ GSrenderState *mState;
     /* 0x163c */ GSgraphicsFifo mGraphicsFifo;
     /* 0x16e8 */ _UnkClass80236704 *_16e8;
-    /* 0x16ec */ GSlightStruct1 *_16ec;
+    /* 0x16ec */ GScamera *_16ec;
     /* 0x16f0 */ u32 _16f0;
     /* 0x16f4 */ u32 _16f4;
     /* 0x16f8 */ bool _16f8;
