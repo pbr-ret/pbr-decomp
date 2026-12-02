@@ -20,7 +20,7 @@ struct GSmodelData;
 
 typedef void (*GSanimationCallback)(GSanimationObject *node, GSchannelData *channel, f32 cursor, bool blend);
 
-// TODO(samm) Name? Move? Vec vs. GSvec?
+// TODO(samm) Name? Move?
 struct _TransformPivots {
     /* 0x00 */ GSvec mScalePivot;
     /* 0x0C */ GSvec mScaleToRot;

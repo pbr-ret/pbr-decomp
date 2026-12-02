@@ -503,7 +503,7 @@ void GSmtx44Frustum(GSmtx44 *m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
 void GSmtx44Ortho(GSmtx44 *m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
 void GSmtx44Perspective(GSmtx44 *m, f32 fovY, f32 aspect, f32 n, f32 f);
 
-// TODO(samm) Name? Move? Vec vs. GSvec?
+// TODO(samm) Name? Move?
 struct GSboundingBox {
     /* 0x00 */ GSvec mMin;
     /* 0x0C */ GSvec mMax;
