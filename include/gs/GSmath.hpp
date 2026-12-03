@@ -533,7 +533,7 @@ f32 cos(f32 x);
 f32 sin(f32 x);
 
 // GSquat.cpp
-void rotateVec3ByQuat(GSvec *p, GSquat *r);
+void rotateVecByQuat(GSvec *p, GSquat *r);
 
 // GSmathInit.cpp
 void init();

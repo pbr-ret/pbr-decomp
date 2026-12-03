@@ -654,7 +654,7 @@ bool _UnkObjectStruct_2::fn_801F8368(const GSmtx *arg0, f32 deltaTime) {
     if (!(_28 < EPSILON && _28 > -EPSILON)) {
         GSquat _unk7;
         _unk7.setRotAxisRad(_14, _28);
-        GSmath::rotateVec3ByQuat(&camUp, &_unk7);
+        GSmath::rotateVecByQuat(&camUp, &_unk7);
     }
 
     _unk8 = _unk4 * _20;
