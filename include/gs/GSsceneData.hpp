@@ -20,19 +20,12 @@ struct GSmodelData;
 
 typedef void (*GSanimationCallback)(GSanimationObject *node, GSchannelData *channel, f32 cursor, bool blend);
 
-// TODO(samm) Name? Move? Vec vs. GSvec?
+// TODO(samm) Name? Move?
 struct _TransformPivots {
     /* 0x00 */ GSvec mScalePivot;
     /* 0x0C */ GSvec mScaleToRot;
     /* 0x18 */ GSvec mRotToTrans;
-    /* 0x24 */ union {
-        Vec _24;
-        struct {
-            u32 _24_0;
-            u32 _24_1;
-            u32 _24_2;
-        };
-    };
+    /* 0x24 */ GSvec _24;
 };
 
 enum GSnodeType {
@@ -68,8 +61,10 @@ struct GSanimTrackData {
         s8 mCachedByte;
         s16 mCachedShort;
         u16 mCachedUShort;
-        Vec mCachedVec3;
-        Quaternion mCachedQuat;
+        // TODO Revisit. Vector and quaternion values are read through casts
+        // (CACHED_VEC and CACHED_QUAT in 80220DC4.cpp): a union member of type
+        // GSvec or GSquat draws warning 10402.
+        f32 mCachedFloats[4];
     };
 };
 
@@ -102,9 +97,9 @@ struct GSnodeData {
     /* 0x04 */ char *mName;
     /* 0x08 */ u16 mIndex;
     /* 0x0A */ u16 mFlags;
-    /* 0x0C */ Vec *mTranslation;
-    /* 0x10 */ Vec *mRotation;
-    /* 0x14 */ Vec *mScale;
+    /* 0x0C */ GSvec *mTranslation;
+    /* 0x10 */ GSvec *mRotation;
+    /* 0x14 */ GSvec *mScale;
     /* 0x18 */ _TransformPivots *mTransformPivots;
     /* 0x1C */ f32 _1c;
     /* 0x20 */ GSkeyframeData *mAnimData;
@@ -259,9 +254,9 @@ struct GSjointData : public GSnodeData {
 
 // size: 0x24
 struct _UnkCameraData_1 {
-    /* 0x00 */ Vec _0;
-    /* 0x0C */ Vec _c;
-    /* 0x18 */ Vec _18;
+    /* 0x00 */ GSvec _0;
+    /* 0x0C */ GSvec _c;
+    /* 0x18 */ GSvec _18;
 };
 
 // size: >= 0x50

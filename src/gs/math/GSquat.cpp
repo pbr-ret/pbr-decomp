@@ -16,7 +16,7 @@ GSvec lbl_80493638(1.f, 1.f, 1.f);
 GSvec2 lbl_8063F5B0(0.f, 0.f);
 GSvec2 lbl_8063F5B8(1.f, 1.f);
 
-void GSmath::rotateVec3ByQuat(GSvec *p, GSquat *r) {
+void GSmath::rotateVecByQuat(GSvec *p, GSquat *r) {
     f32 rw;
     f32 rz;
     f32 ry;

@@ -123,11 +123,7 @@ void GSrenderLight::load(u8 index, GScamera *param2) {
         const GSmtx &mtx2 = param2->_234;
         if ((_0 & (1 << 1)) != 0) {
             mtx2.multVec(dir, dir);
-            f32 sqMag = VECSquareMag(&dir);
-            if (sqMag > EPSILON) {
-                f32 mag = safe_sqrt(sqMag);
-                VECScale(&dir, &dir, 1.f / ensure_nonzero(mag));
-            }
+            dir.safeNormalize();
             _1 |= (1 << 2);
             _1 &= ~(1 << 6);
         }

@@ -566,11 +566,9 @@ void GSobject::init() {
     }
 
     if (mData->mBoundingBox) {
-        GSvec center;
         mBoundingBox.mMin = mData->mBoundingBox->mMin;
         mBoundingBox.mMax = mData->mBoundingBox->mMax;
-        GSmath::calcBoundingBoxCenter(&center, &mBoundingBox);
-        mCenter = center;
+        mCenter = GSmath::calcBoundingBoxCenter(&mBoundingBox);
     } else {
         calcBoundingBox();
     }
@@ -594,9 +592,7 @@ void GSobject::update(f32 deltaTime, bool updateNodes) {
         calcBoundingBox();
     }
 
-    GSvec center;
-    GSmath::calcBoundingBoxCenter(&center, &mBoundingBox);
-    mCenter = center;
+    mCenter = GSmath::calcBoundingBoxCenter(&mBoundingBox);
 
     const GSmtx *_unk1;
     if (mNodes && mNodes[0]) {
@@ -622,13 +618,6 @@ void GSobject::update(f32 deltaTime, bool updateNodes) {
 
 // TODO(samm) Clean all this up
 
-inline Vec2 scaleHalf(const Vec2 *a) {
-    Vec2 result;
-    result.x = a->x * 0.5f;
-    result.y = a->y * 0.5f;
-    return result;
-}
-
 bool _UnkObjectStruct_2::fn_801F8368(const GSmtx *arg0, f32 deltaTime) {
     if (_3e) {
         _34 -= deltaTime;
@@ -638,56 +627,40 @@ bool _UnkObjectStruct_2::fn_801F8368(const GSmtx *arg0, f32 deltaTime) {
         }
     }
 
-    Vec2 _unk1;
-    _unk1 = scaleHalf(&_2c);
+    GSvec2 _unk1 = _2c * 0.5f;
 
     _UnkObjectStruct_3 *_unk3 = _4;
     if (_unk3) {
-        _8 = _unk3->_unkVec3_2();
+        _8 = _unk3->_unkVec_2();
         arg0->multVec(_8, _8);
-        _14 = _unk3->_unkVec3_1();
+        _14 = _unk3->_unkVec_1();
         arg0->multVecSR(_14, _14);
     }
 
+    GSvec camUp;
     GSvec _unk4;
+    GSvec _unk8;
+
     _unk4 = _14.cross(&GSmath::sYAxis);
 
-    f32 x = _unk4.x;
-    f32 y = _unk4.y;
-    f32 z = _unk4.z;
-
-    bool _unk5;
-    if (!(x < EPSILON && x > -EPSILON && y < EPSILON && y > -EPSILON && z < EPSILON && z > -EPSILON)) {
-        _unk5 = false;
-    } else {
-        _unk5 = true;
-    }
-
-    if (_unk5) {
+    if (_unk4.isZero()) {
         _unk4 = _14.cross(&GSmath::sZAxis);
     }
 
-    VECNormalize(&_unk4, &_unk4);
+    _unk4.normalize();
 
-    GSvec camUp;
     camUp = _unk4.cross(&_14);
 
     if (!(_28 < EPSILON && _28 > -EPSILON)) {
         GSquat _unk7;
-        QUATRotAxisRad(&_unk7, &_14, _28);
-        GSmath::rotateVec3ByQuat(&camUp, &_unk7);
+        _unk7.setRotAxisRad(_14, _28);
+        GSmath::rotateVecByQuat(&camUp, &_unk7);
     }
 
-    GSvec _unk8;
     _unk8 = _unk4 * _20;
+    _unk8 += camUp * _24;
 
-    GSvec _unk9 = camUp * _24;
-    VECAdd(&_unk8, &_unk9, &_unk8);
-
-    GSvec target = _8 + _14 + _unk8;
-    GSvec camPos = _8 + _unk8;
-
-    _40.lookAt(camPos, camUp, target);
+    _40.lookAt(_8 + _unk8, camUp, _8 + _14 + _unk8);
     GSmtx _unk13;
     _unk13.lightOrtho(-_unk1.y, _unk1.y, _unk1.x, -_unk1.x, 0.5f, 0.5f, 0.5f, 0.5f);
 

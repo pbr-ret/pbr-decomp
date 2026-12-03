@@ -17,22 +17,7 @@
 
 #define CHANNEL_COLOR 19
 
-static inline void safeNormalize(Vec *vec) {
-    f32 sqMag = VECSquareMag(vec);
-    if (sqMag > EPSILON) {
-        f32 mag = safe_sqrt(sqMag);
-        VECScale(vec, vec, 1.f / ensure_nonzero(mag));
-    }
-}
-
-static inline bool isZero(const Vec &vec) {
-    if (!FLOAT_EQUAL(vec.x, 0.f) || !FLOAT_EQUAL(vec.y, 0.f) || !FLOAT_EQUAL(vec.z, 0.f)) {
-        return false;
-    }
-    return true;
-}
-
-static inline void negate(Vec *dst, const Vec &src) {
+static inline void negate(GSvec *dst, const GSvec &src) {
     dst->x = -src.x;
     dst->y = -src.y;
     dst->z = -src.z;
@@ -167,7 +152,7 @@ void GSlight::fn_801E64DC(const GSvec *target) {
 
     GSvec dir = *target - mTransform.getTrans();
 
-    if (isZero(dir)) {
+    if (dir.isZero()) {
         dir.set(0.f, -1.f, 0.f);
     } else {
         dir.normalize();
@@ -196,13 +181,13 @@ void GSlight::update(f32 deltaTime) {
             case GS_LIGHT_NODE_DIRECTIONAL:
                 if (_134) {
                     negate(&dir, mTransform.getColumn(2));
-                    safeNormalize(&dir);
+                    dir.safeNormalize();
                     _134->initSpecLight(mColor, dir, 50.f);
                 }
                 break;
             case GS_LIGHT_NODE_SPOT: {
                 negate(&dir, mTransform.getColumn(2));
-                safeNormalize(&dir);
+                dir.safeNormalize();
                 if (_130) {
                     position = mTransform.getTrans();
                     _130->initSpotLight(mColor,
@@ -245,7 +230,7 @@ GSvec GSlight::fn_801E69D8() const {
     dir.x = -mTransform(0, 2);
     dir.y = -mTransform(1, 2);
     dir.z = -mTransform(2, 2);
-    safeNormalize(&dir);
+    dir.safeNormalize();
     return dir;
 }
 
@@ -257,7 +242,7 @@ GSvec GSlight::fn_801E6A94(const GSvec *point) const {
     } else {
         dir = *point - mTransform.getTrans();
     }
-    safeNormalize(&dir);
+    dir.safeNormalize();
     return dir;
 }
 

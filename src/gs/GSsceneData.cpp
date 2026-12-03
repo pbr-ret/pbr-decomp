@@ -369,7 +369,7 @@ void fn_801E1278(GSchannelData *channelData, f32 cursor, GSvec *dst) {
     switch (channelData->mComponent) {
         case 0: {
             GSvec result;
-            GSmath::animSampleVec3(&result, cursor, channelData->mKeyframes, 0);
+            GSmath::animSampleVec(&result, cursor, channelData->mKeyframes, 0);
             *dst = result;
         } break;
         case 1: {
@@ -644,25 +644,28 @@ void fn_801E1CD0(GSnodeData *nodeData, const Version *version, u32 baseAddr) {
     _TransformPivots *pivots = nodeData->mTransformPivots;
     if (pivots) {
         if (*version < VERSION(1, 3, 0)) {
-            if (pivots->_24_0 != 0xfefefefe || pivots->_24_1 != 0xfefefefe || pivots->_24_2 != 0xfefefefe) {
+            // TODO Revisit these casts. They let _24 be a GSvec; a union with u32
+            // views cannot hold a GSvec without warning 10402.
+            if (*(u32 *)&pivots->_24.x != 0xfefefefe || *(u32 *)&pivots->_24.y != 0xfefefefe ||
+                *(u32 *)&pivots->_24.z != 0xfefefefe) {
                 GSvec _unk1, _unk2, _unk3;
 
                 _unk1 = -pivots->mScalePivot;
                 _unk2 = pivots->mScalePivot;
 
-                VECAdd(&_unk2, &pivots->mScaleToRot, &_unk2);
-                VECSubtract(&_unk2, &pivots->mRotToTrans, &_unk2);
+                _unk2 += pivots->mScaleToRot;
+                _unk2 -= pivots->mRotToTrans;
 
                 _unk3 = pivots->mRotToTrans;
-                VECAdd(&_unk3, &pivots->_24, &_unk3);
+                _unk3 += pivots->_24;
 
                 nodeData->mTransformPivots->mScalePivot = _unk1;
                 nodeData->mTransformPivots->mScaleToRot = _unk2;
                 nodeData->mTransformPivots->mRotToTrans = _unk3;
 
-                pivots->_24_0 = 0xfefefefe;
-                pivots->_24_1 = 0xfefefefe;
-                pivots->_24_2 = 0xfefefefe;
+                *(u32 *)&pivots->_24.x = 0xfefefefe;
+                *(u32 *)&pivots->_24.y = 0xfefefefe;
+                *(u32 *)&pivots->_24.z = 0xfefefefe;
             };
         }
     }

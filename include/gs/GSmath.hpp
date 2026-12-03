@@ -69,6 +69,28 @@ struct GSvec2 : Vec2 {
         this->x = x;
         this->y = y;
     }
+
+    GSvec2 &operator+=(const GSvec2 &other) {
+        x += other.x;
+        y += other.y;
+        return *this;
+    }
+
+    GSvec2 &operator-=(const GSvec2 &other) {
+        x -= other.x;
+        y -= other.y;
+        return *this;
+    }
+
+    GSvec2 &operator*=(f32 scale) {
+        x *= scale;
+        y *= scale;
+        return *this;
+    }
+
+    GSvec2 operator*(f32 scale) const {
+        return GSvec2(x * scale, y * scale);
+    }
 };
 
 struct GSvec : public Vec {
@@ -94,8 +116,8 @@ struct GSvec : public Vec {
         return *this;
     }
 
-    // TODO For the file data structs still typed Vec (GSsceneData, GScamera data);
-    // remove once those are known to be GSvec.
+    // TODO For unsorted game code still typed Vec (800400E8); remove once that
+    // is known to be GSvec.
     GSvec &operator=(const Vec &vec) {
         x = vec.x;
         y = vec.y;
@@ -127,6 +149,29 @@ struct GSvec : public Vec {
         VECNormalize(this, this);
     }
 
+    // Normalizes unless the vector is about zero.
+    void safeNormalize() {
+        f32 sqMag = VECSquareMag(this);
+        if (sqMag > EPSILON) {
+            f32 mag = safe_sqrt(sqMag);
+            VECScale(this, this, 1.f / ensure_nonzero(mag));
+        }
+    }
+
+    bool isZero() const {
+        if (!FLOAT_EQUAL(x, 0.f) || !FLOAT_EQUAL(y, 0.f) || !FLOAT_EQUAL(z, 0.f)) {
+            return false;
+        }
+        return true;
+    }
+
+    bool isEqual(const GSvec &other) const {
+        if (!FLOAT_EQUAL(x, other.x) || !FLOAT_EQUAL(y, other.y) || !FLOAT_EQUAL(z, other.z)) {
+            return false;
+        }
+        return true;
+    }
+
     GSvec operator-() const {
         return GSvec(-x, -y, -z);
     }
@@ -135,6 +180,10 @@ struct GSvec : public Vec {
         GSvec result;
         VECAdd(this, &other, &result);
         return result;
+    }
+
+    void subtract(const GSvec &other, GSvec &dst) const {
+        VECSubtract(this, &other, &dst);
     }
 
     GSvec operator-(const GSvec &other) const {
@@ -146,6 +195,16 @@ struct GSvec : public Vec {
     GSvec operator*(f32 scale) const {
         GSvec result;
         VECScale(this, &result, scale);
+        return result;
+    }
+
+    f32 dot(const GSvec &other) const {
+        return VECDotProduct(this, &other);
+    }
+
+    GSvec halfAngle(const GSvec &other) const {
+        GSvec result;
+        VECHalfAngle(this, &other, &result);
         return result;
     }
 
@@ -180,22 +239,37 @@ struct GSquat : public Quaternion {
         w = other.w;
     }
 
-    // From the Quaternion in GSanimTrackData's cache union, which cannot hold
-    // a GSquat. A converting constructor instead breaks animSampleQuat.
-    GSquat &operator=(const Quaternion &quat) {
-        x = quat.x;
-        y = quat.y;
-        z = quat.z;
-        w = quat.w;
-        return *this;
-    }
-
     // Proven by fn_8020D130: QUATMultiply into a named local gives the same
     // code in a frame 16 bytes too small; a by-value inline matches.
     GSquat operator*(const GSquat &other) const {
         GSquat result;
         QUATMultiply(this, &other, &result);
         return result;
+    }
+
+    GSquat &operator*=(const GSquat &other) {
+        QUATMultiply(this, &other, this);
+        return *this;
+    }
+
+    void invert() {
+        QUATInverse(this, this);
+    }
+
+    GSquat slerp(const GSquat &other, f32 t) const {
+        GSquat result;
+        QUATSlerp(this, &other, &result, t);
+        return result;
+    }
+
+    GSquat squad(const GSquat &a, const GSquat &b, const GSquat &q, f32 t) const {
+        GSquat result;
+        QUATSquad(this, &a, &b, &q, &result, t);
+        return result;
+    }
+
+    void setRotAxisRad(const GSvec &axis, f32 rad) {
+        QUATRotAxisRad(this, &axis, rad);
     }
 
     void set(f32 x, f32 y, f32 z, f32 w) {
@@ -443,7 +517,7 @@ void GSmtx44Frustum(GSmtx44 *m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
 void GSmtx44Ortho(GSmtx44 *m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
 void GSmtx44Perspective(GSmtx44 *m, f32 fovY, f32 aspect, f32 n, f32 f);
 
-// TODO(samm) Name? Move? Vec vs. GSvec?
+// TODO(samm) Name? Move?
 struct GSboundingBox {
     /* 0x00 */ GSvec mMin;
     /* 0x0C */ GSvec mMax;
@@ -460,7 +534,7 @@ extern GSvec sYAxis;
 extern GSvec sZAxis;
 
 // GSboundingBox.cpp
-void calcBoundingBoxCenter(GSvec *dst, const GSboundingBox *aabb);
+GSvec calcBoundingBoxCenter(const GSboundingBox *aabb);
 void expandBoundingBox(GSboundingBox *dst, const GSboundingBox *src);
 u32 fn_80220B18(GSboundingBox *arg0);
 
@@ -477,7 +551,7 @@ f32 cos(f32 x);
 f32 sin(f32 x);
 
 // GSquat.cpp
-void rotateVec3ByQuat(GSvec *p, GSquat *r);
+void rotateVecByQuat(GSvec *p, GSquat *r);
 
 // GSmathInit.cpp
 void init();

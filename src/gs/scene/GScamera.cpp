@@ -40,20 +40,6 @@ enum GScameraProjection {
 // TODO Defined in an unsplit unit
 extern GSmtx lbl_804932E0;
 
-static inline bool isZero(const Vec &vec) {
-    if (!FLOAT_EQUAL(vec.x, 0.f) || !FLOAT_EQUAL(vec.y, 0.f) || !FLOAT_EQUAL(vec.z, 0.f)) {
-        return false;
-    }
-    return true;
-}
-
-static inline bool isEqual(const Vec &a, const Vec &b) {
-    if (!FLOAT_EQUAL(a.x, b.x) || !FLOAT_EQUAL(a.y, b.y) || !FLOAT_EQUAL(a.z, b.z)) {
-        return false;
-    }
-    return true;
-}
-
 static inline f32 safe_acos(f32 x) {
     if (x >= 1.f) {
         return 0.f;
@@ -235,7 +221,7 @@ void GScamera::updateTransform() {
         forward = _1c4 - _1ac;
         forward.normalize();
         right = forward.cross(&GSmath::sYAxis);
-        if (isZero(right)) {
+        if (right.isZero()) {
             right = forward.cross(&GSmath::sZAxis);
         }
         right.normalize();
@@ -261,10 +247,10 @@ void GScamera::updateTransform() {
         _1b8 = mTransform.multVecSR(_194);
         _1c4 = mTransform * _1a0;
 
-        if (isZero(_1b8)) {
+        if (_1b8.isZero()) {
             _1b8 = GSmath::sYAxis;
         }
-        if (isEqual(_1ac, _1c4)) {
+        if (_1ac.isEqual(_1c4)) {
             _1c4 = _1ac + GSmath::sZAxis;
         }
 
@@ -290,9 +276,9 @@ GSmtx GScamera::fn_801DEA3C(const GSmtx &src, bool yawOnly) const {
     position.z = src(2, 3);
 
     if (yawOnly) {
-        VECSubtract(&_1ac, &position, &dir);
+        _1ac.subtract(position, dir);
         dir.y = 0.f;
-        if (isZero(dir)) {
+        if (dir.isZero()) {
             return lbl_804932E0;
         }
         dir.normalize();
@@ -301,7 +287,7 @@ GSmtx GScamera::fn_801DEA3C(const GSmtx &src, bool yawOnly) const {
             angle = -angle;
         }
         GSquat rotQuat;
-        QUATRotAxisRad(&rotQuat, &GSmath::sYAxis, angle);
+        rotQuat.setRotAxisRad(GSmath::sYAxis, angle);
         rotMtx.setQuat(rotQuat);
         mtx.preConcat(rotMtx);
     } else {

@@ -12,11 +12,14 @@
 #define GET_BYTE(track, idx) (((s8 *)(track)->mValues)[idx])
 #define GET_SHORT(track, idx) (((s16 *)(track)->mValues)[idx])
 #define GET_USHORT(track, idx) (((u16 *)(track)->mValues)[idx])
-#define GET_VEC3(track, idx) (((GSvec *)(track)->mValues)[idx])
+#define GET_VEC(track, idx) (((GSvec *)(track)->mValues)[idx])
 #define GET_QUAT(track, idx) (((GSquat *)(track)->mValues)[idx])
 
 #define GET_FLOAT_CONTROL(track, idx) (((f32 *)(track)->mControls)[idx])
-#define GET_VEC3_CONTROL(track, idx) (((GSvec *)(track)->mControls)[idx])
+#define GET_VEC_CONTROL(track, idx) (((GSvec *)(track)->mControls)[idx])
+
+#define CACHED_VEC(track) (*(GSvec *)(track)->mCachedFloats)
+#define CACHED_QUAT(track) (*(GSquat *)(track)->mCachedFloats)
 
 namespace GSmath {
 
@@ -209,42 +212,29 @@ void animInterpolateQuat(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GS
     switch (kf1->mInterpType) {
         case GS_INTERP_LINEAR: {
             f32 t = (cursor - kf1->mTime) / (kf2->mTime - kf1->mTime);
-            GSquat result;
-            QUATSlerp(&GET_QUAT(track, valueIdx), &GET_QUAT(track, kf2->mValueIdx), &result, t);
-            track->mCachedQuat = result;
+            CACHED_QUAT(track) = GET_QUAT(track, valueIdx).slerp(GET_QUAT(track, kf2->mValueIdx), t);
         } break;
         case GS_INTERP_CUBIC: {
             f32 t = (cursor - kf1->mTime) / (kf2->mTime - kf1->mTime);
-            GSquat result;
-            QUATSquad(
-                // NOTE(samm) The args appear to be in the wrong order (control values should be in the middle)
-                &GET_QUAT(track, valueIdx),
-                &GET_QUAT(track, kf2->mValueIdx),
-                &GET_QUAT(track, kf1->mControlIdxR),
-                &GET_QUAT(track, kf2->mControlIdxL),
-                &result,
-                t);
-            track->mCachedQuat = result;
+            // NOTE(samm) The args appear to be in the wrong order (control values should be in the middle)
+            CACHED_QUAT(track) = GET_QUAT(track, valueIdx)
+                                     .squad(GET_QUAT(track, kf2->mValueIdx),
+                                            GET_QUAT(track, kf1->mControlIdxR),
+                                            GET_QUAT(track, kf2->mControlIdxL),
+                                            t);
         } break;
         case GS_INTERP_NONE:
-        default:             track->mCachedQuat = GET_QUAT(track, valueIdx); break;
+        default:             CACHED_QUAT(track) = GET_QUAT(track, valueIdx); break;
     }
 }
 
-void animInterpolateVec3(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GSkeyframe *kf2, u32 arg4) {
+void animInterpolateVec(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GSkeyframe *kf2, u32 arg4) {
     u16 valueIdx = kf1->mValueIdx;
     switch (kf1->mInterpType) {
         case GS_INTERP_LINEAR: {
             f32 t = (cursor - kf1->mTime) / (kf2->mTime - kf1->mTime);
-
-            GSvec a;
-            VECScale(&GET_VEC3(track, valueIdx), &a, 1.f - t);
-            track->mCachedVec3 = a;
-
-            GSvec b;
-            VECScale(&GET_VEC3(track, kf2->mValueIdx), &b, t);
-
-            VECAdd(&track->mCachedVec3, &b, &track->mCachedVec3);
+            CACHED_VEC(track) = GET_VEC(track, valueIdx) * (1.f - t);
+            CACHED_VEC(track) += GET_VEC(track, kf2->mValueIdx) * t;
         } break;
         case GS_INTERP_CUBIC: {
             f32 t = (cursor - kf1->mTime) / (kf2->mTime - kf1->mTime);
@@ -257,50 +247,39 @@ void animInterpolateVec3(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GS
             f32 h_10 = h_11 - tsquared + t;
             f32 h_00 = 1.f - h_01;
 
-            GSvec a;
-            VECScale(&GET_VEC3(track, valueIdx), &a, h_00);
-            track->mCachedVec3 = a;
-
-            GSvec b;
-            VECScale(&GET_VEC3(track, kf2->mValueIdx), &b, h_01);
-            VECAdd(&track->mCachedVec3, &b, &track->mCachedVec3);
-
-            GSvec c;
-            VECScale(&GET_VEC3_CONTROL(track, kf1->mControlIdxR), &c, h_10);
-            VECAdd(&track->mCachedVec3, &c, &track->mCachedVec3);
-
-            GSvec d;
-            VECScale(&GET_VEC3_CONTROL(track, kf2->mControlIdxL), &d, h_11);
-            VECAdd(&track->mCachedVec3, &d, &track->mCachedVec3);
+            CACHED_VEC(track) = GET_VEC(track, valueIdx) * h_00;
+            CACHED_VEC(track) += GET_VEC(track, kf2->mValueIdx) * h_01;
+            CACHED_VEC(track) += GET_VEC_CONTROL(track, kf1->mControlIdxR) * h_10;
+            CACHED_VEC(track) += GET_VEC_CONTROL(track, kf2->mControlIdxL) * h_11;
         } break;
         case GS_INTERP_NONE:
-        default:             track->mCachedVec3 = GET_VEC3(track, valueIdx); break;
+        default:             CACHED_VEC(track) = GET_VEC(track, valueIdx); break;
     }
 }
 
-void animSampleVec3(GSvec *dst, f32 cursor, GSanimTrackData *track, u32 arg2) {
+void animSampleVec(GSvec *dst, f32 cursor, GSanimTrackData *track, u32 arg2) {
     if (!track->mKeyframes) {
         if (track->mCachedTime == cursor) {
-            *dst = track->mCachedVec3;
+            *dst = CACHED_VEC(track);
         } else {
             s32 index = 0.5f + cursor * (s32)(u8)track->mCachedIndex;
             if (index <= 0) {
-                track->mCachedVec3 = GET_VEC3(track, 0);
+                CACHED_VEC(track) = GET_VEC(track, 0);
             } else if (index >= track->mValueCount) {
-                track->mCachedVec3 = GET_VEC3(track, track->mValueCount - 1);
+                CACHED_VEC(track) = GET_VEC(track, track->mValueCount - 1);
             } else {
-                track->mCachedVec3 = GET_VEC3(track, index);
+                CACHED_VEC(track) = GET_VEC(track, index);
             }
 
-            *dst = track->mCachedVec3;
+            *dst = CACHED_VEC(track);
         }
     } else {
         if (cursor <= 0.f && !track->mKeyframes[0].mInterpType) {
-            *dst = GET_VEC3(track, track->mKeyframes[0].mValueIdx);
+            *dst = GET_VEC(track, track->mKeyframes[0].mValueIdx);
         } else if (cursor >= track->mDuration) {
-            *dst = GET_VEC3(track, track->mKeyframes[track->mKeyframCount - 1].mValueIdx);
+            *dst = GET_VEC(track, track->mKeyframes[track->mKeyframCount - 1].mValueIdx);
         } else if (FLOAT_EQUAL(cursor, track->mCachedTime)) {
-            *dst = track->mCachedVec3;
+            *dst = CACHED_VEC(track);
         } else {
             if (track->mCachedIndex > 0 && cursor < track->mKeyframes[track->mCachedIndex].mTime) {
                 track->mCachedIndex = 0;
@@ -316,9 +295,9 @@ void animSampleVec3(GSvec *dst, f32 cursor, GSanimTrackData *track, u32 arg2) {
                 kf1 = kf2 - 1;
             }
 
-            animInterpolateVec3(cursor, track, kf1, kf2, arg2);
+            animInterpolateVec(cursor, track, kf1, kf2, arg2);
             track->mCachedTime = cursor;
-            *dst = track->mCachedVec3;
+            *dst = CACHED_VEC(track);
         }
     }
 }
@@ -326,18 +305,18 @@ void animSampleVec3(GSvec *dst, f32 cursor, GSanimTrackData *track, u32 arg2) {
 void animSampleQuat(GSquat *dst, f32 cursor, GSanimTrackData *track, u32 arg2) {
     if (!track->mKeyframes) {
         if (track->mCachedTime == cursor) {
-            *dst = track->mCachedQuat;
+            *dst = CACHED_QUAT(track);
         } else {
             s32 index = 0.5f + cursor * (s32)(u8)track->mCachedIndex;
             if (index <= 0) {
-                track->mCachedQuat = GET_QUAT(track, 0);
+                CACHED_QUAT(track) = GET_QUAT(track, 0);
             } else if (index >= track->mValueCount) {
-                track->mCachedQuat = GET_QUAT(track, track->mValueCount - 1);
+                CACHED_QUAT(track) = GET_QUAT(track, track->mValueCount - 1);
             } else {
-                track->mCachedQuat = GET_QUAT(track, index);
+                CACHED_QUAT(track) = GET_QUAT(track, index);
             }
 
-            *dst = track->mCachedQuat;
+            *dst = CACHED_QUAT(track);
         }
     } else {
         if (cursor <= 0.f && !track->mKeyframes[0].mInterpType) {
@@ -345,7 +324,7 @@ void animSampleQuat(GSquat *dst, f32 cursor, GSanimTrackData *track, u32 arg2) {
         } else if (cursor >= track->mDuration) {
             *dst = GET_QUAT(track, track->mKeyframes[track->mKeyframCount - 1].mValueIdx);
         } else if (FLOAT_EQUAL(cursor, track->mCachedTime)) {
-            *dst = track->mCachedQuat;
+            *dst = CACHED_QUAT(track);
         } else {
             if (track->mCachedIndex > 0 && cursor < track->mKeyframes[track->mCachedIndex].mTime) {
                 track->mCachedIndex = 0;
@@ -363,7 +342,7 @@ void animSampleQuat(GSquat *dst, f32 cursor, GSanimTrackData *track, u32 arg2) {
 
             animInterpolateQuat(cursor, track, kf1, kf2, arg2);
             track->mCachedTime = cursor;
-            *dst = track->mCachedQuat;
+            *dst = CACHED_QUAT(track);
         }
     }
 }

@@ -55,26 +55,6 @@ GSnull *GSnull::sRootNodeList;
 GSnull *GSnull::sRootNode;
 u8 GSnull::sDepth;
 
-inline void blendTranslation(const GSvec *a, const GSvec *b, GSvec *out, f32 blendFactor) {
-    GSvec _unk1, _unk2;
-    VECSubtract(b, a, &_unk1);
-    VECScale(&_unk1, &_unk2, blendFactor);
-    VECAdd(a, &_unk2, out);
-}
-
-inline void blendRotationLocal(const GSquat *a, const GSquat *b, GSquat *out, f32 blendFactor) {
-    GSquat blended;
-    QUATSlerp(a, b, &blended, blendFactor);
-    *out = blended;
-}
-
-inline void blendScaleLinear(const GSvec *a, const GSvec *b, GSvec *out, f32 blendFactor) {
-    GSvec temp;
-    VECScale(a, out, 1.f - blendFactor);
-    VECScale(b, &temp, blendFactor);
-    VECAdd(out, &temp, out);
-}
-
 inline void blendScaleGeometric(const GSvec *a, const GSvec *b, GSvec *out, f32 blendFactor) {
     out->x = SAFE_POW(a->x, 1.f - blendFactor);
     out->y = SAFE_POW(a->y, 1.f - blendFactor);
@@ -565,7 +545,7 @@ void GSnull::applyBlending(f32 blendFactor) {
     }
 
     if ((mFlags & FLAG_UPDATE_BLEND_TRANSLATION)) {
-        blendTranslation(&mLocalTranslation, &mBlendTranslation, &mLocalTranslation, blendFactor);
+        mLocalTranslation += (mBlendTranslation - mLocalTranslation) * blendFactor;
         mFlags &= ~FLAG_UPDATE_BLEND_TRANSLATION;
     }
 
@@ -586,32 +566,33 @@ void GSnull::applyBlending(f32 blendFactor) {
 
             if (mParent && unkBool() && mParent->mRoot == mRoot && mParent->mRotationCache) {
                 GSquat _unk1 = mParent->mTransform.getRotation();
-                QUATInverse(&_unk1, &_unk1);
+                _unk1.invert();
 
                 // Project rotations into model space
-                QUATMultiply(&mRotationCache->mBase, &mParent->mRotationCache->mBase, &mRotationCache->mBase);
-                QUATMultiply(&mRotationCache->mBlend, &mParent->mRotationCache->mBlend, &mRotationCache->mBlend);
+                mRotationCache->mBase *= mParent->mRotationCache->mBase;
+                mRotationCache->mBlend *= mParent->mRotationCache->mBlend;
 
-                blendRotationLocal(&mRotationCache->mBase, &mRotationCache->mBlend, &mLocalRotationQuat, blendFactor);
+                mLocalRotationQuat = mRotationCache->mBase.slerp(mRotationCache->mBlend, blendFactor);
 
                 // Project back into local space
-                QUATMultiply(&mLocalRotationQuat, &_unk1, &mLocalRotationQuat);
+                mLocalRotationQuat *= _unk1;
             } else {
-                blendRotationLocal(&mRotationCache->mBase, &mRotationCache->mBlend, &mLocalRotationQuat, blendFactor);
+                mLocalRotationQuat = mRotationCache->mBase.slerp(mRotationCache->mBlend, blendFactor);
             }
         } else { // Local space
             if ((mFlags & FLAG_UPDATE_LOCAL_ROTATION_QUAT)) {
                 GSmath::eulerToQuat(&mLocalRotationQuat, &mLocalRotationEuler);
                 mFlags &= ~FLAG_UPDATE_LOCAL_ROTATION_QUAT;
             }
-            blendRotationLocal(&mLocalRotationQuat, &mBlendRotationQuat, &mLocalRotationQuat, blendFactor);
+            mLocalRotationQuat = mLocalRotationQuat.slerp(mBlendRotationQuat, blendFactor);
         }
         mFlags &= ~FLAG_UPDATE_BLEND_ROTATION;
     }
 
     if ((mFlags & FLAG_UPDATE_BLEND_SCALE)) {
         if ((mFlags & FLAG_BLEND_SCALE_LINEAR)) {
-            blendScaleLinear(&mLocalScale, &mBlendScale, &mLocalScale, blendFactor);
+            mLocalScale *= 1.f - blendFactor;
+            mLocalScale += mBlendScale * blendFactor;
         } else {
             blendScaleGeometric(&mLocalScale, &mBlendScale, &mLocalScale, blendFactor);
         }

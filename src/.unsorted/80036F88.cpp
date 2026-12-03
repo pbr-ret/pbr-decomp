@@ -633,7 +633,7 @@ GSvec fn_8003B674(void *p, int i) {
     GSobject *o = OBJ(p);
     if (o && i >= 0 && i < U16(o, 0xde)) {
         _UnkObjectStruct_3 *n = (_UnkObjectStruct_3 *)objGetNode(o, i);
-        return n->_unkVec3_2();
+        return n->_unkVec_2();
     }
     return GSvec(lbl_80640820, lbl_80640820, lbl_80640820);
 }
@@ -1842,7 +1842,7 @@ GSvec fn_8003A270(void *p, u32 a, u32 b, f32 t) {
     }
     OBJ(p)->startAnimation(id, 0, t, lbl_80640830, false, false, false);
     root->update(lbl_80640820);
-    GSvec v = ((_UnkObjectStruct_3 *)n)->_unkVec3_2();
+    GSvec v = ((_UnkObjectStruct_3 *)n)->_unkVec_2();
     OBJ(p)->startAnimation(0, 1, lbl_80640820, lbl_80640830, false, false, false);
     return v;
 }
