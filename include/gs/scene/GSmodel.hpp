@@ -123,7 +123,7 @@ public:
     bool fn_801F113C(GScamera *arg0);
     bool fn_801F134C(GScamera *arg0);
     void fn_801F15EC(u16 animId, u32 arg1, f32 arg2);
-    f32 fn_801F19A8(const GSvec *point, const GSvec *dir);
+    f32 fn_801F19A8(const GSvec *point, const GSvec *dir) const;
 
     // TODO(samm) Name
     bool checkUnkFlag(u16 flag) const {

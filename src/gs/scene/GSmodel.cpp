@@ -332,17 +332,17 @@ void _UnkModelStruct_1::fn_801EEF84(const GSmatrix &mtx,
     }
 
     GSposNrm *dst = (GSposNrm *)buffers->_4;
-    GSmodelData *modelData = mModelData;
-    bool rigid = !modelData->mWeights;
-    GSposNrm *src = (GSposNrm *)modelData->mVertices;
-    u16 count = modelData->mVertexCount;
+    GSposNrm *src = (GSposNrm *)mModelData->mVertices;
+    u16 count = mModelData->mVertexCount;
+    u16 i;
+    bool rigid = mModelData->mWeights == NULL;
 
     GSmatrix inv;
     if (rigid) {
         inv = mtx.inverse();
     }
 
-    for (u16 i = 0; i < count; i++, dst++, src++) {
+    for (i = 0; i < count; i++, dst++, src++) {
         if (rigid) {
             dst->mPos = mtx * src->mPos;
             dst->mNrm = mtx.multVecSR(src->mNrm);
@@ -351,7 +351,9 @@ void _UnkModelStruct_1::fn_801EEF84(const GSmatrix &mtx,
         GSvec offset;
         offset = dst->mPos - *origin;
         GSquat rot;
-        QUATRotAxisRad(&rot, rotAxis, VECDotProduct(&offset, axis) / length * angle);
+        f32 t = VECDotProduct(&offset, axis) / length;
+        t *= angle;
+        QUATRotAxisRad(&rot, rotAxis, t);
         GSmath::rotateVec3ByQuat(&dst->mPos, &rot);
         GSmath::rotateVec3ByQuat(&dst->mNrm, &rot);
 
@@ -370,22 +372,22 @@ void _UnkModelStruct_1::fn_801EF1D4(const GSmatrix &mtx,
                                     const GSvec *rotAxis,
                                     f32 length,
                                     f32 angle) {
-    if (isZero(*axis) || isZero(*rotAxis)) {
+    if (isZero(*axis)) {
         return;
     }
 
     GSposNbt *dst = (GSposNbt *)buffers->_4;
-    GSmodelData *modelData = mModelData;
-    bool rigid = !modelData->mWeights;
-    GSposNbt *src = (GSposNbt *)modelData->mVertices;
-    u16 count = modelData->mVertexCount;
+    GSposNbt *src = (GSposNbt *)mModelData->mVertices;
+    u16 count = mModelData->mVertexCount;
+    u16 i;
+    bool rigid = mModelData->mWeights == NULL;
 
     GSmatrix inv;
     if (rigid) {
         inv = mtx.inverse();
     }
 
-    for (u16 i = 0; i < count; i++, dst++, src++) {
+    for (i = 0; i < count; i++, dst++, src++) {
         if (rigid) {
             dst->mPos = mtx * src->mPos;
             dst->mNrm = mtx.multVecSR(src->mNrm);
@@ -395,7 +397,9 @@ void _UnkModelStruct_1::fn_801EF1D4(const GSmatrix &mtx,
 
         dst->mPos -= *origin;
         GSquat rot;
-        QUATRotAxisRad(&rot, rotAxis, VECDotProduct(&dst->mPos, axis) / length * angle);
+        f32 t = VECDotProduct(&dst->mPos, axis) / length;
+        t *= angle;
+        QUATRotAxisRad(&rot, rotAxis, t);
         GSmath::rotateVec3ByQuat(&dst->mPos, &rot);
         dst->mPos += *origin;
         GSmath::rotateVec3ByQuat(&dst->mNrm, &rot);
@@ -482,8 +486,8 @@ void _UnkModelStruct_1::fn_801EF644() {
             memcpy(sets, mModelData->_14, count * sizeof(_UnkModelData_2));
             DCFlushRange(sets, count * sizeof(_UnkModelData_2));
 
-            _UnkModelData_2 *set = sets;
             _UnkModelData_2 *orig = mModelData->_14;
+            _UnkModelData_2 *set = sets;
             for (u8 i = 0; i < count; i++, set++, orig++) {
                 GSvec2 *texCoords = new GSvec2[orig->mCount];
                 if (!texCoords) {
@@ -610,15 +614,13 @@ void _UnkModelStruct_1::fn_801EFA6C() {
         DCFlushRange(_4.mVertexColors, mModelData->_4 * sizeof(GScolor<u8>));
     }
 
-    _UnkModelData_2 *set = _4._c;
-    if (set) {
+    if (_4._c && _4._c != mModelData->_14) {
         _UnkModelData_2 *orig = mModelData->_14;
-        if (set != orig) {
-            for (u8 i = 0; i < mModelData->_6; i++, set++, orig++) {
-                if (set->mTexCoords != orig->mTexCoords) {
-                    memcpy(set->mTexCoords, orig->mTexCoords, orig->mCount * sizeof(GSvec2));
-                    DCFlushRange(set->mTexCoords, orig->mCount * sizeof(GSvec2));
-                }
+        _UnkModelData_2 *set = _4._c;
+        for (u8 i = 0; i < mModelData->_6; i++, set++, orig++) {
+            if (set->mTexCoords != orig->mTexCoords) {
+                memcpy(set->mTexCoords, orig->mTexCoords, orig->mCount * sizeof(GSvec2));
+                DCFlushRange(set->mTexCoords, orig->mCount * sizeof(GSvec2));
             }
         }
     }
@@ -672,9 +674,9 @@ _UnkModelStruct_1::~_UnkModelStruct_1() {
         GSmem::free(_4._0);
     }
 
-    _UnkModelData_2 *set = _4._c;
-    _UnkModelData_2 *orig = mModelData->_14;
-    if (set != orig) {
+    if (_4._c != mModelData->_14) {
+        _UnkModelData_2 *orig = mModelData->_14;
+        _UnkModelData_2 *set = _4._c;
         for (u16 i = 0; i < mModelData->_6; i++, set++, orig++) {
             if (set->mTexCoords != orig->mTexCoords) {
                 delete[] set->mTexCoords;
@@ -946,9 +948,7 @@ bool GSmodel::fn_801F06E4(GScamera *arg0) {
         mTransform = arg0->fn_801DEA3C(mTransform, (_104 & (1 << 3)));
 
         if (_168) {
-            GSmatrix _unk2;
-            MTXConcat(mTransform, *_168, _unk2);
-            MTXCopy(_unk2, mTransform);
+            mTransform = mTransform * *_168;
         }
 
         GSnull *parent;
@@ -1305,11 +1305,12 @@ void GSmodel::fn_801F15EC(u16 animId, u32 arg1, f32 arg2) {
         return;
     }
 
-    if (animId >= boxData->_18) {
-        animId = 0;
+    s32 index = animId;
+    if (index >= boxData->_18) {
+        index = 0;
     }
 
-    Unk801E294C *anim = &boxData->_1c[animId];
+    Unk801E294C *anim = &boxData->_1c[index];
     if (!anim->_0) {
         return;
     }
@@ -1362,7 +1363,7 @@ void GSmodel::fn_801F15EC(u16 animId, u32 arg1, f32 arg2) {
 }
 
 // TODO Distance along dir from point to the far side of the model's bounding sphere?
-f32 GSmodel::fn_801F19A8(const GSvec *point, const GSvec *dir) {
+f32 GSmodel::fn_801F19A8(const GSvec *point, const GSvec *dir) const {
     GSvec center;
     if (mModelData->_20->_0) {
         center = mTransform * *mModelData->_20->_0;
