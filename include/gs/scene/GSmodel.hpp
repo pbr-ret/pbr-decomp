@@ -43,14 +43,14 @@ struct _UnkModelStruct_1 {
     void fn_801EEB38(Unk801EFD3C *buffers, GSobject *object);
     void fn_801EEDD4(Unk801EFD3C *buffers, f32 scale);
     void fn_801EEEAC(Unk801EFD3C *buffers, f32 scale);
-    void fn_801EEF84(const GSmatrix &mtx,
+    void fn_801EEF84(const GSmtx &mtx,
                      Unk801EFD3C *buffers,
                      const GSvec *origin,
                      const GSvec *axis,
                      const GSvec *rotAxis,
                      f32 length,
                      f32 angle);
-    void fn_801EF1D4(const GSmatrix &mtx,
+    void fn_801EF1D4(const GSmtx &mtx,
                      Unk801EFD3C *buffers,
                      const GSvec *origin,
                      const GSvec *axis,
@@ -65,7 +65,7 @@ struct _UnkModelStruct_1 {
     void fn_801EF824();
     void fn_801EF890(GSobject *object);
     void fn_801EF8CC(GSobject *object,
-                     const GSmatrix &mtx,
+                     const GSmtx &mtx,
                      const GSvec *origin,
                      const GSvec *axis,
                      const GSvec *rotAxis,

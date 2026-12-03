@@ -18,7 +18,7 @@
 #include "common.hpp"
 
 // TODO Defined in an unsplit unit
-extern GSmatrix lbl_804932B0;
+extern GSmtx lbl_804932B0;
 
 /* 0x804919B0 */ GSmaterialData lbl_804919B0;
 /* 0x80491A3C */ GSmeshRenderSettings lbl_80491A3C(false);
@@ -53,7 +53,7 @@ void fn_801EE044() {
 }
 
 // TODO Blends src transformed by mtx into dst with the given weight (1.0 = 0x10000)
-static void fn_801EE0A4(const GSmatrix &mtx, u16 weight, GSposNrm *dst, const GSposNrm *src) {
+static void fn_801EE0A4(const GSmtx &mtx, u16 weight, GSposNrm *dst, const GSposNrm *src) {
     f32 w = weight / 65536.f;
     f32 rest = 1.f - w;
 
@@ -68,7 +68,7 @@ static void fn_801EE0A4(const GSmatrix &mtx, u16 weight, GSposNrm *dst, const GS
 
 // TODO Blends src transformed by mtx0 and mtx1 into dst with the given weights (1.0 = 0x10000)
 static void
-fn_801EE1C4(const GSmatrix &mtx0, const GSmatrix &mtx1, u16 weight0, u16 weight1, GSposNrm *dst, const GSposNrm *src) {
+fn_801EE1C4(const GSmtx &mtx0, const GSmtx &mtx1, u16 weight0, u16 weight1, GSposNrm *dst, const GSposNrm *src) {
     f32 w0 = weight0 / 65536.f;
     f32 w1 = weight1 / 65536.f;
     f32 rest = 1.f - (w0 + w1);
@@ -87,7 +87,7 @@ fn_801EE1C4(const GSmatrix &mtx0, const GSmatrix &mtx1, u16 weight0, u16 weight1
 }
 
 // TODO As fn_801EE0A4, for GSposNbt
-static void fn_801EE3A8(const GSmatrix &mtx, u16 weight, GSposNbt *dst, const GSposNbt *src) {
+static void fn_801EE3A8(const GSmtx &mtx, u16 weight, GSposNbt *dst, const GSposNbt *src) {
     f32 w = weight / 65536.f;
     f32 rest = 1.f - w;
 
@@ -110,7 +110,7 @@ static void fn_801EE3A8(const GSmatrix &mtx, u16 weight, GSposNbt *dst, const GS
 
 // TODO As fn_801EE1C4, for GSposNbt
 static void
-fn_801EE578(const GSmatrix &mtx0, const GSmatrix &mtx1, u16 weight0, u16 weight1, GSposNbt *dst, const GSposNbt *src) {
+fn_801EE578(const GSmtx &mtx0, const GSmtx &mtx1, u16 weight0, u16 weight1, GSposNbt *dst, const GSposNbt *src) {
     f32 w0 = weight0 / 65536.f;
     f32 w1 = weight1 / 65536.f;
     f32 rest = 1.f - (w0 + w1);
@@ -318,7 +318,7 @@ void _UnkModelStruct_1::fn_801EEEAC(Unk801EFD3C *buffers, f32 scale) {
 
 // TODO Rotates the vertices of buffers->_4 about rotAxis by angle, scaled by their distance from origin along
 // axis over length
-void _UnkModelStruct_1::fn_801EEF84(const GSmatrix &mtx,
+void _UnkModelStruct_1::fn_801EEF84(const GSmtx &mtx,
                                     Unk801EFD3C *buffers,
                                     const GSvec *origin,
                                     const GSvec *axis,
@@ -335,7 +335,7 @@ void _UnkModelStruct_1::fn_801EEF84(const GSmatrix &mtx,
     u16 i;
     bool rigid = mModelData->mWeights == NULL;
 
-    GSmatrix inv;
+    GSmtx inv;
     if (rigid) {
         inv = mtx.inverse();
     }
@@ -352,8 +352,8 @@ void _UnkModelStruct_1::fn_801EEF84(const GSmatrix &mtx,
         f32 t = VECDotProduct(&offset, axis) / length;
         t *= angle;
         QUATRotAxisRad(&rot, rotAxis, t);
-        GSmath::rotateVec3ByQuat(&dst->mPos, &rot);
-        GSmath::rotateVec3ByQuat(&dst->mNrm, &rot);
+        GSmath::rotateVecByQuat(&dst->mPos, &rot);
+        GSmath::rotateVecByQuat(&dst->mNrm, &rot);
 
         if (rigid) {
             MTXMultVec(inv, &dst->mPos, &dst->mPos);
@@ -363,7 +363,7 @@ void _UnkModelStruct_1::fn_801EEF84(const GSmatrix &mtx,
 }
 
 // TODO As fn_801EEF84, for GSposNbt
-void _UnkModelStruct_1::fn_801EF1D4(const GSmatrix &mtx,
+void _UnkModelStruct_1::fn_801EF1D4(const GSmtx &mtx,
                                     Unk801EFD3C *buffers,
                                     const GSvec *origin,
                                     const GSvec *axis,
@@ -380,7 +380,7 @@ void _UnkModelStruct_1::fn_801EF1D4(const GSmatrix &mtx,
     u16 i;
     bool rigid = mModelData->mWeights == NULL;
 
-    GSmatrix inv;
+    GSmtx inv;
     if (rigid) {
         inv = mtx.inverse();
     }
@@ -398,11 +398,11 @@ void _UnkModelStruct_1::fn_801EF1D4(const GSmatrix &mtx,
         f32 t = VECDotProduct(&dst->mPos, axis) / length;
         t *= angle;
         QUATRotAxisRad(&rot, rotAxis, t);
-        GSmath::rotateVec3ByQuat(&dst->mPos, &rot);
+        GSmath::rotateVecByQuat(&dst->mPos, &rot);
         dst->mPos += *origin;
-        GSmath::rotateVec3ByQuat(&dst->mNrm, &rot);
-        GSmath::rotateVec3ByQuat(&dst->mBinormal, &rot);
-        GSmath::rotateVec3ByQuat(&dst->mTangent, &rot);
+        GSmath::rotateVecByQuat(&dst->mNrm, &rot);
+        GSmath::rotateVecByQuat(&dst->mBinormal, &rot);
+        GSmath::rotateVecByQuat(&dst->mTangent, &rot);
 
         if (rigid) {
             MTXMultVec(inv, &dst->mPos, &dst->mPos);
@@ -551,26 +551,26 @@ void _UnkModelStruct_1::fn_801EF890(GSobject *object) {
 
 // TODO fn_801EEF84/fn_801EF1D4 with the parameters moved into the space of the root node of object
 void _UnkModelStruct_1::fn_801EF8CC(GSobject *object,
-                                    const GSmatrix &mtx,
+                                    const GSmtx &mtx,
                                     const GSvec *origin,
                                     const GSvec *axis,
                                     const GSvec *rotAxis,
                                     f32 length,
                                     f32 angle) {
-    GSmatrix localMtx(mtx);
+    GSmtx localMtx(mtx);
     GSvec localOrigin = *origin;
     GSvec localAxis = *axis;
     GSvec localRotAxis = *rotAxis;
 
     if (object) {
-        const GSmatrix *rootMtx;
+        const GSmtx *rootMtx;
         if (object->mNodes && object->mNodes[0]) {
             rootMtx = object->mNodes[0]->getTransform();
         } else {
             rootMtx = &lbl_804932B0;
         }
 
-        GSmatrix inv;
+        GSmtx inv;
         MTXInverse(*rootMtx, inv);
         MTXConcat(inv, localMtx, localMtx);
         MTXMultVec(inv, &localOrigin, &localOrigin);
