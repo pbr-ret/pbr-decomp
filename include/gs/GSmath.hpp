@@ -206,20 +206,21 @@ struct GSquat : public Quaternion {
     }
 };
 
-// TODO Name unknown. new GSmatrix[n] passes GSmatrix's empty constructor to
-// __construct_new_array, as retail does, only if GSmatrix has a base class.
+// TODO Name unknown. new GSmtx[n] passes GSmtx's empty constructor to
+// __construct_new_array, as retail does, only if GSmtx has a base class.
 struct _UnkMatrixBase {
     Mtx mMatrix;
 };
 
-struct GSmatrix : public _UnkMatrixBase {
-    GSmatrix() {}
+// Name from XD's map (P5GSmtx in many mangled names, GSmath/GSmtx.o).
+struct GSmtx : public _UnkMatrixBase {
+    GSmtx() {}
 
-    GSmatrix(const GSmatrix &other) {
+    GSmtx(const GSmtx &other) {
         MTXCopy(other, mMatrix);
     }
 
-    GSmatrix(GSvec scale, GSvec trans) {
+    GSmtx(GSvec scale, GSvec trans) {
         MTXScale(mMatrix, scale.x, scale.y, scale.z);
         MTXTransApply(mMatrix, mMatrix, trans.x, trans.y, trans.z);
     }
@@ -240,13 +241,13 @@ struct GSmatrix : public _UnkMatrixBase {
         return mMatrix[x][y];
     }
 
-    GSmatrix &operator=(const GSmatrix &other) {
+    GSmtx &operator=(const GSmtx &other) {
         MTXCopy(other, *this);
         return *this;
     }
 
-    GSmatrix operator*(const GSmatrix &other) const {
-        GSmatrix result;
+    GSmtx operator*(const GSmtx &other) const {
+        GSmtx result;
         MTXConcat(mMatrix, other, result);
         return result;
     }
@@ -271,8 +272,8 @@ struct GSmatrix : public _UnkMatrixBase {
         return result;
     }
 
-    GSmatrix inverse() const {
-        GSmatrix result;
+    GSmtx inverse() const {
+        GSmtx result;
         MTXInverse(mMatrix, result);
         return result;
     }
@@ -337,7 +338,7 @@ struct GSmatrix : public _UnkMatrixBase {
     }
 
     GSquat getRotation() const {
-        GSmatrix copy(*this);
+        GSmtx copy(*this);
 
         GSvec scale = copy.getScale();
 
@@ -370,14 +371,14 @@ struct GSmatrix : public _UnkMatrixBase {
         return rotation;
     }
 
-    GSmatrix transpose() const {
-        GSmatrix result;
+    GSmtx transpose() const {
+        GSmtx result;
         MTXTranspose(mMatrix, result);
         return result;
     }
 
-    GSmatrix invXpose() const {
-        GSmatrix result;
+    GSmtx invXpose() const {
+        GSmtx result;
         MTXInvXpose(mMatrix, result);
         return result;
     }
@@ -386,13 +387,13 @@ struct GSmatrix : public _UnkMatrixBase {
         MTXScaleApply(mMatrix, mMatrix, vec.x, vec.y, vec.z);
     }
 
-    GSmatrix scaleApply(f32 scale) const {
-        GSmatrix result;
+    GSmtx scaleApply(f32 scale) const {
+        GSmtx result;
         MTXScaleApply(mMatrix, result, scale, scale, scale);
         return result;
     }
 
-    GSmatrix &preConcat(const GSmatrix &other) {
+    GSmtx &preConcat(const GSmtx &other) {
         MTXConcat(other, mMatrix, mMatrix);
         return *this;
     }
@@ -411,6 +412,12 @@ struct GSmatrix : public _UnkMatrixBase {
         MTXScale(mMatrix, vec.x, vec.y, vec.z);
     }
 
+    // translate(f32, f32, f32) or translate(-vec) loads the components in a
+    // different order (GSmaterial::fn_801E9C74).
+    void translateInv(const GSvec &vec) {
+        MTXTransApply(mMatrix, mMatrix, -vec.x, -vec.y, -vec.z);
+    }
+
     void translate(const GSvec &vec) {
         MTXTransApply(mMatrix, mMatrix, vec.x, vec.y, vec.z);
     }
@@ -420,7 +427,7 @@ struct GSmatrix : public _UnkMatrixBase {
 struct GSboundingBox {
     /* 0x00 */ GSvec mMin;
     /* 0x0C */ GSvec mMax;
-    /* 0x18 */ GSmatrix *mTransform;
+    /* 0x18 */ GSmtx *mTransform;
 
     GSboundingBox() : mMin(EPSILON, EPSILON, EPSILON), mMax(-EPSILON, -EPSILON, -EPSILON), mTransform() {}
     GSboundingBox(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1) : mMin(x0, y0, z0), mMax(x1, y1, z1), mTransform() {}

@@ -24,7 +24,7 @@
 #define _UNK_MIN -1e38f
 
 // TODO(samm) Proper includes
-extern GSmatrix lbl_804932B0;
+extern GSmtx lbl_804932B0;
 extern GSvec lbl_8049362C;
 
 bool GSobject::fn_801F40E0(GSnull *rootNode) {
@@ -598,14 +598,14 @@ void GSobject::update(f32 deltaTime, bool updateNodes) {
     GSmath::calcBoundingBoxCenter(&center, &mBoundingBox);
     mCenter = center;
 
-    const GSmatrix *_unk1;
+    const GSmtx *_unk1;
     if (mNodes && mNodes[0]) {
         _unk1 = mNodes[0]->getTransform();
     } else {
         _unk1 = &lbl_804932B0;
     }
 
-    GSmatrix _unk2 = _unk1->inverse();
+    GSmtx _unk2 = _unk1->inverse();
 
     if (_2c && _ee) {
         _UnkObjectStruct_2 *_unk3 = *_2c;
@@ -629,7 +629,7 @@ inline Vec2 scaleHalf(const Vec2 *a) {
     return result;
 }
 
-bool _UnkObjectStruct_2::fn_801F8368(const GSmatrix *arg0, f32 deltaTime) {
+bool _UnkObjectStruct_2::fn_801F8368(const GSmtx *arg0, f32 deltaTime) {
     if (_3e) {
         _34 -= deltaTime;
         if (_34 < EPSILON) {
@@ -688,7 +688,7 @@ bool _UnkObjectStruct_2::fn_801F8368(const GSmatrix *arg0, f32 deltaTime) {
     GSvec camPos = _8 + _unk8;
 
     _40.lookAt(camPos, camUp, target);
-    GSmatrix _unk13;
+    GSmtx _unk13;
     _unk13.lightOrtho(-_unk1.y, _unk1.y, _unk1.x, -_unk1.x, 0.5f, 0.5f, 0.5f, 0.5f);
 
     _40 = _40 * *arg0;

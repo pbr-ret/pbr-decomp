@@ -29,9 +29,9 @@ public: // TODO Make private
     /* 0x1B8 */ GSvec _1b8;
     /* 0x1C4 */ GSvec _1c4;
     /* 0x1D0 */ GSnull *_1d0;
-    /* 0x1D4 */ GSmatrix _1d4;
-    /* 0x204 */ GSmatrix _204;
-    /* 0x234 */ GSmatrix _234;
+    /* 0x1D4 */ GSmtx _1d4;
+    /* 0x204 */ GSmtx _204;
+    /* 0x234 */ GSmtx _234;
 
     GScamera();
     GScamera(GSobject *parentObject, GSnodeData *data);
@@ -44,11 +44,11 @@ public: // TODO Make private
 
     void fn_801DE1F8();
     void fn_801DE524();
-    GSmatrix fn_801DEA3C(const GSmatrix &src, bool yawOnly) const;
+    GSmtx fn_801DEA3C(const GSmtx &src, bool yawOnly) const;
 
     static void fn_801DEEF8(GSanimationObject *animObj, GSchannelData *channel, f32 cursor, bool blend);
 
-    GSmatrix *get_1d4() {
+    GSmtx *get_1d4() {
         return &_1d4;
     }
 };

@@ -51,7 +51,7 @@ private:
     /* 0x154 */ GSvec _154;
     /* 0x160 */ f32 _160;
     /* 0x164 */ GSmodelData *mModelData;
-    /* 0x168 */ GSmatrix *_168;
+    /* 0x168 */ GSmtx *_168;
     /* 0x16C */ _UnkModelStruct_1 _16c;
     /* 0x188 */ GSmesh *mFirstMesh;
 

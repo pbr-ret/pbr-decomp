@@ -19,7 +19,7 @@
 struct GSrenderStruct8;
 class _UnkClass80236704;
 class GSdisplayList;
-class GSmatrix;
+class GSmtx;
 class GSmesh;
 
 typedef void (*_UnkRenderFunc_1)(void *);
@@ -843,7 +843,7 @@ public:
         mState->_0 |= (1 << 3);
     }
 
-    void setNormalMtx(GSmatrix *mtx);
+    void setNormalMtx(GSmtx *mtx);
 
     void setBumpTexGen(u8 texCoord, u8 srcCoord, GSrenderLight *light) {
         GStexGen *texGen = &mState->mCurr.mTexCoordGens[texCoord];
@@ -889,8 +889,8 @@ public:
                                GXAttnFn attnFn,
                                GXDiffuseFn diffFn);
     void configureTevStage(u8 stage, GStevMode mode);
-    void configureTexCoordGen(u8 texCoord, u8 type, u8 src, GSmatrix *texMtx, GXBool normalize, GSmatrix *postMtx);
-    void fn_802345F8(u32 arg0, GSmatrix *arg1, bool arg2);
+    void configureTexCoordGen(u8 texCoord, u8 type, u8 src, GSmtx *texMtx, GXBool normalize, GSmtx *postMtx);
+    void fn_802345F8(u32 arg0, GSmtx *arg1, bool arg2);
     void fn_802346FC(u8 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5);
     void fn_80234FE0(f32, f32, f32, f32, f32, f32);
     void fn_80235178(u32, u32, u32, u32, u32);
@@ -938,7 +938,7 @@ GSvertexFormat *fn_8023CF1C(u32 arg0);
 
 #include "gs/render/80236704.hpp"
 
-inline void GSrender::setNormalMtx(GSmatrix *mtx) {
+inline void GSrender::setNormalMtx(GSmtx *mtx) {
     _UnkClass80236704 *_unk1 = get_16e8();
     if (mtx) {
         _unk1->_4->mNrmMtx = *mtx;

@@ -164,8 +164,7 @@ void GSrender::configureTevStage(u8 stage, GStevMode mode) {
     }
 }
 
-void GSrender::configureTexCoordGen(
-    u8 texCoord, u8 type, u8 src, GSmatrix *texMtx, GXBool normalize, GSmatrix *postMtx) {
+void GSrender::configureTexCoordGen(u8 texCoord, u8 type, u8 src, GSmtx *texMtx, GXBool normalize, GSmtx *postMtx) {
     bool hasMtx = false;
 
     mState->mCurr.mTexCoordGens[texCoord].mType = (GXTexGenType)type;
