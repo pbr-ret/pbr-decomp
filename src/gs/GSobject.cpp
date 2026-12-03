@@ -631,9 +631,9 @@ bool _UnkObjectStruct_2::fn_801F8368(const GSmtx *arg0, f32 deltaTime) {
 
     _UnkObjectStruct_3 *_unk3 = _4;
     if (_unk3) {
-        _8 = _unk3->_unkVec3_2();
+        _8 = _unk3->_unkVec_2();
         arg0->multVec(_8, _8);
-        _14 = _unk3->_unkVec3_1();
+        _14 = _unk3->_unkVec_1();
         arg0->multVecSR(_14, _14);
     }
 

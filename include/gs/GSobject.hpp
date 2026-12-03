@@ -25,7 +25,7 @@ struct _UnkObjectStruct_3 {
     /* 0xF8 */ f32 _f8;
     /* 0xFC */ f32 _fc;
 
-    GSvec _unkVec3_1() const {
+    GSvec _unkVec_1() const {
         GSvec _unk1;
         _unk1.x = _d8;
         _unk1.y = _e8;
@@ -33,7 +33,7 @@ struct _UnkObjectStruct_3 {
         return _unk1;
     }
 
-    GSvec _unkVec3_2() const {
+    GSvec _unkVec_2() const {
         GSvec _unk1;
         _unk1.x = _dc;
         _unk1.y = _ec;
