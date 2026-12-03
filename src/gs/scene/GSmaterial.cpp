@@ -1040,20 +1040,12 @@ void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmtx *arg1) {
         GSrender::sInstance->setTexOffsetEnabled(i, false, false);
 
         if (_unk2->_2 == 1) {
-            _unk1(0, 0) = 0.5f * (*_unk3)(0, 0);
-            _unk1(0, 1) = -0.5f * (*_unk3)(0, 1);
-            _unk1(0, 2) = 0.f;
-            _unk1(0, 3) = 0.5f * ((*_unk3)(0, 0) + (*_unk3)(0, 1)) + (*_unk3)(0, 2) + (*_unk3)(0, 3);
-
-            _unk1(1, 0) = 0.5f * (*_unk3)(1, 0);
-            _unk1(1, 1) = -0.5f * (*_unk3)(1, 1);
-            _unk1(1, 2) = 0.f;
-            _unk1(1, 3) = 0.5f * ((*_unk3)(1, 0) + (*_unk3)(1, 1)) + (*_unk3)(1, 2) + (*_unk3)(1, 3);
-
-            _unk1(2, 0) = 0.5f * (*_unk3)(2, 0);
-            _unk1(2, 1) = -0.5f * (*_unk3)(2, 1);
-            _unk1(2, 2) = 0.f;
-            _unk1(2, 3) = 0.5f * ((*_unk3)(2, 0) + (*_unk3)(2, 1)) + (*_unk3)(2, 2) + (*_unk3)(2, 3);
+            for (u32 j = 0; j < 3; j++) {
+                _unk1(j, 0) = 0.5f * (*_unk3)(j, 0);
+                _unk1(j, 1) = -0.5f * (*_unk3)(j, 1);
+                _unk1(j, 2) = 0.f;
+                _unk1(j, 3) = 0.5f * ((*_unk3)(j, 0) + (*_unk3)(j, 1)) + (*_unk3)(j, 2) + (*_unk3)(j, 3);
+            }
 
             u32 _unk4 = i + 13;
             GSrender::sInstance->fn_802345F8(_unk4, &_unk1, true);
