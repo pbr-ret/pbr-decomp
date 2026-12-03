@@ -13,6 +13,8 @@ public:
     _UnkClass8023C09C(void *arg0);
     ~_UnkClass8023C09C();
 
+    // TODO Sets the array of a vertex attribute
+    void fn_8023C290(GXAttr attr, void *data);
     void fn_8023C2E8();
 };
 

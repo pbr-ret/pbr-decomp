@@ -64,6 +64,8 @@ struct _UnkObjectStruct_2 {
 
 // Size: 0x154
 class GSobject : public GShierMemObject {
+    friend struct _UnkModelStruct_1;
+
 private:
     /* 0x000 */ GSscene *mParentScene;
     /* 0x004 */ GSobjectData *mData;

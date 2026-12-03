@@ -1,6 +1,7 @@
 #pragma once
 
 #include "gs/GSmath.hpp"
+#include "gs/GSrender.hpp"
 #include "gs/scene/GSmaterial.hpp"
 #include "gs/scene/GSnull.hpp"
 
@@ -9,28 +10,83 @@
 struct GSmodelData;
 struct GSmodelNodeData;
 class GSmesh;
+class GSobject;
 class _UnkClass8023C09C;
 
 // TODO(samm) Move?
 void fn_801EE044();
 
-// TODO(samm) Convert to class?
+// size: 0x10
+struct Unk801EFD3C {
+    // GSposNrm or GSposNbt, as _4
+    /* 0x0 */ void *_0;
+    // GSposNrm or GSposNbt, see _UnkModelStruct_1::_1a
+    /* 0x4 */ void *_4;
+    /* 0x8 */ GScolor<u8> *mVertexColors;
+    /* 0xC */ _UnkModelData_2 *_c;
+};
+
+// size: 0x1C
 struct _UnkModelStruct_1 {
-    /* 0x00 */ u32 _0;
-    /* 0x04 */ u8 _pad_4[0x8];
-    // TODO(samm) Confirm type
-    /* 0x0C */ GScolor<u8> *mVertexColors;
-    /* 0x10 */ _UnkModelData_2 *_10;
+    /* 0x00 */ GSmodelData *mModelData;
+    /* 0x04 */ Unk801EFD3C _4;
     /* 0x14 */ u32 _14;
     /* 0x18 */ u8 _pad_18[0x2];
-    /* 0x1a */ u8 _1a;
-    /* 0x1b */ u8 _1b;
+    // Whether the vertices are GSposNbt rather than GSposNrm
+    /* 0x1A */ bool _1a;
+    /* 0x1B */ bool _1b;
 
-    _UnkModelStruct_1(GSmodelData *arg0);
+    _UnkModelStruct_1(GSmodelData *modelData);
     ~_UnkModelStruct_1();
 
+    void fn_801EE89C(Unk801EFD3C *buffers, GSobject *object);
+    void fn_801EEB38(Unk801EFD3C *buffers, GSobject *object);
+    void fn_801EEDD4(Unk801EFD3C *buffers, f32 scale);
+    void fn_801EEEAC(Unk801EFD3C *buffers, f32 scale);
+    void fn_801EEF84(const GSmatrix &mtx,
+                     Unk801EFD3C *buffers,
+                     const GSvec *origin,
+                     const GSvec *axis,
+                     const GSvec *rotAxis,
+                     f32 length,
+                     f32 angle);
+    void fn_801EF1D4(const GSmatrix &mtx,
+                     Unk801EFD3C *buffers,
+                     const GSvec *origin,
+                     const GSvec *axis,
+                     const GSvec *rotAxis,
+                     f32 length,
+                     f32 angle);
+    void fn_801EF448();
+    void fn_801EF4E8();
+    void fn_801EF58C();
+    void fn_801EF644();
+    void fn_801EF75C();
+    void fn_801EF824();
+    void fn_801EF890(GSobject *object);
+    void fn_801EF8CC(GSobject *object,
+                     const GSmatrix &mtx,
+                     const GSvec *origin,
+                     const GSvec *axis,
+                     const GSvec *rotAxis,
+                     f32 length,
+                     f32 angle);
+    void fn_801EFA54(f32 scale);
     void fn_801EFA6C();
     void fn_801EFBE4(_UnkClass8023C09C *arg0, bool arg1);
+
+    void waitDrawDone() {
+        if (_1b && _14) {
+            GSrender::sInstance->fn_8023B88C(_14);
+            _14 = 0;
+        }
+    }
+};
+
+// size: >= 0x20
+struct Unk801F0098 {
+    /* 0x00 */ u8 _unk0[0x1c];
+    /* 0x1C */ GSmodelData *mModelData;
 };
 
 // Size: 0x18c
@@ -41,12 +97,8 @@ private:
     /* 0x124 */ GSvec mCenter;
     /* 0x130 */ f32 _130;
     /* 0x134 */ GScolor<u8> _134;
-    /* 0x138 */ f32 _138;
-    /* 0x13C */ f32 _13c;
-    /* 0x140 */ f32 _140;
-    /* 0x144 */ f32 _144;
-    /* 0x148 */ f32 _148;
-    /* 0x14C */ f32 _14c;
+    /* 0x138 */ GSvec _138;
+    /* 0x144 */ GSvec _144;
     /* 0x150 */ f32 _150;
     /* 0x154 */ GSvec _154;
     /* 0x160 */ f32 _160;
@@ -57,6 +109,7 @@ private:
 
 public:
     GSmodel(GSobject *parentObject, GSmodelNodeData *data);
+    GSmodel(Unk801F0098 *data);
 
     /* 0x08 */ virtual ~GSmodel();
     /* 0x0C */ virtual void update(f32 deltaTime);
@@ -70,6 +123,7 @@ public:
     bool fn_801F113C(GScamera *arg0);
     bool fn_801F134C(GScamera *arg0);
     void fn_801F15EC(u16 animId, u32 arg1, f32 arg2);
+    f32 fn_801F19A8(const GSvec *point, const GSvec *dir);
 
     // TODO(samm) Name
     bool checkUnkFlag(u16 flag) const {

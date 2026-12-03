@@ -523,7 +523,7 @@ struct GSboundingBox {
     /* 0x0C */ GSvec mMax;
     /* 0x18 */ GSmtx *mTransform;
 
-    GSboundingBox() : mMin(EPSILON, EPSILON, EPSILON), mMax(-EPSILON, -EPSILON, -EPSILON), mTransform() {}
+    GSboundingBox() : mMin(1e38f, 1e38f, 1e38f), mMax(-1e38f, -1e38f, -1e38f), mTransform() {}
     GSboundingBox(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1) : mMin(x0, y0, z0), mMax(x1, y1, z1), mTransform() {}
 };
 

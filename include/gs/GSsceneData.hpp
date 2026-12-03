@@ -173,8 +173,25 @@ struct GSmeshData {
 
 // size: 0x8
 struct Unk801E294C {
-    /* 0x0 */ u8 _unk0[0x4];
+    /* 0x0 */ u16 _0;
+    /* 0x2 */ u8 _2;
+    /* 0x3 */ u8 _3;
     /* 0x4 */ void *_4;
+};
+
+// A bounding box keyframe of an Unk801E294C (format 0)
+// size: 0x18
+struct Unk801F15EC {
+    /* 0x00 */ GSvec mMin;
+    /* 0x0C */ GSvec mMax;
+};
+
+// A bounding box keyframe of an Unk801E294C (format 8), fixed point with the
+// fraction bits in the upper nibble of Unk801E294C::_3
+// size: 0xC
+struct Unk801F15ECFixed {
+    /* 0x0 */ s16 mMin[3];
+    /* 0x6 */ s16 mMax[3];
 };
 
 // size: 0x20
@@ -190,22 +207,61 @@ struct _UnkModelData_2 {
     /* 0x4 */ u16 mCount;
 };
 
+// A run of vertices transformed by one joint.
+// size: 0x4
+struct Unk801E24F8Single {
+    /* 0x0 */ u16 mVertexCount;
+    /* 0x2 */ u16 mJoint;
+};
+
+// A run of vertices blended between two joints, one weight per vertex.
+// size: 0x6
+struct Unk801E24F8Pair {
+    /* 0x0 */ u16 mVertexCount;
+    /* 0x2 */ u16 mJoints[2];
+};
+
+// One vertex blended into the result with one or two joints.
+// size: 0xA
+struct Unk801E24F8Vertex {
+    /* 0x0 */ u16 mVertex;
+    /* 0x2 */ u16 mJoints[2];
+    /* 0x6 */ u16 mWeights[2];
+};
+
 // size: >= 0x1C
 struct Unk801E24F8 {
-    /* 0x00 */ u8 _unk0[0x4];
-    /* 0x04 */ void *_4;
-    /* 0x08 */ u8 _unk8[0x4];
-    /* 0x0C */ void *_c;
-    /* 0x10 */ void *_10;
-    /* 0x14 */ u8 _unk14[0x4];
-    /* 0x18 */ void *_18;
+    /* 0x00 */ u16 mSingleCount;
+    /* 0x04 */ Unk801E24F8Single *mSingles;
+    /* 0x08 */ u16 mPairCount;
+    /* 0x0C */ Unk801E24F8Pair *mPairs;
+    /* 0x10 */ u16 *mPairWeights;
+    /* 0x14 */ u16 mVertexCount;
+    /* 0x18 */ Unk801E24F8Vertex *mVertices;
 };
 
 // size: 0xC
 struct _UnkObjectData_1 {
-    /* 0x0 */ void *_0;
-    /* 0x4 */ u8 _pad_4[0x4];
+    /* 0x0 */ GSvec *_0;
+    /* 0x4 */ f32 _4;
     /* 0x8 */ void *_8;
+};
+
+// A vertex of a model's position and normal arrays (GX_VA_POS, GX_VA_NRM).
+// size: 0x18
+struct GSposNrm {
+    /* 0x00 */ GSvec mPos;
+    /* 0x0C */ GSvec mNrm;
+};
+
+// A vertex of a model's position and normal/binormal/tangent arrays
+// (GX_VA_POS, GX_VA_NBT).
+// size: 0x30
+struct GSposNbt {
+    /* 0x00 */ GSvec mPos;
+    /* 0x0C */ GSvec mNrm;
+    /* 0x18 */ GSvec mBinormal;
+    /* 0x24 */ GSvec mTangent;
 };
 
 struct GSmodelData {
