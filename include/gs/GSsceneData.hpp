@@ -68,8 +68,10 @@ struct GSanimTrackData {
         s8 mCachedByte;
         s16 mCachedShort;
         u16 mCachedUShort;
-        Vec mCachedVec3;
-        Quaternion mCachedQuat;
+        // TODO Revisit. Vector and quaternion values are read through casts
+        // (CACHED_VEC and CACHED_QUAT in 80220DC4.cpp): a union member of type
+        // GSvec or GSquat draws warning 10402.
+        f32 mCachedFloats[4];
     };
 };
 

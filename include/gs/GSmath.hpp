@@ -98,8 +98,8 @@ struct GSvec : public Vec {
         return *this;
     }
 
-    // TODO For game code and unions still typed Vec; remove once those are
-    // known to be GSvec.
+    // TODO For unsorted game code still typed Vec (800400E8); remove once that
+    // is known to be GSvec.
     GSvec &operator=(const Vec &vec) {
         x = vec.x;
         y = vec.y;
@@ -221,16 +221,6 @@ struct GSquat : public Quaternion {
         w = other.w;
     }
 
-    // From the Quaternion in GSanimTrackData's cache union, which cannot hold
-    // a GSquat. A converting constructor instead breaks animSampleQuat.
-    GSquat &operator=(const Quaternion &quat) {
-        x = quat.x;
-        y = quat.y;
-        z = quat.z;
-        w = quat.w;
-        return *this;
-    }
-
     // Proven by fn_8020D130: QUATMultiply into a named local gives the same
     // code in a frame 16 bytes too small; a by-value inline matches.
     GSquat operator*(const GSquat &other) const {
@@ -251,6 +241,12 @@ struct GSquat : public Quaternion {
     GSquat slerp(const GSquat &other, f32 t) const {
         GSquat result;
         QUATSlerp(this, &other, &result, t);
+        return result;
+    }
+
+    GSquat squad(const GSquat &a, const GSquat &b, const GSquat &q, f32 t) const {
+        GSquat result;
+        QUATSquad(this, &a, &b, &q, &result, t);
         return result;
     }
 
