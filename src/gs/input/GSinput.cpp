@@ -124,16 +124,13 @@ void GSinput::fn_80243A48(GScontrolStick *param1) {
     param1->mCurrentPos.y = 0.0f;
 }
 
-static inline void sub_vec2(GSvec2 *a, GSvec2 *b, GSvec2 *out) {
-    out->x = a->x - b->x;
-    out->y = a->y - b->y;
-}
-
-// TODO fix reg swaps & instruction ordering (more inlining?)
+// TODO: matches 100% with `GSvec2 *__restrict targetPos` and `_8 = 0` moved
+// above the mTargetPos copy; unclear whether GS used __restrict.
 void GSinput::fn_80243A7C(GScontrolStick *param1, GSvec2 *targetPos) {
-    // This variable never actually gets used
+    // Never read after this
     GSvec2 var1;
-    sub_vec2(&param1->mTargetPos, targetPos, &var1);
+    var1 = param1->mTargetPos;
+    var1 -= *targetPos;
     if (var1.x < 0.0f) {
         var1.x = -var1.x;
     }
@@ -141,28 +138,21 @@ void GSinput::fn_80243A7C(GScontrolStick *param1, GSvec2 *targetPos) {
         var1.y = -var1.y;
     }
 
-    sub_vec2(targetPos, &param1->mCurrentPos, &param1->mPosDelta);
+    param1->mPosDelta = *targetPos;
+    param1->mPosDelta -= param1->mCurrentPos;
 
     if (param1->_4 == 0) {
-        f32 nSteps = ensure_nonzero(param1->mNumSteps);
-        param1->mPosDelta.x *= 1.0f / nSteps;
-        param1->mPosDelta.y *= 1.0f / nSteps;
+        param1->mPosDelta *= 1.0f / ensure_nonzero(param1->mNumSteps);
     } else if (param1->_4 == 1) {
-        f32 nSteps = ensure_nonzero(param1->mNumSteps * 0.25f);
-        param1->mPosDelta.x *= 1.0f / nSteps;
-        param1->mPosDelta.y *= 1.0f / nSteps;
+        param1->mPosDelta *= 1.0f / ensure_nonzero(param1->mNumSteps / 4.0f);
     }
 
+    param1->mTargetPos = *targetPos;
     param1->_8 = 0;
-    param1->mTargetPos.x = targetPos->x;
-    param1->mTargetPos.y = targetPos->y;
-    param1->mCurrentPos.x += param1->mPosDelta.x;
-    param1->mCurrentPos.y += param1->mPosDelta.y;
+    param1->mCurrentPos += param1->mPosDelta;
 
-    if (param1->_4 == 1 && (param1->_8 = 1) < param1->mNumSteps) {
-        f32 nSteps = ensure_nonzero(2.0f);
-        param1->mPosDelta.x *= 1.0f / nSteps;
-        param1->mPosDelta.y *= 1.0f / nSteps;
+    if (param1->_4 == 1 && ++param1->_8 < param1->mNumSteps) {
+        param1->mPosDelta *= 1.0f / ensure_nonzero(2.0f);
 
         if (abs(param1->mPosDelta.x) < 1.0f) {
             param1->mPosDelta.x = (param1->mPosDelta.x > 0) ? 1 : -1;

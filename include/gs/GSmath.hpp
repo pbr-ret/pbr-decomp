@@ -70,6 +70,24 @@ struct GSvec2 : Vec2 {
         this->y = y;
     }
 
+    GSvec2 &operator+=(const GSvec2 &other) {
+        x += other.x;
+        y += other.y;
+        return *this;
+    }
+
+    GSvec2 &operator-=(const GSvec2 &other) {
+        x -= other.x;
+        y -= other.y;
+        return *this;
+    }
+
+    GSvec2 &operator*=(f32 scale) {
+        x *= scale;
+        y *= scale;
+        return *this;
+    }
+
     GSvec2 operator*(f32 scale) const {
         return GSvec2(x * scale, y * scale);
     }
