@@ -1126,23 +1126,26 @@ void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmtx *arg1) {
             u8 _unk9 = (arg0->_104 & 0x3);
             switch (_unk9) {
                 case 1: {
-                    f32 fovy = (_unk9 == 1) ? arg0->_168 : 1.f;
+                    f32 fovy = (_unk9 == 1) ? arg0->_168 : 0.f;
                     f32 aspect =
                         (_unk9 == 1) ? arg0->_16c : fabsf(arg0->_174 - arg0->_170) / fabsf(arg0->_16c - arg0->_168);
                     _unk2.lightPerspective(fovy, aspect, 0.5f, 0.5f, 0.5f, 0.5f);
                 } break;
-                case 3:
-                    _unk2.lightFrustum(arg0->_168,
-                                       arg0->_16c,
-                                       arg0->_170,
-                                       arg0->_174,
-                                       arg0->_17c,
-                                       0.5f,
-                                       0.5f,
-                                       0.5f,
-                                       0.5f);
-                    break;
-                case 2: _unk2.lightOrtho(arg0->_168, arg0->_16c, arg0->_170, arg0->_174, 0.5f, 0.5f, 0.5f, 0.5f); break;
+                case 3: {
+                    f32 t = arg0->_168;
+                    f32 b = arg0->_16c;
+                    f32 l = arg0->_170;
+                    f32 r = arg0->_174;
+                    f32 n = arg0->_17c;
+                    _unk2.lightFrustum(t, b, l, r, n, 0.5f, 0.5f, 0.5f, 0.5f);
+                } break;
+                case 2: {
+                    f32 t = arg0->_168;
+                    f32 b = arg0->_16c;
+                    f32 l = arg0->_170;
+                    f32 r = arg0->_174;
+                    _unk2.lightOrtho(t, b, l, r, 0.5f, 0.5f, 0.5f, 0.5f);
+                } break;
                 default: _unk2.setIdentity(); break;
             }
 
