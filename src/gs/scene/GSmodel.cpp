@@ -20,11 +20,9 @@
 // TODO Defined in an unsplit unit
 extern GSmatrix lbl_804932B0;
 
-// _UnkModelStruct_2 lbl_804919B0;
-
-GSmaterialData lbl_804919B0;
-GSmeshRenderSettings lbl_804919B0_8c(false);
-GSmaterial lbl_804919B0_b8(&lbl_804919B0, &lbl_804919B0_8c);
+/* 0x804919B0 */ GSmaterialData lbl_804919B0;
+/* 0x80491A3C */ GSmeshRenderSettings lbl_80491A3C(false);
+/* 0x80491A68 */ GSmaterial lbl_80491A68(&lbl_804919B0, &lbl_80491A3C);
 
 // The SDK only provides OSSetGQR6 and OSSetGQR7; this is the same for GQR3.
 static inline void setGQR3(register u32 type, register u32 scale) {
@@ -46,12 +44,12 @@ static inline bool isZero(const GSvec &vec) {
 void fn_801EE044() {
     lbl_804919B0._60 = GScolor<u8>(0, 0, 0, 0);
     lbl_804919B0._64 = GScolor<u8>(0, 0, 0, 255);
-    lbl_804919B0_8c.mBlendMode = GX_BM_BLEND;
-    lbl_804919B0_8c.mBlendSrcFactor = GX_BL_SRCALPHA;
-    lbl_804919B0_8c.mBlendDstFactor = GX_BL_INVSRCALPHA;
-    lbl_804919B0_8c.mAlphaUpdateEnable = true;
-    lbl_804919B0_8c.mZUpdateEnable = false;
-    lbl_804919B0_8c.mCullMode = GX_CULL_FRONT;
+    lbl_80491A3C.mBlendMode = GX_BM_BLEND;
+    lbl_80491A3C.mBlendSrcFactor = GX_BL_SRCALPHA;
+    lbl_80491A3C.mBlendDstFactor = GX_BL_INVSRCALPHA;
+    lbl_80491A3C.mAlphaUpdateEnable = true;
+    lbl_80491A3C.mZUpdateEnable = false;
+    lbl_80491A3C.mCullMode = GX_CULL_FRONT;
 }
 
 // TODO Blends src transformed by mtx into dst with the given weight (1.0 = 0x10000)
@@ -1068,12 +1066,12 @@ bool GSmodel::fn_801F0B7C(GScamera *arg0, bool arg1) {
                     GSmaterial *_unk8 = mesh->mMaterial;
                     _16c.fn_801EFBE4(_unk7, true);
 
-                    mesh->mMaterial = &lbl_804919B0_b8;
+                    mesh->mMaterial = &lbl_80491A68;
                     lbl_804919B0._60 = _134;
                     lbl_804919B0._64 = _134;
 
                     u8 alpha = _134.a;
-                    lbl_804919B0_8c.mZUpdateEnable = (alpha == 255);
+                    lbl_80491A3C.mZUpdateEnable = (alpha == 255);
 
                     if (mesh->fn_801ED62C(arg0, &mTransform, inverted, 0)) {
                         _unk4 = true;

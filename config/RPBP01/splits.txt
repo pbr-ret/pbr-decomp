@@ -908,7 +908,10 @@ src/gs/scene/GSmesh.cpp:
 src/gs/scene/GSmodel.cpp:
 	.text       start:0x801EE044 end:0x801F1AE8
 	.ctors      start:0x803E2088 end:0x803E208C
+	.data       start:0x80423668 end:0x804236A8
+	.bss        start:0x804919B0 end:0x80491AA0
 	.sbss       start:0x8063F3C0 end:0x8063F3C8
+	.sdata2     start:0x80641DC0 end:0x80641DF0
 
 src/gs/scene/GSnull.cpp:
 	.text       start:0x801F1AE8 end:0x801F40E0

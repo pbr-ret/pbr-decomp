@@ -116,7 +116,6 @@ public:
     /* 0x08 */ virtual ~GSmodel();
     /* 0x0C */ virtual void update(f32 deltaTime);
     /* 0x10 */ virtual void initTransform(bool recursive);
-    /* 0x14 */ virtual void updateTransform();
 
     bool fn_801F06E4(GScamera *arg0);
     bool fn_801F0B50(GScamera *arg0);
