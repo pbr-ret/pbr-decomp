@@ -228,7 +228,7 @@ void animInterpolateQuat(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GS
     }
 }
 
-void animInterpolateVec3(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GSkeyframe *kf2, u32 arg4) {
+void animInterpolateVec(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GSkeyframe *kf2, u32 arg4) {
     u16 valueIdx = kf1->mValueIdx;
     switch (kf1->mInterpType) {
         case GS_INTERP_LINEAR: {
@@ -295,7 +295,7 @@ void animSampleVec3(GSvec *dst, f32 cursor, GSanimTrackData *track, u32 arg2) {
                 kf1 = kf2 - 1;
             }
 
-            animInterpolateVec3(cursor, track, kf1, kf2, arg2);
+            animInterpolateVec(cursor, track, kf1, kf2, arg2);
             track->mCachedTime = cursor;
             *dst = CACHED_VEC(track);
         }

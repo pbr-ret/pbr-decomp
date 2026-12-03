@@ -17,7 +17,7 @@ void animInterpolateU16(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GSk
 void animInterpolateQuat(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GSkeyframe *kf2, u32 arg4);
 f32 fn_80221B2C(f32 cursor, GSanimTrackData *track, u32 arg2);
 GSvec2 fn_80221F8C(f32 cursor, GSanimTrackData *track, u32 arg2);
-void animInterpolateVec3(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GSkeyframe *kf2, u32 arg4);
+void animInterpolateVec(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GSkeyframe *kf2, u32 arg4);
 void animSampleVec3(GSvec *dst, f32 cursor, GSanimTrackData *track, u32 arg2);
 void animSampleQuat(GSquat *dst, f32 cursor, GSanimTrackData *track, u32 arg2);
 s8 animSampleS8(f32 cursor, GSanimTrackData *track, u32 arg2);
