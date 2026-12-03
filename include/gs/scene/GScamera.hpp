@@ -12,7 +12,7 @@ class GScamera : public GSnull {
 public: // TODO Make private
     /* 0x104 */ u32 _104;
     /* 0x108 */ GScameraData *mCameraData;
-    /* 0x10C */ Mtx44 _10c;
+    /* 0x10C */ GSmtx44 _10c;
     /* 0x14C */ f32 _14c[7];
     /* 0x168 */ f32 _168;
     /* 0x16C */ f32 _16c;

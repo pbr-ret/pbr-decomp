@@ -423,6 +423,26 @@ struct GSmtx : public _UnkMatrixBase {
     }
 };
 
+// Name from XD's map: GSmath/GSmtx44.o, and P7GSmtx44 in a project.o
+// function's mangled name.
+// size: 0x40
+struct GSmtx44 {
+    /* 0x00 */ Mtx44 mMatrix;
+
+    const f32 &operator()(u32 x, u32 y) const {
+        return mMatrix[x][y];
+    }
+
+    f32 &operator()(u32 x, u32 y) {
+        return mMatrix[x][y];
+    }
+};
+
+// GSmtx44.cpp; names from XD's map (GSmath/GSmtx44.o)
+void GSmtx44Frustum(GSmtx44 *m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
+void GSmtx44Ortho(GSmtx44 *m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
+void GSmtx44Perspective(GSmtx44 *m, f32 fovY, f32 aspect, f32 n, f32 f);
+
 // TODO(samm) Name? Move? Vec vs. GSvec?
 struct GSboundingBox {
     /* 0x00 */ GSvec mMin;
