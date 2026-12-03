@@ -369,7 +369,7 @@ void fn_801E1278(GSchannelData *channelData, f32 cursor, GSvec *dst) {
     switch (channelData->mComponent) {
         case 0: {
             GSvec result;
-            GSmath::animSampleVec3(&result, cursor, channelData->mKeyframes, 0);
+            GSmath::animSampleVec(&result, cursor, channelData->mKeyframes, 0);
             *dst = result;
         } break;
         case 1: {

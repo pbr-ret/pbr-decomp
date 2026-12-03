@@ -257,7 +257,7 @@ void animInterpolateVec(f32 cursor, GSanimTrackData *track, GSkeyframe *kf1, GSk
     }
 }
 
-void animSampleVec3(GSvec *dst, f32 cursor, GSanimTrackData *track, u32 arg2) {
+void animSampleVec(GSvec *dst, f32 cursor, GSanimTrackData *track, u32 arg2) {
     if (!track->mKeyframes) {
         if (track->mCachedTime == cursor) {
             *dst = CACHED_VEC(track);
