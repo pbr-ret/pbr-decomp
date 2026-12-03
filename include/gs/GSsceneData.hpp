@@ -25,14 +25,7 @@ struct _TransformPivots {
     /* 0x00 */ GSvec mScalePivot;
     /* 0x0C */ GSvec mScaleToRot;
     /* 0x18 */ GSvec mRotToTrans;
-    /* 0x24 */ union {
-        Vec _24;
-        struct {
-            u32 _24_0;
-            u32 _24_1;
-            u32 _24_2;
-        };
-    };
+    /* 0x24 */ GSvec _24;
 };
 
 enum GSnodeType {
