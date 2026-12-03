@@ -97,6 +97,8 @@ private:
     /* 0x124 */ GSvec mCenter;
     /* 0x130 */ f32 _130;
     /* 0x134 */ GScolor<u8> _134;
+    // _138 to _160 are the origin, axis, rotation axis, length and angle
+    // passed to _UnkModelStruct_1::fn_801EF8CC
     /* 0x138 */ GSvec _138;
     /* 0x144 */ GSvec _144;
     /* 0x150 */ f32 _150;

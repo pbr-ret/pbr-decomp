@@ -537,6 +537,7 @@ void _UnkModelStruct_1::fn_801EF824() {
     }
 }
 
+// TODO Skins the vertices with the joints of object, if the model is skinned
 void _UnkModelStruct_1::fn_801EF890(GSobject *object) {
     if (!object || !mModelData->mWeights) {
         return;
@@ -550,6 +551,7 @@ void _UnkModelStruct_1::fn_801EF890(GSobject *object) {
     }
 }
 
+// TODO fn_801EEF84/fn_801EF1D4 with the parameters moved into the space of the root node of object
 void _UnkModelStruct_1::fn_801EF8CC(GSobject *object,
                                     const GSmatrix &mtx,
                                     const GSvec *origin,
@@ -586,6 +588,7 @@ void _UnkModelStruct_1::fn_801EF8CC(GSobject *object,
     }
 }
 
+// TODO fn_801EEDD4/fn_801EEEAC on _4
 void _UnkModelStruct_1::fn_801EFA54(f32 scale) {
     Unk801EFD3C *buffers = &_4;
     if (_1a) {
@@ -626,6 +629,7 @@ void _UnkModelStruct_1::fn_801EFA6C() {
     }
 }
 
+// TODO Points the vertex arrays of arg0 at the buffers, _4._0 instead of _4._4 if arg1 and it exists
 void _UnkModelStruct_1::fn_801EFBE4(_UnkClass8023C09C *arg0, bool arg1) {
     if (_1a) {
         if (arg1 && _4._0) {
@@ -903,6 +907,7 @@ void GSmodel::update(f32 deltaTime) {
     _104 |= (1 << 0);
 }
 
+// TODO Updates the deformed vertices and the transform before drawing; false if the scale is degenerate
 bool GSmodel::fn_801F06E4(GScamera *arg0) {
     GSvec scale;
     scale.x = safe_sqrt(mTransform(0, 0) * mTransform(0, 0) + mTransform(1, 0) * mTransform(1, 0) +
@@ -1362,7 +1367,7 @@ void GSmodel::fn_801F15EC(u16 animId, u32 arg1, f32 arg2) {
     }
 }
 
-// TODO Distance along dir from point to the far side of the model's bounding sphere?
+// TODO Distance along dir from point to the centre of the model's bounding sphere (_20), plus _20->_4
 f32 GSmodel::fn_801F19A8(const GSvec *point, const GSvec *dir) const {
     GSvec center;
     if (mModelData->_20->_0) {
