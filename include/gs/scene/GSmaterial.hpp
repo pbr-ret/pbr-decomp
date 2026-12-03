@@ -27,7 +27,7 @@ protected:
     /* 0x0C */ GSmaterialData *mMatData;
     /* 0x10 */ GSmeshRenderSettings *mRenderSettings;
     /* 0x14 */ GStexture *_14;
-    /* 0x18 */ Unk80491970 *_18;
+    /* 0x18 */ GSmatrix *_18;
     /* 0x1C */ u8 _1c;
     /* 0x1D */ u8 mTexGenCount;
     /* 0x1E */ u8 mChannelCount;

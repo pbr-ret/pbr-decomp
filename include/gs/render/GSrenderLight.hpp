@@ -11,12 +11,7 @@ enum GSlightType {
     GS_LIGHT_POINT
 };
 
-struct GSlightStruct1 {
-    u8 _0[0x1d4];
-    /* 0x1d4 */ Mtx _1d4;
-    u8 _204[0x30];
-    /* 0x234 */ Mtx _234;
-};
+class GScamera;
 
 // TODO(samm) Name? (GSlight taken)
 // Size: 0x80
@@ -73,7 +68,7 @@ public:
                        GXSpotFn spotFn,
                        f32 cutoff);
     void initSpecLight(const GScolor<u8> &color, const GSvec &direction, f32 shininess);
-    void load(u8 index, GSlightStruct1 *param2);
+    void load(u8 index, GScamera *param2);
 
     void setDirection(const GSvec &direction) {
         mDirection = direction;

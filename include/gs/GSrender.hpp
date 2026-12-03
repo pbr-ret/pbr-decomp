@@ -412,7 +412,7 @@ private:
     /* 0x1638 */ GSrenderState *mState;
     /* 0x163c */ GSgraphicsFifo mGraphicsFifo;
     /* 0x16e8 */ _UnkClass80236704 *_16e8;
-    /* 0x16ec */ GSlightStruct1 *_16ec;
+    /* 0x16ec */ GScamera *_16ec;
     /* 0x16f0 */ u32 _16f0;
     /* 0x16f4 */ u32 _16f4;
     /* 0x16f8 */ bool _16f8;
@@ -889,7 +889,7 @@ public:
                                GXAttnFn attnFn,
                                GXDiffuseFn diffFn);
     void configureTevStage(u8 stage, GStevMode mode);
-    void configureTexCoordGen(u8 texCoord, u8 type, u8 src, Mtx texMtx, GXBool normalize, Mtx postMtx);
+    void configureTexCoordGen(u8 texCoord, u8 type, u8 src, GSmatrix *texMtx, GXBool normalize, GSmatrix *postMtx);
     void fn_802345F8(u32 arg0, GSmatrix *arg1, bool arg2);
     void fn_802346FC(u8 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5);
     void fn_80234FE0(f32, f32, f32, f32, f32, f32);
@@ -941,9 +941,9 @@ GSvertexFormat *fn_8023CF1C(u32 arg0);
 inline void GSrender::setNormalMtx(GSmatrix *mtx) {
     _UnkClass80236704 *_unk1 = get_16e8();
     if (mtx) {
-        MTXCopy(*mtx, _unk1->_4->mNrmMtx);
+        _unk1->_4->mNrmMtx = *mtx;
     } else {
-        MTXIdentity(_unk1->_4->mNrmMtx);
+        _unk1->_4->mNrmMtx.setIdentity();
     }
     _unk1->_4->mFlags &= ~(1 << 1);
     _unk1->_4->mFlags |= (1 << 2);

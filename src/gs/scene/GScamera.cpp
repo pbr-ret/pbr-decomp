@@ -55,14 +55,6 @@ static inline bool isEqual(const Vec &a, const Vec &b) {
     return true;
 }
 
-static inline GSvec getMtxColumn(const Mtx mtx, int col) {
-    GSvec vec;
-    vec.x = mtx[0][col];
-    vec.y = mtx[1][col];
-    vec.z = mtx[2][col];
-    return vec;
-}
-
 static inline f32 safe_acos(f32 x) {
     if (x >= 1.f) {
         return 0.f;
@@ -91,9 +83,9 @@ GScamera::GScamera()
       _1c4(0.f, 0.f, 0.f),
       _1d0(NULL) {
     _184 = 10.f;
-    MTXIdentity(_1d4);
-    MTXIdentity(_204);
-    MTXIdentity(_234);
+    _1d4.setIdentity();
+    _204.setIdentity();
+    _234.setIdentity();
 }
 
 GScamera::GScamera(GSobject *parentObject, GSnodeData *data)
@@ -116,9 +108,9 @@ GScamera::GScamera(GSobject *parentObject, GSnodeData *data)
       _1d0(NULL) {
     _16c = 1.28f;
     _184 = 10.f;
-    MTXIdentity(_1d4);
-    MTXIdentity(_204);
-    MTXIdentity(_234);
+    _1d4.setIdentity();
+    _204.setIdentity();
+    _234.setIdentity();
 }
 
 GScamera::~GScamera() {}
@@ -237,7 +229,7 @@ void GScamera::updateTransform() {
         if (_1d0->checkFlag(1)) {
             _1d0->updateTransform();
         }
-        _1c4 = getMtxColumn(*_1d0->getTransform(), 3);
+        _1c4 = _1d0->getTransform()->getTrans();
 
         GSvec forward;
         GSvec right;
@@ -257,10 +249,7 @@ void GScamera::updateTransform() {
     }
 
     if ((_104 & CAMERA_FLAG_VIEW_DIRTY) || transformDirty) {
-        GSmatrix inv;
-        GSmatrix viewInv;
-        GSmatrix viewInvXpose;
-        MTXInverse(mTransform, inv);
+        GSmatrix inv = mTransform.inverse();
         _188 = inv * _1ac;
         _194 = inv.multVecSR(_1b8);
         _1a0 = inv * _1c4;
@@ -280,33 +269,26 @@ void GScamera::updateTransform() {
             _1c4 = _1ac + GSmath::sZAxis;
         }
 
-        MTXLookAt(_1d4, &_1ac, &_1b8, &_1c4);
-        MTXInverse(_1d4, viewInv);
-        _204 = viewInv;
-        MTXTranspose(_204, viewInvXpose);
-        _234 = viewInvXpose;
+        _1d4.lookAt(_1ac, _1b8, _1c4);
+        _204 = _1d4.inverse();
+        _234 = _204.transpose();
         _104 &= ~CAMERA_FLAG_VIEW_DIRTY;
     }
 }
 
 // TODO Turns src to face the camera, keeping its scale and position; with yawOnly, only around the Y axis
-Unk80491970 GScamera::fn_801DEA3C(const GSmatrix &src, bool yawOnly) const {
+GSmatrix GScamera::fn_801DEA3C(const GSmatrix &src, bool yawOnly) const {
     GSmatrix mtx;
-    Mtx rotMtx;
+    GSmatrix rotMtx;
     GSvec position;
     GSvec dir;
-    GSvec scale;
-    GSquat rotQuat;
 
-    const Mtx &m = src;
-    scale.x = safe_sqrt(m[0][0] * m[0][0] + m[1][0] * m[1][0] + m[2][0] * m[2][0]);
-    scale.y = safe_sqrt(m[0][1] * m[0][1] + m[1][1] * m[1][1] + m[2][1] * m[2][1]);
-    scale.z = safe_sqrt(m[0][2] * m[0][2] + m[1][2] * m[1][2] + m[2][2] * m[2][2]);
-    MTXScale(mtx, scale.x, scale.y, scale.z);
+    GSvec scale = src.getScale();
+    mtx.setScale(scale);
 
-    position.x = m[0][3];
-    position.y = m[1][3];
-    position.z = m[2][3];
+    position.x = src(0, 3);
+    position.y = src(1, 3);
+    position.z = src(2, 3);
 
     if (yawOnly) {
         VECSubtract(&_1ac, &position, &dir);
@@ -319,11 +301,12 @@ Unk80491970 GScamera::fn_801DEA3C(const GSmatrix &src, bool yawOnly) const {
         if (dir.x < 0.f) {
             angle = -angle;
         }
+        GSquat rotQuat;
         QUATRotAxisRad(&rotQuat, &GSmath::sYAxis, angle);
-        MTXQuat(rotMtx, &rotQuat);
-        MTXConcat(rotMtx, mtx, mtx);
+        rotMtx.setQuat(rotQuat);
+        mtx.preConcat(rotMtx);
     } else {
-        MTXConcat(_204, mtx, mtx);
+        mtx.preConcat(_204);
     }
 
     mtx(0, 3) = position.x;

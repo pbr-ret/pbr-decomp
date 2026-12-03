@@ -206,11 +206,24 @@ struct GSquat : public Quaternion {
     }
 };
 
-struct GSmatrix {
-private:
+// TODO Name unknown. new GSmatrix[n] passes GSmatrix's empty constructor to
+// __construct_new_array, as retail does, only if GSmatrix has a base class.
+struct _UnkMatrixBase {
     Mtx mMatrix;
+};
 
-public:
+struct GSmatrix : public _UnkMatrixBase {
+    GSmatrix() {}
+
+    GSmatrix(const GSmatrix &other) {
+        MTXCopy(other, mMatrix);
+    }
+
+    GSmatrix(GSvec scale, GSvec trans) {
+        MTXScale(mMatrix, scale.x, scale.y, scale.z);
+        MTXTransApply(mMatrix, mMatrix, trans.x, trans.y, trans.z);
+    }
+
     operator Mtx &() {
         return mMatrix;
     }
@@ -219,7 +232,7 @@ public:
         return mMatrix;
     }
 
-    f32 operator()(u32 x, u32 y) const {
+    const f32 &operator()(u32 x, u32 y) const {
         return mMatrix[x][y];
     }
 
@@ -244,9 +257,122 @@ public:
         return result;
     }
 
+    void multVec(const GSvec &src, GSvec &dst) const {
+        MTXMultVec(mMatrix, &src, &dst);
+    }
+
+    void multVecSR(const GSvec &src, GSvec &dst) const {
+        MTXMultVecSR(mMatrix, &src, &dst);
+    }
+
     GSvec multVecSR(const GSvec &vec) const {
         GSvec result;
         MTXMultVecSR(mMatrix, &vec, &result);
+        return result;
+    }
+
+    GSmatrix inverse() const {
+        GSmatrix result;
+        MTXInverse(mMatrix, result);
+        return result;
+    }
+
+    void setTrans(f32 x, f32 y, f32 z) {
+        MTXTrans(mMatrix, x, y, z);
+    }
+
+    void setIdentity() {
+        MTXIdentity(mMatrix);
+    }
+
+    void setRotRad(char axis, f32 rad) {
+        MTXRotRad(mMatrix, axis, rad);
+    }
+
+    void setRotAxisRad(const GSvec &axis, f32 rad) {
+        MTXRotAxisRad(mMatrix, &axis, rad);
+    }
+
+    void lightPerspective(f32 fovY, f32 aspect, f32 scaleS, f32 scaleT, f32 transS, f32 transT) {
+        MTXLightPerspective(mMatrix, fovY, aspect, scaleS, scaleT, transS, transT);
+    }
+
+    void lightFrustum(f32 t, f32 b, f32 l, f32 r, f32 n, f32 scaleS, f32 scaleT, f32 transS, f32 transT) {
+        MTXLightFrustum(mMatrix, t, b, l, r, n, scaleS, scaleT, transS, transT);
+    }
+
+    void lightOrtho(f32 t, f32 b, f32 l, f32 r, f32 scaleS, f32 scaleT, f32 transS, f32 transT) {
+        MTXLightOrtho(mMatrix, t, b, l, r, scaleS, scaleT, transS, transT);
+    }
+
+    void lookAt(const GSvec &camPos, const GSvec &camUp, const GSvec &target) {
+        MTXLookAt(mMatrix, &camPos, &camUp, &target);
+    }
+
+    GSvec getScale() const {
+        GSvec scale;
+        scale.x =
+            safe_sqrt(mMatrix[0][0] * mMatrix[0][0] + mMatrix[1][0] * mMatrix[1][0] + mMatrix[2][0] * mMatrix[2][0]);
+        scale.y =
+            safe_sqrt(mMatrix[0][1] * mMatrix[0][1] + mMatrix[1][1] * mMatrix[1][1] + mMatrix[2][1] * mMatrix[2][1]);
+        scale.z =
+            safe_sqrt(mMatrix[0][2] * mMatrix[0][2] + mMatrix[1][2] * mMatrix[1][2] + mMatrix[2][2] * mMatrix[2][2]);
+        return scale;
+    }
+
+    GSvec getColumn(int col) const {
+        GSvec vec;
+        vec.x = mMatrix[0][col];
+        vec.y = mMatrix[1][col];
+        vec.z = mMatrix[2][col];
+        return vec;
+    }
+
+    GSvec getTrans() const {
+        GSvec trans;
+        trans.x = mMatrix[0][3];
+        trans.y = mMatrix[1][3];
+        trans.z = mMatrix[2][3];
+        return trans;
+    }
+
+    GSquat getRotation() const {
+        GSmatrix copy(*this);
+
+        GSvec scale = copy.getScale();
+
+        f32 x;
+        if (scale.x > -EPSILON && scale.x < EPSILON) {
+            x = (scale.x < 0.f) ? -EPSILON : EPSILON;
+        } else {
+            x = scale.x;
+        }
+
+        f32 y;
+        if (scale.y > -EPSILON && scale.y < EPSILON) {
+            y = (scale.y < 0.f) ? -EPSILON : EPSILON;
+        } else {
+            y = scale.y;
+        }
+
+        f32 z;
+        if (scale.z > -EPSILON && scale.z < EPSILON) {
+            z = (scale.z < 0.f) ? -EPSILON : EPSILON;
+        } else {
+            z = scale.z;
+        }
+
+        MTXScaleApply(copy, copy, 1.f / x, 1.f / y, 1.f / z);
+
+        GSquat rotation;
+        QUATMtx(&rotation, copy);
+
+        return rotation;
+    }
+
+    GSmatrix transpose() const {
+        GSmatrix result;
+        MTXTranspose(mMatrix, result);
         return result;
     }
 
@@ -256,12 +382,14 @@ public:
         return result;
     }
 
-    void scale(GSvec vec) {
+    void scale(const GSvec &vec) {
         MTXScaleApply(mMatrix, mMatrix, vec.x, vec.y, vec.z);
     }
 
-    void scaleApply(const GSmatrix &src, f32 scale) {
-        MTXScaleApply(src, mMatrix, scale, scale, scale);
+    GSmatrix scaleApply(f32 scale) const {
+        GSmatrix result;
+        MTXScaleApply(mMatrix, result, scale, scale, scale);
+        return result;
     }
 
     GSmatrix &preConcat(const GSmatrix &other) {
@@ -275,26 +403,16 @@ public:
         mMatrix[2][3] = 0.f;
     }
 
-    void setScale(GSvec vec) {
+    void setQuat(const GSquat &quat) {
+        MTXQuat(mMatrix, &quat);
+    }
+
+    void setScale(const GSvec &vec) {
         MTXScale(mMatrix, vec.x, vec.y, vec.z);
     }
 
-    void translate(GSvec vec) {
+    void translate(const GSvec &vec) {
         MTXTransApply(mMatrix, mMatrix, vec.x, vec.y, vec.z);
-    }
-};
-
-// size: 0x30
-struct Unk80491970 : public GSmatrix {
-    Unk80491970() {}
-
-    Unk80491970(const GSmatrix &other) {
-        MTXCopy(other, *this);
-    }
-
-    Unk80491970(GSvec scale, GSvec trans) {
-        MTXScale(*this, scale.x, scale.y, scale.z);
-        MTXTransApply(*this, *this, trans.x, trans.y, trans.z);
     }
 };
 

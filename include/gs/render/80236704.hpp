@@ -34,9 +34,7 @@ public:
 
     void updateNrmMtx() {
         if ((_4->mFlags & (1 << 1))) {
-            Mtx invXpose;
-            MTXInvXpose(_4->mPosMtx, invXpose);
-            MTXCopy(invXpose, _4->mNrmMtx);
+            _4->mNrmMtx = _4->mPosMtx.invXpose();
             _4->mFlags &= ~(1 << 1);
         }
     }

@@ -34,7 +34,7 @@ void calcBoundingBoxCenter(GSvec *dst, const GSboundingBox *aabb) {
     VECScale(&center, dst, 0.5f);
 
     if (aabb->mTransform) {
-        MTXMultVec(*aabb->mTransform, dst, dst);
+        aabb->mTransform->multVec(*dst, *dst);
     }
 }
 
@@ -46,9 +46,8 @@ void expandBoundingBox(GSboundingBox *dst, const GSboundingBox *src) {
         corner = sActiveBox[i];
 
         if (dst->mTransform) {
-            Mtx inv;
-            MTXInverse(*dst->mTransform, inv);
-            MTXMultVec(inv, &corner, &corner);
+            GSmatrix inv = dst->mTransform->inverse();
+            inv.multVec(corner, corner);
         }
 
         if (corner.x < dst->mMin.x) {

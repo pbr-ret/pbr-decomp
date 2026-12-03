@@ -164,7 +164,8 @@ void GSrender::configureTevStage(u8 stage, GStevMode mode) {
     }
 }
 
-void GSrender::configureTexCoordGen(u8 texCoord, u8 type, u8 src, Mtx texMtx, GXBool normalize, Mtx postMtx) {
+void GSrender::configureTexCoordGen(
+    u8 texCoord, u8 type, u8 src, GSmatrix *texMtx, GXBool normalize, GSmatrix *postMtx) {
     bool hasMtx = false;
 
     mState->mCurr.mTexCoordGens[texCoord].mType = (GXTexGenType)type;
@@ -189,14 +190,14 @@ void GSrender::configureTexCoordGen(u8 texCoord, u8 type, u8 src, Mtx texMtx, GX
     if (hasMtx) {
         if (texMtx) {
             if (type == GX_TG_MTX2x4) {
-                GXLoadTexMtxImm(texMtx, mState->mCurr.mTexCoordGens[texCoord].mTexMtx, GX_MTX2x4);
+                GXLoadTexMtxImm(*texMtx, mState->mCurr.mTexCoordGens[texCoord].mTexMtx, GX_MTX2x4);
             } else {
-                GXLoadTexMtxImm(texMtx, mState->mCurr.mTexCoordGens[texCoord].mTexMtx, GX_MTX3x4);
+                GXLoadTexMtxImm(*texMtx, mState->mCurr.mTexCoordGens[texCoord].mTexMtx, GX_MTX3x4);
             }
         }
 
         if (postMtx) {
-            GXLoadTexMtxImm(postMtx, mState->mCurr.mTexCoordGens[texCoord].mPostMtx, GX_MTX3x4);
+            GXLoadTexMtxImm(*postMtx, mState->mCurr.mTexCoordGens[texCoord].mPostMtx, GX_MTX3x4);
         }
     }
 

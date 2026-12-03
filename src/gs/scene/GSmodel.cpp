@@ -104,9 +104,7 @@ void GSmodel::update(f32 deltaTime) {
 
     if (_unk1) {
         if (_168) {
-            GSmatrix _unk2;
-            MTXConcat(mTransform, *_168, _unk2);
-            MTXCopy(_unk2, mTransform);
+            mTransform = mTransform * *_168;
         }
 
         GSnull *parent;
