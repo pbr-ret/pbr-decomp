@@ -159,7 +159,17 @@ def get_added_lines(merge_base: str) -> Dict[str, Set[int]]:
     moved_in: List[Tuple[str, int, str]] = []  # added lines under PLACEHOLDER_DIR
     removed: Counter = Counter()
 
-    diff = run_git("diff", "--unified=0", merge_base, "--", *PATHS)
+    # The explicit prefixes override diff.noprefix and diff.mnemonicPrefix,
+    # which would otherwise change the `--- a/` and `+++ b/` headers parsed below.
+    diff = run_git(
+        "diff",
+        "--unified=0",
+        "--src-prefix=a/",
+        "--dst-prefix=b/",
+        merge_base,
+        "--",
+        *PATHS,
+    )
     path = None
     old_path = None
     line_number = 0
