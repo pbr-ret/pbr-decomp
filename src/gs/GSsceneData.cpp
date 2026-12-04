@@ -804,10 +804,10 @@ void fn_801E24F8(GSmodelData *modelData, const Version *version, u32 baseAddr) {
     fixPointer(&modelData->mWeights, baseAddr);
 
     if (modelData->mWeights) {
-        fixPointer(&modelData->mWeights->_4, baseAddr);
-        fixPointer(&modelData->mWeights->_c, baseAddr);
-        fixPointer(&modelData->mWeights->_10, baseAddr);
-        fixPointer(&modelData->mWeights->_18, baseAddr);
+        fixPointer(&modelData->mWeights->mSingles, baseAddr);
+        fixPointer(&modelData->mWeights->mPairs, baseAddr);
+        fixPointer(&modelData->mWeights->mPairWeights, baseAddr);
+        fixPointer(&modelData->mWeights->mVertices, baseAddr);
     }
 
     fixPointer(&modelData->mVertexColors, baseAddr);

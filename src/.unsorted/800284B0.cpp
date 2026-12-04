@@ -9,7 +9,6 @@ void fn_80028554(Unk800284B0Value *value, u32 v) {
     value->_00 = 1;
 }
 
-void fn_8002A298(void) {}
 u32 fn_8002A2EC(Unk800284B0 *obj) {
     return obj->mFlags & 0x1;
 }
@@ -125,7 +124,6 @@ u16 fn_8002A814(Unk800284B0 *obj) {
 u8 fn_8002A81C(Unk800284B0 *obj) {
     return obj->_520;
 }
-void fn_8002A84C(void) {}
 
 void fn_8002A850(GXColor *color, u8 r, u8 g, u8 b, u8 a) {
     color->r = r;
