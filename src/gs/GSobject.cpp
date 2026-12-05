@@ -29,6 +29,14 @@
 extern GSmtx lbl_804932B0;
 extern GSvec lbl_8049362C;
 
+static inline GSvec getMtxColumn(const Mtx mtx, int col) {
+    GSvec vec;
+    vec.x = mtx[0][col];
+    vec.y = mtx[1][col];
+    vec.z = mtx[2][col];
+    return vec;
+}
+
 bool GSobject::fn_801F40E0(GSnull *rootNode) {
     GSnull *node = rootNode;
     while (node) {
@@ -1258,9 +1266,7 @@ void GSobject::fn_801F81B4(GScamera *camera) {
     }
 }
 
-// TODO(samm) Clean all this up
-
-bool _UnkObjectStruct_2::fn_801F8368(const GSmtx *arg0, f32 deltaTime) {
+bool _UnkObjectStruct_2::fn_801F8368(const GSmtx *invRootMtx, f32 deltaTime) {
     if (_3e) {
         _34 -= deltaTime;
         if (_34 < EPSILON) {
@@ -1269,47 +1275,148 @@ bool _UnkObjectStruct_2::fn_801F8368(const GSmtx *arg0, f32 deltaTime) {
         }
     }
 
-    GSvec2 _unk1 = _2c * 0.5f;
+    GSvec2 halfSize = _2c * 0.5f;
 
-    _UnkObjectStruct_3 *_unk3 = _4;
-    if (_unk3) {
-        _8 = _unk3->_unkVec_2();
-        arg0->multVec(_8, _8);
-        _14 = _unk3->_unkVec_1();
-        arg0->multVecSR(_14, _14);
+    GSnull *node = _4;
+    if (node) {
+        _8 = getMtxColumn(*node->getTransform(), 3);
+        invRootMtx->multVec(_8, _8);
+        _14 = getMtxColumn(*node->getTransform(), 2);
+        invRootMtx->multVecSR(_14, _14);
     }
 
-    GSvec camUp;
-    GSvec _unk4;
-    GSvec _unk8;
+    GSvec up;
+    GSvec side;
+    GSvec offset;
 
-    _unk4 = _14.cross(&GSmath::sYAxis);
+    side = _14.cross(&GSmath::sYAxis);
 
-    if (_unk4.isZero()) {
-        _unk4 = _14.cross(&GSmath::sZAxis);
+    if (side.isZero()) {
+        side = _14.cross(&GSmath::sZAxis);
     }
 
-    _unk4.normalize();
+    side.normalize();
 
-    camUp = _unk4.cross(&_14);
+    up = side.cross(&_14);
 
     if (!(_28 < EPSILON && _28 > -EPSILON)) {
-        GSquat _unk7;
-        _unk7.setRotAxisRad(_14, _28);
-        GSmath::rotateVecByQuat(&camUp, &_unk7);
+        GSquat rotation;
+        rotation.setRotAxisRad(_14, _28);
+        GSmath::rotateVecByQuat(&up, &rotation);
     }
 
-    _unk8 = _unk4 * _20;
-    _unk8 += camUp * _24;
+    offset = side * _20;
+    offset += up * _24;
 
-    _40.lookAt(_8 + _unk8, camUp, _8 + _14 + _unk8);
-    GSmtx _unk13;
-    _unk13.lightOrtho(-_unk1.y, _unk1.y, _unk1.x, -_unk1.x, 0.5f, 0.5f, 0.5f, 0.5f);
+    _40.lookAt(_8 + offset, up, _8 + _14 + offset);
+    GSmtx projMtx;
+    projMtx.lightOrtho(-halfSize.y, halfSize.y, halfSize.x, -halfSize.x, 0.5f, 0.5f, 0.5f, 0.5f);
 
-    _40 = _40 * *arg0;
-    _40.preConcat(_unk13);
+    _40 = _40 * *invRootMtx;
+    _40.preConcat(projMtx);
 
     return true;
+}
+
+// TODO Takes a free entry of _2c, or the one with the least time left, for arg1
+u8 GSobject::fn_801F8674(u32 arg0, GSnull *arg1, u8 arg2) {
+    if (!_2c) {
+        return 0xff;
+    }
+    if (!arg0) {
+        return 0xff;
+    }
+
+    _UnkObjectStruct_2 *curr = *_2c;
+    _UnkObjectStruct_2 *slot = curr;
+    for (u32 i = 0; i < 8; i++, curr++) {
+        if (!curr->_0) {
+            _ee++;
+            slot = curr;
+            break;
+        }
+        if (curr->_34 / curr->_38 < slot->_34 / slot->_38) {
+            slot = curr;
+        }
+    }
+
+    const GSmtx *rootMtx;
+    if (mNodes && mNodes[0]) {
+        rootMtx = mNodes[0]->getTransform();
+    } else {
+        rootMtx = &lbl_804932B0;
+    }
+
+    GSmtx invRootMtx;
+    MTXInverse(*rootMtx, invRootMtx);
+
+    slot->_0 = arg0;
+    slot->_4 = arg1;
+    slot->_8 = getMtxColumn(*arg1->getTransform(), 3);
+    MTXMultVec(invRootMtx, &slot->_8, &slot->_8);
+    slot->_14 = getMtxColumn(*arg1->getTransform(), 2);
+    MTXMultVecSR(invRootMtx, &slot->_14, &slot->_14);
+    slot->_20 = 0.f;
+    slot->_24 = 0.f;
+    slot->_28 = 0.f;
+    slot->_2c.x = 1.f;
+    slot->_2c.y = 1.f;
+    slot->_3c = 0xff;
+    slot->_3d = arg2;
+    slot->_34 = slot->_38 = 30.f;
+    slot->_3e = 0;
+
+    return slot->_3f;
+}
+
+// TODO Takes a free entry of _2c, or the one with the least time left, for a
+// fixed position and direction
+u8 GSobject::fn_801F88EC(u32 arg0, const GSvec *pos, const GSvec *dir, u8 arg3) {
+    if (!_2c) {
+        return 0xff;
+    }
+    if (!arg0) {
+        return 0xff;
+    }
+
+    _UnkObjectStruct_2 *curr = *_2c;
+    _UnkObjectStruct_2 *slot = curr;
+    for (u32 i = 0; i < 8; i++, curr++) {
+        if (!curr->_0) {
+            _ee++;
+            slot = curr;
+            break;
+        }
+        if (curr->_34 / curr->_38 < slot->_34 / slot->_38) {
+            slot = curr;
+        }
+    }
+
+    const GSmtx *rootMtx;
+    if (mNodes && mNodes[0]) {
+        rootMtx = mNodes[0]->getTransform();
+    } else {
+        rootMtx = &lbl_804932B0;
+    }
+
+    GSmtx invRootMtx;
+    MTXInverse(*rootMtx, invRootMtx);
+
+    slot->_0 = arg0;
+    slot->_4 = NULL;
+    slot->_8 = invRootMtx * *pos;
+    slot->_14 = invRootMtx.multVecSR(*dir);
+    slot->_20 = 0.f;
+    slot->_24 = 0.f;
+    slot->_28 = 0.f;
+    slot->_2c.x = 1.f;
+    slot->_2c.y = 1.f;
+    slot->_3c = 0xff;
+    slot->_3d = arg3;
+    slot->_34 = slot->_38 = 30.f;
+    slot->_3e = 0;
+
+    return slot->_3f;
 }
 
 void GSobject::fn_801F8B40(u8 index, const GSvec2 *value) {

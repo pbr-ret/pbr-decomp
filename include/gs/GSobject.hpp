@@ -46,7 +46,7 @@ struct _UnkObjectStruct_3 {
 // Size: 0x70
 struct _UnkObjectStruct_2 {
     /* 0x000 */ u32 _0;
-    /* 0x004 */ _UnkObjectStruct_3 *_4;
+    /* 0x004 */ GSnull *_4;
     /* 0x008 */ GSvec _8;
     /* 0x014 */ GSvec _14;
     /* 0x020 */ f32 _20;
@@ -54,15 +54,15 @@ struct _UnkObjectStruct_2 {
     /* 0x028 */ f32 _28;
     /* 0x02C */ GSvec2 _2c;
     /* 0x034 */ f32 _34;
-    /* 0x038 */ u8 _pad_38[0x4];
+    /* 0x038 */ f32 _38;
     /* 0x03C */ u8 _3c;
-    /* 0x03D */ u8 _pad_3d;
+    /* 0x03D */ u8 _3d;
     /* 0x03E */ u8 _3e;
     /* 0x03F */ u8 _3f;
     /* 0x040 */ GSmtx _40;
 
     // TODO(samm) Move?
-    bool fn_801F8368(const GSmtx *arg0, f32 deltaTime);
+    bool fn_801F8368(const GSmtx *invRootMtx, f32 deltaTime);
 };
 
 // Size: 0x154
@@ -194,6 +194,8 @@ public:
     void fn_801F7DEC(GScamera *camera, bool arg1);
     void fn_801F7FEC(GScamera *camera, bool arg1);
     void fn_801F81B4(GScamera *camera);
+    u8 fn_801F8674(u32 arg0, GSnull *arg1, u8 arg2);
+    u8 fn_801F88EC(u32 arg0, const GSvec *pos, const GSvec *dir, u8 arg3);
     void fn_801F8B40(u8 index, const GSvec2 *value);
     void fn_801F8B70(u8 index, const GSvec2 *value);
     void fn_801F8BA0(u8 index, u8 value);
