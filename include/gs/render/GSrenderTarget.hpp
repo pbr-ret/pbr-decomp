@@ -1,19 +1,14 @@
 #pragma once
 
+#include "gs/render/GSrenderModule.hpp"
+#include "gs/render/GSrenderPass.hpp"
+
 #include <revolution.h>
 
-struct _UnkRenderTargetStruct_2 {
-    /* 0x0 */ s32 _0;
-};
-
-struct _UnkRenderTargetStruct_3 {
-    /* 0x0 */ u8 _pad_0[0x4];
-    /* 0x4 */ u8 _4;
-};
-
+// A pass entry of a render target: which module runs in which pass
 struct _UnkRenderTargetStruct_1 {
-    /* 0x00 */ _UnkRenderTargetStruct_2 *_0;
-    /* 0x04 */ _UnkRenderTargetStruct_3 *_4;
+    /* 0x00 */ GSrenderPass *_0;
+    /* 0x04 */ GSrenderModule *_4;
     /* 0x08 */ u16 _8;
     /* 0x0A */ u8 _pad_a[0x6];
     /* 0x10 */ _UnkRenderTargetStruct_1 *mNext;
@@ -54,7 +49,7 @@ public:
     // TODO Name; the key format read back by fn_8023B3B8
     u32 fn_getCurrentKey() const {
         if (_14) {
-            return (mId << 16) | (_14->_0->_0 << 8) | _14->_4->_4;
+            return (mId << 16) | (_14->_0->get_0() << 8) | _14->_4->getId();
         }
         return 0;
     }
