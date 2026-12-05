@@ -913,7 +913,7 @@ config.libs = [
             Object(NonMatching, "gs/render/802353F8.cpp"),
             Object(Matching, "gs/render/GSrenderLight.cpp"),
             Object(NonMatching, "gs/render/80235A74.cpp"),
-            Object(NonMatching, "gs/render/GSmodelViewStack.cpp"),
+            Object(Matching, "gs/render/GSmodelViewStack.cpp"),
             Object(NonMatching, "gs/render/GSrenderModule.cpp"),
             Object(NonMatching, "gs/render/GSrenderPass.cpp"),
             Object(NonMatching, "gs/render/80237794.cpp"),
