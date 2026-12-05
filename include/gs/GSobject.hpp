@@ -157,6 +157,16 @@ public:
 
     void fn_801F4C98(bool arg0);
     void startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed, bool arg2, bool arg3, bool arg4);
+    void fn_801F5364(u16 animId,
+                     u32 animType,
+                     f32 startTime,
+                     f32 speed,
+                     bool useTransition,
+                     bool arg5,
+                     bool lock,
+                     f32 blendFactor,
+                     bool blendRotationModelSpace,
+                     bool blendScaleLinear);
     void fn_801F5814();
     void fn_801F58FC();
     void clearAnimation();

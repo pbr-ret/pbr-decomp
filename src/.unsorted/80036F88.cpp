@@ -1406,8 +1406,6 @@ extern "C" {
 extern const f32 lbl_80640870;
 extern const f32 lbl_80640874;
 
-void fn_801F5364(GSobject *o, u16 a, u32 kind, f32 t, f32 speed, bool b, bool c, bool d, f32 g, bool e, bool f);
-
 struct TmpD80 {
     u8 pad[0xd80];
     f32 d80;
@@ -1438,7 +1436,7 @@ u32 fn_80039090(void *p, u32 a, f32 t) {
         OBJ(p)->startAnimation(a, kind, t, lbl_80640830, false, false, false);
         F32(p, 0xd8c) = lbl_80640820;
     } else {
-        fn_801F5364(OBJ(p), a, kind, t, lbl_80640830, true, true, false, s->d80, s->d88, s->d89);
+        OBJ(p)->fn_801F5364(a, kind, t, lbl_80640830, true, true, false, s->d80, s->d88, s->d89);
         F32(p, 0xd8c) = F32(p, 0xd80);
     }
     U16(p, 0xbf8) = a;
@@ -1924,7 +1922,7 @@ u32 fn_8003927C(void *p, s8 *r, f32 t, f32 speed) {
         OBJ(p)->startAnimation(id, kind, t, speed, false, false, false);
         F32(p, 0xd8c) = lbl_80640820;
     } else {
-        fn_801F5364(OBJ(p), id, kind, t, speed, false, true, false, lbl_80640820, s->d88, s->d89);
+        OBJ(p)->fn_801F5364(id, kind, t, speed, false, true, false, lbl_80640820, s->d88, s->d89);
         F32(p, 0xd8c) = F32(p, 0xd80);
     }
     U16(p, 0xbf8) = id;

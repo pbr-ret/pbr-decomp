@@ -508,6 +508,148 @@ void GSobject::startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed
     }
 }
 
+// TODO Blends to animId on every node, either at once with blendFactor or over a
+// transition of length blendFactor
+void GSobject::fn_801F5364(u16 animId,
+                           u32 animType,
+                           f32 startTime,
+                           f32 speed,
+                           bool useTransition,
+                           bool arg5,
+                           bool lock,
+                           f32 blendFactor,
+                           bool blendRotationModelSpace,
+                           bool blendScaleLinear) {
+    GSanimationData *animData;
+    if (!mData) {
+        animData = NULL;
+    } else if (animId >= mData->mAnimCount) {
+        animData = NULL;
+    } else {
+        animData = &mData->mAnimList[animId];
+    }
+
+    if (!animData) {
+        return;
+    }
+    if (!animData->_29) {
+        return;
+    }
+
+    mBlendAnimId = animId;
+    mBlendAnimType = animType;
+    mBlendAnimTime = startTime;
+    mBlendAnimLength = animData->mLength;
+    mBlendAnimSpeed = speed;
+
+    if (useTransition) {
+        if (animType == GS_ANIM_TYPE_ONESHOT && blendFactor > mBlendAnimLength - EPSILON) {
+            blendFactor = mBlendAnimLength - EPSILON;
+        }
+
+        mFlags |= (1 << 5);
+        if (arg5) {
+            mFlags |= (1 << 6);
+        } else {
+            mFlags &= ~(1 << 6);
+        }
+
+        mTransitionLength = blendFactor;
+        mAnimBlendFactor = 0.f;
+    } else {
+        mFlags &= ~((1 << 5) | (1 << 6));
+        mAnimBlendFactor = blendFactor;
+        mTransitionLength = 0.f;
+    }
+
+    u16 _unk1 = animData->_18;
+    u16 *_unk2 = animData->_10;
+
+    if (!_unk1 || !_unk2) {
+        for (u16 i = 0; i < mNodeCount; i++) {
+            GSnull *node = mNodes[i];
+            if (!node) {
+                continue;
+            }
+
+            node->blendAnimation(animId, animType, startTime, speed, mAnimBlendFactor);
+            node->setBlendRotationModelSpace(blendRotationModelSpace);
+            node->setBlendScaleLinear(blendScaleLinear);
+            if (lock) {
+                node->lockAnimation();
+            }
+        }
+    } else {
+        for (u16 i = 0; i < _unk1; i++) {
+            GSnull *node = mNodes[_unk2[i]];
+            if (!node) {
+                continue;
+            }
+
+            node->blendAnimation(animId, animType, startTime, speed, mAnimBlendFactor);
+            node->setBlendRotationModelSpace(blendRotationModelSpace);
+            node->setBlendScaleLinear(blendScaleLinear);
+            if (lock) {
+                node->lockAnimation();
+            }
+        }
+    }
+
+    _UnkAnimData_1 *_unk4 = animData->_1c;
+    if (_unk4) {
+        u16 _unk5 = animData->_24;
+        for (u16 i = 0; i < _unk5; i++, _unk4++) {
+            GSnull *node = mNodes[_unk4->_4];
+            if (!node) {
+                continue;
+            }
+
+            GSparticle *particle = (node->getNodeType() == GS_NODE_PARTICLE) ? static_cast<GSparticle *>(node) : NULL;
+            if (!particle) {
+                continue;
+            }
+
+            if (fn_80207864(particle->_138) && particle->_unkCondition1()) {
+                particle->_104 &= ~((1 << 1) | (1 << 2));
+            } else {
+                f32 _unk6 = _unk4->_0;
+                particle->_104 |= (1 << 0);
+                particle->_104 &= ~((1 << 1) | (1 << 2));
+                particle->_108 = _unk6;
+            }
+        }
+    }
+
+    _UnkAnimData_1 *_unk7 = animData->_20;
+    if (_unk7) {
+        u16 _unk5 = animData->_26;
+        for (u16 i = 0; i < _unk5; i++, _unk7++) {
+            GSnull *node = mNodes[_unk7->_4];
+            if (!node) {
+                continue;
+            }
+
+            GSparticle *particle = (node->getNodeType() == GS_NODE_PARTICLE) ? static_cast<GSparticle *>(node) : NULL;
+            if (!particle) {
+                continue;
+            }
+
+            if (particle->_unkCondition1()) {
+                if (fn_80207864(particle->_138)) {
+                    f32 _unk8 = _unk7->_0;
+                    particle->_104 |= (1 << 1);
+                    particle->_104 &= ~(1 << 2);
+                    particle->_10c = _unk8;
+                } else {
+                    f32 _unk9 = _unk7->_0;
+                    particle->_104 |= (1 << 2);
+                    particle->_110 = _unk9;
+                }
+            }
+        }
+    }
+}
+
 // TODO Stops all animations
 void GSobject::fn_801F5814() {
     for (u16 i = 0; i < mNodeCount; i++) {
