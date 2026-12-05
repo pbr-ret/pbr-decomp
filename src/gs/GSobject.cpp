@@ -1,5 +1,6 @@
 #include "gs/GSobject.hpp"
 
+#include ".unsorted/801FA38C.hpp"
 #include ".unsorted/80205954.hpp"
 #include "gs/GShierarchyModule.hpp"
 #include "gs/GSmath.hpp"
@@ -188,10 +189,7 @@ GSobject::GSobject(GSscene *parentScene, GSobjectData *data)
       // TODO(samm) Possibly defaults rather than args
       mBoundingBox(_UNK_MAX, _UNK_MAX, _UNK_MAX, _UNK_MIN, _UNK_MIN, _UNK_MIN),
       mCenter(0.f, 0.f, 0.f),
-      _148(0x80),
-      _149(0x80),
-      _14a(0x80),
-      _14b(0xff),
+      _148(0x80, 0x80, 0x80, 0xff),
       _14c(0),
       _150(0) {
     _44 = NULL;
@@ -298,6 +296,38 @@ GSobject::~GSobject() {
     if (mNodes) {
         GSmem::freeToHeap(gGameHeap, mNodes);
         mNodes = NULL;
+    }
+}
+
+// TODO Creates the textures _44 and _48, sized from the bounding box
+void GSobject::fn_801F4C98(bool arg0) {
+    if (!mParentScene) {
+        return;
+    }
+
+    GSvec size;
+    VECSubtract(&mBoundingBox.mMax, &mBoundingBox.mMin, &size);
+    if (size.x < 0.f) {
+        size.x = -size.x;
+    }
+    if (size.y < 0.f) {
+        size.y = -size.y;
+    }
+    if (size.z < 0.f) {
+        size.z = -size.z;
+    }
+
+    f32 width = (size.x > size.z) ? size.x : size.z;
+    f32 diagonal = safe_sqrt(width * width + 2.f * size.y * size.y);
+    u16 texSize = f32tou16(0.5f + diagonal) * 32;
+    texSize = ROUNDUP(texSize, 8);
+    if (texSize > 0x210) {
+        texSize = 0x210;
+    }
+
+    _44 = fn_8023D974(texSize, texSize, 0xa8, 0, 0, 1);
+    if (arg0) {
+        _48 = fn_8023D974(texSize, texSize, 0xa4, 0, 0, 1);
     }
 }
 
@@ -478,6 +508,37 @@ void GSobject::startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed
     }
 }
 
+// TODO Stops all animations
+void GSobject::fn_801F5814() {
+    for (u16 i = 0; i < mNodeCount; i++) {
+        if (mNodes[i]) {
+            mNodes[i]->stopAnimation();
+        }
+    }
+
+    for (u16 i = 0; i < mMeshCount; i++) {
+        mMeshLookup[i]->stopAnimation();
+    }
+
+    mBaseAnimId = GS_ANIM_NULL;
+    mBlendAnimId = GS_ANIM_NULL;
+    mAnimBlendFactor = 0.f;
+    mTransitionLength = 1.f;
+}
+
+// TODO Unlocks all animations
+void GSobject::fn_801F58FC() {
+    for (u16 i = 0; i < mNodeCount; i++) {
+        if (mNodes[i]) {
+            mNodes[i]->unlockAnimation();
+        }
+    }
+
+    for (u16 i = 0; i < mMeshCount; i++) {
+        mMeshLookup[i]->unlockAnimation();
+    }
+}
+
 void GSobject::clearAnimation() {
     for (u16 i = 0; i < mNodeCount; i++) {
         if (mNodes[i]) {
@@ -493,6 +554,64 @@ void GSobject::clearAnimation() {
     mBlendAnimId = GS_ANIM_NULL;
     mAnimBlendFactor = 0.f;
     mTransitionLength = 1.f;
+}
+
+// TODO Restarts all particles
+void GSobject::fn_801F5A9C() {
+    for (u16 i = 0; i < mParticleCount; i++) {
+        GSparticle *particle = getParticle(i);
+        if (particle) {
+            particle->_104 |= (1 << 2);
+            particle->_110 = 0.f;
+            particle->_104 |= (1 << 0);
+            particle->_104 &= ~((1 << 1) | (1 << 2));
+            particle->_108 = 0.f;
+        }
+    }
+}
+
+// TODO Returns the furthest base animation progress
+f32 GSobject::fn_801F5B44() {
+    f32 maxProgress = 0.f;
+
+    for (u16 i = 0; i < mNodeCount; i++) {
+        GSnull *node = mNodes[i];
+        if (node) {
+            f32 progress = node->getAnimProgress();
+            if (progress > maxProgress) {
+                maxProgress = progress;
+            }
+        }
+    }
+
+    for (u16 i = 0; i < mMeshCount; i++) {
+        GSmaterial *material = mMeshLookup[i]->getMaterial();
+        if (material) {
+            f32 progress = material->getAnimProgress();
+            if (progress > maxProgress) {
+                maxProgress = progress;
+            }
+        }
+    }
+
+    return maxProgress;
+}
+
+// TODO Returns the furthest blend animation progress
+f32 GSobject::fn_801F5C60() {
+    f32 maxProgress = 0.f;
+
+    for (u16 i = 0; i < mNodeCount; i++) {
+        GSnull *node = mNodes[i];
+        if (node) {
+            f32 progress = node->getBlendAnimProgress();
+            if (progress > maxProgress) {
+                maxProgress = progress;
+            }
+        }
+    }
+
+    return maxProgress;
 }
 
 void GSobject::stepAnimTransition(f32 deltaTime) {
@@ -525,9 +644,186 @@ void GSobject::stepAnimTransition(f32 deltaTime) {
     }
 }
 
+// TODO Whether the base animation is still playing
+bool GSobject::fn_801F5DB4() {
+    if (mBaseAnimId == GS_ANIM_NULL) {
+        return false;
+    }
+
+    for (u16 i = 0; i < mNodeCount; i++) {
+        GSnull *node = mNodes[i];
+        if (node && node->isAnimPlaying()) {
+            return true;
+        }
+    }
+
+    for (u16 i = 0; i < mMeshCount; i++) {
+        GSmaterial *material = mMeshLookup[i]->getMaterial();
+        if (material && material->isAnimPlaying()) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// TODO Whether the blend animation is still playing
+bool GSobject::fn_801F5EBC() {
+    if (mBlendAnimId == GS_ANIM_NULL) {
+        return false;
+    }
+
+    for (u16 i = 0; i < mNodeCount; i++) {
+        GSnull *node = mNodes[i];
+        if (node && node->isBlendAnimPlaying()) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// TODO Whether every base animation has finished
+bool GSobject::fn_801F5F4C() {
+    for (u16 i = 0; i < mNodeCount; i++) {
+        GSnull *node = mNodes[i];
+        if (node && !node->isAnimFinished()) {
+            return false;
+        }
+    }
+
+    for (u16 i = 0; i < mMeshCount; i++) {
+        GSmaterial *material = mMeshLookup[i]->getMaterial();
+        if (material && !material->isAnimFinished()) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+// TODO Changes the type of the base animation
+void GSobject::fn_801F6070(u32 animType) {
+    for (u16 i = 0; i < mNodeCount; i++) {
+        if (mNodes[i]) {
+            mNodes[i]->setAnimType(animType);
+        }
+    }
+
+    for (u16 i = 0; i < mMeshCount; i++) {
+        mMeshLookup[i]->setAnimType(animType);
+    }
+
+    mBaseAnimType = animType;
+}
+
+// TODO Sets GSmaterial::_26 on every mesh
+void GSobject::fn_801F611C(u32 value) {
+    for (s32 i = 0; i < mMeshCount; i++) {
+        GSmaterial *material = mMeshLookup[i]->getMaterial();
+        if (material) {
+            material->set_26(value);
+        }
+    }
+}
+
+// TODO Sets GSmaterial::_27 on every mesh
+void GSobject::fn_801F6158(bool value) {
+    for (s32 i = 0; i < mMeshCount; i++) {
+        GSmaterial *material = mMeshLookup[i]->getMaterial();
+        if (material) {
+            material->set_27(value);
+        }
+    }
+}
+
+// TODO Sets the colour of the object and of every material
+void GSobject::fn_801F6194(const GScolor<u8> &color) {
+    _148 = color;
+    for (s32 i = 0; i < mMeshCount; i++) {
+        GSmaterial *material = mMeshLookup[i]->getMaterial();
+        if (material) {
+            material->setBaseColor(color);
+        }
+    }
+}
+
+// TODO Sets GSmaterial::_2c on every mesh
+void GSobject::fn_801F620C(const GScolor<u8> &color) {
+    for (s32 i = 0; i < mMeshCount; i++) {
+        GSmaterial *material = mMeshLookup[i]->getMaterial();
+        if (material) {
+            material->set_2c(color);
+        }
+    }
+}
+
+// TODO Replaces the material of the meshes created with the named material
+void GSobject::fn_801F6264(const char *name, GSmaterial *material) {
+    for (s32 i = 0; i < mMeshCount; i++) {
+        GSmaterial *origMaterial = mMeshLookup[i]->get_c();
+        if (!origMaterial) {
+            continue;
+        }
+
+        const char *origName = origMaterial->getName();
+        if (origName && strcmp(name, origName) == 0) {
+            mMeshLookup[i]->setMaterial(material);
+            if (material) {
+                material->fn_801ECBA8();
+            }
+        }
+    }
+}
+
+// TODO Restores the material of the meshes created with the named material
+void GSobject::fn_801F6304(const char *name) {
+    for (s32 i = 0; i < mMeshCount; i++) {
+        GSmaterial *origMaterial = mMeshLookup[i]->get_c();
+        if (!origMaterial) {
+            continue;
+        }
+
+        const char *origName = origMaterial->getName();
+        if (origName && strcmp(name, origName) == 0) {
+            mMeshLookup[i]->_unkFunc_1();
+        }
+    }
+}
+
 void GSobject::fn_801F6390() {
     for (s32 i = 0; i < mMeshCount; i++) {
         mMeshLookup[i]->_unkFunc_1();
+    }
+}
+
+// TODO Calls GSmodel::set_104Bit4 on every model
+void GSobject::fn_801F63C4(bool enable) {
+    for (u16 i = 0; i < mModelCount; i++) {
+        GSmodel *model = getModel(i);
+        if (model) {
+            model->set_104Bit4(enable);
+        }
+    }
+}
+
+// TODO Sets GSmodel::_134 on every model
+void GSobject::fn_801F64DC(const GScolor<u8> &color) {
+    for (u16 i = 0; i < mModelCount; i++) {
+        GSmodel *model = getModel(i);
+        if (model) {
+            model->set_134(color);
+        }
+    }
+}
+
+// TODO Sets GSmodel::_130 on every model
+void GSobject::fn_801F6588(f32 value) {
+    for (u16 i = 0; i < mModelCount; i++) {
+        GSmodel *model = getModel(i);
+        if (model) {
+            model->set_130(value);
+        }
     }
 }
 
@@ -668,4 +964,54 @@ bool _UnkObjectStruct_2::fn_801F8368(const GSmtx *arg0, f32 deltaTime) {
     _40.preConcat(_unk13);
 
     return true;
+}
+
+void GSobject::fn_801F8B40(u8 index, const GSvec2 *value) {
+    if (_2c && index < 8) {
+        _UnkObjectStruct_2 *entry = &(*_2c)[index];
+        entry->_20 = value->x;
+        entry->_24 = value->y;
+    }
+}
+
+void GSobject::fn_801F8B70(u8 index, const GSvec2 *value) {
+    if (_2c && index < 8) {
+        _UnkObjectStruct_2 *entry = &(*_2c)[index];
+        entry->_2c.x = value->x;
+        entry->_2c.y = value->y;
+    }
+}
+
+void GSobject::fn_801F8BA0(u8 index, u8 value) {
+    if (_2c && index < 8) {
+        (*_2c)[index]._3c = value;
+    }
+}
+
+void GSobject::fn_801F8BC4(u8 index) {
+    if (_2c && index < 8) {
+        (*_2c)[index]._0 = 0;
+    }
+}
+
+// TODO Registers every volume node with _UnkClass801FA38C
+void GSobject::fn_801F9744() {
+    u16 count = getVolumeCount();
+    for (u16 i = 0; i < count; i++) {
+        GSvolumeNode *volume = getVolume(i);
+        if (volume) {
+            _UnkClass801FA38C::fn_801FA4A0(volume);
+        }
+    }
+}
+
+// TODO Unregisters every volume node from _UnkClass801FA38C
+void GSobject::fn_801F9808() {
+    u16 count = getVolumeCount();
+    for (u16 i = 0; i < count; i++) {
+        GSvolumeNode *volume = getVolume(i);
+        if (volume) {
+            _UnkClass801FA38C::fn_801FA5DC(volume);
+        }
+    }
 }

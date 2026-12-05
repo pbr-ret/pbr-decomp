@@ -47,6 +47,12 @@ static inline u8 f32tou8(f32 arg) {
     return ret;
 }
 
+static inline u16 f32tou16(f32 arg) {
+    u16 ret;
+    OSf32tou16(&arg, &ret);
+    return ret;
+}
+
 static inline f32 s16tof32(s16 arg) {
     f32 ret;
     OSs16tof32(&arg, &ret);

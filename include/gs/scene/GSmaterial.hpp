@@ -80,6 +80,26 @@ public:
     bool fn_801EC538(GScamera *arg0, GSmtx *arg1, bool arg2, bool arg3, u32 arg4);
     void fn_801ECBA8();
 
+    const char *getName() const {
+        return mMatData->mName;
+    }
+
+    void set_26(u8 value) {
+        _26 = value;
+    }
+
+    void set_27(bool value) {
+        _27 = value;
+    }
+
+    void set_2c(const GScolor<u8> &color) {
+        _2c = color;
+    }
+
+    void setBaseColor(const GScolor<u8> &color) {
+        mBaseColor = color;
+    }
+
     GSmeshRenderSettings *getRenderSettings() const {
         return mRenderSettings;
     }

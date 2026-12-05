@@ -35,9 +35,41 @@ public:
         return 0.f;
     }
 
+    bool isAnimPlaying() const {
+        if (mPlayer) {
+            return mPlayer->isPlaying();
+        }
+        return false;
+    }
+
+    bool isAnimFinished() const {
+        if (mPlayer) {
+            return mPlayer->isFinished();
+        }
+        return true;
+    }
+
     void lockAnimation() {
         if (mPlayer) {
             mPlayer->lock();
+        }
+    }
+
+    void unlockAnimation() {
+        if (mPlayer) {
+            mPlayer->unlock();
+        }
+    }
+
+    void stopAnimation() {
+        if (mPlayer) {
+            mPlayer->stop();
+        }
+    }
+
+    void setAnimType(u32 animType) {
+        if (mPlayer) {
+            mPlayer->setAnimType(animType);
         }
     }
 
@@ -76,10 +108,31 @@ public:
         return 0.f;
     }
 
+    bool isBlendAnimPlaying() const {
+        if (mBlendPlayer) {
+            return mBlendPlayer->isPlaying();
+        }
+        return false;
+    }
+
     void lockAnimation() {
         GSanimationObject::lockAnimation();
         if (mBlendPlayer) {
             mBlendPlayer->lock();
+        }
+    }
+
+    void unlockAnimation() {
+        GSanimationObject::unlockAnimation();
+        if (mBlendPlayer) {
+            mBlendPlayer->unlock();
+        }
+    }
+
+    void stopAnimation() {
+        GSanimationObject::stopAnimation();
+        if (mBlendPlayer) {
+            mBlendPlayer->stop();
         }
     }
 

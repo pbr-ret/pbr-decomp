@@ -43,6 +43,24 @@ public:
         }
     }
 
+    void unlockAnimation() {
+        if (mMaterial) {
+            mMaterial->unlockAnimation();
+        }
+    }
+
+    void stopAnimation() {
+        if (mMaterial) {
+            mMaterial->stopAnimation();
+        }
+    }
+
+    void setAnimType(u16 animType) {
+        if (mMaterial) {
+            mMaterial->setAnimType(animType);
+        }
+    }
+
     void clearAnimation() {
         if (mMaterial) {
             mMaterial->clearAnimation();
@@ -67,5 +85,14 @@ public:
 
     GSmaterial *getMaterial() const {
         return mMaterial;
+    }
+
+    void setMaterial(GSmaterial *material) {
+        mMaterial = material;
+    }
+
+    // TODO Name; the material the mesh was created with
+    GSmaterial *get_c() const {
+        return _c;
     }
 };
