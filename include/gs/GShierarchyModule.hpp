@@ -23,9 +23,6 @@ struct _UnkHierModuleClass_1 {
     /* 0x10 */ GSsinglyLinkedList mObjectList;
     /* 0x14 */ u8 _14;
 
-    _UnkHierModuleClass_1();
-    ~_UnkHierModuleClass_1();
-
     void fn_80200C54(GSobject *object);
     void fn_80200D08(GSobject *object);
     void fn_80200D78();

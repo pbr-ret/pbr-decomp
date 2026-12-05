@@ -753,7 +753,3 @@ void GShierarchyModule::setCurrentScene(GSscene *scene) {
 
     GShierarchyModule::sInstance->fn_802010E0();
 }
-
-_UnkHierModuleClass_1::_UnkHierModuleClass_1() {}
-
-_UnkHierModuleClass_1::~_UnkHierModuleClass_1() {}
