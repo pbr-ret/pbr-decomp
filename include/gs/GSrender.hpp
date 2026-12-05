@@ -16,8 +16,8 @@
 #define GS_VERTEX_UPDATE_ARRAYS (1 << 2)
 #define GS_VERTEX_INVALIDATE_CACHE (1 << 3)
 
-struct GSrenderStruct8;
-class _UnkClass80236704;
+struct GSmodelView;
+class GSmodelViewStack;
 class GScamera;
 class GSdisplayList;
 class GSmtx;
@@ -55,12 +55,41 @@ enum GStevIndType {
     GS_TEV_NULL
 };
 
+enum GSmatrixId {
+    GS_POS_MTX_0,
+    GS_POS_MTX_1,
+    GS_POS_MTX_2,
+    GS_POS_MTX_3,
+    GS_POS_MTX_4,
+    GS_POS_MTX_5,
+    GS_POS_MTX_6,
+    GS_POS_MTX_7,
+    GS_POS_MTX_8,
+    GS_POS_MTX_MODELVIEW,
+    GS_TEX_MTX_0,
+    GS_TEX_MTX_1,
+    GS_TEX_MTX_IDENTITY,
+    GS_PTTEX_MTX_0,
+    GS_PTTEX_MTX_1,
+    GS_PTTEX_MTX_2,
+    GS_PTTEX_MTX_3,
+    GS_PTTEX_MTX_4,
+    GS_PTTEX_MTX_5,
+    GS_PTTEX_MTX_6,
+    GS_PTTEX_MTX_7,
+    GS_PTTEX_MTX_8,
+    GS_PTTEX_MTX_9,
+    GS_PTTEX_MTX_10,
+    GS_PTTEX_MTX_11,
+    GS_PTTEX_MTX_IDENTITY
+};
+
 struct GSrenderStruct1 {
     u8 mNumBuffers;
     u16 mEfbHeight;
     VideoFormat mVidFmt;
     u32 _8;
-    u32 _C;
+    u32 mModelViewStackSize;
     u32 _10;
     u16 _14; // some sort of count
     u8 _16;
@@ -398,9 +427,9 @@ struct GSrenderState {
     /* 0x14cc */ GSscissor _14cc[3];
     /* 0x14e4 */ GSvertexFormat *mVertexFormats[GX_MAX_VTXFMT];
     /* 0x1504 */ GSvertexFormat *mActiveFormat;
-    /* 0x1508 */ GSrenderStruct8 *_1508;
-    /* 0x150c */ bool _150c;
-    /* 0x150d */ u8 _pad_150d[7];
+    /* 0x1508 */ GSmodelView *mModelView;
+    /* 0x150c */ bool mModelViewActive;
+    /* 0x1510 */ u32 mMatrixFlags;
     /* 0x1514 */ u8 mLightCount;
     /* 0x1518 */ GSrenderLight *mLights[8];
     /* 0x1538 */ u32 mTextureFlags;
@@ -413,7 +442,7 @@ private:
     /* 0xdc */ GSrenderState _dc;
     /* 0x1638 */ GSrenderState *mState;
     /* 0x163c */ GSgraphicsFifo mGraphicsFifo;
-    /* 0x16e8 */ _UnkClass80236704 *_16e8;
+    /* 0x16e8 */ GSmodelViewStack *mModelViewStack;
     /* 0x16ec */ GScamera *_16ec;
     /* 0x16f0 */ u32 _16f0;
     /* 0x16f4 */ u32 _16f4;
@@ -478,11 +507,11 @@ public:
         return mState->mCurr.mFogEnable;
     }
 
-    // TODO(samm) Name these
-
-    _UnkClass80236704 *get_16e8() const {
-        return _16e8;
+    GSmodelViewStack *getModelViewStack() const {
+        return mModelViewStack;
     }
+
+    // TODO(samm) Name these
 
     void set_16f4(u32 value) {
         _16f4 = value;
@@ -860,6 +889,17 @@ public:
 
     void setNormalMtx(GSmtx *mtx);
 
+    void setTexCoordGen(u8 texCoord, u8 type, u8 src, bool normalize, GSrenderLight *light, u32 texMtx, u32 postMtx) {
+        mState->mCurr.mTexCoordGens[texCoord].mType = (GXTexGenType)type;
+        mState->mCurr.mTexCoordGens[texCoord].mSrc = (GXTexGenSrc)src;
+        mState->mCurr.mTexCoordGens[texCoord].mNormalize = normalize;
+        mState->mCurr.mTexCoordGens[texCoord].mLight = light;
+        mState->mCurr.mTexCoordGens[texCoord].mTexMtx = texMtx;
+        mState->mCurr.mTexCoordGens[texCoord].mPostMtx = postMtx;
+        mState->mTexGenFlags |= (1 << texCoord);
+        mState->_0 |= (1 << 0);
+    }
+
     void setBumpTexGen(u8 texCoord, u8 srcCoord, GSrenderLight *light) {
         GStexGen *texGen = &mState->mCurr.mTexCoordGens[texCoord];
         texGen->mType = GX_TG_BUMP0;
@@ -905,15 +945,15 @@ public:
                                GXDiffuseFn diffFn);
     void configureTevStage(u8 stage, GStevMode mode);
     void configureTexCoordGen(u8 texCoord, u8 type, u8 src, GSmtx *texMtx, GXBool normalize, GSmtx *postMtx);
-    void fn_802345F8(u32 arg0, GSmtx *arg1, bool arg2);
-    void fn_802346FC(u8 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5);
+    void loadMatrix(u32 id, GSmtx *mtx, bool loadNrm);
+    void setTexCoordGen(u8 texCoord, u8 type, u8 src, u32 texMtx, bool normalize, u32 postMtx);
     void fn_80234FE0(f32, f32, f32, f32, f32, f32);
     // TODO Names; viewport is GX's f32[6] (x, y, width, height, near, far)
     s32 fn_80232FB8(const f32 *viewport, GScamera *camera, GSvec *dst, const GSvec *points, u32 count);
     s32 fn_80233220(const f32 *viewport, const GSvec *points, u32 count);
     void fn_802332DC(GScamera *camera);
     void fn_8023481C(bool clearColor, bool clearAlpha, bool clearZ);
-    void fn_80235178(u32, u32, u32, u32, u32);
+    void fn_80235178(bool, u16 origX, u16 origY, u16 width, u16 height);
     void fn_80235204(u32, f32, f32, f32, f32);
     void fn_80237794(u32);
     void fn_80237798(u32);
@@ -956,15 +996,15 @@ void fn_8023234C();
 void fn_80232394();
 GSvertexFormat *fn_8023CF1C(u32 arg0);
 
-#include "gs/render/80236704.hpp"
+#include "gs/render/GSmodelViewStack.hpp"
 
 inline void GSrender::setNormalMtx(GSmtx *mtx) {
-    _UnkClass80236704 *_unk1 = get_16e8();
+    GSmodelViewStack *modelViewStack = getModelViewStack();
     if (mtx) {
-        _unk1->_4->mNrmMtx = *mtx;
+        modelViewStack->mHead->mNrmMtx = *mtx;
     } else {
-        _unk1->_4->mNrmMtx.setIdentity();
+        modelViewStack->mHead->mNrmMtx.setIdentity();
     }
-    _unk1->_4->mFlags &= ~(1 << 1);
-    _unk1->_4->mFlags |= (1 << 2);
+    modelViewStack->mHead->mFlags &= ~GS_MODELVIEW_NRM_MTX_DIRTY;
+    modelViewStack->mHead->mFlags |= (1 << 2);
 }

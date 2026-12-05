@@ -1,6 +1,6 @@
 #include "gs/GSrender.hpp"
-#include "gs/render/80236704.hpp"
 #include "gs/render/8023B9F4.hpp"
+#include "gs/render/GSmodelViewStack.hpp"
 
 #include <revolution.h>
 
@@ -185,25 +185,21 @@ void GSrender::setVertexFormat(GSvertexFormat *format) {
 
 // TODO(samm) Name local variables
 void GSrender::loadModelViewMatrix() {
-    GSrenderStruct8 *_unk1 = _16e8->_4;
-    if ((_unk1->mFlags & (1 << 2)) || _unk1 != mState->_1508) {
-        GXLoadPosMtxImm(_16e8->get_4()->mPosMtx, GX_PNMTX9);
+    GSmodelView *modelView = mModelViewStack->mHead;
+    if ((modelView->mFlags & (1 << 2)) || modelView != mState->mModelView) {
+        GXLoadPosMtxImm(mModelViewStack->top()->mPosMtx, GX_PNMTX9);
 
-        _UnkClass80236704 *_unk2 = _16e8;
-        if ((_unk2->_4->mFlags & (1 << 1))) {
-            _unk2->_4->mNrmMtx = _unk2->_4->mPosMtx.invXpose();
-            _unk2->_4->mFlags &= ~(1 << 1);
-        }
+        GSmodelViewStack *modelViewStack = mModelViewStack;
+        modelViewStack->updateNormalMtx();
+        GXLoadNrmMtxImm(modelViewStack->top()->mNrmMtx, GX_PNMTX9);
 
-        GXLoadNrmMtxImm(_unk2->_4->mNrmMtx, GX_PNMTX9);
-
-        mState->_1508 = _unk1;
-        _unk1->mFlags &= ~(1 << 2);
+        mState->mModelView = modelView;
+        modelView->mFlags &= ~(1 << 2);
     }
 
-    if (!mState->_150c) {
+    if (!mState->mModelViewActive) {
         GXSetCurrentMtx(GX_PNMTX9);
-        mState->_150c = true;
+        mState->mModelViewActive = true;
     }
 }
 

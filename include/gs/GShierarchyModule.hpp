@@ -34,7 +34,7 @@ class GShierarchyModule : public GSrenderModule {
 
 private:
     /* 0x010 */ GSsinglyLinkedList mObjectList;
-    /* 0x014 */ GSdoublyLinkedList _14;
+    /* 0x014 */ GSdoublyLinkedList mRenderList;
     /* 0x01C */ GSsinglyLinkedList _1c;
     /* 0x020 */ GSsinglyLinkedList _20;
     /* 0x024 */ GSsinglyLinkedList _24;
@@ -161,8 +161,8 @@ public:
         return _144;
     }
 
-    static void fn_80200594(GSobject *arg0);
-    static void fn_80200858(GSobject *arg0);
+    static void fn_80200594(GSobject *object);
+    static void fn_80200858(GSobject *object);
     static _UnkHierModuleClass_1 *
     fn_80200B2C(GStexture *texture, GScamera *camera, GSscene *scene, const GXColor &clearColor, u8 arg4);
 

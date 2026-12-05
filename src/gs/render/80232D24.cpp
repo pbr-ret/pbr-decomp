@@ -1,5 +1,4 @@
 #include "gs/GSrender.hpp"
-#include "gs/GSsceneData.hpp"
 #include "gs/render/8023283C.hpp"
 
 #include <cstring>
@@ -202,4 +201,82 @@ void GSrender::configureTexCoordGen(u8 texCoord, u8 type, u8 src, GSmtx *texMtx,
 
     mState->mTexGenFlags |= (1 << texCoord);
     mState->_0 |= (1 << 0);
+}
+
+void GSrender::loadMatrix(u32 mtxId, GSmtx *mtx, bool loadNrm) {
+    switch (mtxId) {
+        case GS_POS_MTX_0:
+        case GS_POS_MTX_1:
+        case GS_POS_MTX_2:
+        case GS_POS_MTX_3:
+        case GS_POS_MTX_4:
+        case GS_POS_MTX_5:
+        case GS_POS_MTX_6:
+        case GS_POS_MTX_7:
+        case GS_POS_MTX_8:
+            GXLoadPosMtxImm(*mtx, mtxId * 3);
+            if (loadNrm) {
+                GXLoadNrmMtxImm(mtx->invXpose(), mtxId * 3);
+            }
+            break;
+        case GS_TEX_MTX_0:
+        case GS_TEX_MTX_1:          GXLoadTexMtxImm(*mtx, GX_TEXMTX0 + (mtxId - 2) * 3, GX_MTX3x4); break;
+        case GS_PTTEX_MTX_0:
+        case GS_PTTEX_MTX_1:
+        case GS_PTTEX_MTX_2:
+        case GS_PTTEX_MTX_3:
+        case GS_PTTEX_MTX_4:
+        case GS_PTTEX_MTX_5:
+        case GS_PTTEX_MTX_6:
+        case GS_PTTEX_MTX_7:
+        case GS_PTTEX_MTX_8:
+        case GS_PTTEX_MTX_9:
+        case GS_PTTEX_MTX_10:
+        case GS_PTTEX_MTX_11:       GXLoadTexMtxImm(*mtx, GX_PTTEXMTX0 + (mtxId - 5) * 3, GX_MTX3x4); break;
+        case GS_POS_MTX_MODELVIEW:
+        case GS_TEX_MTX_IDENTITY:
+        case GS_PTTEX_MTX_IDENTITY: return;
+    }
+
+    mState->mMatrixFlags |= (1 << mtxId);
+}
+
+void GSrender::setTexCoordGen(u8 texCoord, u8 type, u8 src, u32 texMtx, bool normalize, u32 postMtx) {
+    u32 gxTexMtx;
+    switch (texMtx) {
+        case GS_POS_MTX_0:
+        case GS_POS_MTX_1:
+        case GS_POS_MTX_2:
+        case GS_POS_MTX_3:
+        case GS_POS_MTX_4:
+        case GS_POS_MTX_5:
+        case GS_POS_MTX_6:
+        case GS_POS_MTX_7:
+        case GS_POS_MTX_8:         gxTexMtx = texMtx * 3; break;
+        case GS_TEX_MTX_0:
+        case GS_TEX_MTX_1:         gxTexMtx = GX_TEXMTX0 + (texMtx - 2) * 3; break;
+        case GS_POS_MTX_MODELVIEW: gxTexMtx = GX_PNMTX9; break;
+        case GS_TEX_MTX_IDENTITY:  gxTexMtx = GX_IDENTITY; break;
+        default:                   gxTexMtx = GX_IDENTITY; break;
+    }
+
+    u32 gxPostMtx;
+    switch (postMtx) {
+        case GS_PTTEX_MTX_0:
+        case GS_PTTEX_MTX_1:
+        case GS_PTTEX_MTX_2:
+        case GS_PTTEX_MTX_3:
+        case GS_PTTEX_MTX_4:
+        case GS_PTTEX_MTX_5:
+        case GS_PTTEX_MTX_6:
+        case GS_PTTEX_MTX_7:
+        case GS_PTTEX_MTX_8:
+        case GS_PTTEX_MTX_9:
+        case GS_PTTEX_MTX_10:
+        case GS_PTTEX_MTX_11:       gxPostMtx = GX_PTTEXMTX0 + (postMtx - 5) * 3; break;
+        case GS_PTTEX_MTX_IDENTITY: gxPostMtx = GX_PTIDENTITY; break;
+        default:                    gxPostMtx = GX_PTIDENTITY; break;
+    }
+
+    setTexCoordGen(texCoord, type, src, normalize, NULL, gxTexMtx, gxPostMtx);
 }

@@ -117,12 +117,12 @@ public:
     /* 0x0C */ virtual void update(f32 deltaTime);
     /* 0x10 */ virtual void initTransform(bool recursive);
 
-    bool fn_801F06E4(GScamera *arg0);
-    bool fn_801F0B50(GScamera *arg0);
-    bool fn_801F0B7C(GScamera *arg0, bool arg1);
-    bool fn_801F0FD8(GScamera *arg0, bool arg1);
-    bool fn_801F113C(GScamera *arg0);
-    bool fn_801F134C(GScamera *arg0);
+    bool fn_801F06E4(GScamera *camera);
+    bool fn_801F0B50(GScamera *camera);
+    bool fn_801F0B7C(GScamera *camera, bool arg1);
+    bool fn_801F0FD8(GScamera *camera, bool arg1);
+    bool fn_801F113C(GScamera *camera);
+    bool fn_801F134C(GScamera *camera);
     void fn_801F15EC(u16 animId, u32 arg1, f32 arg2);
     f32 fn_801F19A8(const GSvec *point, const GSvec *dir) const;
 

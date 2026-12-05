@@ -30,7 +30,7 @@ extern u8 lbl_8063F3B0;
 GShierarchyModule::GShierarchyModule()
     : GSrenderModule("hierarchy"),
       mObjectList(),
-      _14(),
+      mRenderList(),
       _1c(),
       _20(),
       _24(),
@@ -119,30 +119,31 @@ GShierarchyModule::~GShierarchyModule() {
     sInstance = NULL;
 }
 
-void GShierarchyModule::fn_80200594(GSobject *arg0) {
-    GShierarchyModule::sInstance->_14.append(arg0);
-    if (arg0->get_44()) {
-        GShierarchyModule::sInstance->_1c.append(arg0);
-        if (arg0->get_48()) {
-            GShierarchyModule::sInstance->_24.append(arg0);
+void GShierarchyModule::fn_80200594(GSobject *object) {
+    GShierarchyModule::sInstance->mRenderList.append(object);
+
+    if (object->get_44()) {
+        GShierarchyModule::sInstance->_1c.append(object);
+        if (object->get_48()) {
+            GShierarchyModule::sInstance->_24.append(object);
         }
-    } else if (arg0->checkFlag((1 << 2))) {
-        GShierarchyModule::sInstance->_20.append(arg0);
+    } else if (object->checkFlag((1 << 2))) {
+        GShierarchyModule::sInstance->_20.append(object);
     }
 
-    u16 particleCount = arg0->getParticleCount();
+    u16 particleCount = object->getParticleCount();
     for (u16 i = 0; i < particleCount; i++) {
-        GSparticle *particle = arg0->getParticle(i);
+        GSparticle *particle = object->getParticle(i);
         if (particle && particle->get_138()) {
             particle->get_138()->_148 |= (1 << 3);
         }
     }
 }
 
-void GShierarchyModule::fn_80200858(GSobject *arg0) {
-    u16 particleCount = arg0->getParticleCount();
+void GShierarchyModule::fn_80200858(GSobject *object) {
+    u16 particleCount = object->getParticleCount();
     for (u16 i = 0; i < particleCount; i++) {
-        GSparticle *particle = arg0->getParticle(i);
+        GSparticle *particle = object->getParticle(i);
         if (particle && particle->get_138()) {
             particle->get_138()->_148 &= ~(1 << 3);
         }
@@ -155,7 +156,7 @@ void GShierarchyModule::fn_80200858(GSobject *arg0) {
     for (i = 0; i < (s32)_unk1; i++) {
         if (_unk2) {
             GSobject *_unk3 = GShierarchyModule::sInstance->_28[i];
-            if (_unk3 == arg0) {
+            if (_unk3 == object) {
                 GShierarchyModule::sInstance->_28[i] = NULL;
                 GShierarchyModule::sInstance->_108--;
                 _unk2 = false;
@@ -166,10 +167,10 @@ void GShierarchyModule::fn_80200858(GSobject *arg0) {
         }
     }
 
-    GShierarchyModule::sInstance->_1c.remove(arg0);
-    GShierarchyModule::sInstance->_24.remove(arg0);
-    GShierarchyModule::sInstance->_20.remove(arg0);
-    GShierarchyModule::sInstance->_14.remove(arg0);
+    GShierarchyModule::sInstance->_1c.remove(object);
+    GShierarchyModule::sInstance->_24.remove(object);
+    GShierarchyModule::sInstance->_20.remove(object);
+    GShierarchyModule::sInstance->mRenderList.remove(object);
 }
 
 _UnkHierModuleClass_1 *GShierarchyModule::fn_80200B2C(
@@ -250,10 +251,10 @@ void GShierarchyModule::update(f32 deltaTime) {
 
 // TODO Sorts the object list along the camera's view direction
 void GShierarchyModule::fn_80200F00(GScamera *camera) {
-    if (!_14.mHead) {
+    if (!mRenderList.mHead) {
         return;
     }
-    if (_14.mHead == _14.mTail) {
+    if (mRenderList.mHead == mRenderList.mTail) {
         return;
     }
 
@@ -262,59 +263,64 @@ void GShierarchyModule::fn_80200F00(GScamera *camera) {
     VECSubtract(&camera->_1c4, &eye, &forward);
     VECNormalize(&forward, &forward);
 
-    GSlistNode *next;
-    for (GSlistNode *node = _14.mHead; node; node = next) {
-        static_cast<GSobject *>(node->mData)->fn_801F95D8(camera);
-        next = node->dll.mNext;
+    if (mRenderList.mHead) {
+        GSlistNode *next;
+        bool hasEnv;
+        for (GSlistNode *node = mRenderList.mHead; node; node = next) {
+            static_cast<GSobject *>(node->mData)->fn_801F95D8(camera);
+            next = node->dll.mNext;
 
-        f32 depth = static_cast<GSobject *>(node->mData)->fn_801F94C8(&eye, &forward);
-        bool hasEnv = false;
-        GSscene *scene = static_cast<GSobject *>(node->mData)->getParentScene();
-        if (scene && scene->getEnvData()) {
-            hasEnv = true;
-        }
-
-        GSlistNode *curr;
-        GSlistNode *pos = node;
-        for (curr = node->dll.mPrev; curr; curr = curr->dll.mPrev) {
-            GSobject *other = static_cast<GSobject *>(curr->mData);
-            bool otherHasEnv = false;
-            GSscene *otherScene = other->getParentScene();
-            if (otherScene && otherScene->getEnvData()) {
-                otherHasEnv = true;
+            f32 depth = static_cast<GSobject *>(node->mData)->fn_801F94C8(&eye, &forward);
+            hasEnv = false;
+            GSscene *scene = static_cast<GSobject *>(node->mData)->getParentScene();
+            if (scene && scene->getEnvData()) {
+                hasEnv = true;
             }
-            if (otherHasEnv == hasEnv) {
-                if (other->fn_801F94C8(&eye, &forward) < EPSILON + depth) {
+
+            GSlistNode *curr;
+            GSlistNode *pos = node;
+            for (curr = node->dll.mPrev; curr; curr = curr->dll.mPrev) {
+                GSobject *other = static_cast<GSobject *>(curr->mData);
+                bool otherHasEnv = false;
+                GSscene *otherScene = other->getParentScene();
+                if (otherScene && otherScene->getEnvData()) {
+                    otherHasEnv = true;
+                }
+                if (otherHasEnv == hasEnv) {
+                    if (other->fn_801F94C8(&eye, &forward) < EPSILON + depth) {
+                        break;
+                    }
+                } else if (!otherHasEnv && hasEnv) {
                     break;
                 }
-            } else if (!otherHasEnv && hasEnv) {
-                break;
-            }
-            pos = curr;
-        }
-
-        if (pos != node) {
-            GSlistNode *nodePrev = node->dll.mPrev;
-            GSlistNode *nodeNext = node->dll.mNext;
-            if (nodeNext) {
-                nodeNext->dll.mPrev = nodePrev;
-            } else {
-                _14.mTail = nodePrev;
-            }
-            if (nodePrev) {
-                nodePrev->dll.mNext = nodeNext;
-            } else {
-                _14.mHead = nodeNext;
+                pos = curr;
             }
 
-            GSlistNode *posPrev = pos->dll.mPrev;
-            pos->dll.mPrev = node;
-            node->dll.mNext = pos;
-            node->dll.mPrev = posPrev;
-            if (posPrev) {
-                posPrev->dll.mNext = node;
-            } else {
-                _14.mHead = node;
+            if (pos != node) {
+                // TODO "remove" inline
+                GSlistNode *nodePrev = node->dll.mPrev;
+                GSlistNode *nodeNext = node->dll.mNext;
+                if (nodeNext) {
+                    nodeNext->dll.mPrev = nodePrev;
+                } else {
+                    mRenderList.mTail = nodePrev;
+                }
+                if (nodePrev) {
+                    nodePrev->dll.mNext = nodeNext;
+                } else {
+                    mRenderList.mHead = nodeNext;
+                }
+
+                // TODO "insert before" inline
+                GSlistNode *posPrev = pos->dll.mPrev;
+                pos->dll.mPrev = node;
+                node->dll.mNext = pos;
+                node->dll.mPrev = posPrev;
+                if (posPrev) {
+                    posPrev->dll.mNext = node;
+                } else {
+                    mRenderList.mHead = node;
+                }
             }
         }
     }
@@ -377,8 +383,9 @@ void GShierarchyModule::fn_80201208(GScamera *camera) {
     }
 
     _108 = 0;
+    GSobject *object;
     for (GSlistNode *node = _1c.mHead; node; node = node->sll.mNext) {
-        GSobject *object = static_cast<GSobject *>(node->mData);
+        object = static_cast<GSobject *>(node->mData);
         if (object->fn_801F6AFC(camera, light)) {
             _28[_108++] = object;
             if (_108 >= 8) {
@@ -396,23 +403,23 @@ void GShierarchyModule::fn_80201208(GScamera *camera) {
 }
 
 void GShierarchyModule::fn_802013C4(GScamera *camera, bool arg1) {
-    if (!_14.mHead) {
+    if (!mRenderList.mHead) {
         return;
     }
 
     if (arg1) {
-        for (GSlistNode *node = _14.mHead; node; node = node->dll.mNext) {
+        for (GSlistNode *node = mRenderList.mHead; node; node = node->dll.mNext) {
             static_cast<GSobject *>(node->mData)->fn_801F7DEC(camera, true);
         }
     } else {
-        for (GSlistNode *node = _14.mTail; node; node = node->dll.mPrev) {
+        for (GSlistNode *node = mRenderList.mTail; node; node = node->dll.mPrev) {
             static_cast<GSobject *>(node->mData)->fn_801F7DEC(camera, false);
         }
     }
 }
 
 void GShierarchyModule::fn_80201450(GScamera *camera) {
-    if (!_14.mHead) {
+    if (!mRenderList.mHead) {
         return;
     }
 
@@ -430,7 +437,7 @@ void GShierarchyModule::fn_80201450(GScamera *camera) {
                                                GX_AF_NONE,
                                                GX_DF_NONE);
 
-    for (GSlistNode *node = _14.mHead; node; node = node->dll.mNext) {
+    for (GSlistNode *node = mRenderList.mHead; node; node = node->dll.mNext) {
         static_cast<GSobject *>(node->mData)->fn_801F8BE8(camera);
     }
 }
@@ -440,7 +447,7 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
         return;
     }
 
-    GSmtx texMtx;
+    GSmtx ptMtx;
     GSlight *light = get_11c();
 
     GSrender::sInstance->setFlag(GS_RENDER_INVALIDATE_TEXTURE_CACHE | (1 << 2));
@@ -468,14 +475,14 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
                 continue;
             }
 
-            texMtx = object->getRotationMtx() * object->getPositionMtx();
-            u32 texMtxId = stage + 13;
-            GSrender::sInstance->fn_802345F8(texMtxId, &texMtx, true);
+            ptMtx = object->getRotationMtx() * object->getPositionMtx();
+            u32 ptMtxId = stage + GS_PTTEX_MTX_0;
+            GSrender::sInstance->loadMatrix(ptMtxId, &ptMtx, true);
             GSrender::sInstance->setTexture(stage, object->get_44());
             GSrender::sInstance->setTexOffsetEnabled(stage, false, false);
-            GSrender::sInstance->fn_802346FC(stage, 0, 0, 0, 0, texMtxId);
+            GSrender::sInstance->setTexCoordGen(stage, GX_TG_MTX3x4, GX_TG_POS, GS_POS_MTX_0, false, ptMtxId);
 
-            GSrender::sInstance->setTevStage(stage, (GXTexCoordID)stage, (GXTexMapID)stage, 0xff);
+            GSrender::sInstance->setTevStage(stage, stage, stage, 0xff);
             GSrender::sInstance->setTevSwapMode(stage, GX_TEV_SWAP0, GX_TEV_SWAP0);
             GSrender::sInstance->setTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, stage != 0, GX_TEVPREV);
             GSrender::sInstance->setTevColorIn(stage,
@@ -508,9 +515,9 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
     if (_24.mHead) {
         GSrender::sInstance->setTexture(0, _12c);
         GSrender::sInstance->setTexOffsetEnabled(0, false, false);
-        GSrender::sInstance->fn_802346FC(0, 0, 0, 0, 0, 13);
+        GSrender::sInstance->setTexCoordGen(0, 0, 0, 0, 0, 13);
         GSrender::sInstance->setTexOffsetEnabled(1, false, false);
-        GSrender::sInstance->fn_802346FC(1, 0, 0, 0, 0, 14);
+        GSrender::sInstance->setTexCoordGen(1, 0, 0, 0, 0, 14);
         GSrender::sInstance->setNumTexGens(2);
         GSrender::sInstance->setTevSwapMode(0, GX_TEV_SWAP0, GX_TEV_SWAP0);
         GSrender::sInstance->setTevSwapMode(1, GX_TEV_SWAP0, GX_TEV_SWAP0);
@@ -529,18 +536,19 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
         GSrender::sInstance->setTevAlphaIn(1, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
         GSrender::sInstance->setNumTevStages(2);
 
+        GSobject *object;
         for (GSlistNode *node = _24.mHead; node; node = node->sll.mNext) {
-            GSobject *object = static_cast<GSobject *>(node->mData);
+            object = static_cast<GSobject *>(node->mData);
             if (!object->get_48()) {
                 continue;
             }
 
-            texMtx = object->getScaleMtx() * object->getPositionMtx();
-            GSrender::sInstance->fn_802345F8(13, &texMtx, true);
-            texMtx = object->getRotationMtx() * object->getPositionMtx();
-            GSrender::sInstance->fn_802345F8(14, &texMtx, true);
+            ptMtx = object->getScaleMtx() * object->getPositionMtx();
+            GSrender::sInstance->loadMatrix(GS_PTTEX_MTX_0, &ptMtx, true);
+            ptMtx = object->getRotationMtx() * object->getPositionMtx();
+            GSrender::sInstance->loadMatrix(GS_PTTEX_MTX_1, &ptMtx, true);
             GSrender::sInstance->setTexture(1, object->get_48());
-            object->fn_801F81B4(camera);
+            static_cast<GSobject *>(node->mData)->fn_801F81B4(camera);
         }
     }
 }
