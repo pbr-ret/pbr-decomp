@@ -450,7 +450,7 @@ struct GSmaterialData {
     /* 0x6F */ u8 _6f;
     /* 0x70 */ GScolor<u8> _70;
     /* 0x74 */ s8 _74;
-    /* 0x75 */ u8 _75;
+    /* 0x75 */ s8 _75;
     /* 0x76 */ s8 _76;
     /* 0x77 */ s8 _77;
     /* 0x78 */ GScolor<u8> _78;

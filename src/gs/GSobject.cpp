@@ -1831,9 +1831,9 @@ void GSobject::fn_801F8BE8(GScamera *camera) {
             alphas[stageCount] = f32tou8(0.5f + slot->_34 * (u8tof32(slot->_3c) / slot->_38));
 
             u32 texMtx = stageCount + 13;
-            GSrender::sInstance->fn_802345F8(texMtx, &slot->_40, true);
+            GSrender::sInstance->loadMatrix(texMtx, &slot->_40, true);
             GSrender::sInstance->setTexOffsetEnabled(stageCount, false, false);
-            GSrender::sInstance->fn_802346FC(stageCount, 0, 0, 0, 0, texMtx);
+            GSrender::sInstance->setTexCoordGen(stageCount, 0, 0, 0, 0, texMtx);
 
             GSrender::sInstance->setTevSwapMode(stageCount, GX_TEV_SWAP0, GX_TEV_SWAP0);
             GSrender::sInstance->setTevKColorSel(stageCount, sKColorSels[stageCount]);

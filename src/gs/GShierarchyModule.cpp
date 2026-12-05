@@ -477,10 +477,10 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
 
             texMtx = object->getRotationMtx() * object->getPositionMtx();
             u32 texMtxId = stage + 13;
-            GSrender::sInstance->fn_802345F8(texMtxId, &texMtx, true);
+            GSrender::sInstance->loadMatrix(texMtxId, &texMtx, true);
             GSrender::sInstance->setTexture(stage, object->get_44());
             GSrender::sInstance->setTexOffsetEnabled(stage, false, false);
-            GSrender::sInstance->fn_802346FC(stage, 0, 0, 0, 0, texMtxId);
+            GSrender::sInstance->setTexCoordGen(stage, 0, 0, 0, 0, texMtxId);
 
             GSrender::sInstance->setTevStage(stage, (GXTexCoordID)stage, (GXTexMapID)stage, 0xff);
             GSrender::sInstance->setTevSwapMode(stage, GX_TEV_SWAP0, GX_TEV_SWAP0);
@@ -515,9 +515,9 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
     if (_24.mHead) {
         GSrender::sInstance->setTexture(0, _12c);
         GSrender::sInstance->setTexOffsetEnabled(0, false, false);
-        GSrender::sInstance->fn_802346FC(0, 0, 0, 0, 0, 13);
+        GSrender::sInstance->setTexCoordGen(0, 0, 0, 0, 0, 13);
         GSrender::sInstance->setTexOffsetEnabled(1, false, false);
-        GSrender::sInstance->fn_802346FC(1, 0, 0, 0, 0, 14);
+        GSrender::sInstance->setTexCoordGen(1, 0, 0, 0, 0, 14);
         GSrender::sInstance->setNumTexGens(2);
         GSrender::sInstance->setTevSwapMode(0, GX_TEV_SWAP0, GX_TEV_SWAP0);
         GSrender::sInstance->setTevSwapMode(1, GX_TEV_SWAP0, GX_TEV_SWAP0);
@@ -544,9 +544,9 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
             }
 
             texMtx = object->getScaleMtx() * object->getPositionMtx();
-            GSrender::sInstance->fn_802345F8(13, &texMtx, true);
+            GSrender::sInstance->loadMatrix(13, &texMtx, true);
             texMtx = object->getRotationMtx() * object->getPositionMtx();
-            GSrender::sInstance->fn_802345F8(14, &texMtx, true);
+            GSrender::sInstance->loadMatrix(14, &texMtx, true);
             GSrender::sInstance->setTexture(1, object->get_48());
             static_cast<GSobject *>(node->mData)->fn_801F81B4(camera);
         }

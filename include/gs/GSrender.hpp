@@ -55,6 +55,35 @@ enum GStevIndType {
     GS_TEV_NULL
 };
 
+enum GSmatrixId {
+    GS_POS_MTX_0,
+    GS_POS_MTX_1,
+    GS_POS_MTX_2,
+    GS_POS_MTX_3,
+    GS_POS_MTX_4,
+    GS_POS_MTX_5,
+    GS_POS_MTX_6,
+    GS_POS_MTX_7,
+    GS_POS_MTX_8,
+    GS_POS_MTX_MODELVIEW,
+    GS_TEX_MTX_0,
+    GS_TEX_MTX_1,
+    GS_TEX_MTX_IDENTITY,
+    GS_PTTEX_MTX_0,
+    GS_PTTEX_MTX_1,
+    GS_PTTEX_MTX_2,
+    GS_PTTEX_MTX_3,
+    GS_PTTEX_MTX_4,
+    GS_PTTEX_MTX_5,
+    GS_PTTEX_MTX_6,
+    GS_PTTEX_MTX_7,
+    GS_PTTEX_MTX_8,
+    GS_PTTEX_MTX_9,
+    GS_PTTEX_MTX_10,
+    GS_PTTEX_MTX_11,
+    GS_PTTEX_MTX_IDENTITY
+};
+
 struct GSrenderStruct1 {
     u8 mNumBuffers;
     u16 mEfbHeight;
@@ -400,7 +429,7 @@ struct GSrenderState {
     /* 0x1504 */ GSvertexFormat *mActiveFormat;
     /* 0x1508 */ GSrenderStruct8 *_1508;
     /* 0x150c */ bool _150c;
-    /* 0x150d */ u8 _pad_150d[7];
+    /* 0x1510 */ u32 mMatrixFlags;
     /* 0x1514 */ u8 mLightCount;
     /* 0x1518 */ GSrenderLight *mLights[8];
     /* 0x1538 */ u32 mTextureFlags;
@@ -860,6 +889,17 @@ public:
 
     void setNormalMtx(GSmtx *mtx);
 
+    void setTexCoordGen(u8 texCoord, u8 type, u8 src, bool normalize, GSrenderLight *light, u32 texMtx, u32 postMtx) {
+        mState->mCurr.mTexCoordGens[texCoord].mType = (GXTexGenType)type;
+        mState->mCurr.mTexCoordGens[texCoord].mSrc = (GXTexGenSrc)src;
+        mState->mCurr.mTexCoordGens[texCoord].mNormalize = normalize;
+        mState->mCurr.mTexCoordGens[texCoord].mLight = light;
+        mState->mCurr.mTexCoordGens[texCoord].mTexMtx = texMtx;
+        mState->mCurr.mTexCoordGens[texCoord].mPostMtx = postMtx;
+        mState->mTexGenFlags |= (1 << texCoord);
+        mState->_0 |= (1 << 0);
+    }
+
     void setBumpTexGen(u8 texCoord, u8 srcCoord, GSrenderLight *light) {
         GStexGen *texGen = &mState->mCurr.mTexCoordGens[texCoord];
         texGen->mType = GX_TG_BUMP0;
@@ -905,8 +945,8 @@ public:
                                GXDiffuseFn diffFn);
     void configureTevStage(u8 stage, GStevMode mode);
     void configureTexCoordGen(u8 texCoord, u8 type, u8 src, GSmtx *texMtx, GXBool normalize, GSmtx *postMtx);
-    void fn_802345F8(u32 arg0, GSmtx *arg1, bool arg2);
-    void fn_802346FC(u8 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5);
+    void loadMatrix(u32 id, GSmtx *mtx, bool loadNrm);
+    void setTexCoordGen(u8 texCoord, u8 type, u8 src, u32 texMtx, bool normalize, u32 postMtx);
     void fn_80234FE0(f32, f32, f32, f32, f32, f32);
     // TODO Names; viewport is GX's f32[6] (x, y, width, height, near, far)
     s32 fn_80232FB8(const f32 *viewport, GScamera *camera, GSvec *dst, const GSvec *points, u32 count);

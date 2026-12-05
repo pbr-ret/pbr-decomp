@@ -2,7 +2,6 @@
 
 #include "gs/GSrender.hpp"
 #include "gs/GSsceneData.hpp"
-#include "gs/render/8023283C.hpp"
 #include "gs/render/8023B9F4.hpp"
 
 #include "common.hpp"

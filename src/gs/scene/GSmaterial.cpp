@@ -29,7 +29,7 @@ GSmaterial::GSmaterial(GSmaterialData *matData, GSmeshRenderSettings *renderSett
       _14(),
       _18(),
       _1c(),
-      mTexGenCount(),
+      mCurrTexGen(),
       mChannelCount(),
       mCurrTevStage(),
       _20(255),
@@ -286,12 +286,12 @@ void GSmaterial::fn_801E74B0(_UnkMaterialData_1 *arg0) {
         default: return;
     }
 
-    lbl_8063D768._0 = 0;
+    lbl_8063D768._0 = false;
     lbl_8063D768._1 = false;
     lbl_8063D768.mTexMapId = texMapId;
     lbl_8063D768.mTexCoordId = texCoordId;
-    lbl_8063D768._4 = GX_CC_ZERO;
-    lbl_8063D768._5 = GX_CA_ZERO;
+    lbl_8063D768.mColorIn = GX_CC_ZERO;
+    lbl_8063D768.mAlphaIn = GX_CA_ZERO;
 
     bool _unk6 = arg0->_2 + 1 == 0 && arg0->_3 + 1 == 0;
 
@@ -322,8 +322,8 @@ void GSmaterial::fn_801E74B0(_UnkMaterialData_1 *arg0) {
             GSrender::sInstance->setTevAlphaIn(mCurrTevStage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, alphaIn);
 
             lbl_8063D768._1 = _unk6;
-            lbl_8063D768._4 = colorIn1;
-            lbl_8063D768._5 = alphaIn;
+            lbl_8063D768.mColorIn = colorIn1;
+            lbl_8063D768.mAlphaIn = alphaIn;
             break;
         case 1:
             // Color = ((1.0 - colorIn2) * colorPrev + colorIn2 * colorIn1)
@@ -362,8 +362,8 @@ void GSmaterial::fn_801E74B0(_UnkMaterialData_1 *arg0) {
             GSrender::sInstance->setTevAlphaIn(mCurrTevStage, GX_CA_ZERO, alphaPrev, alphaIn, GX_CA_ZERO);
 
             lbl_8063D768._1 = _unk6 && (colorPrev == GX_CC_ZERO) && (alphaPrev == GX_CA_ZERO);
-            lbl_8063D768._4 = colorIn2;
-            lbl_8063D768._5 = alphaIn;
+            lbl_8063D768.mColorIn = colorIn2;
+            lbl_8063D768.mAlphaIn = alphaIn;
             break;
         case 3:
             // Color = (1.0 - colorIn2) * colorPrev
@@ -384,8 +384,8 @@ void GSmaterial::fn_801E74B0(_UnkMaterialData_1 *arg0) {
             GSrender::sInstance->setTevAlphaIn(mCurrTevStage, alphaPrev, GX_CA_ZERO, alphaIn, GX_CA_ZERO);
 
             lbl_8063D768._1 = _unk6 && (colorPrev == GX_CC_ZERO) && (alphaPrev == GX_CA_ZERO);
-            lbl_8063D768._4 = GX_CC_ZERO;
-            lbl_8063D768._5 = GX_CA_ZERO;
+            lbl_8063D768.mColorIn = GX_CC_ZERO;
+            lbl_8063D768.mAlphaIn = GX_CA_ZERO;
             break;
         case 4:
             // Color = clamp(colorPrev + colorIn2 * colorIn1)
@@ -442,8 +442,8 @@ void GSmaterial::fn_801E74B0(_UnkMaterialData_1 *arg0) {
             GSrender::sInstance->setTevAlphaIn(mCurrTevStage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, alphaPrev);
 
             lbl_8063D768._1 = _unk6 && (colorPrev == GX_CC_ZERO);
-            lbl_8063D768._4 = GX_CC_ZERO;
-            lbl_8063D768._5 = alphaPrev;
+            lbl_8063D768.mColorIn = GX_CC_ZERO;
+            lbl_8063D768.mAlphaIn = alphaPrev;
             break;
         case 7:
             // Color = ((1.0 - colorIn2) + colorIn2 * colorIn1) * colorPrev
@@ -487,8 +487,8 @@ void GSmaterial::fn_801E74B0(_UnkMaterialData_1 *arg0) {
             lbl_8063D768.mTexMapId = GX_TEXMAP_NULL;
             lbl_8063D768.mTexCoordId = GX_TEXCOORD_NULL;
             lbl_8063D768._1 = _unk6 && (colorPrev == GX_CC_ZERO);
-            lbl_8063D768._4 = GX_CC_ZERO;
-            lbl_8063D768._5 = GX_CA_APREV;
+            lbl_8063D768.mColorIn = GX_CC_ZERO;
+            lbl_8063D768.mAlphaIn = GX_CA_APREV;
             break;
         case 8:
             // Color = clamp(1.0 + colorIn2 * colorIn1) * colorPrev
@@ -531,8 +531,8 @@ void GSmaterial::fn_801E74B0(_UnkMaterialData_1 *arg0) {
             lbl_8063D768.mTexMapId = GX_TEXMAP_NULL;
             lbl_8063D768.mTexCoordId = GX_TEXCOORD_NULL;
             lbl_8063D768._1 = _unk6 && (colorPrev == GX_CC_ZERO);
-            lbl_8063D768._4 = GX_CC_ZERO;
-            lbl_8063D768._5 = GX_CA_APREV;
+            lbl_8063D768.mColorIn = GX_CC_ZERO;
+            lbl_8063D768.mAlphaIn = GX_CA_APREV;
             break;
         case 9:
             // Color = clamp(1.0 - colorIn2 * colorIn1) * colorPrev
@@ -575,8 +575,8 @@ void GSmaterial::fn_801E74B0(_UnkMaterialData_1 *arg0) {
             lbl_8063D768.mTexMapId = GX_TEXMAP_NULL;
             lbl_8063D768.mTexCoordId = GX_TEXCOORD_NULL;
             lbl_8063D768._1 = _unk6 && (colorPrev == GX_CC_ZERO);
-            lbl_8063D768._4 = GX_CC_ZERO;
-            lbl_8063D768._5 = GX_CA_APREV;
+            lbl_8063D768.mColorIn = GX_CC_ZERO;
+            lbl_8063D768.mAlphaIn = GX_CA_APREV;
             break;
         case 10:
             // Color = (stage != 0) ? colorPrev : 1.0
@@ -601,8 +601,8 @@ void GSmaterial::fn_801E74B0(_UnkMaterialData_1 *arg0) {
             GSrender::sInstance->setTevAlphaIn(mCurrTevStage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, alphaIn);
 
             lbl_8063D768._1 = _unk6;
-            lbl_8063D768._4 = (mCurrTevStage != GX_TEVSTAGE0) ? colorPrev : GX_CC_ONE;
-            lbl_8063D768._5 = alphaIn;
+            lbl_8063D768.mColorIn = (mCurrTevStage != GX_TEVSTAGE0) ? colorPrev : GX_CC_ONE;
+            lbl_8063D768.mAlphaIn = alphaIn;
             break;
     }
 
@@ -645,17 +645,19 @@ void GSmaterial::fn_801E7FA4(GScamera *arg0, GSmtx *arg1, u32 arg2) {
         if (!lbl_8063D768._0 && lbl_8063D768._1) {
             u8 stage = mCurrTevStage - 1;
             GSrender::sInstance->setTevStage(stage, lbl_8063D768.mTexCoordId, lbl_8063D768.mTexMapId, _20);
+            // Color = mColorIn * RASC
+            // Alpha = mAlphaIn * RASA
             GSrender::sInstance->setTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
             GSrender::sInstance->setTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
             GSrender::sInstance->setTevColorIn(stage,
                                                GX_CC_ZERO,
                                                GX_CC_RASC,
-                                               (GXTevColorArg)lbl_8063D768._4,
+                                               (GXTevColorArg)lbl_8063D768.mColorIn,
                                                GX_CC_ZERO);
             GSrender::sInstance->setTevAlphaIn(stage,
                                                GX_CA_ZERO,
                                                GX_CA_RASA,
-                                               (GXTevAlphaArg)lbl_8063D768._5,
+                                               (GXTevAlphaArg)lbl_8063D768.mAlphaIn,
                                                GX_CA_ZERO);
         } else {
             GSrender::sInstance->setIndTexStageDirect(mCurrTevStage);
@@ -704,7 +706,7 @@ void GSmaterial::fn_801E7FA4(GScamera *arg0, GSmtx *arg1, u32 arg2) {
         }
         mCurrTevStage++;
 
-        GSrender::sInstance->setBumpTexGen(mTexGenCount, mMatData->_6d, bumpLight);
+        GSrender::sInstance->setBumpTexGen(mCurrTexGen, mMatData->_6d, bumpLight);
 
         GSrender::sInstance->setIndTexStageDirect(mCurrTevStage);
         GSrender::sInstance->setTevSwapMode(mCurrTevStage, GX_TEV_SWAP0, GX_TEV_SWAP0);
@@ -715,10 +717,10 @@ void GSmaterial::fn_801E7FA4(GScamera *arg0, GSmtx *arg1, u32 arg2) {
                                            GX_TRUE,
                                            hasStages ? GX_TEVREG2 : GX_TEVPREV);
         GSrender::sInstance->setTevAlphaOp(mCurrTevStage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
-        GSrender::sInstance->setTevStage(mCurrTevStage, mTexGenCount, mMatData->_6c, GX_COLOR_NULL);
+        GSrender::sInstance->setTevStage(mCurrTevStage, mCurrTexGen, mMatData->_6c, GX_COLOR_NULL);
         GSrender::sInstance->setTevColorIn(mCurrTevStage, GX_CC_ZERO, GX_CC_TEXC, GX_CC_TEXA, GX_CC_C2);
         GSrender::sInstance->setTevAlphaIn(mCurrTevStage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
-        mTexGenCount++;
+        mCurrTexGen++;
         mCurrTevStage++;
 
         if (hasStages) {
@@ -783,25 +785,27 @@ void GSmaterial::fn_801E8858(bool useTexture) {
 
     if (useTexture) {
         GSrender::sInstance->setTevStage(mCurrTevStage, mMatData->_75, mMatData->_74, _21);
+        // Color = clamp(CPREV + TEXC * RASC)
         GSrender::sInstance->setTevColorIn(mCurrTevStage,
                                            GX_CC_ZERO,
                                            GX_CC_RASC,
                                            GX_CC_TEXC,
-                                           (mCurrTevStage != GX_TEVSTAGE0) ? GX_CC_CPREV : GX_CC_ZERO);
+                                           (mCurrTevStage != 0) ? GX_CC_CPREV : GX_CC_ZERO);
     } else {
         GSrender::sInstance->setTevStage(mCurrTevStage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, _21);
         GSrender::sInstance->setTevColorIn(mCurrTevStage,
                                            GX_CC_ZERO,
                                            GX_CC_RASC,
                                            GX_CC_ONE,
-                                           (mCurrTevStage != GX_TEVSTAGE0) ? GX_CC_CPREV : GX_CC_ZERO);
+                                           (mCurrTevStage != 0) ? GX_CC_CPREV : GX_CC_ZERO);
     }
 
+    // Alpha = clamp(APREV)
     GSrender::sInstance->setTevAlphaIn(mCurrTevStage,
                                        GX_CA_ZERO,
                                        GX_CA_ZERO,
                                        GX_CA_ZERO,
-                                       (mCurrTevStage != GX_TEVSTAGE0) ? GX_CA_APREV : GX_CA_RASA);
+                                       (mCurrTevStage != 0) ? GX_CA_APREV : GX_CA_RASA);
 
     mCurrTevStage++;
 }
@@ -847,7 +851,7 @@ void GSmaterial::fn_801E8BA4(bool useTexture) {
 }
 
 // TODO role: adds the specular TEV stage(s) with a texture matrix built from the main light direction
-void GSmaterial::fn_801E9114(GScamera *arg0, bool useTexture) {
+void GSmaterial::fn_801E9114(GScamera *camera, bool useTexture) {
     GSrenderLight *renderLight = NULL;
 
     GSlight *light = GShierarchyModule::get_11c();
@@ -859,11 +863,11 @@ void GSmaterial::fn_801E9114(GScamera *arg0, bool useTexture) {
         return;
     }
 
-    GSvec dir;
-    dir = renderLight->mDirection;
-    arg0->_1d4.multVecSR(dir, dir);
+    GSvec lightDir;
+    lightDir = renderLight->mDirection;
+    camera->_1d4.multVecSR(lightDir, lightDir);
 
-    f32 cosAngle = -dir.z;
+    f32 cosAngle = -lightDir.z;
     if (FLOAT_EQUAL(1.f + cosAngle, 0.f)) {
         return;
     }
@@ -873,7 +877,7 @@ void GSmaterial::fn_801E9114(GScamera *arg0, bool useTexture) {
         mtx.setIdentity();
     } else {
         GSvec viewDir = -GSmath::sZAxis;
-        GSvec half = dir.halfAngle(viewDir);
+        GSvec half = lightDir.halfAngle(viewDir);
         half.x = -half.x;
         half.y = -half.y;
         half.z = -half.z;
@@ -904,10 +908,10 @@ void GSmaterial::fn_801E9114(GScamera *arg0, bool useTexture) {
     mtx(0, 3) = mtx(1, 3) = 0.5f;
     mtx(2, 0) = mtx(2, 1) = mtx(2, 2) = mtx(2, 3) = 0.f;
 
-    u32 texMtx = mTexGenCount + 13;
-    GSrender::sInstance->fn_802345F8(texMtx, &mtx, true);
-    GSrender::sInstance->setTexOffsetEnabled(mTexGenCount, false, false);
-    GSrender::sInstance->fn_802346FC(mTexGenCount, 0, 1, 10, 1, texMtx);
+    u32 ptTexMtx = GS_PTTEX_MTX_0 + mCurrTexGen;
+    GSrender::sInstance->loadMatrix(ptTexMtx, &mtx, true);
+    GSrender::sInstance->setTexOffsetEnabled(mCurrTexGen, false, false);
+    GSrender::sInstance->setTexCoordGen(mCurrTexGen, GX_TG_MTX3x4, GX_TG_NRM, GS_TEX_MTX_0, true, ptTexMtx);
 
     GXTevColorArg colorIn = GX_CC_RASC;
     u8 channel = _21;
@@ -920,7 +924,9 @@ void GSmaterial::fn_801E9114(GScamera *arg0, bool useTexture) {
         GSrender::sInstance->setTevColorOp(mCurrTevStage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVREG2);
         GSrender::sInstance->setTevAlphaOp(mCurrTevStage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVREG2);
         GSrender::sInstance->setTevStage(mCurrTevStage, mMatData->_75, mMatData->_74, _21);
+        // Color = RASC * TEXC
         GSrender::sInstance->setTevColorIn(mCurrTevStage, GX_CC_ZERO, GX_CC_TEXC, GX_CC_RASC, GX_CC_ZERO);
+        // Alpha = 0
         GSrender::sInstance->setTevAlphaIn(mCurrTevStage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
         mCurrTevStage++;
     }
@@ -929,20 +935,23 @@ void GSmaterial::fn_801E9114(GScamera *arg0, bool useTexture) {
     GSrender::sInstance->setTevSwapMode(mCurrTevStage, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GSrender::sInstance->setTevColorOp(mCurrTevStage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GSrender::sInstance->setTevAlphaOp(mCurrTevStage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    GSrender::sInstance->setTevStage(mCurrTevStage, mTexGenCount, mMatData->_76, channel);
+    GSrender::sInstance->setTevStage(mCurrTevStage, mCurrTexGen, mMatData->_76, channel);
+    // Color = CPREV + colorIn * TEXC
     GSrender::sInstance->setTevColorIn(mCurrTevStage,
                                        GX_CC_ZERO,
                                        GX_CC_TEXC,
                                        colorIn,
-                                       (mCurrTevStage != GX_TEVSTAGE0) ? GX_CC_CPREV : GX_CC_ZERO);
+                                       (mCurrTevStage != 0) ? GX_CC_CPREV : GX_CC_ZERO);
 
     if (mCurrTevStage > 1 || (!useTexture && mCurrTevStage == 1)) {
+        // Alpha = APREV
         GSrender::sInstance->setTevAlphaIn(mCurrTevStage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
     } else {
+        // Alpha = TEXA
         GSrender::sInstance->setTevAlphaIn(mCurrTevStage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
     }
 
-    mTexGenCount++;
+    mCurrTexGen++;
     mCurrTevStage++;
 }
 
@@ -979,7 +988,7 @@ void GSmaterial::fn_801E98E0() {
 }
 
 // TODO role: chooses the specular TEV setup from the material's specular texture slots
-void GSmaterial::fn_801E9C18(GScamera *arg0) {
+void GSmaterial::fn_801E9C18(GScamera *camera) {
     if (!(mMatData->_5d & (1 << 2))) {
         return;
     }
@@ -992,7 +1001,7 @@ void GSmaterial::fn_801E9C18(GScamera *arg0) {
     if (mMatData->_76 < 0) {
         fn_801E8858(useTexture);
     } else if (mMatData->_77 < 0) {
-        fn_801E9114(arg0, useTexture);
+        fn_801E9114(camera, useTexture);
     } else {
         fn_801E8BA4(useTexture);
     }
@@ -1027,11 +1036,11 @@ GSmtx *GSmaterial::fn_801E9C74(u8 index, _UnkMaterialData_2 *data) {
 
 // TODO role: sets up texture coordinate generation for every slot and for the extra textures
 void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmtx *arg1) {
-    GSmtx _unk1;
+    GSmtx ptMtx;
 
-    mTexGenCount = mMatData->_5b;
+    mCurrTexGen = mMatData->_5b;
 
-    for (u8 i = 0; i < mTexGenCount; i++) {
+    for (u8 i = 0; i < mCurrTexGen; i++) {
         _UnkMaterialData_2 *_unk2 = mMatData->_2c[i];
         GSmtx *_unk3 = fn_801E9C74(i, _unk2);
 
@@ -1039,26 +1048,26 @@ void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmtx *arg1) {
 
         if (_unk2->_2 == 1) {
             for (u32 j = 0; j < 3; j++) {
-                _unk1(j, 0) = 0.5f * (*_unk3)(j, 0);
-                _unk1(j, 1) = -0.5f * (*_unk3)(j, 1);
-                _unk1(j, 2) = 0.f;
-                _unk1(j, 3) = 0.5f * ((*_unk3)(j, 0) + (*_unk3)(j, 1)) + (*_unk3)(j, 2) + (*_unk3)(j, 3);
+                ptMtx(j, 0) = 0.5f * (*_unk3)(j, 0);
+                ptMtx(j, 1) = -0.5f * (*_unk3)(j, 1);
+                ptMtx(j, 2) = 0.f;
+                ptMtx(j, 3) = 0.5f * ((*_unk3)(j, 0) + (*_unk3)(j, 1)) + (*_unk3)(j, 2) + (*_unk3)(j, 3);
             }
 
-            u32 _unk4 = i + 13;
-            GSrender::sInstance->fn_802345F8(_unk4, &_unk1, true);
-            GSrender::sInstance->fn_802346FC(i, 0, 1, 10, 1, _unk4);
+            u32 ptTexMtx = i + GS_PTTEX_MTX_0;
+            GSrender::sInstance->loadMatrix(ptTexMtx, &ptMtx, true);
+            GSrender::sInstance->setTexCoordGen(i, 0, 1, 10, 1, ptTexMtx);
         } else {
             GSrender::sInstance->configureTexCoordGen(i, _unk2->_0, _unk2->_1, _unk3, false, NULL);
         }
     }
 
     if (_22 != 0xFF) {
-        u32 _unk3 = mTexGenCount + 13;
-        GSrender::sInstance->fn_802345F8(_unk3, &lbl_80491970, true);
-        GSrender::sInstance->setTexOffsetEnabled(mTexGenCount, false, false);
-        GSrender::sInstance->fn_802346FC(mTexGenCount, 0, 1, 10, 1, _unk3);
-        _23 = mTexGenCount++;
+        u32 _unk3 = mCurrTexGen + 13;
+        GSrender::sInstance->loadMatrix(_unk3, &lbl_80491970, true);
+        GSrender::sInstance->setTexOffsetEnabled(mCurrTexGen, false, false);
+        GSrender::sInstance->setTexCoordGen(mCurrTexGen, 0, 1, 10, 1, _unk3);
+        _23 = mCurrTexGen++;
     } else {
         _23 = 0xFF;
     }
@@ -1082,35 +1091,35 @@ void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmtx *arg1) {
 
             _unk5.normalize();
 
-            _unk1(0, 0) = 1.f + 0.25f * abs(_unk5.x);
-            _unk1(0, 1) = 0.f;
-            _unk1(0, 2) = 0.f;
-            _unk1(0, 3) = 1.f + _unk8;
+            ptMtx(0, 0) = 1.f + 0.25f * abs(_unk5.x);
+            ptMtx(0, 1) = 0.f;
+            ptMtx(0, 2) = 0.f;
+            ptMtx(0, 3) = 1.f + _unk8;
 
-            _unk1(1, 0) = 0.f;
-            _unk1(1, 1) = -1.f - 0.25f * abs(_unk5.y);
-            _unk1(1, 2) = 0.f;
-            _unk1(1, 3) = 1.f - _unk9;
+            ptMtx(1, 0) = 0.f;
+            ptMtx(1, 1) = -1.f - 0.25f * abs(_unk5.y);
+            ptMtx(1, 2) = 0.f;
+            ptMtx(1, 3) = 1.f - _unk9;
 
-            _unk1(2, 0) = 0.f;
-            _unk1(2, 1) = 0.f;
-            _unk1(2, 2) = 0.f;
-            _unk1(2, 3) = 4.f;
+            ptMtx(2, 0) = 0.f;
+            ptMtx(2, 1) = 0.f;
+            ptMtx(2, 2) = 0.f;
+            ptMtx(2, 3) = 4.f;
         } else {
-            _unk1(0, 0) = 0.5f;
-            _unk1(0, 1) = 0.f;
-            _unk1(0, 2) = 0.f;
-            _unk1(0, 3) = 0.5f;
+            ptMtx(0, 0) = 0.5f;
+            ptMtx(0, 1) = 0.f;
+            ptMtx(0, 2) = 0.f;
+            ptMtx(0, 3) = 0.5f;
 
-            _unk1(1, 0) = 0.f;
-            _unk1(1, 1) = -0.5f;
-            _unk1(1, 2) = 0.f;
-            _unk1(1, 3) = 0.5f;
+            ptMtx(1, 0) = 0.f;
+            ptMtx(1, 1) = -0.5f;
+            ptMtx(1, 2) = 0.f;
+            ptMtx(1, 3) = 0.5f;
 
-            _unk1(2, 0) = 0.f;
-            _unk1(2, 1) = 0.f;
-            _unk1(2, 2) = 0.f;
-            _unk1(2, 3) = 1.f;
+            ptMtx(2, 0) = 0.f;
+            ptMtx(2, 1) = 0.f;
+            ptMtx(2, 2) = 0.f;
+            ptMtx(2, 3) = 1.f;
 
             GSmtx _unk2;
             u8 _unk9 = (arg0->_104 & 0x3);
@@ -1139,17 +1148,17 @@ void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmtx *arg1) {
                 default: _unk2.setIdentity(); break;
             }
 
-            _unk1 = _unk1 * _unk2;
+            ptMtx = ptMtx * _unk2;
         }
 
-        GSrender::sInstance->fn_802345F8(11, &_unk6, true);
+        GSrender::sInstance->loadMatrix(GS_TEX_MTX_1, &_unk6, true);
 
-        u32 _unk3 = mTexGenCount + 13;
-        GSrender::sInstance->fn_802345F8(_unk3, &_unk1, true);
-        GSrender::sInstance->setTexOffsetEnabled(mTexGenCount, false, false);
-        GSrender::sInstance->fn_802346FC(mTexGenCount, 0, 1, 11, 1, _unk3);
+        u32 ptTexMtx = mCurrTexGen + GS_PTTEX_MTX_0;
+        GSrender::sInstance->loadMatrix(ptTexMtx, &ptMtx, true);
+        GSrender::sInstance->setTexOffsetEnabled(mCurrTexGen, false, false);
+        GSrender::sInstance->setTexCoordGen(mCurrTexGen, GX_TG_MTX3x4, GX_TG_NRM, GS_TEX_MTX_1, true, ptTexMtx);
 
-        _25 = mTexGenCount++;
+        _25 = mCurrTexGen++;
     } else {
         _25 = 0xFF;
     }
@@ -1448,7 +1457,7 @@ void GSmaterial::fn_801EB668(bool inverted) {
 }
 
 // TODO role: full setup for drawing with layer TEV stages and a single register color channel
-void GSmaterial::fn_801EB87C(GScamera *arg0, GSmtx *arg1) {
+void GSmaterial::fn_801EB87C(GScamera *camera, GSmtx *arg1) {
     u8 i, count;
 
     count = mMatData->_58;
@@ -1480,7 +1489,7 @@ void GSmaterial::fn_801EB87C(GScamera *arg0, GSmtx *arg1) {
     _22 = 0xFF;
     _24 = 0xFF;
 
-    fn_801E9DCC(arg0, arg1);
+    fn_801E9DCC(camera, arg1);
 
     mCurrTevStage = 0;
 
@@ -1517,13 +1526,13 @@ void GSmaterial::fn_801EB87C(GScamera *arg0, GSmtx *arg1) {
                                        mCurrTevStage ? GX_CA_APREV : GX_CA_KONST);
     mCurrTevStage++;
 
-    GSrender::sInstance->setNumTexGens(mTexGenCount);
+    GSrender::sInstance->setNumTexGens(mCurrTexGen);
     GSrender::sInstance->setNumChannels(mChannelCount);
     GSrender::sInstance->setNumTevStages(mCurrTevStage);
 }
 
 // TODO role: loads konst colors, swap tables and textures, then tex gens and channels; false if fully transparent
-bool GSmaterial::fn_801EC050(GScamera *arg0, GSmtx *arg1, bool arg2) {
+bool GSmaterial::fn_801EC050(GScamera *camera, GSmtx *arg1, bool arg2) {
     if (arg2 && !(mMatData->_5d & (1 << 3))) {
         GSrender::sInstance->setFogEnabled(false);
     }
@@ -1561,7 +1570,7 @@ bool GSmaterial::fn_801EC050(GScamera *arg0, GSmtx *arg1, bool arg2) {
     }
 
     fn_801EAA94();
-    fn_801E9DCC(arg0, arg1);
+    fn_801E9DCC(camera, arg1);
     fn_801EA44C();
 
     lbl_8063F3AC = mMatData;
@@ -1571,8 +1580,8 @@ bool GSmaterial::fn_801EC050(GScamera *arg0, GSmtx *arg1, bool arg2) {
 }
 
 // TODO role: builds the TEV stages unless already current; false if no stage was needed
-bool GSmaterial::fn_801EC538(GScamera *arg0, GSmtx *arg1, bool arg2, bool arg3, u32 arg4) {
-    lbl_8063D768._0 = 1;
+bool GSmaterial::fn_801EC538(GScamera *camera, GSmtx *arg1, bool arg2, bool arg3, u32 arg4) {
+    lbl_8063D768._0 = true;
     mCurrTevStage = 0;
 
     u8 prevFlags = lbl_8063F3B0;
@@ -1595,12 +1604,12 @@ bool GSmaterial::fn_801EC538(GScamera *arg0, GSmtx *arg1, bool arg2, bool arg3, 
         for (i = 0; i < count; i++) {
             fn_801E74B0(mMatData->_40[i]);
         }
-        fn_801E7FA4(arg0, arg1, arg4);
+        fn_801E7FA4(camera, arg1, arg4);
         fn_801E98E0();
     }
 
     if (arg3) {
-        fn_801E9C18(arg0);
+        fn_801E9C18(camera);
     }
 
     if (mCurrTevStage == 0) {
@@ -1620,7 +1629,7 @@ bool GSmaterial::fn_801EC538(GScamera *arg0, GSmtx *arg1, bool arg2, bool arg3, 
         mCurrTevStage++;
     }
 
-    GSrender::sInstance->setNumTexGens(mTexGenCount);
+    GSrender::sInstance->setNumTexGens(mCurrTexGen);
     GSrender::sInstance->setNumChannels(mChannelCount);
     GSrender::sInstance->setNumTevStages(mCurrTevStage);
 

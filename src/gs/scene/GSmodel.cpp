@@ -1177,7 +1177,7 @@ bool GSmodel::fn_801F113C(GScamera *camera) {
     bool inverted = (_104 & (1 << 1));
 
     GSrender::sInstance->get_16e8()->fn_80236878(&mTransform);
-    GSrender::sInstance->fn_802345F8(0, &mTransform, 0);
+    GSrender::sInstance->loadMatrix(0, &mTransform, 0);
 
     bool _unk4 = false;
 
@@ -1238,7 +1238,7 @@ bool GSmodel::fn_801F134C(GScamera *camera) {
     bool inverted = (_104 & (1 << 1));
 
     GSrender::sInstance->get_16e8()->fn_80236878(&mTransform);
-    GSrender::sInstance->fn_802345F8(0, &mTransform, 0);
+    GSrender::sInstance->loadMatrix(0, &mTransform, 0);
 
     bool _unk4 = false;
 

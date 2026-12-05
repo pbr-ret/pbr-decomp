@@ -900,6 +900,7 @@ src/gs/scene/GSmaterial.cpp:
 	.ctors      start:0x803E2080 end:0x803E2084
 	.rodata     start:0x803FD848 end:0x803FD868
 	.data       start:0x804235D0 end:0x80423620
+	.bss        start:0x80491970 end:0x804919B0
 	.sbss       start:0x8063F3A0 end:0x8063F3A8
 	.sdata2     start:0x80641D78 end:0x80641DC0
 

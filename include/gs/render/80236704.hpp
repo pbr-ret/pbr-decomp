@@ -41,6 +41,6 @@ public:
 
     void _unkFunc_1() {
         updateNrmMtx();
-        GSrender::sInstance->fn_802345F8(10, &_4->mNrmMtx, true);
+        GSrender::sInstance->loadMatrix(GS_TEX_MTX_0, &_4->mNrmMtx, true);
     }
 };
