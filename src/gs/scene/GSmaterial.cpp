@@ -793,6 +793,7 @@ void GSmaterial::fn_801E8858(bool useTexture) {
                                            (mCurrTevStage != 0) ? GX_CC_CPREV : GX_CC_ZERO);
     } else {
         GSrender::sInstance->setTevStage(mCurrTevStage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, _21);
+        // Color = clamp(CPREV + RASC)
         GSrender::sInstance->setTevColorIn(mCurrTevStage,
                                            GX_CC_ZERO,
                                            GX_CC_RASC,
@@ -823,7 +824,9 @@ void GSmaterial::fn_801E8BA4(bool useTexture) {
         GSrender::sInstance->setTevColorOp(mCurrTevStage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVREG2);
         GSrender::sInstance->setTevAlphaOp(mCurrTevStage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVREG2);
         GSrender::sInstance->setTevStage(mCurrTevStage, mMatData->_75, mMatData->_74, _21);
+        // Color = RASC * TEXC
         GSrender::sInstance->setTevColorIn(mCurrTevStage, GX_CC_ZERO, GX_CC_TEXC, GX_CC_RASC, GX_CC_ZERO);
+        // Alpha = 0
         GSrender::sInstance->setTevAlphaIn(mCurrTevStage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
         mCurrTevStage++;
     }
@@ -835,6 +838,7 @@ void GSmaterial::fn_801E8BA4(bool useTexture) {
     GSrender::sInstance->setTevStage(mCurrTevStage, mMatData->_77, mMatData->_76, channel);
 
     bool hasPrevStage = (!useTexture && mCurrTevStage != 0) || (useTexture == true && mCurrTevStage > 1);
+    // Color = clamp(CPREV + colorIn * TEXC)
     GSrender::sInstance->setTevColorIn(mCurrTevStage,
                                        GX_CC_ZERO,
                                        GX_CC_TEXC,
@@ -863,21 +867,34 @@ void GSmaterial::fn_801E9114(GScamera *camera, bool useTexture) {
         return;
     }
 
+    // Convert the light direction into view space
     GSvec lightDir;
     lightDir = renderLight->mDirection;
     camera->_1d4.multVecSR(lightDir, lightDir);
 
+    // viewDir = (0, 0, -1), so dot(lightDir, viewDir) = -lightDir.z
     f32 cosAngle = -lightDir.z;
+
+    // If lightDir is anti-parallel to viewDir,
+    // the half-angle vector is not well-defined.
     if (FLOAT_EQUAL(1.f + cosAngle, 0.f)) {
         return;
     }
 
     GSmtx mtx;
     if (FLOAT_EQUAL(cosAngle, 1.f)) {
+        // If lightDir is parallel to viewDir,
+        // the half-angle vector is too
         mtx.setIdentity();
     } else {
+        // In view space, camera's forward direction = (0,0,-1) ("into the screen")
         GSvec viewDir = -GSmath::sZAxis;
+
         GSvec half = lightDir.halfAngle(viewDir);
+
+        // Want rotation from half-angle vector to viewDir, but
+        // the vector returned by halfAngle points away from
+        // the surface while viewDir points toward it
         half.x = -half.x;
         half.y = -half.y;
         half.z = -half.z;
@@ -894,18 +911,22 @@ void GSmaterial::fn_801E9114(GScamera *camera, bool useTexture) {
             angle = acosf(dot);
         }
 
+        // Rotation of half-angle vector to point at the camera
         mtx.setRotAxisRad(axis, angle);
     }
 
+    // Texture space is 1x1, so radius is 0.5
     mtx(0, 0) *= 0.5f;
     mtx(0, 1) *= 0.5f;
     mtx(0, 2) *= 0.5f;
-
     mtx(1, 0) *= 0.5f;
     mtx(1, 1) *= 0.5f;
     mtx(1, 2) *= 0.5f;
 
+    // Translation of (0.5, 0.5) centers the texture
     mtx(0, 3) = mtx(1, 3) = 0.5f;
+
+    // q=0 evidently skips the perspective division step
     mtx(2, 0) = mtx(2, 1) = mtx(2, 2) = mtx(2, 3) = 0.f;
 
     u32 ptTexMtx = GS_PTTEX_MTX_0 + mCurrTexGen;
@@ -1001,6 +1022,7 @@ void GSmaterial::fn_801E9C18(GScamera *camera) {
     if (mMatData->_76 < 0) {
         fn_801E8858(useTexture);
     } else if (mMatData->_77 < 0) {
+        // No model in the game's files ever hits this path
         fn_801E9114(camera, useTexture);
     } else {
         fn_801E8BA4(useTexture);
@@ -1276,6 +1298,7 @@ void GSmaterial::fn_801EA44C() {
                                                            GX_AF_NONE,
                                                            GX_DF_NONE);
             } else {
+                // Disables the specular lights completely
                 GSrender::sInstance->configureColorChannel(mChannelCount,
                                                            (1 << 1) | (1 << 0),
                                                            GX_SRC_REG,

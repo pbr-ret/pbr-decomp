@@ -115,21 +115,20 @@ void GSrenderLight::load(u8 index, GScamera *camera) {
     }
 
     GSvec pos(mPosition);
-
     GSvec dir(mDirection);
 
     if (camera != NULL) {
-        const GSmtx &mtx1 = camera->_1d4;
-        const GSmtx &mtx2 = camera->_234;
+        const GSmtx &viewMtx = camera->_1d4;
+        const GSmtx &nrmMtx = camera->_234;
         if ((_0 & (1 << 1)) != 0) {
-            mtx2.multVec(dir, dir);
+            nrmMtx.multVec(dir, dir);
             dir.safeNormalize();
             _1 |= (1 << 2);
             _1 &= ~(1 << 6);
         }
 
         if ((_0 & (1 << 0)) != 0) {
-            mtx1.multVec(pos, pos);
+            viewMtx.multVec(pos, pos);
             _1 |= (1 << 1);
         }
     }
