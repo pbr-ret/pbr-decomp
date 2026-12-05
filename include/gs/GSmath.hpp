@@ -72,7 +72,7 @@ static inline s16 f32tos16(f32 arg) {
 }
 
 #define PI 3.14159265f
-#define DEG_TO_RAD (PI / 180f)
+#define DEG_TO_RAD (PI / 180.f)
 
 struct GSvec2 : Vec2 {
     GSvec2() {}
