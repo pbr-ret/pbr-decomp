@@ -23,6 +23,10 @@ public:
     /* 0x10 */ virtual void fn_80236AE4(GScamera *camera);
     /* 0x14 */ virtual ~GSrenderModule();
 
+    u8 getId() const {
+        return mId;
+    }
+
     GSrenderModule *getNext() const {
         return mNext;
     }

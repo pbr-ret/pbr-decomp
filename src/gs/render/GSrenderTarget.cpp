@@ -6,7 +6,15 @@ GSrenderTarget *GSrenderTarget::sHead;
 GSrenderTarget *GSrenderTarget::sTail;
 
 GSrenderTarget::GSrenderTarget(s32 id, u8 arg1, u8 arg2, u32 arg3)
-    : mId(id), _4(arg1), _5(arg2), _6(), _8(arg3), _c(), _10(), _14(), mNext() {
+    : mId(id),
+      _4(arg1),
+      _5(arg2),
+      _6(),
+      _8(arg3),
+      _c(),
+      _10(),
+      _14(),
+      mNext() {
     registerTarget(this);
 }
 
@@ -82,7 +90,7 @@ void GSrenderTarget::fn_8023B3B8(u32 arg0) {
 
     _UnkRenderTargetStruct_1 *_unk3 = _10;
     while (_unk3) {
-        if (_unk1 == _unk3->_0->_0 && _unk2 == _unk3->_4->_4) {
+        if (_unk1 == _unk3->_0->get_0() && _unk2 == _unk3->_4->getId()) {
             _unk3->_8++;
             return;
         }
