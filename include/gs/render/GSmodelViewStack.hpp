@@ -1,7 +1,6 @@
 #pragma once
 
 #include "gs/GSmath.hpp"
-#include "gs/GSrender.hpp"
 
 #include <revolution.h>
 
@@ -46,8 +45,14 @@ public:
         }
     }
 
-    void _unkFunc_1() {
-        updateNormalMtx();
-        GSrender::sInstance->loadMatrix(GS_TEX_MTX_0, &mHead->mNrmMtx, true);
-    }
+    void _unkFunc_1();
 };
+
+// Included here rather than at the top: GSrender.hpp includes this header at its end
+// and needs GSmodelViewStack complete there.
+#include "gs/GSrender.hpp"
+
+inline void GSmodelViewStack::_unkFunc_1() {
+    updateNormalMtx();
+    GSrender::sInstance->loadMatrix(GS_TEX_MTX_0, &mHead->mNrmMtx, true);
+}

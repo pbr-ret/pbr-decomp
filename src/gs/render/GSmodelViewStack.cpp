@@ -1,4 +1,3 @@
-#include "gs/GSrender.hpp"
 #include "gs/render/GSmodelViewStack.hpp"
 
 #include "gs/GSmem.hpp"
