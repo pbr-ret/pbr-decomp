@@ -109,7 +109,7 @@ void GSrenderLight::initSpecLight(const GScolor<u8> &color, const GSvec &directi
     _1 |= (1 << 7);
 }
 
-void GSrenderLight::load(u8 index, GScamera *param2) {
+void GSrenderLight::load(u8 index, GScamera *camera) {
     if ((_1 & (1 << 0)) != 0) {
         GXInitLightColor(&mLightObj, mColor);
     }
@@ -118,9 +118,9 @@ void GSrenderLight::load(u8 index, GScamera *param2) {
 
     GSvec dir(mDirection);
 
-    if (param2 != NULL) {
-        const GSmtx &mtx1 = param2->_1d4;
-        const GSmtx &mtx2 = param2->_234;
+    if (camera != NULL) {
+        const GSmtx &mtx1 = camera->_1d4;
+        const GSmtx &mtx2 = camera->_234;
         if ((_0 & (1 << 1)) != 0) {
             mtx2.multVec(dir, dir);
             dir.safeNormalize();

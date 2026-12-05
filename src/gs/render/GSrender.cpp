@@ -3,7 +3,7 @@
 #include ".unsorted/8025B6AC.hpp"
 #include "gs/GSmem.hpp"
 #include "gs/GSvideo.hpp"
-#include "gs/render/80236704.hpp"
+#include "gs/render/GSmodelViewStack.hpp"
 #include "gs/render/GSrenderModule.hpp"
 #include "gs/render/GSrenderTarget.hpp"
 
@@ -61,7 +61,7 @@ GSrender::GSrender(GSrenderStruct1 *param1) : GSvideo(param1->mNumBuffers, param
     mVertexFormat = NULL;
     memset(&mGraphicsFifo, 0, sizeof(mGraphicsFifo));
     mState = &_dc;
-    _16e8 = new _UnkClass80236704(param1->_C);
+    _16e8 = new GSmodelViewStack(param1->_C);
     fn_8023255C(param1->_8, param1->_10);
     sInstance = this;
     fn_80239E58();

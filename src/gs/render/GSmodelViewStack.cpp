@@ -1,11 +1,11 @@
 #include "gs/GSrender.hpp"
-#include "gs/render/80236704.hpp"
+#include "gs/render/GSmodelViewStack.hpp"
 
 #include "gs/GSmem.hpp"
 
 #include "common.hpp"
 
-_UnkClass80236704::_UnkClass80236704(u32 param1) {
+GSmodelViewStack::GSmodelViewStack(u32 param1) {
     mList = (GSrenderStruct8 *)GSmem::allocAndClear(param1 * sizeof(*mList));
     mHead = mList;
     mTail = mList + (param1 - 1);
@@ -13,13 +13,13 @@ _UnkClass80236704::_UnkClass80236704(u32 param1) {
     mHead->mFlags |= (1 << 2) | (1 << 1) | (1 << 0);
 }
 
-_UnkClass80236704::~_UnkClass80236704() {
+GSmodelViewStack::~GSmodelViewStack() {
     if (mList) {
         GSmem::free(mList);
     }
 }
 
-void _UnkClass80236704::fn_802367D4(GSmtx *arg0) {
+void GSmodelViewStack::fn_802367D4(GSmtx *arg0) {
     mHead++;
 
     if (!arg0) {
@@ -37,7 +37,7 @@ void _UnkClass80236704::fn_802367D4(GSmtx *arg0) {
     mHead->mFlags |= (1 << 2) | (1 << 1) | (1 << 0);
 }
 
-void _UnkClass80236704::fn_80236878(GSmtx *arg0) {
+void GSmodelViewStack::fn_80236878(GSmtx *arg0) {
     mHead++;
 
     if (!arg0) {

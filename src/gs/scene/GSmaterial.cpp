@@ -3,7 +3,7 @@
 #include "gs/GShierarchyModule.hpp"
 #include "gs/GSmath.hpp"
 #include "gs/GSrender.hpp"
-#include "gs/render/80236704.hpp"
+#include "gs/render/GSmodelViewStack.hpp"
 #include "gs/scene/GScamera.hpp"
 #include "gs/scene/GSlight.hpp"
 
@@ -1073,7 +1073,7 @@ void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmtx *arg1) {
     }
 
     if (_24 != 0xFF) {
-        _UnkClass80236704 *_unk4 = GSrender::sInstance->get_16e8();
+        GSmodelViewStack *_unk4 = GSrender::sInstance->get_16e8();
         _unk4->updateNrmMtx();
 
         GSmtx _unk6(_unk4->mHead->mNrmMtx);

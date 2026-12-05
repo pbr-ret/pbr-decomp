@@ -14,7 +14,7 @@ struct GSrenderStruct8 {
 };
 
 // size: 0xC
-class _UnkClass80236704 {
+class GSmodelViewStack {
     // TODO(samm) Make private
 public:
     /* 0x0 */ GSrenderStruct8 *mList;
@@ -22,8 +22,8 @@ public:
     /* 0x8 */ GSrenderStruct8 *mTail;
 
 public:
-    _UnkClass80236704(u32 param1);
-    ~_UnkClass80236704();
+    GSmodelViewStack(u32 param1);
+    ~GSmodelViewStack();
 
     void fn_802367D4(GSmtx *arg0);
     void fn_80236878(GSmtx *arg0);

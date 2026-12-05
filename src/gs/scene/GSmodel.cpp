@@ -7,8 +7,8 @@
 #include "gs/GSobject.hpp"
 #include "gs/GSrender.hpp"
 #include "gs/GSsceneData.hpp"
-#include "gs/render/80236704.hpp"
 #include "gs/render/8023B9F4.hpp"
+#include "gs/render/GSmodelViewStack.hpp"
 #include "gs/render/GSrenderPass.hpp"
 #include "gs/scene/GSjoint.hpp"
 #include "gs/scene/GSmesh.hpp"
@@ -1242,8 +1242,7 @@ bool GSmodel::fn_801F134C(GScamera *camera) {
 
     bool _unk4 = false;
 
-    GSmesh *mesh = mFirstMesh;
-    while (mesh) {
+    for (GSmesh *mesh = mFirstMesh; mesh; mesh = mesh->mNext) {
         if ((mesh->mFlags & (1 << 0)) == (1 << 0)) {
             bool _unk5 = false;
             if ((mesh->mFlags & (1 << 1)) != (1 << 1) && mesh->mMaterial->getAlpha() == 255) {
@@ -1255,7 +1254,6 @@ bool GSmodel::fn_801F134C(GScamera *camera) {
                 mesh->fn_801EDF84(inverted);
             }
         }
-        mesh = mesh->mNext;
     }
 
     GSrender::sInstance->get_16e8()->mHead--;

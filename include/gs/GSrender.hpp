@@ -17,7 +17,7 @@
 #define GS_VERTEX_INVALIDATE_CACHE (1 << 3)
 
 struct GSrenderStruct8;
-class _UnkClass80236704;
+class GSmodelViewStack;
 class GScamera;
 class GSdisplayList;
 class GSmtx;
@@ -442,7 +442,7 @@ private:
     /* 0xdc */ GSrenderState _dc;
     /* 0x1638 */ GSrenderState *mState;
     /* 0x163c */ GSgraphicsFifo mGraphicsFifo;
-    /* 0x16e8 */ _UnkClass80236704 *_16e8;
+    /* 0x16e8 */ GSmodelViewStack *_16e8;
     /* 0x16ec */ GScamera *_16ec;
     /* 0x16f0 */ u32 _16f0;
     /* 0x16f4 */ u32 _16f4;
@@ -509,7 +509,7 @@ public:
 
     // TODO(samm) Name these
 
-    _UnkClass80236704 *get_16e8() const {
+    GSmodelViewStack *get_16e8() const {
         return _16e8;
     }
 
@@ -996,10 +996,10 @@ void fn_8023234C();
 void fn_80232394();
 GSvertexFormat *fn_8023CF1C(u32 arg0);
 
-#include "gs/render/80236704.hpp"
+#include "gs/render/GSmodelViewStack.hpp"
 
 inline void GSrender::setNormalMtx(GSmtx *mtx) {
-    _UnkClass80236704 *_unk1 = get_16e8();
+    GSmodelViewStack *_unk1 = get_16e8();
     if (mtx) {
         _unk1->mHead->mNrmMtx = *mtx;
     } else {

@@ -1,6 +1,6 @@
 #include "gs/GSrender.hpp"
-#include "gs/render/80236704.hpp"
 #include "gs/render/8023B9F4.hpp"
+#include "gs/render/GSmodelViewStack.hpp"
 
 #include <revolution.h>
 
@@ -189,7 +189,7 @@ void GSrender::loadModelViewMatrix() {
     if ((_unk1->mFlags & (1 << 2)) || _unk1 != mState->_1508) {
         GXLoadPosMtxImm(_16e8->get_4()->mPosMtx, GX_PNMTX9);
 
-        _UnkClass80236704 *_unk2 = _16e8;
+        GSmodelViewStack *_unk2 = _16e8;
         _unk2->updateNrmMtx();
         GXLoadNrmMtxImm(_unk2->mHead->mNrmMtx, GX_PNMTX9);
 
