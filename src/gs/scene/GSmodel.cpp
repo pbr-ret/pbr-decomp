@@ -1019,17 +1019,17 @@ void GSmodel::initTransform(bool recursive) {
     }
 }
 
-bool GSmodel::fn_801F0B50(GScamera *arg0) {
+bool GSmodel::fn_801F0B50(GScamera *camera) {
     u32 _unk1;
     if (GSrenderPass::getActiveRenderPass()) {
         _unk1 = GSrenderPass::getActiveRenderPass()->get_0();
     } else {
         _unk1 = 0;
     }
-    return fn_801F0B7C(arg0, _unk1 != 8);
+    return fn_801F0B7C(camera, _unk1 != 8);
 }
 
-bool GSmodel::fn_801F0B7C(GScamera *arg0, bool arg1) {
+bool GSmodel::fn_801F0B7C(GScamera *camera, bool arg1) {
     if (!fn_801F3CE0()) {
         return false;
     }
@@ -1040,7 +1040,7 @@ bool GSmodel::fn_801F0B7C(GScamera *arg0, bool arg1) {
         default: GSrender::sInstance->setClipMode(GX_CLIP_ENABLE); break;
     }
 
-    if (!fn_801F06E4(arg0)) {
+    if (!fn_801F06E4(camera)) {
         return false;
     }
 
@@ -1057,8 +1057,7 @@ bool GSmodel::fn_801F0B7C(GScamera *arg0, bool arg1) {
     bool _unk5 = checkDataFlag((1 << 5));
     bool _unk6 = (checkUnkFlag((1 << 4)) && !arg1);
 
-    GSmesh *mesh = mFirstMesh;
-    while (mesh) {
+    for (GSmesh *mesh = mFirstMesh; mesh; mesh = mesh->mNext) {
         if ((mesh->mFlags & (1 << 0)) == (1 << 0)) {
             if (_unk6) {
                 _UnkClass8023C09C *_unk7 = mesh->_18;
@@ -1073,7 +1072,7 @@ bool GSmodel::fn_801F0B7C(GScamera *arg0, bool arg1) {
                     u8 alpha = _134.a;
                     lbl_80491A3C.mZUpdateEnable = (alpha == 255);
 
-                    if (mesh->fn_801ED62C(arg0, &mTransform, inverted, 0)) {
+                    if (mesh->fn_801ED62C(camera, &mTransform, inverted, 0)) {
                         _unk4 = true;
                     }
 
@@ -1089,12 +1088,11 @@ bool GSmodel::fn_801F0B7C(GScamera *arg0, bool arg1) {
             }
 
             if (arg1 != _unk9) {
-                if (mesh->fn_801ED62C(arg0, &mTransform, inverted, _unk5)) {
+                if (mesh->fn_801ED62C(camera, &mTransform, inverted, _unk5)) {
                     _unk4 = true;
                 }
             }
         }
-        mesh = mesh->mNext;
     }
 
     GSrender::sInstance->get_16e8()->_4--;
@@ -1109,12 +1107,12 @@ bool GSmodel::fn_801F0B7C(GScamera *arg0, bool arg1) {
     return false;
 }
 
-bool GSmodel::fn_801F0FD8(GScamera *arg0, bool arg1) {
+bool GSmodel::fn_801F0FD8(GScamera *camera, bool arg1) {
     if (!fn_801F3CE0() || !checkDataFlag((1 << 9))) {
         return false;
     }
 
-    if (!fn_801F06E4(arg0)) {
+    if (!fn_801F06E4(camera)) {
         return false;
     }
 
@@ -1131,7 +1129,7 @@ bool GSmodel::fn_801F0FD8(GScamera *arg0, bool arg1) {
         // TODO(samm) Inlining
         if ((mesh->mFlags & (1 << 0)) == (1 << 0)) {
             if (arg1 == !((mesh->mFlags & (1 << 1)) == (1 << 1))) {
-                if (mesh->fn_801EDDFC(arg0, &mTransform, _unk1)) {
+                if (mesh->fn_801EDDFC(camera, &mTransform, _unk1)) {
                     _unk4 = true;
                 }
             }
@@ -1151,7 +1149,7 @@ bool GSmodel::fn_801F0FD8(GScamera *arg0, bool arg1) {
     return false;
 }
 
-bool GSmodel::fn_801F113C(GScamera *arg0) {
+bool GSmodel::fn_801F113C(GScamera *camera) {
     if (!fn_801F3CE0() || !checkDataFlag((1 << 10))) {
         return false;
     }
@@ -1172,7 +1170,7 @@ bool GSmodel::fn_801F113C(GScamera *arg0) {
         default: GSrender::sInstance->setClipMode(GX_CLIP_ENABLE); break;
     }
 
-    if (!fn_801F06E4(arg0)) {
+    if (!fn_801F06E4(camera)) {
         return false;
     }
 
@@ -1212,7 +1210,7 @@ bool GSmodel::fn_801F113C(GScamera *arg0) {
     return false;
 }
 
-bool GSmodel::fn_801F134C(GScamera *arg0) {
+bool GSmodel::fn_801F134C(GScamera *camera) {
     if (!fn_801F3CE0() || !checkDataFlag((1 << 11))) {
         return false;
     }
@@ -1233,7 +1231,7 @@ bool GSmodel::fn_801F134C(GScamera *arg0) {
         default: GSrender::sInstance->setClipMode(GX_CLIP_ENABLE); break;
     }
 
-    if (!fn_801F06E4(arg0)) {
+    if (!fn_801F06E4(camera)) {
         return false;
     }
 

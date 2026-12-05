@@ -61,7 +61,7 @@ GSmesh::~GSmesh() {
     }
 }
 
-bool GSmesh::fn_801ED62C(GScamera *arg0, GSmtx *arg1, bool inverted, u32 arg3) {
+bool GSmesh::fn_801ED62C(GScamera *camera, GSmtx *arg1, bool inverted, u32 arg3) {
     if (!mMaterial || !_18 || !mDisplayList || mMaterial->getAlpha() == 0) {
         return false;
     }
@@ -72,7 +72,7 @@ bool GSmesh::fn_801ED62C(GScamera *arg0, GSmtx *arg1, bool inverted, u32 arg3) {
     GSmeshRenderSettings *renderSettings = mMaterial->getRenderSettings();
     bool isFogEnabled = GSrender::sInstance->isFogEnabled();
 
-    if (!mMaterial->fn_801EC050(arg0, arg1, isFogEnabled)) {
+    if (!mMaterial->fn_801EC050(camera, arg1, isFogEnabled)) {
         return false;
     }
 
@@ -84,7 +84,7 @@ bool GSmesh::fn_801ED62C(GScamera *arg0, GSmtx *arg1, bool inverted, u32 arg3) {
             GSrender::sInstance->setBlend(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
         }
 
-        if (mMaterial->fn_801EC538(arg0, arg1, true, true, arg3)) {
+        if (mMaterial->fn_801EC538(camera, arg1, true, true, arg3)) {
             GSrender::sInstance->callDisplayList(mDisplayList);
         }
 
@@ -99,12 +99,12 @@ bool GSmesh::fn_801ED62C(GScamera *arg0, GSmtx *arg1, bool inverted, u32 arg3) {
         }
     } else {
         bool zUpdateEnable = false;
-        if (mMaterial->fn_801EC538(arg0, arg1, true, false, arg3)) {
+        if (mMaterial->fn_801EC538(camera, arg1, true, false, arg3)) {
             GSrender::sInstance->callDisplayList(mDisplayList);
             zUpdateEnable = renderSettings->mZUpdateEnable;
         }
 
-        if (mMaterial->fn_801EC538(arg0, arg1, false, true, false)) {
+        if (mMaterial->fn_801EC538(camera, arg1, false, true, false)) {
             if (zUpdateEnable) {
                 GSrender::sInstance->setZCompare(true, GX_EQUAL);
             }
@@ -153,7 +153,7 @@ bool GSmesh::fn_801ED62C(GScamera *arg0, GSmtx *arg1, bool inverted, u32 arg3) {
     return true;
 }
 
-bool GSmesh::fn_801EDDFC(GScamera *arg0, GSmtx *arg1, bool inverted) {
+bool GSmesh::fn_801EDDFC(GScamera *camera, GSmtx *arg1, bool inverted) {
     if (!mMaterial || !_18 || !mDisplayList || mMaterial->getAlpha() == 0) {
         return false;
     }
@@ -164,7 +164,7 @@ bool GSmesh::fn_801EDDFC(GScamera *arg0, GSmtx *arg1, bool inverted) {
     mMaterial->fn_801EB044(inverted, true, zComp);
 
     if (zComp) {
-        mMaterial->fn_801EB87C(arg0, arg1);
+        mMaterial->fn_801EB87C(camera, arg1);
     }
 
     GSrender::sInstance->callDisplayList(mDisplayList);
