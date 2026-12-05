@@ -885,7 +885,7 @@ config.libs = [
             Object(NonMatching, "gs/scene/GScamera.cpp"),
             Object(NonMatching, "gs/scene/GSvolumeNode.cpp"),
             Object(NonMatching, "gs/GSsceneData.cpp"),  # 801E0A54
-            Object(NonMatching, "gs/scene/GSjointNode.cpp"),
+            Object(Matching, "gs/scene/GSjoint.cpp"),
             Object(NonMatching, "gs/scene/GSlight.cpp"),
             Object(NonMatching, "gs/scene/GSmaterial.cpp"),
             Object(NonMatching, "gs/scene/GSmesh.cpp"),

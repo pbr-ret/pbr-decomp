@@ -875,9 +875,13 @@ src/gs/GSsceneData.cpp:
 	.bss        start:0x80491870 end:0x804918C0
 	.sbss       start:0x8063F378 end:0x8063F380
 
-src/gs/scene/GSjointNode.cpp:
+src/gs/scene/GSjoint.cpp:
 	.text       start:0x801E4360 end:0x801E474C
 	.ctors      start:0x803E2074 end:0x803E2078
+	.data       start:0x80423500 end:0x80423540
+	.sdata      start:0x8063D738 end:0x8063D748
+	.sbss       start:0x8063F380 end:0x8063F388
+	.sdata2     start:0x80641CB0 end:0x80641CC0
 
 src/.unsorted/801E474C.cpp:
 	.text       start:0x801E474C end:0x801E5F7C

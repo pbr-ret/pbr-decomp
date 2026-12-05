@@ -5,7 +5,7 @@
 #include "gs/GSobject.hpp"
 #include "gs/GSsceneData.hpp"
 #include "gs/scene/GScamera.hpp"
-#include "gs/scene/GSjointNode.hpp"
+#include "gs/scene/GSjoint.hpp"
 #include "gs/scene/GSlight.hpp"
 #include "gs/scene/GSmodel.hpp"
 #include "gs/scene/GSparticle.hpp"
@@ -23,17 +23,6 @@
 #define CHANNEL_TRANSLATION 0
 #define CHANNEL_ROTATION 1
 #define CHANNEL_SCALE 2
-
-#define FLAG_UPDATE_TRANSFORM (1 << 0)
-// TODO(samm) #define flag (1 << 1)
-#define FLAG_UPDATE_LOCAL_ROTATION_QUAT (1 << 2)
-#define FLAG_UPDATE_BLEND_TRANSLATION (1 << 3)
-#define FLAG_UPDATE_BLEND_ROTATION (1 << 4)
-#define FLAG_UPDATE_BLEND_ROTATION_QUAT (1 << 5)
-#define FLAG_UPDATE_BLEND_SCALE (1 << 6)
-#define FLAG_BLEND_ROTATION_MODEL_SPACE (1 << 7)
-#define FLAG_BLEND_SCALE_LINEAR (1 << 8)
-// TODO(samm) #define flag (1 << 9)
 
 #define FLAG_INHERIT_TRANSLATION (1 << 0)
 #define FLAG_INHERIT_ROTATION (1 << 1)
@@ -138,7 +127,7 @@ GSnull::GSnull(GSobject *parentObject, GSnodeData *data)
         switch (childData->mNodeType) {
             case GS_NODE_MODEL: childNode = new GSmodel(parentObject, static_cast<GSmodelNodeData *>(childData)); break;
             case GS_NODE_CAMERA:   childNode = new GScamera(parentObject, childData); break;
-            case GS_NODE_JOINT:    childNode = new GSjointNode(parentObject, childData); break;
+            case GS_NODE_JOINT:    childNode = new GSjoint(parentObject, childData); break;
             case GS_NODE_LIGHT:    childNode = new GSlight(parentObject, childData); break;
             case GS_NODE_PARTICLE: childNode = new GSparticle(parentObject, childData); break;
             case GS_NODE_VOLUME:   childNode = new GSvolumeNode(parentObject, childData); break;

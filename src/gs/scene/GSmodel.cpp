@@ -10,7 +10,7 @@
 #include "gs/render/80236704.hpp"
 #include "gs/render/8023B9F4.hpp"
 #include "gs/render/GSrenderPass.hpp"
-#include "gs/scene/GSjointNode.hpp"
+#include "gs/scene/GSjoint.hpp"
 #include "gs/scene/GSmesh.hpp"
 
 #include <cstring>
@@ -159,7 +159,7 @@ void _UnkModelStruct_1::fn_801EE89C(Unk801EFD3C *buffers, GSobject *object) {
         Unk801E24F8Single *single = weights->mSingles;
         while (count--) {
             vtxCount = single->mVertexCount;
-            GSjointNode *joint = static_cast<GSjointNode *>(object->getNode(single->mJoint));
+            GSjoint *joint = static_cast<GSjoint *>(object->getNode(single->mJoint));
             fn_8021CAFC(joint->_13c, src, dst, vtxCount);
             single++;
             dst += vtxCount;
@@ -174,8 +174,8 @@ void _UnkModelStruct_1::fn_801EE89C(Unk801EFD3C *buffers, GSobject *object) {
         u16 *pairWeights = weights->mPairWeights;
         while (count--) {
             vtxCount = pair->mVertexCount;
-            GSjointNode *joint0 = static_cast<GSjointNode *>(object->getNode(pair->mJoints[0]));
-            GSjointNode *joint1 = static_cast<GSjointNode *>(object->getNode(pair->mJoints[1]));
+            GSjoint *joint0 = static_cast<GSjoint *>(object->getNode(pair->mJoints[0]));
+            GSjoint *joint1 = static_cast<GSjoint *>(object->getNode(pair->mJoints[1]));
             fn_8021CD98(joint0->_13c, joint1->_13c, pairWeights, src, dst, vtxCount);
             pair++;
             pairWeights += vtxCount;
@@ -192,9 +192,9 @@ void _UnkModelStruct_1::fn_801EE89C(Unk801EFD3C *buffers, GSobject *object) {
         Unk801E24F8Vertex *vertex = weights->mVertices;
         while (count--) {
             u16 index = vertex->mVertex;
-            GSjointNode *joint0 = static_cast<GSjointNode *>(object->getNode(vertex->mJoints[0]));
+            GSjoint *joint0 = static_cast<GSjoint *>(object->getNode(vertex->mJoints[0]));
             if (vertex->mWeights[1]) {
-                GSjointNode *joint1 = static_cast<GSjointNode *>(object->getNode(vertex->mJoints[1]));
+                GSjoint *joint1 = static_cast<GSjoint *>(object->getNode(vertex->mJoints[1]));
                 fn_801EE1C4(joint0->_10c,
                             joint1->_10c,
                             vertex->mWeights[0],
@@ -231,7 +231,7 @@ void _UnkModelStruct_1::fn_801EEB38(Unk801EFD3C *buffers, GSobject *object) {
         Unk801E24F8Single *single = weights->mSingles;
         while (count--) {
             vtxCount = single->mVertexCount;
-            GSjointNode *joint = static_cast<GSjointNode *>(object->getNode(single->mJoint));
+            GSjoint *joint = static_cast<GSjoint *>(object->getNode(single->mJoint));
             fn_8021CB80(joint->_13c, src, dst, vtxCount);
             single++;
             dst += vtxCount;
@@ -246,8 +246,8 @@ void _UnkModelStruct_1::fn_801EEB38(Unk801EFD3C *buffers, GSobject *object) {
         u16 *pairWeights = weights->mPairWeights;
         while (count--) {
             vtxCount = pair->mVertexCount;
-            GSjointNode *joint0 = static_cast<GSjointNode *>(object->getNode(pair->mJoints[0]));
-            GSjointNode *joint1 = static_cast<GSjointNode *>(object->getNode(pair->mJoints[1]));
+            GSjoint *joint0 = static_cast<GSjoint *>(object->getNode(pair->mJoints[0]));
+            GSjoint *joint1 = static_cast<GSjoint *>(object->getNode(pair->mJoints[1]));
             fn_8021CF04(joint0->_13c, joint1->_13c, pairWeights, src, dst, vtxCount);
             pair++;
             pairWeights += vtxCount;
@@ -264,9 +264,9 @@ void _UnkModelStruct_1::fn_801EEB38(Unk801EFD3C *buffers, GSobject *object) {
         Unk801E24F8Vertex *vertex = weights->mVertices;
         while (count--) {
             u16 index = vertex->mVertex;
-            GSjointNode *joint0 = static_cast<GSjointNode *>(object->getNode(vertex->mJoints[0]));
+            GSjoint *joint0 = static_cast<GSjoint *>(object->getNode(vertex->mJoints[0]));
             if (vertex->mWeights[1]) {
-                GSjointNode *joint1 = static_cast<GSjointNode *>(object->getNode(vertex->mJoints[1]));
+                GSjoint *joint1 = static_cast<GSjoint *>(object->getNode(vertex->mJoints[1]));
                 fn_801EE578(joint0->_10c,
                             joint1->_10c,
                             vertex->mWeights[0],
