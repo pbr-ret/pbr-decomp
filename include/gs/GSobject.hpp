@@ -211,13 +211,30 @@ public:
         return mParentScene;
     }
 
+    const GSmtx &getPositionMtx() const {
+        return mPositionMtx;
+    }
+
+    const GSmtx &getRotationMtx() const {
+        return mRotationMtx;
+    }
+
+    const GSmtx &getScaleMtx() const {
+        return mScaleMtx;
+    }
+
+    // TODO Name
+    GScamera *get_3c() const {
+        return _3c;
+    }
+
     // TODO(samm) Name
-    void *get_44() const {
+    GStexture *get_44() const {
         return _44;
     }
 
     // TODO(samm) Name
-    void *get_48() const {
+    GStexture *get_48() const {
         return _48;
     }
 

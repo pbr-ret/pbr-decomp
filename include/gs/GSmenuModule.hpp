@@ -2,6 +2,7 @@
 
 #include "gs/render/GSrenderModule.hpp"
 
+class GScamera;
 class GSobject;
 
 // NOTE(samm) Name known from RTTI
@@ -19,7 +20,7 @@ public:
     // TODO(samm) Names
     /* 0x08 */ virtual void update(f32 deltaTime);
     /* 0x0C */ virtual void fn_80236AE0();
-    /* 0x10 */ virtual void fn_80236AE4();
+    /* 0x10 */ virtual void fn_80236AE4(GScamera *camera);
     /* 0x14 */ virtual ~GSmenuModule();
 
     // TODO(samm) Names

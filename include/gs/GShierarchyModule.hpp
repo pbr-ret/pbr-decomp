@@ -7,23 +7,31 @@
 #include <revolution.h>
 
 struct GSvec;
+class GScamera;
 class GSlight;
 class GSobject;
 class GSscene;
 class GStexture;
 
-// Size: 0x18
-class _UnkHierModuleClass_1 {
-private:
-    /* 0x00 */ u8 _pad_0[0x18];
+// TODO Renders a list of objects into a texture
+// size: 0x18
+struct _UnkHierModuleClass_1 {
+    /* 0x00 */ GSscene *mScene;
+    /* 0x04 */ GStexture *mTexture;
+    /* 0x08 */ GScamera *mCamera;
+    /* 0x0C */ GXColor mClearColor;
+    /* 0x10 */ GSsinglyLinkedList mObjectList;
+    /* 0x14 */ u8 _14;
 
-public:
-    _UnkHierModuleClass_1();
-    ~_UnkHierModuleClass_1();
+    void fn_80200C54(GSobject *object);
+    void fn_80200D08(GSobject *object);
+    void fn_80200D78();
 };
 
 // Size: 0x154
 class GShierarchyModule : public GSrenderModule {
+    friend struct _UnkHierModuleClass_1;
+
 private:
     /* 0x010 */ GSsinglyLinkedList mObjectList;
     /* 0x014 */ GSdoublyLinkedList _14;
@@ -52,7 +60,15 @@ private:
     /* 0x144 */ u32 _144;
     /* 0x148 */ u32 _148;
     /* 0x14C */ u32 _14c;
-    /* 0x150 */ u32 _150;
+    /* 0x150 */ GScamera *_150;
+
+    void fn_80200F00(GScamera *camera);
+    void fn_80201208(GScamera *camera);
+    void fn_802013C4(GScamera *camera, bool arg1);
+    void fn_80201450(GScamera *camera);
+    void fn_80201618(GScamera *camera);
+    void fn_80202278(GScamera *camera);
+    void fn_80202860();
 
 public: // TODO(samm) Make private
     static GSrenderLight *sLights[8];
@@ -67,7 +83,7 @@ public:
 
     /* 0x08 */ virtual void update(f32 deltaTime);
     /* 0x0C */ virtual void fn_80236AE0();
-    /* 0x10 */ virtual void fn_80236AE4();
+    /* 0x10 */ virtual void fn_80236AE4(GScamera *camera);
     /* 0x14 */ virtual ~GShierarchyModule();
 
     void fn_802010E0();
@@ -147,6 +163,8 @@ public:
 
     static void fn_80200594(GSobject *arg0);
     static void fn_80200858(GSobject *arg0);
+    static _UnkHierModuleClass_1 *
+    fn_80200B2C(GStexture *texture, GScamera *camera, GSscene *scene, const GXColor &clearColor, u8 arg4);
 
     static void fn_802027FC(GSvec *arg0);
 

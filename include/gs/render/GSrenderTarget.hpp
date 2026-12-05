@@ -30,7 +30,7 @@ protected:
     /* 0x08 */ u32 _8;
     /* 0x0C */ u32 _c;
     /* 0x10 */ _UnkRenderTargetStruct_1 *_10;
-    /* 0x14 */ u32 _14;
+    /* 0x14 */ _UnkRenderTargetStruct_1 *_14;
     /* 0x18 */ GSrenderTarget *mNext;
 
     static GSrenderTarget *sHead;
@@ -46,6 +46,14 @@ public:
     void fn_8023B2F0();
     void fn_8023B3B8(u32 arg0);
     void fn_8023B420(u32 arg0);
+
+    s32 getId() const {
+        return mId;
+    }
+
+    _UnkRenderTargetStruct_1 *get_14() const {
+        return _14;
+    }
 
     GSrenderTarget *getNext() const {
         return mNext;

@@ -1,8 +1,8 @@
 #include "gs/render/GSrenderModule.hpp"
 
-#include "common.hpp"
 #include "gs/render/80235A74.hpp"
 
+#include "common.hpp"
 
 u8 sNextModuleId = 1;
 
@@ -72,4 +72,4 @@ void GSrenderModule::update(f32 deltaTime) {}
 
 void GSrenderModule::fn_80236AE0() {}
 
-void GSrenderModule::fn_80236AE4() {}
+void GSrenderModule::fn_80236AE4(GScamera *camera) {}

@@ -912,6 +912,7 @@ public:
     s32 fn_80232FB8(const f32 *viewport, GScamera *camera, GSvec *dst, const GSvec *points, u32 count);
     s32 fn_80233220(const f32 *viewport, const GSvec *points, u32 count);
     void fn_802332DC(GScamera *camera);
+    void fn_8023481C(bool clearColor, bool clearAlpha, bool clearZ);
     void fn_80235178(u32, u32, u32, u32, u32);
     void fn_80235204(u32, f32, f32, f32, f32);
     void fn_80237794(u32);
