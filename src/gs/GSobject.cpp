@@ -1447,6 +1447,82 @@ void GSobject::fn_801F8BC4(u8 index) {
     }
 }
 
+// TODO Distance of the object from point along dir; see GSmodel::fn_801F19A8
+f32 GSobject::fn_801F94C8(const GSvec *point, const GSvec *dir) const {
+    GSvec center;
+    if (mData->_18->_0) {
+        GSnull *rootNode = getRootNode();
+        if (rootNode) {
+            center = *rootNode->getTransform() * *mData->_18->_0;
+        } else {
+            center = mCenter;
+        }
+    } else {
+        center = mCenter;
+    }
+
+    center -= *point;
+    return mData->_18->_4 + VECDotProduct(&center, dir);
+}
+
+// TODO Sorts mModelList by GSmodel::fn_801F19A8 from the camera
+void GSobject::fn_801F95D8(GScamera *camera) {
+    if (!(mData->_a & (1 << 0))) {
+        return;
+    }
+    if (!mModelList.mHead) {
+        return;
+    }
+    if (mModelList.mHead == mModelList.mTail) {
+        return;
+    }
+
+    GSvec eye = camera->_1ac;
+    GSvec forward = camera->_1c4 - eye;
+
+    GSlistNode *next;
+    for (GSlistNode *node = mModelList.mHead; node; node = next) {
+        next = node->dll.mNext;
+
+        f32 depth = EPSILON + static_cast<GSmodel *>(node->mData)->fn_801F19A8(&eye, &forward);
+        GSlistNode *curr;
+        GSlistNode *pos = node;
+        for (curr = node->dll.mPrev; curr; curr = curr->dll.mPrev) {
+            if (static_cast<GSmodel *>(curr->mData)->fn_801F19A8(&eye, &forward) < depth) {
+                break;
+            }
+            pos = curr;
+        }
+
+        if (pos == node) {
+            continue;
+        }
+
+        GSlistNode *nodePrev = node->dll.mPrev;
+        GSlistNode *nodeNext = node->dll.mNext;
+        if (nodeNext) {
+            nodeNext->dll.mPrev = nodePrev;
+        } else {
+            mModelList.mTail = nodePrev;
+        }
+        if (nodePrev) {
+            nodePrev->dll.mNext = nodeNext;
+        } else {
+            mModelList.mHead = nodeNext;
+        }
+
+        GSlistNode *posPrev = pos->dll.mPrev;
+        pos->dll.mPrev = node;
+        node->dll.mNext = pos;
+        node->dll.mPrev = posPrev;
+        if (posPrev) {
+            posPrev->dll.mNext = node;
+        } else {
+            mModelList.mHead = node;
+        }
+    }
+}
+
 // TODO Registers every volume node with _UnkClass801FA38C
 void GSobject::fn_801F9744() {
     u16 count = getVolumeCount();

@@ -200,6 +200,8 @@ public:
     void fn_801F8B70(u8 index, const GSvec2 *value);
     void fn_801F8BA0(u8 index, u8 value);
     void fn_801F8BC4(u8 index);
+    f32 fn_801F94C8(const GSvec *point, const GSvec *dir) const;
+    void fn_801F95D8(GScamera *camera);
     void fn_801F9744();
     void fn_801F9808();
 
