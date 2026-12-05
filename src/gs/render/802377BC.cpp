@@ -185,21 +185,21 @@ void GSrender::setVertexFormat(GSvertexFormat *format) {
 
 // TODO(samm) Name local variables
 void GSrender::loadModelViewMatrix() {
-    GSrenderStruct8 *_unk1 = _16e8->mHead;
-    if ((_unk1->mFlags & (1 << 2)) || _unk1 != mState->_1508) {
-        GXLoadPosMtxImm(_16e8->get_4()->mPosMtx, GX_PNMTX9);
+    GSmodelView *modelView = mModelViewStack->mHead;
+    if ((modelView->mFlags & (1 << 2)) || modelView != mState->mModelView) {
+        GXLoadPosMtxImm(mModelViewStack->get_4()->mPosMtx, GX_PNMTX9);
 
-        GSmodelViewStack *_unk2 = _16e8;
-        _unk2->updateNrmMtx();
-        GXLoadNrmMtxImm(_unk2->mHead->mNrmMtx, GX_PNMTX9);
+        GSmodelViewStack *modelViewStack = mModelViewStack;
+        modelViewStack->updateNormalMtx();
+        GXLoadNrmMtxImm(modelViewStack->mHead->mNrmMtx, GX_PNMTX9);
 
-        mState->_1508 = _unk1;
-        _unk1->mFlags &= ~(1 << 2);
+        mState->mModelView = modelView;
+        modelView->mFlags &= ~(1 << 2);
     }
 
-    if (!mState->_150c) {
+    if (!mState->mModelViewActive) {
         GXSetCurrentMtx(GX_PNMTX9);
-        mState->_150c = true;
+        mState->mModelViewActive = true;
     }
 }
 

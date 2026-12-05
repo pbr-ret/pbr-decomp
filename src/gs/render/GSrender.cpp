@@ -26,7 +26,7 @@ extern void fn_80250134(u32, u32, u32, u32, u32, u32);
 
 GSrender::GSrender(GSrenderStruct1 *param1) : GSvideo(param1->mNumBuffers, param1->mEfbHeight, param1->mVidFmt) {
     mState = NULL;
-    _16e8 = NULL;
+    mModelViewStack = NULL;
     _16ec = NULL;
     _16f0 = 0;
     _16f4 = 0;
@@ -61,7 +61,7 @@ GSrender::GSrender(GSrenderStruct1 *param1) : GSvideo(param1->mNumBuffers, param
     mVertexFormat = NULL;
     memset(&mGraphicsFifo, 0, sizeof(mGraphicsFifo));
     mState = &_dc;
-    _16e8 = new GSmodelViewStack(param1->_C);
+    mModelViewStack = new GSmodelViewStack(param1->mModelViewStackSize);
     fn_8023255C(param1->_8, param1->_10);
     sInstance = this;
     fn_80239E58();
@@ -86,9 +86,9 @@ GSrender::~GSrender() {
 
     fn_80232770();
 
-    if (_16e8 != NULL) {
-        delete _16e8;
-        _16e8 = NULL;
+    if (mModelViewStack != NULL) {
+        delete mModelViewStack;
+        mModelViewStack = NULL;
     }
 
     sInstance = NULL;

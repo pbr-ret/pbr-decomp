@@ -16,7 +16,7 @@
 #define GS_VERTEX_UPDATE_ARRAYS (1 << 2)
 #define GS_VERTEX_INVALIDATE_CACHE (1 << 3)
 
-struct GSrenderStruct8;
+struct GSmodelView;
 class GSmodelViewStack;
 class GScamera;
 class GSdisplayList;
@@ -89,7 +89,7 @@ struct GSrenderStruct1 {
     u16 mEfbHeight;
     VideoFormat mVidFmt;
     u32 _8;
-    u32 _C;
+    u32 mModelViewStackSize;
     u32 _10;
     u16 _14; // some sort of count
     u8 _16;
@@ -427,8 +427,8 @@ struct GSrenderState {
     /* 0x14cc */ GSscissor _14cc[3];
     /* 0x14e4 */ GSvertexFormat *mVertexFormats[GX_MAX_VTXFMT];
     /* 0x1504 */ GSvertexFormat *mActiveFormat;
-    /* 0x1508 */ GSrenderStruct8 *_1508;
-    /* 0x150c */ bool _150c;
+    /* 0x1508 */ GSmodelView *mModelView;
+    /* 0x150c */ bool mModelViewActive;
     /* 0x1510 */ u32 mMatrixFlags;
     /* 0x1514 */ u8 mLightCount;
     /* 0x1518 */ GSrenderLight *mLights[8];
@@ -442,7 +442,7 @@ private:
     /* 0xdc */ GSrenderState _dc;
     /* 0x1638 */ GSrenderState *mState;
     /* 0x163c */ GSgraphicsFifo mGraphicsFifo;
-    /* 0x16e8 */ GSmodelViewStack *_16e8;
+    /* 0x16e8 */ GSmodelViewStack *mModelViewStack;
     /* 0x16ec */ GScamera *_16ec;
     /* 0x16f0 */ u32 _16f0;
     /* 0x16f4 */ u32 _16f4;
@@ -507,11 +507,11 @@ public:
         return mState->mCurr.mFogEnable;
     }
 
-    // TODO(samm) Name these
-
-    GSmodelViewStack *get_16e8() const {
-        return _16e8;
+    GSmodelViewStack *getModelViewStack() const {
+        return mModelViewStack;
     }
+
+    // TODO(samm) Name these
 
     void set_16f4(u32 value) {
         _16f4 = value;
@@ -999,12 +999,12 @@ GSvertexFormat *fn_8023CF1C(u32 arg0);
 #include "gs/render/GSmodelViewStack.hpp"
 
 inline void GSrender::setNormalMtx(GSmtx *mtx) {
-    GSmodelViewStack *_unk1 = get_16e8();
+    GSmodelViewStack *modelViewStack = getModelViewStack();
     if (mtx) {
-        _unk1->mHead->mNrmMtx = *mtx;
+        modelViewStack->mHead->mNrmMtx = *mtx;
     } else {
-        _unk1->mHead->mNrmMtx.setIdentity();
+        modelViewStack->mHead->mNrmMtx.setIdentity();
     }
-    _unk1->mHead->mFlags &= ~(1 << 1);
-    _unk1->mHead->mFlags |= (1 << 2);
+    modelViewStack->mHead->mFlags &= ~GS_MODELVIEW_NRM_MTX_DIRTY;
+    modelViewStack->mHead->mFlags |= (1 << 2);
 }

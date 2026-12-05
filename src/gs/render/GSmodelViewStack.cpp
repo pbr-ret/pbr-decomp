@@ -5,12 +5,12 @@
 
 #include "common.hpp"
 
-GSmodelViewStack::GSmodelViewStack(u32 param1) {
-    mList = (GSrenderStruct8 *)GSmem::allocAndClear(param1 * sizeof(*mList));
+GSmodelViewStack::GSmodelViewStack(u32 stackSize) {
+    mList = (GSmodelView *)GSmem::allocAndClear(stackSize * sizeof(*mList));
     mHead = mList;
-    mTail = mList + (param1 - 1);
+    mTail = mList + (stackSize - 1);
     MTXIdentity(mHead->mPosMtx);
-    mHead->mFlags |= (1 << 2) | (1 << 1) | (1 << 0);
+    mHead->mFlags |= (1 << 2) | GS_MODELVIEW_NRM_MTX_DIRTY | (1 << 0);
 }
 
 GSmodelViewStack::~GSmodelViewStack() {
@@ -19,10 +19,10 @@ GSmodelViewStack::~GSmodelViewStack() {
     }
 }
 
-void GSmodelViewStack::fn_802367D4(GSmtx *arg0) {
+void GSmodelViewStack::loadMatrix(GSmtx *mtx) {
     mHead++;
 
-    if (!arg0) {
+    if (!mtx) {
         mHead->mPosMtx = (mHead - 1)->mPosMtx;
         if (((mHead - 1)->mFlags & (1 << 3))) {
             mHead->mFlags |= (1 << 3);
@@ -30,17 +30,17 @@ void GSmodelViewStack::fn_802367D4(GSmtx *arg0) {
             mHead->mFlags &= ~(1 << 3);
         }
     } else {
-        mHead->mPosMtx = *arg0;
+        mHead->mPosMtx = *mtx;
         mHead->mFlags &= ~(1 << 3);
     }
 
-    mHead->mFlags |= (1 << 2) | (1 << 1) | (1 << 0);
+    mHead->mFlags |= (1 << 2) | GS_MODELVIEW_NRM_MTX_DIRTY | (1 << 0);
 }
 
-void GSmodelViewStack::fn_80236878(GSmtx *arg0) {
+void GSmodelViewStack::pushMatrix(GSmtx *mtx) {
     mHead++;
 
-    if (!arg0) {
+    if (!mtx) {
         mHead->mPosMtx = (mHead - 1)->mPosMtx;
         if (((mHead - 1)->mFlags & (1 << 3))) {
             mHead->mFlags |= (1 << 3);
@@ -48,9 +48,9 @@ void GSmodelViewStack::fn_80236878(GSmtx *arg0) {
             mHead->mFlags &= ~(1 << 3);
         }
     } else {
-        mHead->mPosMtx = (mHead - 1)->mPosMtx * *arg0;
+        mHead->mPosMtx = (mHead - 1)->mPosMtx * *mtx;
         mHead->mFlags &= ~(1 << 3);
     }
 
-    mHead->mFlags |= (1 << 2) | (1 << 1) | (1 << 0);
+    mHead->mFlags |= (1 << 2) | GS_MODELVIEW_NRM_MTX_DIRTY | (1 << 0);
 }

@@ -1073,8 +1073,8 @@ void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmtx *arg1) {
     }
 
     if (_24 != 0xFF) {
-        GSmodelViewStack *_unk4 = GSrender::sInstance->get_16e8();
-        _unk4->updateNrmMtx();
+        GSmodelViewStack *_unk4 = GSrender::sInstance->getModelViewStack();
+        _unk4->updateNormalMtx();
 
         GSmtx _unk6(_unk4->mHead->mNrmMtx);
 

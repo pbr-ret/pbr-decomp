@@ -5,8 +5,10 @@
 
 #include <revolution.h>
 
+#define GS_MODELVIEW_NRM_MTX_DIRTY (1 << 1)
+
 // size: 0x94
-struct GSrenderStruct8 {
+struct GSmodelView {
     /* 0x0 */ u32 mFlags;
     /* 0x4 */ GSmtx mPosMtx;
     /* 0x34 */ GSmtx _34;
@@ -17,30 +19,30 @@ struct GSrenderStruct8 {
 class GSmodelViewStack {
     // TODO(samm) Make private
 public:
-    /* 0x0 */ GSrenderStruct8 *mList;
-    /* 0x4 */ GSrenderStruct8 *mHead;
-    /* 0x8 */ GSrenderStruct8 *mTail;
+    /* 0x0 */ GSmodelView *mList;
+    /* 0x4 */ GSmodelView *mHead;
+    /* 0x8 */ GSmodelView *mTail;
 
 public:
-    GSmodelViewStack(u32 param1);
+    GSmodelViewStack(u32 stackSize);
     ~GSmodelViewStack();
 
-    void fn_802367D4(GSmtx *arg0);
-    void fn_80236878(GSmtx *arg0);
+    void loadMatrix(GSmtx *mtx);
+    void pushMatrix(GSmtx *mtx);
 
-    GSrenderStruct8 *get_4() const {
+    GSmodelView *get_4() const {
         return mHead;
     }
 
-    void updateNrmMtx() {
-        if ((mHead->mFlags & (1 << 1))) {
+    void updateNormalMtx() {
+        if ((mHead->mFlags & GS_MODELVIEW_NRM_MTX_DIRTY)) {
             mHead->mNrmMtx = mHead->mPosMtx.invXpose();
-            mHead->mFlags &= ~(1 << 1);
+            mHead->mFlags &= ~GS_MODELVIEW_NRM_MTX_DIRTY;
         }
     }
 
     void _unkFunc_1() {
-        updateNrmMtx();
+        updateNormalMtx();
         GSrender::sInstance->loadMatrix(GS_TEX_MTX_0, &mHead->mNrmMtx, true);
     }
 };
