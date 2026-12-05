@@ -1830,14 +1830,14 @@ void GSobject::fn_801F8BE8(GScamera *camera) {
 
             alphas[stageCount] = f32tou8(0.5f + slot->_34 * (u8tof32(slot->_3c) / slot->_38));
 
-            u32 texMtx = stageCount + 13;
-            GSrender::sInstance->loadMatrix(texMtx, &slot->_40, true);
+            u32 ptTexMtx = stageCount + GS_PTTEX_MTX_0;
+            GSrender::sInstance->loadMatrix(ptTexMtx, &slot->_40, true);
             GSrender::sInstance->setTexOffsetEnabled(stageCount, false, false);
-            GSrender::sInstance->setTexCoordGen(stageCount, 0, 0, 0, 0, texMtx);
+            GSrender::sInstance->setTexCoordGen(stageCount, GX_TG_MTX3x4, GX_TG_POS, GS_POS_MTX_0, false, ptTexMtx);
 
             GSrender::sInstance->setTevSwapMode(stageCount, GX_TEV_SWAP0, GX_TEV_SWAP0);
             GSrender::sInstance->setTevKColorSel(stageCount, sKColorSels[stageCount]);
-            GSrender::sInstance->setTevStage(stageCount, (GXTexCoordID)stageCount, (GXTexMapID)texMap, 0xff);
+            GSrender::sInstance->setTevStage(stageCount, stageCount, texMap, 0xff);
             GSrender::sInstance->setTevColorOp(stageCount, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GSrender::sInstance->setTevColorIn(stageCount, GX_CC_ZERO, GX_CC_TEXC, GX_CC_KONST, prevColor);
             GSrender::sInstance->setTevAlphaOp(stageCount, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);

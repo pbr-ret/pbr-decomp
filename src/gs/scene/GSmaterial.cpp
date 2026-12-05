@@ -1042,31 +1042,31 @@ void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmtx *arg1) {
 
     for (u8 i = 0; i < mCurrTexGen; i++) {
         _UnkMaterialData_2 *_unk2 = mMatData->_2c[i];
-        GSmtx *_unk3 = fn_801E9C74(i, _unk2);
+        GSmtx *texMtx = fn_801E9C74(i, _unk2);
 
         GSrender::sInstance->setTexOffsetEnabled(i, false, false);
 
         if (_unk2->_2 == 1) {
             for (u32 j = 0; j < 3; j++) {
-                ptMtx(j, 0) = 0.5f * (*_unk3)(j, 0);
-                ptMtx(j, 1) = -0.5f * (*_unk3)(j, 1);
+                ptMtx(j, 0) = 0.5f * (*texMtx)(j, 0);
+                ptMtx(j, 1) = -0.5f * (*texMtx)(j, 1);
                 ptMtx(j, 2) = 0.f;
-                ptMtx(j, 3) = 0.5f * ((*_unk3)(j, 0) + (*_unk3)(j, 1)) + (*_unk3)(j, 2) + (*_unk3)(j, 3);
+                ptMtx(j, 3) = 0.5f * ((*texMtx)(j, 0) + (*texMtx)(j, 1)) + (*texMtx)(j, 2) + (*texMtx)(j, 3);
             }
 
             u32 ptTexMtx = i + GS_PTTEX_MTX_0;
             GSrender::sInstance->loadMatrix(ptTexMtx, &ptMtx, true);
-            GSrender::sInstance->setTexCoordGen(i, 0, 1, 10, 1, ptTexMtx);
+            GSrender::sInstance->setTexCoordGen(i, GX_TG_MTX3x4, GX_TG_NRM, GS_TEX_MTX_0, true, ptTexMtx);
         } else {
-            GSrender::sInstance->configureTexCoordGen(i, _unk2->_0, _unk2->_1, _unk3, false, NULL);
+            GSrender::sInstance->configureTexCoordGen(i, _unk2->_0, _unk2->_1, texMtx, false, NULL);
         }
     }
 
     if (_22 != 0xFF) {
-        u32 _unk3 = mCurrTexGen + 13;
-        GSrender::sInstance->loadMatrix(_unk3, &lbl_80491970, true);
+        u32 ptTexMtx = mCurrTexGen + GS_PTTEX_MTX_0;
+        GSrender::sInstance->loadMatrix(ptTexMtx, &lbl_80491970, true);
         GSrender::sInstance->setTexOffsetEnabled(mCurrTexGen, false, false);
-        GSrender::sInstance->setTexCoordGen(mCurrTexGen, 0, 1, 10, 1, _unk3);
+        GSrender::sInstance->setTexCoordGen(mCurrTexGen, GX_TG_MTX3x4, GX_TG_NRM, GS_TEX_MTX_0, true, ptTexMtx);
         _23 = mCurrTexGen++;
     } else {
         _23 = 0xFF;
@@ -1076,7 +1076,7 @@ void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmtx *arg1) {
         _UnkClass80236704 *_unk4 = GSrender::sInstance->get_16e8();
         _unk4->updateNrmMtx();
 
-        GSmtx _unk6(_unk4->_4->mNrmMtx);
+        GSmtx _unk6(_unk4->mHead->mNrmMtx);
 
         if (_27) {
             _unk6.scale(GSvec(1.f, 1.f, 0.75f));

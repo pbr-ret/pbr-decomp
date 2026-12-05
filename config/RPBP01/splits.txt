@@ -1186,6 +1186,7 @@ src/gs/render/80235A74.cpp:
 src/gs/render/80236704.cpp:
 	.text       start:0x80236704 end:0x8023694C
 	.ctors      start:0x803E2170 end:0x803E2174
+	.sbss       start:0x8063F6E0 end:0x8063F6E8
 
 src/gs/render/GSrenderModule.cpp:
 	.text       start:0x8023694C end:0x80236B08

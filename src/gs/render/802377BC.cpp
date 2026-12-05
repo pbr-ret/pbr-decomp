@@ -185,17 +185,13 @@ void GSrender::setVertexFormat(GSvertexFormat *format) {
 
 // TODO(samm) Name local variables
 void GSrender::loadModelViewMatrix() {
-    GSrenderStruct8 *_unk1 = _16e8->_4;
+    GSrenderStruct8 *_unk1 = _16e8->mHead;
     if ((_unk1->mFlags & (1 << 2)) || _unk1 != mState->_1508) {
         GXLoadPosMtxImm(_16e8->get_4()->mPosMtx, GX_PNMTX9);
 
         _UnkClass80236704 *_unk2 = _16e8;
-        if ((_unk2->_4->mFlags & (1 << 1))) {
-            _unk2->_4->mNrmMtx = _unk2->_4->mPosMtx.invXpose();
-            _unk2->_4->mFlags &= ~(1 << 1);
-        }
-
-        GXLoadNrmMtxImm(_unk2->_4->mNrmMtx, GX_PNMTX9);
+        _unk2->updateNrmMtx();
+        GXLoadNrmMtxImm(_unk2->mHead->mNrmMtx, GX_PNMTX9);
 
         mState->_1508 = _unk1;
         _unk1->mFlags &= ~(1 << 2);

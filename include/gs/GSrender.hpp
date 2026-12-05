@@ -1001,10 +1001,10 @@ GSvertexFormat *fn_8023CF1C(u32 arg0);
 inline void GSrender::setNormalMtx(GSmtx *mtx) {
     _UnkClass80236704 *_unk1 = get_16e8();
     if (mtx) {
-        _unk1->_4->mNrmMtx = *mtx;
+        _unk1->mHead->mNrmMtx = *mtx;
     } else {
-        _unk1->_4->mNrmMtx.setIdentity();
+        _unk1->mHead->mNrmMtx.setIdentity();
     }
-    _unk1->_4->mFlags &= ~(1 << 1);
-    _unk1->_4->mFlags |= (1 << 2);
+    _unk1->mHead->mFlags &= ~(1 << 1);
+    _unk1->mHead->mFlags |= (1 << 2);
 }

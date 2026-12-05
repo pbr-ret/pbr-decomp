@@ -26,7 +26,7 @@ extern void fn_80250134(u32, u32, u32, u32, u32, u32);
 
 GSrender::GSrender(GSrenderStruct1 *param1) : GSvideo(param1->mNumBuffers, param1->mEfbHeight, param1->mVidFmt) {
     mState = NULL;
-    _16e8 = 0;
+    _16e8 = NULL;
     _16ec = NULL;
     _16f0 = 0;
     _16f4 = 0;

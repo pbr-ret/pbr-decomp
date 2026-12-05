@@ -1095,7 +1095,7 @@ bool GSmodel::fn_801F0B7C(GScamera *camera, bool arg1) {
         }
     }
 
-    GSrender::sInstance->get_16e8()->_4--;
+    GSrender::sInstance->get_16e8()->mHead--;
 
     if (_unk4) {
         if (_16c._1b) {
@@ -1137,7 +1137,7 @@ bool GSmodel::fn_801F0FD8(GScamera *camera, bool arg1) {
         mesh = mesh->mNext;
     }
 
-    GSrender::sInstance->get_16e8()->_4--;
+    GSrender::sInstance->get_16e8()->mHead--;
 
     if (_unk4) {
         if (_16c._1b) {
@@ -1177,7 +1177,7 @@ bool GSmodel::fn_801F113C(GScamera *camera) {
     bool inverted = (_104 & (1 << 1));
 
     GSrender::sInstance->get_16e8()->fn_80236878(&mTransform);
-    GSrender::sInstance->loadMatrix(0, &mTransform, 0);
+    GSrender::sInstance->loadMatrix(GS_POS_MTX_0, &mTransform, false);
 
     bool _unk4 = false;
 
@@ -1198,7 +1198,7 @@ bool GSmodel::fn_801F113C(GScamera *camera) {
         mesh = mesh->mNext;
     }
 
-    GSrender::sInstance->get_16e8()->_4--;
+    GSrender::sInstance->get_16e8()->mHead--;
 
     if (_unk4) {
         if (_16c._1b) {
@@ -1238,7 +1238,7 @@ bool GSmodel::fn_801F134C(GScamera *camera) {
     bool inverted = (_104 & (1 << 1));
 
     GSrender::sInstance->get_16e8()->fn_80236878(&mTransform);
-    GSrender::sInstance->loadMatrix(0, &mTransform, 0);
+    GSrender::sInstance->loadMatrix(GS_POS_MTX_0, &mTransform, false);
 
     bool _unk4 = false;
 
@@ -1258,7 +1258,7 @@ bool GSmodel::fn_801F134C(GScamera *camera) {
         mesh = mesh->mNext;
     }
 
-    GSrender::sInstance->get_16e8()->_4--;
+    GSrender::sInstance->get_16e8()->mHead--;
 
     if (_unk4) {
         if (_16c._1b) {
