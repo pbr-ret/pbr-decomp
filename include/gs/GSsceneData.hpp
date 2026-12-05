@@ -302,9 +302,10 @@ struct GSlightData : public GSnodeData {
 
 // size: >= 0x78
 struct GSjointData : public GSnodeData {
-    /* 0x30 */ u8 _unk30[0x10];
+    /* 0x30 */ u32 mJointFlags;
+    /* 0x34 */ Vec _34;
     /* 0x40 */ void *_40;
-    /* 0x44 */ u8 _unk44[0x30];
+    /* 0x44 */ Mtx _44;
     /* 0x74 */ void *_74;
 };
 

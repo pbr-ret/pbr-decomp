@@ -6,6 +6,17 @@
 
 #include <revolution.h>
 
+#define FLAG_UPDATE_TRANSFORM (1 << 0)
+// TODO(samm) #define flag (1 << 1)
+#define FLAG_UPDATE_LOCAL_ROTATION_QUAT (1 << 2)
+#define FLAG_UPDATE_BLEND_TRANSLATION (1 << 3)
+#define FLAG_UPDATE_BLEND_ROTATION (1 << 4)
+#define FLAG_UPDATE_BLEND_ROTATION_QUAT (1 << 5)
+#define FLAG_UPDATE_BLEND_SCALE (1 << 6)
+#define FLAG_BLEND_ROTATION_MODEL_SPACE (1 << 7)
+#define FLAG_BLEND_SCALE_LINEAR (1 << 8)
+// TODO(samm) #define flag (1 << 9)
+
 struct GSchannelData;
 struct GSkeyframeData;
 class GSobject;
@@ -65,6 +76,12 @@ protected:
 
     void applyParentScale() {
         mTransform.scale(mParentScale);
+    }
+
+    void applyRotation(const GSquat &rotation) {
+        Mtx mtx;
+        MTXQuat(mtx, &rotation);
+        MTXConcat(mtx, mTransform, mTransform);
     }
 
     void applyParentRotation() {

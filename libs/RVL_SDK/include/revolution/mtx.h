@@ -81,6 +81,7 @@ void MTXLightPerspective(Mtx, f32, f32, f32, f32, f32, f32);
 
 void PSMTXMultVec(const Mtx m, const Vec *src, Vec *dst);
 void PSMTXMultVecSR(const Mtx m, const Vec *src, Vec *dst);
+void PSMTXReorder(const Mtx src, ROMtx dest);
 
 void C_MTXMultVec(const Mtx m, const Vec *src, Vec *dst);
 void C_MTXMultVecSR(const Mtx m, const Vec *src, Vec *dst);

@@ -13,7 +13,7 @@
 #include "gs/render/GStexture.hpp"
 #include "gs/scene/GSanimationPlayer.hpp"
 #include "gs/scene/GScamera.hpp"
-#include "gs/scene/GSjointNode.hpp"
+#include "gs/scene/GSjoint.hpp"
 #include "gs/scene/GSlight.hpp"
 #include "gs/scene/GSmesh.hpp"
 #include "gs/scene/GSmodel.hpp"
@@ -258,7 +258,7 @@ GSobject::GSobject(GSscene *parentScene, GSobjectData *data)
     switch (data->mRootNode->mNodeType) {
         case GS_NODE_MODEL:    rootNode = new GSmodel(this, static_cast<GSmodelNodeData *>(data->mRootNode)); break;
         case GS_NODE_CAMERA:   rootNode = new GScamera(this, data->mRootNode); break;
-        case GS_NODE_JOINT:    rootNode = new GSjointNode(this, data->mRootNode); break;
+        case GS_NODE_JOINT:    rootNode = new GSjoint(this, data->mRootNode); break;
         case GS_NODE_LIGHT:    rootNode = new GSlight(this, data->mRootNode); break;
         case GS_NODE_VOLUME:   rootNode = new GSvolumeNode(this, data->mRootNode); break;
         case GS_NODE_PARTICLE: rootNode = new GSparticle(this, data->mRootNode); break;
