@@ -8,25 +8,9 @@
 
 #include "common.hpp"
 
-// TODO Names
-#define CAMERA_PROJECTION_MASK 3
-#define CAMERA_FLAG_WIDESCREEN_APPLIED (1 << 2)
-#define CAMERA_FLAG_PROJECTION_DIRTY (1 << 3)
-#define CAMERA_FLAG_UP_DIRTY (1 << 4)
-#define CAMERA_FLAG_VIEW_DIRTY (1 << 5)
-#define CAMERA_FLAG_40 (1 << 6)
-#define CAMERA_FLAG_80 (1 << 7)
-#define CAMERA_FLAG_WIDESCREEN (1 << 8)
-
 #define RAD_TO_DEG(rad) (57.29578f * (rad))
 
 #define CAMERA_DATA_FLAG_40 (1 << 2)
-
-enum GScameraProjection {
-    GS_CAMERA_PERSPECTIVE = 1,
-    GS_CAMERA_ORTHO       = 2,
-    GS_CAMERA_FRUSTUM     = 3
-};
 
 #define CHANNEL_168 5
 #define CHANNEL_16C 6

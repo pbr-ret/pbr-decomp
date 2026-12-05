@@ -47,6 +47,12 @@ static inline u8 f32tou8(f32 arg) {
     return ret;
 }
 
+static inline f32 u16tof32(u16 arg) {
+    f32 ret;
+    OSu16tof32(&arg, &ret);
+    return ret;
+}
+
 static inline u16 f32tou16(f32 arg) {
     u16 ret;
     OSf32tou16(&arg, &ret);
@@ -540,6 +546,8 @@ extern GSvec sYAxis;
 extern GSvec sZAxis;
 
 // GSboundingBox.cpp
+// TODO Name; returns the eight corners of aabb
+GSvec *fn_80220AF0(const GSboundingBox *aabb);
 GSvec calcBoundingBoxCenter(const GSboundingBox *aabb);
 void expandBoundingBox(GSboundingBox *dst, const GSboundingBox *src);
 u32 fn_80220B18(GSboundingBox *arg0);

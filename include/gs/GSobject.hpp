@@ -189,6 +189,7 @@ public:
     void fn_801F64DC(const GScolor<u8> &color);
     void fn_801F6588(f32 value);
     void update(f32 deltaTime, bool updateNodes);
+    bool fn_801F6AFC(GScamera *camera, GSlight *light);
     void fn_801F79CC();
     void fn_801F7BB0();
     void fn_801F7DEC(GScamera *camera, bool arg1);
