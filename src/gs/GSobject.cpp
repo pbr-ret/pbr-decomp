@@ -123,7 +123,7 @@ bool GSobject::fn_801F40E0(GSnull *rootNode) {
         // TODO(samm) #define the 8
         _2c = (_UnkObjectStruct_2(*)[8])PTR_ROUNDUP(lookupBuf, 16);
         for (u8 i = 0; i < 8; i++) {
-            (*_2c)[i]._0 = 0;
+            (*_2c)[i]._0 = NULL;
             (*_2c)[i]._3f = i;
         }
     }
@@ -1270,7 +1270,7 @@ bool _UnkObjectStruct_2::fn_801F8368(const GSmtx *invRootMtx, f32 deltaTime) {
     if (_3e) {
         _34 -= deltaTime;
         if (_34 < EPSILON) {
-            _0 = 0;
+            _0 = NULL;
             return false;
         }
     }
@@ -1318,12 +1318,12 @@ bool _UnkObjectStruct_2::fn_801F8368(const GSmtx *invRootMtx, f32 deltaTime) {
     return true;
 }
 
-// TODO Takes a free entry of _2c, or the one with the least time left, for arg1
-u8 GSobject::fn_801F8674(u32 arg0, GSnull *arg1, u8 arg2) {
+// TODO Takes a free entry of _2c, or the one with the least time left, for node
+u8 GSobject::fn_801F8674(GStexture *texture, GSnull *node, u8 arg2) {
     if (!_2c) {
         return 0xff;
     }
-    if (!arg0) {
+    if (!texture) {
         return 0xff;
     }
 
@@ -1350,11 +1350,11 @@ u8 GSobject::fn_801F8674(u32 arg0, GSnull *arg1, u8 arg2) {
     GSmtx invRootMtx;
     MTXInverse(*rootMtx, invRootMtx);
 
-    slot->_0 = arg0;
-    slot->_4 = arg1;
-    slot->_8 = getMtxColumn(*arg1->getTransform(), 3);
+    slot->_0 = texture;
+    slot->_4 = node;
+    slot->_8 = getMtxColumn(*node->getTransform(), 3);
     MTXMultVec(invRootMtx, &slot->_8, &slot->_8);
-    slot->_14 = getMtxColumn(*arg1->getTransform(), 2);
+    slot->_14 = getMtxColumn(*node->getTransform(), 2);
     MTXMultVecSR(invRootMtx, &slot->_14, &slot->_14);
     slot->_20 = 0.f;
     slot->_24 = 0.f;
@@ -1371,11 +1371,11 @@ u8 GSobject::fn_801F8674(u32 arg0, GSnull *arg1, u8 arg2) {
 
 // TODO Takes a free entry of _2c, or the one with the least time left, for a
 // fixed position and direction
-u8 GSobject::fn_801F88EC(u32 arg0, const GSvec *pos, const GSvec *dir, u8 arg3) {
+u8 GSobject::fn_801F88EC(GStexture *texture, const GSvec *pos, const GSvec *dir, u8 arg3) {
     if (!_2c) {
         return 0xff;
     }
-    if (!arg0) {
+    if (!texture) {
         return 0xff;
     }
 
@@ -1402,7 +1402,7 @@ u8 GSobject::fn_801F88EC(u32 arg0, const GSvec *pos, const GSvec *dir, u8 arg3) 
     GSmtx invRootMtx;
     MTXInverse(*rootMtx, invRootMtx);
 
-    slot->_0 = arg0;
+    slot->_0 = texture;
     slot->_4 = NULL;
     slot->_8 = invRootMtx * *pos;
     slot->_14 = invRootMtx.multVecSR(*dir);
@@ -1443,7 +1443,157 @@ void GSobject::fn_801F8BA0(u8 index, u8 value) {
 
 void GSobject::fn_801F8BC4(u8 index) {
     if (_2c && index < 8) {
-        (*_2c)[index]._0 = 0;
+        (*_2c)[index]._0 = NULL;
+    }
+}
+
+// TODO Draws the models again for every active entry of _2c: first the ones with
+// _3d set, multiplied into the frame, then the others, added to it
+void GSobject::fn_801F8BE8(GScamera *camera) {
+    static GXTevKColorSel sKColorSels[8] = {
+        GX_TEV_KCSEL_K2_R,
+        GX_TEV_KCSEL_K2_G,
+        GX_TEV_KCSEL_K2_B,
+        GX_TEV_KCSEL_K2_A,
+        GX_TEV_KCSEL_K3_R,
+        GX_TEV_KCSEL_K3_G,
+        GX_TEV_KCSEL_K3_B,
+        GX_TEV_KCSEL_K3_A,
+    };
+
+    if (!checkFlag(1 << 0)) {
+        return;
+    }
+    if (!mModelList.mHead) {
+        return;
+    }
+    if (!_2c || !_ee) {
+        return;
+    }
+    if (_3c && _3c != camera) {
+        return;
+    }
+
+    GSrenderPass *renderPass = GSrenderPass::getActiveRenderPass();
+    switch (renderPass ? renderPass->get_0() : 0) {
+        case 5:
+            if (!(mFlags & (1 << 7))) {
+                return;
+            }
+            break;
+        case 7:
+            if ((mFlags & (1 << 7))) {
+                return;
+            }
+            break;
+        case 8:  break;
+        default: return;
+    }
+
+    if (!GSmath::fn_80220B18(&mBoundingBox)) {
+        return;
+    }
+
+    if ((mFlags & (1 << 8))) {
+        GSrender::sInstance->pushScissor();
+        GSrender::sInstance->fn_80235178(1, _14c_0, _14c_1, _150_0, _150_1);
+    }
+
+    GXBlendFactor srcFactor = GX_BL_ZERO;
+    GXBlendFactor dstFactor = GX_BL_INVSRCCLR;
+    u32 multiply = TRUE;
+    do {
+        GStexture *textures[8];
+        u8 alphas[8];
+
+        _UnkObjectStruct_2 *slot = *_2c;
+        u8 stageCount = 0;
+        GXTevColorArg prevColor = GX_CC_ZERO;
+        u8 textureCount = 0;
+        for (s32 i = 0; i < 8; i++, slot++) {
+            GStexture *texture = slot->_0;
+            if (!texture) {
+                continue;
+            }
+            if (slot->_34 < EPSILON) {
+                continue;
+            }
+            if (slot->_3d != multiply) {
+                continue;
+            }
+
+            u8 texMap = 0xff;
+            for (u8 j = 0; j < textureCount; j++) {
+                if (textures[j] == texture) {
+                    texMap = j;
+                    break;
+                }
+            }
+            if (texMap == 0xff) {
+                GSrender::sInstance->setTexture(textureCount, texture);
+                textures[textureCount] = texture;
+                texMap = textureCount++;
+            }
+
+            alphas[stageCount] = f32tou8(0.5f + slot->_34 * (u8tof32(slot->_3c) / slot->_38));
+
+            u32 texMtx = stageCount + 13;
+            GSrender::sInstance->fn_802345F8(texMtx, &slot->_40, true);
+            GSrender::sInstance->setTexOffsetEnabled(stageCount, false, false);
+            GSrender::sInstance->fn_802346FC(stageCount, 0, 0, 0, 0, texMtx);
+
+            GSrender::sInstance->setTevSwapMode(stageCount, GX_TEV_SWAP0, GX_TEV_SWAP0);
+            GSrender::sInstance->setTevKColorSel(stageCount, sKColorSels[stageCount]);
+            GSrender::sInstance->setTevStage(stageCount, (GXTexCoordID)stageCount, (GXTexMapID)texMap, 0xff);
+            GSrender::sInstance->setTevColorOp(stageCount, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            GSrender::sInstance->setTevColorIn(stageCount, GX_CC_ZERO, GX_CC_TEXC, GX_CC_KONST, prevColor);
+            GSrender::sInstance->setTevAlphaOp(stageCount, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+            GSrender::sInstance->setTevAlphaIn(stageCount, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+
+            prevColor = GX_CC_CPREV;
+            stageCount++;
+        }
+
+        if (stageCount) {
+            GSrender::sInstance->setTevSwapMode(stageCount, GX_TEV_SWAP0, GX_TEV_SWAP0);
+            GSrender::sInstance->setTevStage(stageCount, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, 0);
+            GSrender::sInstance->setTevColorOp(stageCount, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            GSrender::sInstance->setTevColorIn(stageCount, GX_CC_ZERO, GX_CC_CPREV, GX_CC_RASC, GX_CC_ZERO);
+            GSrender::sInstance->setTevAlphaOp(stageCount, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            GSrender::sInstance->setTevAlphaIn(stageCount, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+            GSrender::sInstance->setBlend(GX_BM_BLEND, srcFactor, dstFactor);
+
+            GScolor<u8> kColor2(alphas[0], alphas[1], alphas[2], alphas[3]);
+            GSrender::sInstance->setTevKColor(2, &kColor2);
+            if (stageCount > 4) {
+                GScolor<u8> kColor3(alphas[4], alphas[5], alphas[6], alphas[7]);
+                GSrender::sInstance->setTevKColor(3, &kColor3);
+            }
+
+            GSrender::sInstance->setNumTexGens(stageCount);
+            GSrender::sInstance->setNumTevStages(stageCount + 1);
+            GSrender::sInstance->configureColorChannel(0,
+                                                       (1 << 1) | (1 << 0),
+                                                       GX_SRC_REG,
+                                                       GX_SRC_REG,
+                                                       0,
+                                                       NULL,
+                                                       GX_AF_NONE,
+                                                       GX_DF_NONE);
+            GSrender::sInstance->setNumChannels(1);
+
+            for (GSlistNode *node = mModelList.mHead; node; node = node->dll.mNext) {
+                static_cast<GSmodel *>(node->mData)->fn_801F134C(camera);
+            }
+        }
+
+        srcFactor = GX_BL_ONE;
+        dstFactor = GX_BL_ONE;
+        multiply = !multiply;
+    } while (!multiply);
+
+    if ((mFlags & (1 << 8))) {
+        GSrender::sInstance->popScissor();
     }
 }
 
@@ -1467,10 +1617,7 @@ f32 GSobject::fn_801F94C8(const GSvec *point, const GSvec *dir) const {
 
 // TODO Sorts mModelList by GSmodel::fn_801F19A8 from the camera
 void GSobject::fn_801F95D8(GScamera *camera) {
-    if (!(mData->_a & (1 << 0))) {
-        return;
-    }
-    if (!mModelList.mHead) {
+    if (!(mData->_a & (1 << 0)) || !mModelList.mHead) {
         return;
     }
     if (mModelList.mHead == mModelList.mTail) {
