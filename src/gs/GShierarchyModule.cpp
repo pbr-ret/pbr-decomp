@@ -22,6 +22,11 @@ u8 GShierarchyModule::sLightCount;
 u8 GShierarchyModule::lbl_8063F46D;
 u8 GShierarchyModule::lbl_8063F46E;
 
+extern GSrenderTarget *lbl_8063F730;
+extern GSmeshRenderSettings *sLastMeshRenderSettings;
+extern GSmaterialData *lbl_8063F3AC;
+extern u8 lbl_8063F3B0;
+
 GShierarchyModule::GShierarchyModule()
     : GSrenderModule("hierarchy"),
       mObjectList(),
@@ -167,6 +172,63 @@ void GShierarchyModule::fn_80200858(GSobject *arg0) {
     GShierarchyModule::sInstance->_14.remove(arg0);
 }
 
+_UnkHierModuleClass_1 *GShierarchyModule::fn_80200B2C(
+    GStexture *texture, GScamera *camera, GSscene *scene, const GXColor &clearColor, u8 arg4) {
+    if (!texture || !camera) {
+        return NULL;
+    }
+
+    _UnkHierModuleClass_1 *entry = sInstance->_48;
+    for (s32 i = 0; i < 8; i++, entry++) {
+        if (entry->mTexture == texture) {
+            entry->mCamera = camera;
+            entry->mScene = scene;
+            entry->mClearColor = clearColor;
+            entry->_14 = arg4;
+            return entry;
+        }
+    }
+
+    entry = sInstance->_48;
+    for (s32 i = 0; i < 8; i++, entry++) {
+        if (!entry->mTexture) {
+            entry->mTexture = texture;
+            entry->mCamera = camera;
+            entry->mScene = scene;
+            entry->mClearColor = clearColor;
+            entry->_14 = arg4;
+            GSrenderTarget::_unkFunc_1(sInstance->_130);
+            sInstance->_10a++;
+            return entry;
+        }
+    }
+
+    return NULL;
+}
+
+void _UnkHierModuleClass_1::fn_80200C54(GSobject *object) {
+    if (mTexture) {
+        mObjectList.append(object);
+    }
+}
+
+void _UnkHierModuleClass_1::fn_80200D08(GSobject *object) {
+    if (mTexture) {
+        mObjectList.remove(object);
+    }
+}
+
+void _UnkHierModuleClass_1::fn_80200D78() {
+    if (mTexture) {
+        GSrenderTarget::_unkFunc_2(GShierarchyModule::sInstance->_130);
+        if (!mObjectList.isEmpty()) {
+            mObjectList.clear();
+        }
+        mTexture = NULL;
+        GShierarchyModule::sInstance->_10a--;
+    }
+}
+
 void GShierarchyModule::update(f32 deltaTime) {
     if (GSrender::sInstance->_unkCondition1()) {
         deltaTime = 0.f;
@@ -184,6 +246,78 @@ void GShierarchyModule::update(f32 deltaTime) {
     _UnkClass801FA38C::update(deltaTime);
     fn_802042E0(deltaTime);
     fn_8021D1D0(deltaTime);
+}
+
+// TODO Sorts the object list along the camera's view direction
+void GShierarchyModule::fn_80200F00(GScamera *camera) {
+    if (!_14.mHead) {
+        return;
+    }
+    if (_14.mHead == _14.mTail) {
+        return;
+    }
+
+    GSvec eye = camera->_1ac;
+    GSvec forward;
+    VECSubtract(&camera->_1c4, &eye, &forward);
+    VECNormalize(&forward, &forward);
+
+    GSlistNode *next;
+    for (GSlistNode *node = _14.mHead; node; node = next) {
+        static_cast<GSobject *>(node->mData)->fn_801F95D8(camera);
+        next = node->dll.mNext;
+
+        f32 depth = static_cast<GSobject *>(node->mData)->fn_801F94C8(&eye, &forward);
+        bool hasEnv = false;
+        GSscene *scene = static_cast<GSobject *>(node->mData)->getParentScene();
+        if (scene && scene->getEnvData()) {
+            hasEnv = true;
+        }
+
+        GSlistNode *curr;
+        GSlistNode *pos = node;
+        for (curr = node->dll.mPrev; curr; curr = curr->dll.mPrev) {
+            GSobject *other = static_cast<GSobject *>(curr->mData);
+            bool otherHasEnv = false;
+            GSscene *otherScene = other->getParentScene();
+            if (otherScene && otherScene->getEnvData()) {
+                otherHasEnv = true;
+            }
+            if (otherHasEnv == hasEnv) {
+                if (other->fn_801F94C8(&eye, &forward) < EPSILON + depth) {
+                    break;
+                }
+            } else if (!otherHasEnv && hasEnv) {
+                break;
+            }
+            pos = curr;
+        }
+
+        if (pos != node) {
+            GSlistNode *nodePrev = node->dll.mPrev;
+            GSlistNode *nodeNext = node->dll.mNext;
+            if (nodeNext) {
+                nodeNext->dll.mPrev = nodePrev;
+            } else {
+                _14.mTail = nodePrev;
+            }
+            if (nodePrev) {
+                nodePrev->dll.mNext = nodeNext;
+            } else {
+                _14.mHead = nodeNext;
+            }
+
+            GSlistNode *posPrev = pos->dll.mPrev;
+            pos->dll.mPrev = node;
+            node->dll.mNext = pos;
+            node->dll.mPrev = posPrev;
+            if (posPrev) {
+                posPrev->dll.mNext = node;
+            } else {
+                _14.mHead = node;
+            }
+        }
+    }
 }
 
 void GShierarchyModule::fn_802010E0() {
@@ -218,6 +352,351 @@ void GShierarchyModule::fn_802010E0() {
         }
 
         curr = curr->sll.mNext;
+    }
+}
+
+void GShierarchyModule::fn_80236AE0() {
+    fn_802010E0();
+    _108 = 0;
+    _150 = NULL;
+}
+
+void GShierarchyModule::fn_80201208(GScamera *camera) {
+    if (!_1c.mHead || (!_20.mHead && !_24.mHead)) {
+        return;
+    }
+
+    GSlight *light = get_11c();
+    if (!light || !light->checkLightFlag(1 << 0)) {
+        return;
+    }
+
+    bool fogEnabled = GSrender::sInstance->isFogEnabled();
+    if (fogEnabled) {
+        GSrender::sInstance->setFogEnabled(false);
+    }
+
+    _108 = 0;
+    for (GSlistNode *node = _1c.mHead; node; node = node->sll.mNext) {
+        GSobject *object = static_cast<GSobject *>(node->mData);
+        if (object->fn_801F6AFC(camera, light)) {
+            _28[_108++] = object;
+            if (_108 >= 8) {
+                break;
+            }
+        }
+    }
+
+    GSrender::sInstance->fn_80235204(0, 0.f, 0.f, 640.f, 480.f);
+    GSrender::sInstance->fn_80235178(0, 0, 0, 640, 480);
+
+    if (fogEnabled) {
+        GSrender::sInstance->setFogEnabled(true);
+    }
+}
+
+void GShierarchyModule::fn_802013C4(GScamera *camera, bool arg1) {
+    if (!_14.mHead) {
+        return;
+    }
+
+    if (arg1) {
+        for (GSlistNode *node = _14.mHead; node; node = node->dll.mNext) {
+            static_cast<GSobject *>(node->mData)->fn_801F7DEC(camera, true);
+        }
+    } else {
+        for (GSlistNode *node = _14.mTail; node; node = node->dll.mPrev) {
+            static_cast<GSobject *>(node->mData)->fn_801F7DEC(camera, false);
+        }
+    }
+}
+
+void GShierarchyModule::fn_80201450(GScamera *camera) {
+    if (!_14.mHead) {
+        return;
+    }
+
+    GSrender::sInstance->setEfbUpdate(true, false, false);
+    GSrender::sInstance->setDstAlpha(false, 0xff);
+    GSrender::sInstance->setAlphaCompare(false, GX_ALWAYS, 0);
+    GSrender::sInstance->setTevSwapModTable(0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
+    GSrender::sInstance->setNumChannels(1);
+    GSrender::sInstance->configureColorChannel(0,
+                                               (1 << 1) | (1 << 0),
+                                               GX_SRC_REG,
+                                               GX_SRC_REG,
+                                               0,
+                                               NULL,
+                                               GX_AF_NONE,
+                                               GX_DF_NONE);
+
+    for (GSlistNode *node = _14.mHead; node; node = node->dll.mNext) {
+        static_cast<GSobject *>(node->mData)->fn_801F8BE8(camera);
+    }
+}
+
+void GShierarchyModule::fn_80201618(GScamera *camera) {
+    if (_108 == 0) {
+        return;
+    }
+
+    GSmtx texMtx;
+    GSlight *light = get_11c();
+
+    GSrender::sInstance->setFlag(GS_RENDER_INVALIDATE_TEXTURE_CACHE | (1 << 2));
+    GSrender::sInstance->setEfbUpdate(true, false, false);
+    GSrender::sInstance->setDstAlpha(false, 0xff);
+    GSrender::sInstance->setAlphaCompare(false, GX_ALWAYS, 0);
+    GSrender::sInstance->setTevSwapModTable(0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
+    GSrender::sInstance->setNumChannels(0);
+    GSrender::sInstance->setBlend(GX_BM_BLEND, GX_BL_ZERO, GX_BL_INVSRCCLR);
+
+    GScolor<u8> kColor(0xff - light->_114.r, 0xff - light->_114.g, 0xff - light->_114.b, 0xff);
+    GSrender::sInstance->setTevKColor(0, &kColor);
+
+    if (_20.mHead) {
+        u8 stage = 0;
+        for (s32 i = 0; i < _108; i++) {
+            GSobject *object = _28[i];
+            if (!object) {
+                continue;
+            }
+            if (object->get_3c() && object->get_3c() != camera) {
+                continue;
+            }
+            if (!object->get_44()) {
+                continue;
+            }
+
+            texMtx = object->getRotationMtx() * object->getPositionMtx();
+            u32 texMtxId = stage + 13;
+            GSrender::sInstance->fn_802345F8(texMtxId, &texMtx, true);
+            GSrender::sInstance->setTexture(stage, object->get_44());
+            GSrender::sInstance->setTexOffsetEnabled(stage, false, false);
+            GSrender::sInstance->fn_802346FC(stage, 0, 0, 0, 0, texMtxId);
+
+            GSrender::sInstance->setTevStage(stage, (GXTexCoordID)stage, (GXTexMapID)stage, 0xff);
+            GSrender::sInstance->setTevSwapMode(stage, GX_TEV_SWAP0, GX_TEV_SWAP0);
+            GSrender::sInstance->setTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, stage != 0, GX_TEVPREV);
+            GSrender::sInstance->setTevColorIn(stage,
+                                               GX_CC_TEXC,
+                                               GX_CC_ZERO,
+                                               GX_CC_ZERO,
+                                               stage != 0 ? GX_CC_CPREV : GX_CC_ZERO);
+            GSrender::sInstance->setTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+            GSrender::sInstance->setTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+            stage++;
+        }
+
+        if (stage) {
+            GSrender::sInstance->setNumTexGens(stage);
+            GSrender::sInstance->setTevStage(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, 0xff);
+            GSrender::sInstance->setTevSwapMode(stage, GX_TEV_SWAP0, GX_TEV_SWAP0);
+            GSrender::sInstance->setTevKColorSel(stage, GX_TEV_KCSEL_K0);
+            GSrender::sInstance->setTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+            GSrender::sInstance->setTevColorIn(stage, GX_CC_ZERO, GX_CC_CPREV, GX_CC_KONST, GX_CC_ZERO);
+            GSrender::sInstance->setTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+            GSrender::sInstance->setTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+            GSrender::sInstance->setNumTevStages(stage + 1);
+
+            for (GSlistNode *node = _20.mHead; node; node = node->sll.mNext) {
+                static_cast<GSobject *>(node->mData)->fn_801F81B4(camera);
+            }
+        }
+    }
+
+    if (_24.mHead) {
+        GSrender::sInstance->setTexture(0, _12c);
+        GSrender::sInstance->setTexOffsetEnabled(0, false, false);
+        GSrender::sInstance->fn_802346FC(0, 0, 0, 0, 0, 13);
+        GSrender::sInstance->setTexOffsetEnabled(1, false, false);
+        GSrender::sInstance->fn_802346FC(1, 0, 0, 0, 0, 14);
+        GSrender::sInstance->setNumTexGens(2);
+        GSrender::sInstance->setTevSwapMode(0, GX_TEV_SWAP0, GX_TEV_SWAP0);
+        GSrender::sInstance->setTevSwapMode(1, GX_TEV_SWAP0, GX_TEV_SWAP0);
+
+        GSrender::sInstance->setTevStage(0, GX_TEXCOORD0, GX_TEXMAP0, 0xff);
+        GSrender::sInstance->setTevColorOp(0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG0);
+        GSrender::sInstance->setTevColorIn(0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+        GSrender::sInstance->setTevAlphaOp(0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+        GSrender::sInstance->setTevAlphaIn(0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+
+        GSrender::sInstance->setTevKColorSel(1, GX_TEV_KCSEL_K0);
+        GSrender::sInstance->setTevStage(1, GX_TEXCOORD1, GX_TEXMAP1, 0xff);
+        GSrender::sInstance->setTevColorOp(1, GX_TEV_COMP_R8_GT, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+        GSrender::sInstance->setTevColorIn(1, GX_CC_C0, GX_CC_TEXC, GX_CC_KONST, GX_CC_ZERO);
+        GSrender::sInstance->setTevAlphaOp(1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+        GSrender::sInstance->setTevAlphaIn(1, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+        GSrender::sInstance->setNumTevStages(2);
+
+        for (GSlistNode *node = _24.mHead; node; node = node->sll.mNext) {
+            GSobject *object = static_cast<GSobject *>(node->mData);
+            if (!object->get_48()) {
+                continue;
+            }
+
+            texMtx = object->getScaleMtx() * object->getPositionMtx();
+            GSrender::sInstance->fn_802345F8(13, &texMtx, true);
+            texMtx = object->getRotationMtx() * object->getPositionMtx();
+            GSrender::sInstance->fn_802345F8(14, &texMtx, true);
+            GSrender::sInstance->setTexture(1, object->get_48());
+            object->fn_801F81B4(camera);
+        }
+    }
+}
+
+void GShierarchyModule::fn_80202278(GScamera *camera) {
+    if (_10a == 0) {
+        return;
+    }
+
+    bool fogEnabled = GSrender::sInstance->isFogEnabled();
+    if (fogEnabled) {
+        GSrender::sInstance->setFogEnabled(false);
+    }
+
+    GSscene *prevScene = sInstance->getCurrentScene();
+    const GXColor &clear = GSrender::sInstance->getClearColor();
+    u8 prevR = clear.r;
+    u8 prevG = clear.g;
+    u8 prevB = clear.b;
+    u8 prevA = clear.a;
+    s32 i;
+    _UnkHierModuleClass_1 *entry = _48;
+    GScamera *prevCamera = camera;
+    bool rendered = false;
+    for (i = 0; i < 8; i++, entry++) {
+        if (!entry->mTexture) {
+            continue;
+        }
+
+        if (entry->mObjectList.mHead) {
+            u16 width = entry->mTexture->getWidth();
+            u16 height = entry->mTexture->getHeight();
+            GSrender::sInstance->fn_80235204(1, 0.f, 0.f, u16tof32(width), u16tof32(height));
+            GSrender::sInstance->fn_80235178(1, 0, 0, width, height);
+
+            bool clearColor =
+                entry->mClearColor.r != prevR || entry->mClearColor.g != prevG || entry->mClearColor.b != prevB;
+            bool clearAlpha = entry->mClearColor.a != prevA;
+            if (clearColor || clearAlpha) {
+                GSrender::sInstance->setClearColor(entry->mClearColor);
+                GSrender::sInstance->fn_8023481C(clearColor, clearAlpha, false);
+                GSrender::sInstance->setClearColor(prevR, prevG, prevB, prevA);
+            }
+
+            setCurrentScene(entry->mScene);
+            camera = entry->mCamera;
+            camera->_104 &= ~CAMERA_FLAG_WIDESCREEN;
+            GSrender::sInstance->fn_802332DC(camera);
+            for (s32 pass = 0; pass < 2; pass++) {
+                for (GSlistNode *node = entry->mObjectList.mHead; node; node = node->sll.mNext) {
+                    static_cast<GSobject *>(node->mData)->fn_801F7FEC(camera, pass == 0);
+                }
+            }
+            camera->_104 |= CAMERA_FLAG_WIDESCREEN;
+
+            GSrender::sInstance->setEfbUpdate(true, true, true);
+            GSrender::sInstance->fn_8023F5E8(entry->mTexture, entry->mTexture->getTextureFormat(), 0, 1);
+            rendered = true;
+        }
+
+        if (entry->_14) {
+            entry->fn_80200D78();
+        }
+    }
+
+    if (fogEnabled) {
+        GSrender::sInstance->setFogEnabled(true);
+    }
+
+    if (rendered) {
+        setCurrentScene(prevScene);
+        if (camera != prevCamera) {
+            GSrender::sInstance->fn_802332DC(prevCamera);
+        }
+        GSrender::sInstance->setFlag(GS_RENDER_INVALIDATE_TEXTURE_CACHE | (1 << 2));
+        GSrender::sInstance->fn_80235204(0, 0.f, 0.f, 640.f, 480.f);
+        GSrender::sInstance->fn_80235178(0, 0, 0, 640, 480);
+    }
+}
+
+void GShierarchyModule::fn_80236AE4(GScamera *camera) {
+    u32 pass;
+    if (!lbl_8063F730) {
+        pass = 0;
+    } else {
+        pass = lbl_8063F730->fn_getCurrentKey();
+    }
+
+    sLastMeshRenderSettings = NULL;
+    lbl_8063F3AC = NULL;
+    lbl_8063F3B0 = 0;
+
+    fn_80202860();
+
+    if (pass == _134) {
+        fn_80201208(camera);
+    } else if (pass == _130) {
+        fn_80202278(camera);
+    } else {
+        GSrender::sInstance->fn_802332DC(camera);
+        if (_150 != camera) {
+            fn_80200F00(camera);
+            _150 = camera;
+        }
+
+        if (pass == _138 || pass == _140 || pass == _144) {
+            fn_802013C4(camera, pass != _144);
+
+            sLastMeshRenderSettings = NULL;
+            lbl_8063F3AC = NULL;
+            lbl_8063F3B0 = 0;
+            fn_80201450(camera);
+
+            sLastMeshRenderSettings = NULL;
+            lbl_8063F3AC = NULL;
+            lbl_8063F3B0 = 0;
+            fn_80201618(camera);
+        }
+
+        if (pass == _138 || pass == _13c || pass == _144 || pass == _148 || pass == _14c) {
+            fn_802046E0(camera);
+        }
+
+        fn_8021D294(camera);
+
+        if (pass == _138 && _128) {
+            GSrender::sInstance->fn_8023F5E8(_128, 0x44, 1, 0);
+            GSrender::sInstance->setFlag(GS_RENDER_INVALIDATE_TEXTURE_CACHE | (1 << 2));
+        }
+    }
+
+    sLastMeshRenderSettings = NULL;
+    lbl_8063F3AC = NULL;
+    lbl_8063F3B0 = 0;
+}
+
+void GShierarchyModule::fn_802027FC(GSvec *arg0) {
+    for (GSlistNode *node = sInstance->mLights.mHead; node; node = node->sll.mNext) {
+        GSlight *light = static_cast<GSlight *>(node->mData);
+        if (light->checkLightFlag(1 << 0)) {
+            light->fn_801E64DC(arg0);
+        }
+    }
+}
+
+void GShierarchyModule::fn_80202860() {
+    if (mCurrentScene) {
+        const GSenvData *envData = mCurrentScene->getEnvData();
+        GSrender::sInstance->setFog((GXFogType)envData->mFogType,
+                                    envData->mFogStartZ,
+                                    envData->mFogEndZ,
+                                    &envData->mFogColor);
+        GSrender::sInstance->setFogRangeAdjEnabled(envData->mFogRangeAdjEnable);
+        GSrender::sInstance->setFogEnabled(envData->mFogEnable);
+    } else {
+        GSrender::sInstance->setFogEnabled(false);
     }
 }
 

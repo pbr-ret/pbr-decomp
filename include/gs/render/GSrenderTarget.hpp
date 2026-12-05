@@ -30,7 +30,7 @@ protected:
     /* 0x08 */ u32 _8;
     /* 0x0C */ u32 _c;
     /* 0x10 */ _UnkRenderTargetStruct_1 *_10;
-    /* 0x14 */ u32 _14;
+    /* 0x14 */ _UnkRenderTargetStruct_1 *_14;
     /* 0x18 */ GSrenderTarget *mNext;
 
     static GSrenderTarget *sHead;
@@ -46,6 +46,18 @@ public:
     void fn_8023B2F0();
     void fn_8023B3B8(u32 arg0);
     void fn_8023B420(u32 arg0);
+
+    s32 getId() const {
+        return mId;
+    }
+
+    // TODO Name; the key format read back by fn_8023B3B8
+    u32 fn_getCurrentKey() const {
+        if (_14) {
+            return (mId << 16) | (_14->_0->_0 << 8) | _14->_4->_4;
+        }
+        return 0;
+    }
 
     GSrenderTarget *getNext() const {
         return mNext;

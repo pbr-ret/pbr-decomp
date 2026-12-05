@@ -3,6 +3,7 @@
 #include ".unsorted/80032E60.hpp"
 #include ".unsorted/8003E03C.hpp"
 #include ".unsorted/800400E8.hpp"
+#include "gs/GShierarchyModule.hpp"
 #include "gs/GSsceneData.hpp"
 
 #include "common.hpp"
@@ -1315,31 +1316,27 @@ void fn_8003A958(void *p, const GSvec &a, u32 b) {
 
 extern "C" {
 
-void *fn_80200B2C(void *a, void *b, void *c, u32 d, u32 e);
-void fn_80200C54(void *h, GSobject *o);
-void fn_80200D08(void *h, GSobject *o);
-void fn_80200D78(void *h);
 void fn_8003FD78(void *a, void *h, u32 b);
 
-u32 fn_8003D9FC(void *p, void *a, void *b, void *c, u32 d) {
+u32 fn_8003D9FC(void *p, GStexture *a, GScamera *b, GSscene *c, const GXColor &d) {
     if (a == NULL || b == NULL || c == NULL || OBJ(p) == NULL) {
         return 0;
     }
-    void *h = fn_80200B2C(a, b, c, d, 1);
+    _UnkHierModuleClass_1 *h = GShierarchyModule::fn_80200B2C(a, b, c, d, 1);
     if (h == NULL) {
         return 0;
     }
-    fn_80200C54(h, OBJ(p));
+    h->fn_80200C54(OBJ(p));
     if (U16(p, 0x50c) == 2 && fn_80395E00(lbl_8063CE34 + 0x28, U16(p, 0x51c))) {
         fn_8003FD78((u8 *)p + 0x524, h, 1);
     }
     GSthreadManager::sInstance->sleepCurrentThread();
     GSthreadManager::sInstance->sleepCurrentThread();
-    fn_80200D08(h, OBJ(p));
+    h->fn_80200D08(OBJ(p));
     if (U16(p, 0x50c) == 2 && fn_80395E00(lbl_8063CE34 + 0x28, U16(p, 0x51c))) {
         fn_8003FD78((u8 *)p + 0x524, h, 0);
     }
-    fn_80200D78(h);
+    h->fn_80200D78();
     return 1;
 }
 }

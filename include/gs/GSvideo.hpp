@@ -128,6 +128,21 @@ public:
         return mHomeMenuActive;
     }
 
+    const GXColor &getClearColor() const {
+        return mClearColor;
+    }
+
+    void setClearColor(const GXColor &color) {
+        mClearColor = color;
+    }
+
+    void setClearColor(u8 r, u8 g, u8 b, u8 a) {
+        mClearColor.r = r;
+        mClearColor.g = g;
+        mClearColor.b = b;
+        mClearColor.a = a;
+    }
+
     u8 get_7a() {
         return _7a;
     }
