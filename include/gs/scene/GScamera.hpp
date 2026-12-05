@@ -64,6 +64,13 @@ public: // TODO Make private
 
     static void fn_801DEEF8(GSanimationObject *animObj, GSchannelData *channel, f32 cursor, bool blend);
 
+    void setLookAt(const GSvec &eye, const GSvec &up, const GSvec &target) {
+        _1ac = eye;
+        _1b8 = up;
+        _1c4 = target;
+        _104 |= CAMERA_FLAG_UP_DIRTY | CAMERA_FLAG_VIEW_DIRTY;
+    }
+
     GSmtx *get_1d4() {
         return &_1d4;
     }

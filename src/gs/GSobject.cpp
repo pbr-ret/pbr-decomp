@@ -1074,8 +1074,6 @@ void GSobject::update(f32 deltaTime, bool updateNodes) {
 bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
     GSvec points[16];
     GSvec projected[16];
-    GSboundingBox bbox;
-    f32 viewport[6];
     GSvec size;
     GSvec lightPos;
     GSvec lightDir;
@@ -1118,7 +1116,7 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
 
     up = side.cross(&lightDir);
 
-    bbox = mBoundingBox;
+    GSboundingBox bbox = mBoundingBox;
     for (GSlistNode *node = _38.mHead; node; node = node->sll.mNext) {
         GSmath::expandBoundingBox(&bbox, &static_cast<GSobject *>(node->mData)->mBoundingBox);
     }
@@ -1163,28 +1161,29 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
     bool visible = false;
     Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(2));
     if (target) {
+        f32 viewport[6];
         viewport[4] = 0.f;
         viewport[5] = 1.f;
 
-        GScamera *targetCamera = target->getCamera(target->_24);
+        GScamera *targetCamera = target->getCamera(0);
         if (targetCamera) {
             target->fn_80242BF4(0, &viewport[0], &viewport[1], &viewport[2], &viewport[3]);
             switch (GSrender::sInstance->fn_80232FB8(viewport, targetCamera, projected, points, 16)) {
-                case 0:  visible = false; break;
                 case 1:
                 case 2:  visible = GSrender::sInstance->fn_80233220(viewport, projected, 16) != 0; break;
+                case 0:  visible = false; break;
                 default: visible = true; break;
             }
         }
 
         if (!visible && target->_20) {
-            targetCamera = target->getCamera(target->_64);
+            targetCamera = target->getCamera(1);
             if (targetCamera) {
                 target->fn_80242BF4(1, &viewport[0], &viewport[1], &viewport[2], &viewport[3]);
                 switch (GSrender::sInstance->fn_80232FB8(viewport, targetCamera, projected, points, 16)) {
-                    case 0:  visible = false; break;
                     case 1:
                     case 2:  visible = GSrender::sInstance->fn_80233220(viewport, projected, 16) != 0; break;
+                    case 0:  visible = false; break;
                     default: visible = true; break;
                 }
             }
@@ -1198,61 +1197,61 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
     center = GSmath::calcBoundingBoxCenter(&bbox);
 
     size = max - min;
-    f32 halfWidth = 0.5f * ((size.x > size.y) ? size.x : size.y);
     f32 depth = size.z;
+    f32 halfWidth = 0.5f * ((size.x > size.y) ? size.x : size.y);
     if ((halfWidth < EPSILON && halfWidth > -EPSILON) || (depth < EPSILON && depth > -EPSILON)) {
         return false;
     }
 
     f32 near = 0.5f * depth;
-    if (light->mType == GS_LIGHT_NODE_DIRECTIONAL) {
-        lightPos = center - lightDir * near;
+    switch (light->mType) {
+        case GS_LIGHT_NODE_DIRECTIONAL:
+            lightPos = center - lightDir * near;
 
-        camera->_104 = (camera->_104 & ~CAMERA_PROJECTION_MASK) | GS_CAMERA_ORTHO | CAMERA_FLAG_PROJECTION_DIRTY;
-        camera->_168 = -halfWidth;
-        camera->_16c = halfWidth;
-        camera->_170 = -halfWidth;
-        camera->_174 = halfWidth;
-        camera->_17c = 0.f;
-        camera->_180 = depth;
-        MTXLightOrtho(mRotationMtx, halfWidth, -halfWidth, -halfWidth, halfWidth, 0.5f, 0.5f, 0.5f, 0.5f);
+            camera->_168 = -halfWidth;
+            camera->_16c = halfWidth;
+            camera->_170 = -halfWidth;
+            camera->_174 = halfWidth;
+            camera->_17c = 0.f;
+            camera->_180 = depth;
+            camera->_104 = (camera->_104 & ~CAMERA_PROJECTION_MASK) | GS_CAMERA_ORTHO | CAMERA_FLAG_PROJECTION_DIRTY;
+            MTXLightOrtho(mRotationMtx, halfWidth, -halfWidth, -halfWidth, halfWidth, 0.5f, 0.5f, 0.5f, 0.5f);
 
-        if (checkFlag(1 << 2)) {
-            f32 scale = -1.f / depth;
-            f32 bias = -0.f;
-            mScaleMtx(2, 2) = 0.f;
-            mScaleMtx(0, 3) = bias;
-            mScaleMtx(0, 2) = scale;
-            mScaleMtx(2, 3) = 1.f;
-            mScaleMtx(1, 2) = scale * 0.0625f;
-            mScaleMtx(1, 3) = bias * 0.0625f;
-        }
-    } else {
-        lightPos = light->fn_801E6944();
-        GSvec toCenter = center - lightPos;
-        near = VECDotProduct(&toCenter, &lightDir) - near;
-        if (near < 0.f) {
-            return false;
-        }
+            if (checkFlag(1 << 2)) {
+                mScaleMtx(2, 2) = 0.f;
+                mScaleMtx(0, 3) = -0.f;
+                mScaleMtx(0, 2) = -1.f / depth;
+                mScaleMtx(2, 3) = 1.f;
+                mScaleMtx(1, 2) = mScaleMtx(0, 2) * 0.0625f;
+                mScaleMtx(1, 3) = mScaleMtx(0, 3) * 0.0625f;
+            }
+            break;
+        default:
+            lightPos = light->fn_801E6944();
+            near = (center - lightPos).dot(lightDir) - near;
+            if (near < 0.f) {
+                return false;
+            }
 
-        camera->_104 = (camera->_104 & ~CAMERA_PROJECTION_MASK) | GS_CAMERA_FRUSTUM | CAMERA_FLAG_PROJECTION_DIRTY;
-        camera->_16c = halfWidth;
-        camera->_168 = -halfWidth;
-        camera->_170 = -halfWidth;
-        camera->_174 = halfWidth;
-        camera->_17c = near;
-        camera->_180 = near + depth;
-        MTXLightFrustum(mRotationMtx, halfWidth, -halfWidth, -halfWidth, halfWidth, near, 0.5f, 0.5f, 0.5f, 0.5f);
+            camera->_168 = -halfWidth;
+            camera->_16c = halfWidth;
+            camera->_170 = -halfWidth;
+            camera->_174 = halfWidth;
+            camera->_17c = near;
+            camera->_180 = near + depth;
+            camera->_104 = (camera->_104 & ~CAMERA_PROJECTION_MASK) | GS_CAMERA_FRUSTUM | CAMERA_FLAG_PROJECTION_DIRTY;
+            MTXLightFrustum(mRotationMtx, halfWidth, -halfWidth, -halfWidth, halfWidth, near, 0.5f, 0.5f, 0.5f, 0.5f);
 
-        if (checkFlag(1 << 2)) {
-            f32 far = near + depth;
-            mScaleMtx(2, 2) = 1.f;
-            mScaleMtx(0, 2) = far / depth;
-            mScaleMtx(2, 3) = 0.f;
-            mScaleMtx(0, 3) = (near * far) / depth;
-            mScaleMtx(1, 2) = mScaleMtx(0, 2) * 0.0625f;
-            mScaleMtx(1, 3) = mScaleMtx(0, 3) * 0.0625f;
-        }
+            if (checkFlag(1 << 2)) {
+                f32 far = near + depth;
+                mScaleMtx(2, 2) = 1.f;
+                mScaleMtx(0, 2) = far / depth;
+                mScaleMtx(2, 3) = 0.f;
+                mScaleMtx(0, 3) = (near * far) / depth;
+                mScaleMtx(1, 2) = mScaleMtx(0, 2) * 0.0625f;
+                mScaleMtx(1, 3) = mScaleMtx(0, 3) * 0.0625f;
+            }
+            break;
     }
 
     u16 width = _44->getWidth();
@@ -1260,11 +1259,8 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
     GSrender::sInstance->fn_80235204(1, 1.f, 1.f, u16tof32(width) - 2.f, u16tof32(height) - 2.f);
     GSrender::sInstance->fn_80235178(1, 1, 1, (u16)(width - 2), (u16)(height - 2));
 
-    GSvec lightTarget = lightPos + lightDir;
-    camera->_1ac = lightPos;
-    camera->_1b8 = up;
-    camera->_1c4 = lightTarget;
-    camera->_104 = (camera->_104 | CAMERA_FLAG_UP_DIRTY | CAMERA_FLAG_VIEW_DIRTY) & ~CAMERA_FLAG_WIDESCREEN;
+    camera->setLookAt(lightPos, up, lightPos + lightDir);
+    camera->_104 &= ~CAMERA_FLAG_WIDESCREEN;
     GSrender::sInstance->fn_802332DC(camera);
     MTXCopy(*camera->get_1d4(), mPositionMtx);
 
@@ -1348,15 +1344,15 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
 
     camera->_104 |= CAMERA_FLAG_WIDESCREEN;
 
-    if (!drawn) {
-        return false;
+    if (drawn) {
+        if (_48) {
+            GSrender::sInstance->fn_8023F5E8(_48, _48->getTextureFormat(), 0, 0);
+        }
+        GSrender::sInstance->fn_8023F5E8(_44, _44->getTextureFormat(), 0, 1);
+        return true;
     }
 
-    if (_48) {
-        GSrender::sInstance->fn_8023F5E8(_48, _48->getTextureFormat(), 0, 0);
-    }
-    GSrender::sInstance->fn_8023F5E8(_44, _44->getTextureFormat(), 0, 1);
-    return true;
+    return false;
 }
 
 // TODO Adds the enabled lights of the object to GShierarchyModule

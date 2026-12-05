@@ -123,8 +123,8 @@ public:
 
     // TODO The type of GSrenderTarget::_c is not settled: the placeholder
     // code stores cameras and other values in it.
-    GScamera *getCamera(GScamera *splitCamera) const {
-        return _20 ? splitCamera : reinterpret_cast<GScamera *>(_c);
+    GScamera *getCamera(u32 index) {
+        return _20 == 0 ? reinterpret_cast<GScamera *>(_c) : (index == 0 ? _24 : _64);
     }
 };
 
