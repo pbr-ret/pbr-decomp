@@ -80,6 +80,11 @@ public:
         mObjectList.remove(object);
     }
 
+    static void registerLight(GSlight *light) {
+        GShierarchyModule *instance = sInstance;
+        instance->mLights.append(light);
+    }
+
     static void unregisterLight(GSlight *light) {
         GShierarchyModule *instance = sInstance;
         if (light == instance->_118) {

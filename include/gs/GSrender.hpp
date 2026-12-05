@@ -452,6 +452,19 @@ public:
         return mState;
     }
 
+    // TODO Name; saves the current scissor
+    void pushScissor() {
+        u16 index = mState->_14aa++;
+        mState->_14cc[index + 1] = mState->_14cc[index];
+    }
+
+    // TODO Name; restores the saved scissor
+    void popScissor() {
+        u16 index = --mState->_14aa;
+        GSscissor *scissor = &mState->_14cc[index];
+        fn_80235178(1, scissor->mOrigX, scissor->mOrigY, scissor->mWidth, scissor->mHeight);
+    }
+
     GSrender(GSrenderStruct1 *param1);
     virtual ~GSrender();
 

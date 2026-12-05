@@ -85,8 +85,8 @@ private:
     /* 0x02C */ _UnkObjectStruct_2 (*_2c)[8];
     /* 0x030 */ GSdoublyLinkedList mModelList;
     /* 0x038 */ GSsinglyLinkedList _38;
-    /* 0x03C */ u32 _3c;
-    /* 0x040 */ u32 _40;
+    /* 0x03C */ GScamera *_3c;
+    /* 0x040 */ GSlight *_40;
     /* 0x044 */ GStexture *_44;
     /* 0x048 */ GStexture *_48;
     /* 0x04C */ GSmtx mPositionMtx;
@@ -189,6 +189,11 @@ public:
     void fn_801F64DC(const GScolor<u8> &color);
     void fn_801F6588(f32 value);
     void update(f32 deltaTime, bool updateNodes);
+    void fn_801F79CC();
+    void fn_801F7BB0();
+    void fn_801F7DEC(GScamera *camera, bool arg1);
+    void fn_801F7FEC(GScamera *camera, bool arg1);
+    void fn_801F81B4(GScamera *camera);
     void fn_801F8B40(u8 index, const GSvec2 *value);
     void fn_801F8B70(u8 index, const GSvec2 *value);
     void fn_801F8BA0(u8 index, u8 value);
@@ -211,7 +216,7 @@ public:
     }
 
     // TODO(samm) Name?
-    bool checkFlag(u16 flag) {
+    bool checkFlag(u16 flag) const {
         return (mFlags & flag) == flag;
     }
 

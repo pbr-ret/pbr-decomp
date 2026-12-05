@@ -7,6 +7,7 @@
 #include "gs/GSmenuModule.hpp"
 #include "gs/GSrender.hpp"
 #include "gs/GSscene.hpp"
+#include "gs/render/GSrenderPass.hpp"
 #include "gs/scene/GSanimationPlayer.hpp"
 #include "gs/scene/GScamera.hpp"
 #include "gs/scene/GSjointNode.hpp"
@@ -1051,6 +1052,209 @@ void GSobject::update(f32 deltaTime, bool updateNodes) {
                 _ee--;
             }
         }
+    }
+}
+
+// TODO Adds the enabled lights of the object to GShierarchyModule
+void GSobject::fn_801F79CC() {
+    if (mParentScene && mParentScene->getEnvData()) {
+        return;
+    }
+
+    bool changed = false;
+    u16 lightCount = getLightCount();
+    for (u16 i = 0; i < lightCount; i++) {
+        GSlight *light = getLight(i);
+        if (light && light->checkLightFlag(1 << 0)) {
+            GShierarchyModule::registerLight(light);
+            changed = true;
+        }
+    }
+
+    if (_40) {
+        GShierarchyModule::registerLight(_40);
+        changed = true;
+    }
+
+    if (changed) {
+        GShierarchyModule::sInstance->fn_802010E0();
+    }
+}
+
+// TODO Removes the lights of the object from GShierarchyModule
+void GSobject::fn_801F7BB0() {
+    if (mParentScene && mParentScene->getEnvData()) {
+        return;
+    }
+
+    bool changed = false;
+    u16 lightCount = getLightCount();
+    for (u16 i = 0; i < lightCount; i++) {
+        GSlight *light = getLight(i);
+        if (light) {
+            GShierarchyModule::unregisterLight(light);
+            changed = true;
+        }
+    }
+
+    if (_40) {
+        GShierarchyModule::unregisterLight(_40);
+        changed = true;
+    }
+
+    if (changed) {
+        GShierarchyModule::sInstance->fn_802010E0();
+    }
+}
+
+// TODO Draws the models of the object
+void GSobject::fn_801F7DEC(GScamera *camera, bool arg1) {
+    if (!checkFlag(1 << 0)) {
+        return;
+    }
+    if (!mModelList.mHead) {
+        return;
+    }
+    if (_3c && _3c != camera) {
+        return;
+    }
+
+    GSrenderPass *renderPass = GSrenderPass::getActiveRenderPass();
+    switch (renderPass ? renderPass->get_0() : 0) {
+        case 5:
+            if (!(mFlags & (1 << 7))) {
+                return;
+            }
+            break;
+        case 7:
+            if ((mFlags & (1 << 7))) {
+                return;
+            }
+            break;
+        case 8:  break;
+        default: return;
+    }
+
+    if (!GSmath::fn_80220B18(&mBoundingBox)) {
+        return;
+    }
+
+    fn_801F79CC();
+
+    if ((mFlags & (1 << 8))) {
+        GSrender::sInstance->pushScissor();
+        GSrender::sInstance->fn_80235178(1, _14c_0, _14c_1, _150_0, _150_1);
+    }
+
+    if (arg1 || !(mData->_a & (1 << 0))) {
+        for (GSlistNode *node = mModelList.mHead; node; node = node->dll.mNext) {
+            static_cast<GSmodel *>(node->mData)->fn_801F0B50(camera);
+        }
+    } else {
+        for (GSlistNode *node = mModelList.mTail; node; node = node->dll.mPrev) {
+            static_cast<GSmodel *>(node->mData)->fn_801F0B50(camera);
+        }
+    }
+
+    if ((mFlags & (1 << 8))) {
+        GSrender::sInstance->popScissor();
+    }
+
+    fn_801F7BB0();
+}
+
+// TODO Draws the models of the object with GSmodel::fn_801F0B7C
+void GSobject::fn_801F7FEC(GScamera *camera, bool arg1) {
+    if (!mModelList.mHead) {
+        return;
+    }
+    if (_3c && _3c != camera) {
+        return;
+    }
+
+    if (!GSmath::fn_80220B18(&mBoundingBox)) {
+        return;
+    }
+
+    fn_801F79CC();
+
+    if ((mFlags & (1 << 8))) {
+        GSrender::sInstance->pushScissor();
+        GSrender::sInstance->fn_80235178(1, _14c_0, _14c_1, _150_0, _150_1);
+    }
+
+    bool visible = checkFlag(1 << 0);
+    mFlags |= (1 << 0);
+
+    if (arg1 || !(mData->_a & (1 << 0))) {
+        for (GSlistNode *node = mModelList.mHead; node; node = node->dll.mNext) {
+            static_cast<GSmodel *>(node->mData)->fn_801F0B7C(camera, arg1);
+        }
+    } else {
+        for (GSlistNode *node = mModelList.mTail; node; node = node->dll.mPrev) {
+            static_cast<GSmodel *>(node->mData)->fn_801F0B7C(camera, arg1);
+        }
+    }
+
+    if (visible) {
+        mFlags |= (1 << 0);
+    } else {
+        mFlags &= ~(1 << 0);
+    }
+
+    if ((mFlags & (1 << 8))) {
+        GSrender::sInstance->popScissor();
+    }
+
+    fn_801F7BB0();
+}
+
+// TODO Draws the models of the object with GSmodel::fn_801F113C
+void GSobject::fn_801F81B4(GScamera *camera) {
+    if (!checkFlag(1 << 0)) {
+        return;
+    }
+    if (!mModelList.mHead) {
+        return;
+    }
+    if (!(mFlags & (1 << 2))) {
+        return;
+    }
+    if (_3c && _3c != camera) {
+        return;
+    }
+
+    GSrenderPass *renderPass = GSrenderPass::getActiveRenderPass();
+    switch (renderPass ? renderPass->get_0() : 0) {
+        case 5:
+            if (!(mFlags & (1 << 7))) {
+                return;
+            }
+            break;
+        case 7:
+            if ((mFlags & (1 << 7))) {
+                return;
+            }
+            break;
+        case 8:  break;
+        default: return;
+    }
+
+    if (!GSmath::fn_80220B18(&mBoundingBox)) {
+        return;
+    }
+
+    if ((mFlags & (1 << 8))) {
+        GSrender::sInstance->pushScissor();
+        GSrender::sInstance->fn_80235178(1, _14c_0, _14c_1, _150_0, _150_1);
+    }
+
+    for (GSlistNode *node = mModelList.mHead; node; node = node->dll.mNext) {
+        static_cast<GSmodel *>(node->mData)->fn_801F113C(camera);
+    }
+
+    if ((mFlags & (1 << 8))) {
+        GSrender::sInstance->popScissor();
     }
 }
 
