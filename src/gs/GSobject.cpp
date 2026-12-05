@@ -1218,9 +1218,10 @@ bool GSobject::fn_801F6AFC(GScamera *camera, GSlight *light) {
             MTXLightOrtho(mRotationMtx, halfWidth, -halfWidth, -halfWidth, halfWidth, 0.5f, 0.5f, 0.5f, 0.5f);
 
             if (checkFlag(1 << 2)) {
+                f32 scale = -1.f / depth;
                 mScaleMtx(2, 2) = 0.f;
                 mScaleMtx(0, 3) = -0.f;
-                mScaleMtx(0, 2) = -1.f / depth;
+                mScaleMtx(0, 2) = scale;
                 mScaleMtx(2, 3) = 1.f;
                 mScaleMtx(1, 2) = mScaleMtx(0, 2) * 0.0625f;
                 mScaleMtx(1, 3) = mScaleMtx(0, 3) * 0.0625f;
