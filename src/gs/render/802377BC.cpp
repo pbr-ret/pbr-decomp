@@ -187,11 +187,11 @@ void GSrender::setVertexFormat(GSvertexFormat *format) {
 void GSrender::loadModelViewMatrix() {
     GSmodelView *modelView = mModelViewStack->mHead;
     if ((modelView->mFlags & (1 << 2)) || modelView != mState->mModelView) {
-        GXLoadPosMtxImm(mModelViewStack->get_4()->mPosMtx, GX_PNMTX9);
+        GXLoadPosMtxImm(mModelViewStack->top()->mPosMtx, GX_PNMTX9);
 
         GSmodelViewStack *modelViewStack = mModelViewStack;
         modelViewStack->updateNormalMtx();
-        GXLoadNrmMtxImm(modelViewStack->mHead->mNrmMtx, GX_PNMTX9);
+        GXLoadNrmMtxImm(modelViewStack->top()->mNrmMtx, GX_PNMTX9);
 
         mState->mModelView = modelView;
         modelView->mFlags &= ~(1 << 2);

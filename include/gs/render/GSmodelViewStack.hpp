@@ -17,8 +17,9 @@ struct GSmodelView {
 
 // size: 0xC
 class GSmodelViewStack {
-    // TODO(samm) Make private
-public:
+    friend class GSrender;
+
+private:
     /* 0x0 */ GSmodelView *mList;
     /* 0x4 */ GSmodelView *mHead;
     /* 0x8 */ GSmodelView *mTail;
@@ -27,11 +28,15 @@ public:
     GSmodelViewStack(u32 stackSize);
     ~GSmodelViewStack();
 
-    void loadMatrix(GSmtx *mtx);
-    void pushMatrix(GSmtx *mtx);
+    void load(GSmtx *mtx);
+    void push(GSmtx *mtx);
 
-    GSmodelView *get_4() const {
+    GSmodelView *top() const {
         return mHead;
+    }
+
+    GSmodelView *pop() {
+        return mHead--;
     }
 
     void updateNormalMtx() {

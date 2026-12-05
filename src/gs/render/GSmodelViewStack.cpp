@@ -19,7 +19,7 @@ GSmodelViewStack::~GSmodelViewStack() {
     }
 }
 
-void GSmodelViewStack::loadMatrix(GSmtx *mtx) {
+void GSmodelViewStack::load(GSmtx *mtx) {
     mHead++;
 
     if (!mtx) {
@@ -37,7 +37,7 @@ void GSmodelViewStack::loadMatrix(GSmtx *mtx) {
     mHead->mFlags |= (1 << 2) | GS_MODELVIEW_NRM_MTX_DIRTY | (1 << 0);
 }
 
-void GSmodelViewStack::pushMatrix(GSmtx *mtx) {
+void GSmodelViewStack::push(GSmtx *mtx) {
     mHead++;
 
     if (!mtx) {

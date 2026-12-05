@@ -1001,10 +1001,10 @@ GSvertexFormat *fn_8023CF1C(u32 arg0);
 inline void GSrender::setNormalMtx(GSmtx *mtx) {
     GSmodelViewStack *modelViewStack = getModelViewStack();
     if (mtx) {
-        modelViewStack->mHead->mNrmMtx = *mtx;
+        modelViewStack->top()->mNrmMtx = *mtx;
     } else {
-        modelViewStack->mHead->mNrmMtx.setIdentity();
+        modelViewStack->top()->mNrmMtx.setIdentity();
     }
-    modelViewStack->mHead->mFlags &= ~GS_MODELVIEW_NRM_MTX_DIRTY;
-    modelViewStack->mHead->mFlags |= (1 << 2);
+    modelViewStack->top()->mFlags &= ~GS_MODELVIEW_NRM_MTX_DIRTY;
+    modelViewStack->top()->mFlags |= (1 << 2);
 }

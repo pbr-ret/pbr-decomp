@@ -1073,10 +1073,10 @@ void GSmaterial::fn_801E9DCC(const GScamera *arg0, GSmtx *arg1) {
     }
 
     if (_24 != 0xFF) {
-        GSmodelViewStack *_unk4 = GSrender::sInstance->getModelViewStack();
-        _unk4->updateNormalMtx();
+        GSmodelViewStack *modelViewStack = GSrender::sInstance->getModelViewStack();
+        modelViewStack->updateNormalMtx();
 
-        GSmtx _unk6(_unk4->mHead->mNrmMtx);
+        GSmtx _unk6(modelViewStack->top()->mNrmMtx);
 
         if (_27) {
             _unk6.scale(GSvec(1.f, 1.f, 0.75f));
