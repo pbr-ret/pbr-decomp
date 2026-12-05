@@ -440,6 +440,7 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
         return;
     }
 
+    GSmtx texMtx;
     GSlight *light = get_11c();
 
     GSrender::sInstance->setFlag(GS_RENDER_INVALIDATE_TEXTURE_CACHE | (1 << 2));
@@ -467,7 +468,7 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
                 continue;
             }
 
-            GSmtx texMtx = object->getRotationMtx() * object->getPositionMtx();
+            texMtx = object->getRotationMtx() * object->getPositionMtx();
             u32 texMtxId = stage + 13;
             GSrender::sInstance->fn_802345F8(texMtxId, &texMtx, true);
             GSrender::sInstance->setTexture(stage, object->get_44());
@@ -481,7 +482,7 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
                                                GX_CC_TEXC,
                                                GX_CC_ZERO,
                                                GX_CC_ZERO,
-                                               stage == 0 ? GX_CC_ZERO : GX_CC_CPREV);
+                                               stage != 0 ? GX_CC_CPREV : GX_CC_ZERO);
             GSrender::sInstance->setTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
             GSrender::sInstance->setTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
             stage++;
@@ -534,10 +535,10 @@ void GShierarchyModule::fn_80201618(GScamera *camera) {
                 continue;
             }
 
-            GSmtx texMtx0 = object->getScaleMtx() * object->getPositionMtx();
-            GSrender::sInstance->fn_802345F8(13, &texMtx0, true);
-            GSmtx texMtx1 = object->getRotationMtx() * object->getPositionMtx();
-            GSrender::sInstance->fn_802345F8(14, &texMtx1, true);
+            texMtx = object->getScaleMtx() * object->getPositionMtx();
+            GSrender::sInstance->fn_802345F8(13, &texMtx, true);
+            texMtx = object->getRotationMtx() * object->getPositionMtx();
+            GSrender::sInstance->fn_802345F8(14, &texMtx, true);
             GSrender::sInstance->setTexture(1, object->get_48());
             object->fn_801F81B4(camera);
         }
@@ -622,16 +623,10 @@ void GShierarchyModule::fn_80202278(GScamera *camera) {
 
 void GShierarchyModule::fn_80236AE4(GScamera *camera) {
     u32 pass;
-    GSrenderTarget *target = lbl_8063F730;
-    if (!target) {
+    if (!lbl_8063F730) {
         pass = 0;
     } else {
-        _UnkRenderTargetStruct_1 *curr = target->get_14();
-        if (curr) {
-            pass = (target->getId() << 16) | (curr->_0->_0 << 8) | curr->_4->_4;
-        } else {
-            pass = 0;
-        }
+        pass = lbl_8063F730->fn_getCurrentKey();
     }
 
     sLastMeshRenderSettings = NULL;
@@ -758,3 +753,7 @@ void GShierarchyModule::setCurrentScene(GSscene *scene) {
 
     GShierarchyModule::sInstance->fn_802010E0();
 }
+
+_UnkHierModuleClass_1::_UnkHierModuleClass_1() {}
+
+_UnkHierModuleClass_1::~_UnkHierModuleClass_1() {}

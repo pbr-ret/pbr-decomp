@@ -51,8 +51,12 @@ public:
         return mId;
     }
 
-    _UnkRenderTargetStruct_1 *get_14() const {
-        return _14;
+    // TODO Name; the key format read back by fn_8023B3B8
+    u32 fn_getCurrentKey() const {
+        if (_14) {
+            return (mId << 16) | (_14->_0->_0 << 8) | _14->_4->_4;
+        }
+        return 0;
     }
 
     GSrenderTarget *getNext() const {

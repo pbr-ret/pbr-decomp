@@ -474,7 +474,7 @@ public:
         mFlags |= GS_RENDER_INVALIDATE_TEXTURE_CACHE;
     }
 
-    bool isFogEnabled() const {
+    bool isFogEnabled() {
         return mState->mCurr.mFogEnable;
     }
 
