@@ -1,8 +1,8 @@
-#include "common.hpp"
 #include "gs/GSmath.hpp"
 
 #include <cmath>
 
+#include "common.hpp"
 
 #define COS_TBL_LEN (1 + 90 * 2)
 
@@ -15,24 +15,24 @@ void GSmath::initCosTable() {
 }
 
 f32 GSmath::cos(f32 x) {
-    f32 sign = 1f;
+    f32 sign = 1.f;
 
-    if (x > 180f) {
-        sign = -1f;
+    if (x > 180.f) {
+        sign = -1.f;
         x = fmod(x, 180.);
     }
 
-    if (x > 90f) {
-        x = 180f - x;
+    if (x > 90.f) {
+        x = 180.f - x;
     }
 
     // Does not match as a single line (uses fmadds)
-    f32 temp = 2f * x;
+    f32 temp = 2.f * x;
     u32 tblIdx = 0.5f + temp;
 
     return sign * sCosTable[tblIdx];
 }
 
 f32 GSmath::sin(f32 x) {
-    return cos(90f - x);
+    return cos(90.f - x);
 }
