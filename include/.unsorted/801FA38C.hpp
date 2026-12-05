@@ -2,7 +2,7 @@
 
 #include <revolution.h>
 
-class GSvolumeNode;
+class GSvolume;
 
 class _UnkClass801FA38C {
 private:
@@ -13,9 +13,9 @@ private:
 
 public:
     // TODO Name; adds the node to the instance's list
-    static void fn_801FA4A0(GSvolumeNode *node);
+    static void fn_801FA4A0(GSvolume *node);
     // TODO Name; removes the node from the instance's list
-    static void fn_801FA5DC(GSvolumeNode *node);
+    static void fn_801FA5DC(GSvolume *node);
 
     static void update(f32 deltaTime) {
         if (sInstance) {

@@ -9,7 +9,7 @@
 #include "gs/scene/GSlight.hpp"
 #include "gs/scene/GSmodel.hpp"
 #include "gs/scene/GSparticle.hpp"
-#include "gs/scene/GSvolumeNode.hpp"
+#include "gs/scene/GSvolume.hpp"
 
 #include "common.hpp"
 
@@ -130,7 +130,7 @@ GSnull::GSnull(GSobject *parentObject, GSnodeData *data)
             case GS_NODE_JOINT:    childNode = new GSjoint(parentObject, childData); break;
             case GS_NODE_LIGHT:    childNode = new GSlight(parentObject, childData); break;
             case GS_NODE_PARTICLE: childNode = new GSparticle(parentObject, childData); break;
-            case GS_NODE_VOLUME:   childNode = new GSvolumeNode(parentObject, childData); break;
+            case GS_NODE_VOLUME:   childNode = new GSvolume(parentObject, childData); break;
             case GS_NODE_NULL:
             default:               childNode = new GSnull(parentObject, childData); break;
         }

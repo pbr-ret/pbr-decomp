@@ -627,8 +627,8 @@ void fn_801E1CD0(GSnodeData *nodeData, const Version *version, u32 baseAddr) {
         case GS_NODE_MODEL:    fn_801E2878(static_cast<GSmodelNodeData *>(nodeData), version, baseAddr); break;
         case GS_NODE_CAMERA:   fn_801E2AE8(static_cast<GScameraData *>(nodeData), version, baseAddr); break;
         case GS_NODE_LIGHT:    fn_801E2A60(static_cast<GSlightData *>(nodeData), version, baseAddr); break;
-        case GS_NODE_PARTICLE: fn_801E2B40(static_cast<GSparticleData *>(nodeData), version, baseAddr); break;
-        case GS_NODE_VOLUME:   fn_801E2D88(static_cast<GSvolumeData *>(nodeData), version, baseAddr); break;
+        case GS_NODE_PARTICLE: fn_801E2D88(static_cast<GSparticleData *>(nodeData), version, baseAddr); break;
+        case GS_NODE_VOLUME:   fn_801E2B40(static_cast<GSvolumeData *>(nodeData), version, baseAddr); break;
     }
 
     fixPointer(&nodeData->mName, baseAddr);
@@ -697,14 +697,13 @@ void fn_801E2090(GSnodeData *nodeData) {
         fn_801E1614(nodeData->mAnimData);
     }
 
-    // NOTE The particle and volume cases are swapped compared to fn_801E1CD0
     switch (nodeData->mNodeType) {
         case GS_NODE_JOINT:    fn_801E2AE4(static_cast<GSjointData *>(nodeData)); break;
         case GS_NODE_MODEL:    fn_801E2938(static_cast<GSmodelNodeData *>(nodeData)); break;
         case GS_NODE_CAMERA:   fn_801E2B3C(static_cast<GScameraData *>(nodeData)); break;
         case GS_NODE_LIGHT:    fn_801E2A8C(static_cast<GSlightData *>(nodeData)); break;
-        case GS_NODE_PARTICLE: fn_801E2E20(static_cast<GSvolumeData *>(nodeData)); break;
-        case GS_NODE_VOLUME:   fn_801E2D84(static_cast<GSparticleData *>(nodeData)); break;
+        case GS_NODE_PARTICLE: fn_801E2E20(static_cast<GSparticleData *>(nodeData)); break;
+        case GS_NODE_VOLUME:   fn_801E2D84(static_cast<GSvolumeData *>(nodeData)); break;
     }
 }
 
@@ -932,19 +931,19 @@ void fn_801E2AE8(GScameraData *nodeData, const Version *version, u32 baseAddr) {
 // TODO: Release counterpart of fn_801E2AE8 (empty)
 void fn_801E2B3C(GScameraData *nodeData) {}
 
-// TODO: Relocates particle node data
-void fn_801E2B40(GSparticleData *nodeData, const Version *version, u32 baseAddr) {
+// TODO: Relocates volume node data
+void fn_801E2B40(GSvolumeData *nodeData, const Version *version, u32 baseAddr) {
     fixPointer(&nodeData->_38, baseAddr);
     fixPointer(&nodeData->_3c, baseAddr);
     fixPointer(&nodeData->_40, baseAddr);
     fixPointer(&nodeData->_44, baseAddr);
-    fixPointer(&nodeData->_4c, baseAddr);
-    fixPointer(&nodeData->_54, baseAddr);
-    fixPointer(&nodeData->_58, baseAddr);
-    fixPointer(&nodeData->_60, baseAddr);
+    fixPointer(&nodeData->_48.mSingles, baseAddr);
+    fixPointer(&nodeData->_48.mPairs, baseAddr);
+    fixPointer(&nodeData->_48.mPairWeights, baseAddr);
+    fixPointer(&nodeData->_48.mVertices, baseAddr);
     fixPointer(&nodeData->_64, baseAddr);
 
-    Unk801E294C *entry = nodeData->_40;
+    _UnkVolumeData_1 *entry = nodeData->_40;
     u16 count = nodeData->_34;
     while (count--) {
         fixPointer(&entry->_4, baseAddr);
@@ -961,10 +960,10 @@ void fn_801E2B40(GSparticleData *nodeData, const Version *version, u32 baseAddr)
 }
 
 // TODO: Release counterpart of fn_801E2B40 (empty)
-void fn_801E2D84(GSparticleData *nodeData) {}
+void fn_801E2D84(GSvolumeData *nodeData) {}
 
-// TODO: Relocates volume node data
-void fn_801E2D88(GSvolumeData *nodeData, const Version *version, u32 baseAddr) {
+// TODO: Relocates particle node data
+void fn_801E2D88(GSparticleData *nodeData, const Version *version, u32 baseAddr) {
     fixPointer(&nodeData->_34, baseAddr);
     fixPointer(&nodeData->_3c, baseAddr);
 
@@ -975,7 +974,7 @@ void fn_801E2D88(GSvolumeData *nodeData, const Version *version, u32 baseAddr) {
 }
 
 // TODO: Release counterpart of fn_801E2D88
-void fn_801E2E20(GSvolumeData *nodeData) {
+void fn_801E2E20(GSparticleData *nodeData) {
     if (nodeData->_38) {
         fn_80206DF4(nodeData->_38);
     }

@@ -9,8 +9,6 @@
 // NOTE Name known from RTTI
 // size: 0x188
 class GSjoint : public GSnull {
-    friend struct _UnkModelStruct_1;
-
 private:
     // TODO Name. Bit 0: _16c must be rebuilt from _17c
     /* 0x104 */ u32 _104;
@@ -25,6 +23,14 @@ private:
 
 public:
     GSjoint(GSobject *parentObject, GSnodeData *data);
+
+    const GSmtx &get_10c() const {
+        return _10c;
+    }
+
+    const ROMtx &get_13c() const {
+        return _13c;
+    }
 
     // vtable pointer: 0x100
     /* 0x08 */ virtual ~GSjoint();

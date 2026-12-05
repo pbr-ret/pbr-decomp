@@ -35,6 +35,15 @@ static inline f32 abs(f32 x) {
     return (x > 0.f) ? x : -x;
 }
 
+// The SDK only provides OSSetGQR6 and OSSetGQR7; this is the same for GQR3.
+static inline void setGQR3(register u32 type, register u32 scale) {
+    register u32 val = ((scale << 8 | type) << 16) | ((scale << 8) | type);
+
+    // clang-format off
+    asm { mtspr 0x393, val }
+    // clang-format on
+}
+
 static inline f32 u8tof32(u8 arg) {
     f32 ret;
     OSu8tof32(&arg, &ret);

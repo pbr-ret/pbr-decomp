@@ -24,15 +24,6 @@ extern GSmtx lbl_804932B0;
 /* 0x80491A3C */ GSmeshRenderSettings lbl_80491A3C(false);
 /* 0x80491A68 */ GSmaterial lbl_80491A68(&lbl_804919B0, &lbl_80491A3C);
 
-// The SDK only provides OSSetGQR6 and OSSetGQR7; this is the same for GQR3.
-static inline void setGQR3(register u32 type, register u32 scale) {
-    register u32 val = ((scale << 8 | type) << 16) | ((scale << 8) | type);
-
-    // clang-format off
-    asm { mtspr 0x393, val }
-    // clang-format on
-}
-
 static inline bool isZero(const GSvec &vec) {
     if (!FLOAT_EQUAL(vec.x, 0.f) || !FLOAT_EQUAL(vec.y, 0.f) || !FLOAT_EQUAL(vec.z, 0.f)) {
         return false;
@@ -160,7 +151,7 @@ void _UnkModelStruct_1::fn_801EE89C(Unk801EFD3C *buffers, GSobject *object) {
         while (count--) {
             vtxCount = single->mVertexCount;
             GSjoint *joint = static_cast<GSjoint *>(object->getNode(single->mJoint));
-            fn_8021CAFC(joint->_13c, src, dst, vtxCount);
+            fn_8021CAFC(joint->get_13c(), src, dst, vtxCount);
             single++;
             dst += vtxCount;
             src += vtxCount;
@@ -176,7 +167,7 @@ void _UnkModelStruct_1::fn_801EE89C(Unk801EFD3C *buffers, GSobject *object) {
             vtxCount = pair->mVertexCount;
             GSjoint *joint0 = static_cast<GSjoint *>(object->getNode(pair->mJoints[0]));
             GSjoint *joint1 = static_cast<GSjoint *>(object->getNode(pair->mJoints[1]));
-            fn_8021CD98(joint0->_13c, joint1->_13c, pairWeights, src, dst, vtxCount);
+            fn_8021CD98(joint0->get_13c(), joint1->get_13c(), pairWeights, src, dst, vtxCount);
             pair++;
             pairWeights += vtxCount;
             dst += vtxCount;
@@ -195,14 +186,14 @@ void _UnkModelStruct_1::fn_801EE89C(Unk801EFD3C *buffers, GSobject *object) {
             GSjoint *joint0 = static_cast<GSjoint *>(object->getNode(vertex->mJoints[0]));
             if (vertex->mWeights[1]) {
                 GSjoint *joint1 = static_cast<GSjoint *>(object->getNode(vertex->mJoints[1]));
-                fn_801EE1C4(joint0->_10c,
-                            joint1->_10c,
+                fn_801EE1C4(joint0->get_10c(),
+                            joint1->get_10c(),
                             vertex->mWeights[0],
                             vertex->mWeights[1],
                             &((GSposNrm *)buffers->_4)[index],
                             &((GSposNrm *)mModelData->mVertices)[index]);
             } else {
-                fn_801EE0A4(joint0->_10c,
+                fn_801EE0A4(joint0->get_10c(),
                             vertex->mWeights[0],
                             &((GSposNrm *)buffers->_4)[index],
                             &((GSposNrm *)mModelData->mVertices)[index]);
@@ -232,7 +223,7 @@ void _UnkModelStruct_1::fn_801EEB38(Unk801EFD3C *buffers, GSobject *object) {
         while (count--) {
             vtxCount = single->mVertexCount;
             GSjoint *joint = static_cast<GSjoint *>(object->getNode(single->mJoint));
-            fn_8021CB80(joint->_13c, src, dst, vtxCount);
+            fn_8021CB80(joint->get_13c(), src, dst, vtxCount);
             single++;
             dst += vtxCount;
             src += vtxCount;
@@ -248,7 +239,7 @@ void _UnkModelStruct_1::fn_801EEB38(Unk801EFD3C *buffers, GSobject *object) {
             vtxCount = pair->mVertexCount;
             GSjoint *joint0 = static_cast<GSjoint *>(object->getNode(pair->mJoints[0]));
             GSjoint *joint1 = static_cast<GSjoint *>(object->getNode(pair->mJoints[1]));
-            fn_8021CF04(joint0->_13c, joint1->_13c, pairWeights, src, dst, vtxCount);
+            fn_8021CF04(joint0->get_13c(), joint1->get_13c(), pairWeights, src, dst, vtxCount);
             pair++;
             pairWeights += vtxCount;
             dst += vtxCount;
@@ -267,14 +258,14 @@ void _UnkModelStruct_1::fn_801EEB38(Unk801EFD3C *buffers, GSobject *object) {
             GSjoint *joint0 = static_cast<GSjoint *>(object->getNode(vertex->mJoints[0]));
             if (vertex->mWeights[1]) {
                 GSjoint *joint1 = static_cast<GSjoint *>(object->getNode(vertex->mJoints[1]));
-                fn_801EE578(joint0->_10c,
-                            joint1->_10c,
+                fn_801EE578(joint0->get_10c(),
+                            joint1->get_10c(),
                             vertex->mWeights[0],
                             vertex->mWeights[1],
                             &((GSposNbt *)buffers->_4)[index],
                             &((GSposNbt *)mModelData->mVertices)[index]);
             } else {
-                fn_801EE3A8(joint0->_10c,
+                fn_801EE3A8(joint0->get_10c(),
                             vertex->mWeights[0],
                             &((GSposNbt *)buffers->_4)[index],
                             &((GSposNbt *)mModelData->mVertices)[index]);

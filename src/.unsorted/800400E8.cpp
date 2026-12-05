@@ -15,7 +15,6 @@ void *operator new(unsigned long);
 
 // TODO Replace with proper imports
 extern "C" {
-f32 PSVECMag(const Vec *v);
 f32 PSVECDistance(const Vec *a, const Vec *b);
 f32 PSVECDotProduct(const Vec *a, const Vec *b);
 GSvec fn_8003B674(u32 obj, u32 kind);

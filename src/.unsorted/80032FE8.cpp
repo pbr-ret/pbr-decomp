@@ -33,7 +33,6 @@ s32 fn_80242A00(Unk80242A00 *target, s32 mode);
 void fn_80242A3C(Unk80242A00 *target, s32, s32, s32, f32 x, f32 y, f32 w, f32 h);
 void fn_80242CD0(Unk80242A00 *target, f32 *, f32 *);
 void fn_80243538(Unk80242A00 *target, s32, f32, f32, f32, f32, f32);
-f32 PSVECMag(const Vec *v);
 }
 
 extern void *lbl_8063F778;

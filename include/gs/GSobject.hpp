@@ -8,7 +8,7 @@
 #include "gs/scene/GSmodel.hpp"
 #include "gs/scene/GSnull.hpp"
 #include "gs/scene/GSparticle.hpp"
-#include "gs/scene/GSvolumeNode.hpp"
+#include "gs/scene/GSvolume.hpp"
 
 #include <revolution.h>
 
@@ -141,6 +141,10 @@ private:
         mModelList.append(model);
     }
 
+public:
+    GSobject(GSscene *parentScene, GSobjectData *data);
+    ~GSobject();
+
     GSnull *getNode(u16 index) const {
         if (!mNodes) {
             return NULL;
@@ -150,10 +154,6 @@ private:
         }
         return mNodes[index];
     }
-
-public:
-    GSobject(GSscene *parentScene, GSobjectData *data);
-    ~GSobject();
 
     void fn_801F4C98(bool arg0);
     void startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed, bool arg2, bool arg3, bool arg4);
@@ -311,7 +311,7 @@ public:
         return mVolumeCount;
     }
 
-    GSvolumeNode *getVolume(u16 index) const {
+    GSvolume *getVolume(u16 index) const {
         u16 *lookup = mVolumeLookup;
         if (!lookup) {
             return NULL;
@@ -319,7 +319,7 @@ public:
         if (index >= mVolumeCount) {
             return NULL;
         }
-        return static_cast<GSvolumeNode *>(getNode(lookup[index]));
+        return static_cast<GSvolume *>(getNode(lookup[index]));
     }
 
     // TODO(samm) Name?
