@@ -18,9 +18,11 @@
 
 struct GSrenderStruct8;
 class _UnkClass80236704;
+class GScamera;
 class GSdisplayList;
 class GSmtx;
 class GSmesh;
+struct GSvec;
 
 typedef void (*_UnkRenderFunc_1)(void *);
 typedef void (*GSrenderFunc2)();
@@ -450,6 +452,19 @@ private:
 public:
     GSrenderState *getState() {
         return mState;
+    }
+
+    // TODO Name; saves the current scissor
+    void pushScissor() {
+        u16 index = mState->_14aa++;
+        mState->_14cc[index + 1] = mState->_14cc[index];
+    }
+
+    // TODO Name; restores the saved scissor
+    void popScissor() {
+        u16 index = --mState->_14aa;
+        GSscissor *scissor = &mState->_14cc[index];
+        fn_80235178(1, scissor->mOrigX, scissor->mOrigY, scissor->mWidth, scissor->mHeight);
     }
 
     GSrender(GSrenderStruct1 *param1);
@@ -893,6 +908,10 @@ public:
     void fn_802345F8(u32 arg0, GSmtx *arg1, bool arg2);
     void fn_802346FC(u8 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5);
     void fn_80234FE0(f32, f32, f32, f32, f32, f32);
+    // TODO Names; viewport is GX's f32[6] (x, y, width, height, near, far)
+    s32 fn_80232FB8(const f32 *viewport, GScamera *camera, GSvec *dst, const GSvec *points, u32 count);
+    s32 fn_80233220(const f32 *viewport, const GSvec *points, u32 count);
+    void fn_802332DC(GScamera *camera);
     void fn_80235178(u32, u32, u32, u32, u32);
     void fn_80235204(u32, f32, f32, f32, f32);
     void fn_80237794(u32);

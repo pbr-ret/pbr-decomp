@@ -6,6 +6,22 @@
 
 #include <revolution.h>
 
+// TODO Names
+#define CAMERA_PROJECTION_MASK 3
+#define CAMERA_FLAG_WIDESCREEN_APPLIED (1 << 2)
+#define CAMERA_FLAG_PROJECTION_DIRTY (1 << 3)
+#define CAMERA_FLAG_UP_DIRTY (1 << 4)
+#define CAMERA_FLAG_VIEW_DIRTY (1 << 5)
+#define CAMERA_FLAG_40 (1 << 6)
+#define CAMERA_FLAG_80 (1 << 7)
+#define CAMERA_FLAG_WIDESCREEN (1 << 8)
+
+enum GScameraProjection {
+    GS_CAMERA_PERSPECTIVE = 1,
+    GS_CAMERA_ORTHO       = 2,
+    GS_CAMERA_FRUSTUM     = 3
+};
+
 // NOTE Name known from RTTI
 // size: 0x264
 class GScamera : public GSnull {
@@ -47,6 +63,13 @@ public: // TODO Make private
     GSmtx fn_801DEA3C(const GSmtx &src, bool yawOnly) const;
 
     static void fn_801DEEF8(GSanimationObject *animObj, GSchannelData *channel, f32 cursor, bool blend);
+
+    void setLookAt(const GSvec &eye, const GSvec &up, const GSvec &target) {
+        _1ac = eye;
+        _1b8 = up;
+        _1c4 = target;
+        _104 |= CAMERA_FLAG_UP_DIRTY | CAMERA_FLAG_VIEW_DIRTY;
+    }
 
     GSmtx *get_1d4() {
         return &_1d4;

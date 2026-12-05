@@ -115,6 +115,22 @@ public:
         return (mFlags & flag) == flag;
     }
 
+    void setBlendRotationModelSpace(bool enable) {
+        if (enable) {
+            mFlags |= (1 << 7);
+        } else {
+            mFlags &= ~(1 << 7);
+        }
+    }
+
+    void setBlendScaleLinear(bool enable) {
+        if (enable) {
+            mFlags |= (1 << 8);
+        } else {
+            mFlags &= ~(1 << 8);
+        }
+    }
+
     bool isRoot() {
         return mRoot == this;
     }

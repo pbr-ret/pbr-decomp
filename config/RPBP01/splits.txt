@@ -924,8 +924,8 @@ src/gs/scene/GSnull.cpp:
 src/gs/GSobject.cpp:
 	.text       start:0x801F40E0 end:0x801F98EC
 	.ctors      start:0x803E2090 end:0x803E2094
-	.data       start:0x804236E0 end:0x80423700
-	.sdata2     start:0x80641E00 end:0x80641E20
+	.data       start:0x804236E0 end:0x80423720
+	.sdata2     start:0x80641E00 end:0x80641E40
 
 src/gs/scene/GSparticle.cpp:
 	.text       start:0x801F98EC end:0x801FA094

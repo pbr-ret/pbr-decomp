@@ -28,7 +28,11 @@ private:
 
 public:
     GSanimationPlayer()
-        : mAnimData(NULL), mAnimType(0), mFlags(ANIM_FLAG_FINISHED | ANIM_FLAG_LOOPED), mSpeed(1.f), mCursor(0.f) {}
+        : mAnimData(NULL),
+          mAnimType(0),
+          mFlags(ANIM_FLAG_FINISHED | ANIM_FLAG_LOOPED),
+          mSpeed(1.f),
+          mCursor(0.f) {}
 
     u16 getAnimId() const {
         if (mAnimData) {
@@ -59,6 +63,10 @@ public:
         mFlags |= ANIM_FLAG_LOCKED;
     }
 
+    void unlock() {
+        mFlags &= ~ANIM_FLAG_LOCKED;
+    }
+
     void reset() {
         mFlags &= ~ANIM_FLAG_LOCKED;
         mFlags |= ANIM_FLAG_STEPPED | ANIM_FLAG_LOOPED | ANIM_FLAG_FINISHED;
@@ -77,6 +85,12 @@ public:
             // TODO(samm) Revisit this
             mAnimType = animType & 0xff;
             mFlags = ANIM_FLAG_STEPPED | ANIM_FLAG_PLAYING;
+        }
+    }
+
+    void setAnimType(u16 animType) {
+        if (!(mFlags & ANIM_FLAG_LOCKED)) {
+            mAnimType = animType & 0xff;
         }
     }
 

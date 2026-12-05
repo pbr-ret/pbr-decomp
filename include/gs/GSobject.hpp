@@ -8,6 +8,7 @@
 #include "gs/scene/GSmodel.hpp"
 #include "gs/scene/GSnull.hpp"
 #include "gs/scene/GSparticle.hpp"
+#include "gs/scene/GSvolumeNode.hpp"
 
 #include <revolution.h>
 
@@ -44,8 +45,8 @@ struct _UnkObjectStruct_3 {
 
 // Size: 0x70
 struct _UnkObjectStruct_2 {
-    /* 0x000 */ u32 _0;
-    /* 0x004 */ _UnkObjectStruct_3 *_4;
+    /* 0x000 */ GStexture *_0;
+    /* 0x004 */ GSnull *_4;
     /* 0x008 */ GSvec _8;
     /* 0x014 */ GSvec _14;
     /* 0x020 */ f32 _20;
@@ -53,13 +54,15 @@ struct _UnkObjectStruct_2 {
     /* 0x028 */ f32 _28;
     /* 0x02C */ GSvec2 _2c;
     /* 0x034 */ f32 _34;
-    /* 0x038 */ u8 _pad_38[0x6];
+    /* 0x038 */ f32 _38;
+    /* 0x03C */ u8 _3c;
+    /* 0x03D */ u8 _3d;
     /* 0x03E */ u8 _3e;
     /* 0x03F */ u8 _3f;
     /* 0x040 */ GSmtx _40;
 
     // TODO(samm) Move?
-    bool fn_801F8368(const GSmtx *arg0, f32 deltaTime);
+    bool fn_801F8368(const GSmtx *invRootMtx, f32 deltaTime);
 };
 
 // Size: 0x154
@@ -82,8 +85,8 @@ private:
     /* 0x02C */ _UnkObjectStruct_2 (*_2c)[8];
     /* 0x030 */ GSdoublyLinkedList mModelList;
     /* 0x038 */ GSsinglyLinkedList _38;
-    /* 0x03C */ u32 _3c;
-    /* 0x040 */ u32 _40;
+    /* 0x03C */ GScamera *_3c;
+    /* 0x040 */ GSlight *_40;
     /* 0x044 */ GStexture *_44;
     /* 0x048 */ GStexture *_48;
     /* 0x04C */ GSmtx mPositionMtx;
@@ -113,11 +116,7 @@ private:
     /* 0x11C */ f32 mTransitionLength;
     /* 0x120 */ GSboundingBox mBoundingBox;
     /* 0x13C */ GSvec mCenter;
-    // TODO(samm) GScolor?
-    /* 0x148 */ u8 _148;
-    /* 0x149 */ u8 _149;
-    /* 0x14A */ u8 _14a;
-    /* 0x14B */ u8 _14b;
+    /* 0x148 */ GScolor<u8> _148;
     // TODO(samm) Figure out what's going on here
     /* 0x14C */ union {
         u32 _14c;
@@ -158,13 +157,55 @@ public:
 
     void fn_801F4C98(bool arg0);
     void startAnimation(u16 animId, u32 animType, f32 startTime, f32 speed, bool arg2, bool arg3, bool arg4);
+    void fn_801F5364(u16 animId,
+                     u32 animType,
+                     f32 startTime,
+                     f32 speed,
+                     bool useTransition,
+                     bool arg5,
+                     bool lock,
+                     f32 blendFactor,
+                     bool blendRotationModelSpace,
+                     bool blendScaleLinear);
+    void fn_801F5814();
+    void fn_801F58FC();
     void clearAnimation();
+    void fn_801F5A9C();
     f32 fn_801F5B44();
     f32 fn_801F5C60();
     void stepAnimTransition(f32 arg0);
+    bool fn_801F5DB4();
     bool fn_801F5EBC();
+    bool fn_801F5F4C();
+    void fn_801F6070(u32 animType);
+    void fn_801F611C(u32 value);
+    void fn_801F6158(bool value);
+    void fn_801F6194(const GScolor<u8> &color);
+    void fn_801F620C(const GScolor<u8> &color);
+    void fn_801F6264(const char *name, GSmaterial *material);
+    void fn_801F6304(const char *name);
     void fn_801F6390();
+    void fn_801F63C4(bool enable);
+    void fn_801F64DC(const GScolor<u8> &color);
+    void fn_801F6588(f32 value);
     void update(f32 deltaTime, bool updateNodes);
+    bool fn_801F6AFC(GScamera *camera, GSlight *light);
+    void fn_801F79CC();
+    void fn_801F7BB0();
+    void fn_801F7DEC(GScamera *camera, bool arg1);
+    void fn_801F7FEC(GScamera *camera, bool arg1);
+    void fn_801F81B4(GScamera *camera);
+    u8 fn_801F8674(GStexture *texture, GSnull *node, u8 arg2);
+    u8 fn_801F88EC(GStexture *texture, const GSvec *pos, const GSvec *dir, u8 arg3);
+    void fn_801F8B40(u8 index, const GSvec2 *value);
+    void fn_801F8B70(u8 index, const GSvec2 *value);
+    void fn_801F8BA0(u8 index, u8 value);
+    void fn_801F8BC4(u8 index);
+    void fn_801F8BE8(GScamera *camera);
+    f32 fn_801F94C8(const GSvec *point, const GSvec *dir) const;
+    void fn_801F95D8(GScamera *camera);
+    void fn_801F9744();
+    void fn_801F9808();
 
     GSscene *getParentScene() const {
         return mParentScene;
@@ -181,7 +222,7 @@ public:
     }
 
     // TODO(samm) Name?
-    bool checkFlag(u16 flag) {
+    bool checkFlag(u16 flag) const {
         return (mFlags & flag) == flag;
     }
 
@@ -247,6 +288,21 @@ public:
             return NULL;
         }
         return static_cast<GSparticle *>(getNode(lookup[index]));
+    }
+
+    u16 getVolumeCount() const {
+        return mVolumeCount;
+    }
+
+    GSvolumeNode *getVolume(u16 index) const {
+        u16 *lookup = mVolumeLookup;
+        if (!lookup) {
+            return NULL;
+        }
+        if (index >= mVolumeCount) {
+            return NULL;
+        }
+        return static_cast<GSvolumeNode *>(getNode(lookup[index]));
     }
 
     // TODO(samm) Name?

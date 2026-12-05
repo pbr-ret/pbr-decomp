@@ -117,6 +117,15 @@ public:
     /* 0xC0 */ f32 _c0;
     /* 0xC4 */ GXColor _c4;
     /* 0xC8 */ u32 _c8;
+
+    // TODO Name; fills the viewport of camera index, scaled to the screen
+    void fn_80242BF4(u16 index, f32 *x, f32 *y, f32 *w, f32 *h);
+
+    // TODO The type of GSrenderTarget::_c is not settled: the placeholder
+    // code stores cameras and other values in it.
+    GScamera *getCamera(u32 index) {
+        return _20 == 0 ? reinterpret_cast<GScamera *>(_c) : (index == 0 ? _24 : _64);
+    }
 };
 
 // size: >= 0x4A4

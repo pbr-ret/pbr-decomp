@@ -136,6 +136,27 @@ public:
         return (mModelData->mFlags & flag) == flag;
     }
 
+    // TODO Name; bit 4 of _104 makes update() call _16c.fn_801EFA54(_130)
+    void set_104Bit4(bool enable) {
+        if (enable) {
+            if (!(_104 & (1 << 4))) {
+                _16c.fn_801EF75C();
+                _104 |= (1 << 4);
+            }
+        } else if ((_104 & (1 << 4))) {
+            _16c.fn_801EF824();
+            _104 &= ~(1 << 4);
+        }
+    }
+
+    void set_130(f32 value) {
+        _130 = value;
+    }
+
+    void set_134(const GScolor<u8> &color) {
+        _134 = color;
+    }
+
     GSboundingBox *getBoundingBox() {
         return &mBoundingBox;
     }

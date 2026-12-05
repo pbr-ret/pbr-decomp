@@ -83,9 +83,6 @@ void *fn_8004D80C(void);
 void fn_8004DCAC(void *h, void *e);
 void *fn_8004DC50(void *h);
 void fn_8004E234(void *e, u32 a, u32 b, u32 c);
-void fn_801F6158(GSobject *o, int a);
-void fn_801F9744(GSobject *o);
-void fn_801F9808(GSobject *o);
 u32 fn_8003D0C0(void *p, u16 a, u32 b, s8 c, u16 *d);
 u32 fn_8003E610(void *a, u16 b);
 void fn_8003DDA4(void *p, int a);
@@ -131,7 +128,7 @@ f32 fn_80039F44(void *p) {
 void fn_8003C83C(void *p, int a) {
     GSobject *o = OBJ(p);
     if (o) {
-        fn_801F6158(o, a == 0);
+        o->fn_801F6158(a == 0);
     }
 }
 
@@ -139,9 +136,9 @@ void fn_8003DF1C(void *p, int a) {
     GSobject *o = OBJ(p);
     if (o) {
         if (a) {
-            fn_801F9744(o);
+            o->fn_801F9744();
         } else {
-            fn_801F9808(o);
+            o->fn_801F9808();
         }
     }
 }
@@ -286,18 +283,16 @@ void fn_8003CB4C(void *p, f32 a, f32 b, f32 c) {
 
 extern "C" {
 
-void fn_801F8BC4(GSobject *o, u8 a);
 void fn_8003E238(void *r, void *a);
 void fn_80038020(void *p);
 void fn_8003881C(void *p, GSvec *v);
-void fn_801F5A9C(GSobject *o);
 u32 fn_80039838(void *p, u32 a);
 GSvec fn_8003B674(void *p, int i);
 f32 PSVECMag(const Vec *v);
 
 void fn_8003CB04(void *p) {
     if (OBJ(p)) {
-        fn_801F8BC4(OBJ(p), U8(p, 0xd30));
+        OBJ(p)->fn_801F8BC4(U8(p, 0xd30));
     }
     U8(p, 0xd44) = 0;
 }
@@ -369,7 +364,7 @@ void fn_800388C4(void *p, GSvec *v) {
     if (OBJ(p)) {
         fn_8003881C(p, v);
         OBJ(p)->update(lbl_80640820, true);
-        fn_801F5A9C(OBJ(p));
+        OBJ(p)->fn_801F5A9C();
     }
 }
 
@@ -492,7 +487,6 @@ u32 fn_800399C8(void *p, int a, f32 x, f32 y);
 void fn_8003E94C(void *p, s32 a);
 u32 fn_8003E544(void *r, u16 a, u8 b, u32 c);
 f32 fn_803913B4(void *a, u32 b);
-void fn_801F611C(GSobject *o, u32 a);
 
 void fn_80036F88(u32 a, u32 b) {
     if (GScache::getCachedFile(a, b) == NULL) {
@@ -565,7 +559,7 @@ f32 fn_8003B794(void *p) {
 
 void fn_8003C858(void *p, u32 a) {
     if (OBJ(p)) {
-        fn_801F611C(OBJ(p), a);
+        OBJ(p)->fn_801F611C(a);
     }
     F32(p, 0xc70) = (f32)a / lbl_80640838;
 }
@@ -1412,8 +1406,6 @@ extern "C" {
 extern const f32 lbl_80640870;
 extern const f32 lbl_80640874;
 
-void fn_801F5364(GSobject *o, u16 a, u32 kind, f32 t, f32 speed, bool b, bool c, bool d, f32 g, bool e, bool f);
-
 struct TmpD80 {
     u8 pad[0xd80];
     f32 d80;
@@ -1444,7 +1436,7 @@ u32 fn_80039090(void *p, u32 a, f32 t) {
         OBJ(p)->startAnimation(a, kind, t, lbl_80640830, false, false, false);
         F32(p, 0xd8c) = lbl_80640820;
     } else {
-        fn_801F5364(OBJ(p), a, kind, t, lbl_80640830, true, true, false, s->d80, s->d88, s->d89);
+        OBJ(p)->fn_801F5364(a, kind, t, lbl_80640830, true, true, false, s->d80, s->d88, s->d89);
         F32(p, 0xd8c) = F32(p, 0xd80);
     }
     U16(p, 0xbf8) = a;
@@ -1583,9 +1575,6 @@ inline GSvec2 vec2Scale(const GSvec2 &v, f32 s) {
 
 extern "C" {
 
-void fn_801F8B40(GSobject *o, u8 a, GSvec2 *v);
-void fn_801F8BA0(GSobject *o, u8 a, u8 b);
-
 inline void addD58(void *p, GSvec2 b) {
     F32(p, 0xd58) = F32(p, 0xd58) + b.x;
     F32(p, 0xd5c) = F32(p, 0xd5c) + b.y;
@@ -1614,20 +1603,20 @@ void fn_8003CBB8(void *p, f32 dt) {
     addD58(p, vec2Scale(*(GSvec2 *)((u8 *)p + 0xd50), F32(p, 0xd60)));
     GSobject *o = OBJ(p);
     if (o) {
-        fn_801F8B40(o, U8(p, 0xd30), (GSvec2 *)((u8 *)p + 0xd58));
+        o->fn_801F8B40(U8(p, 0xd30), (GSvec2 *)((u8 *)p + 0xd58));
     }
     if (F32(p, 0xd40) < F32(p, 0xd3c) && F32(p, 0xd3c) > lbl_80640820) {
         f32 r = F32(p, 0xd40) / F32(p, 0xd3c);
         if (OBJ(p)) {
-            fn_801F8BA0(OBJ(p), U8(p, 0xd30), (u8)(lbl_80640838 * r));
+            OBJ(p)->fn_801F8BA0(U8(p, 0xd30), (u8)(lbl_80640838 * r));
         }
     } else if (F32(p, 0xd40) > F32(p, 0xd34) - F32(p, 0xd38) && F32(p, 0xd38) > lbl_80640820) {
         f32 r = (F32(p, 0xd40) - (F32(p, 0xd34) - F32(p, 0xd38))) / F32(p, 0xd38);
         if (OBJ(p)) {
-            fn_801F8BA0(OBJ(p), U8(p, 0xd30), (u8)(lbl_80640838 - lbl_80640838 * r));
+            OBJ(p)->fn_801F8BA0(U8(p, 0xd30), (u8)(lbl_80640838 - lbl_80640838 * r));
         }
     } else {
-        fn_801F8BA0(OBJ(p), U8(p, 0xd30), 0xff);
+        OBJ(p)->fn_801F8BA0(U8(p, 0xd30), 0xff);
     }
     F32(p, 0xd40) += dt;
 }
@@ -1933,7 +1922,7 @@ u32 fn_8003927C(void *p, s8 *r, f32 t, f32 speed) {
         OBJ(p)->startAnimation(id, kind, t, speed, false, false, false);
         F32(p, 0xd8c) = lbl_80640820;
     } else {
-        fn_801F5364(OBJ(p), id, kind, t, speed, false, true, false, lbl_80640820, s->d88, s->d89);
+        OBJ(p)->fn_801F5364(id, kind, t, speed, false, true, false, lbl_80640820, s->d88, s->d89);
         F32(p, 0xd8c) = F32(p, 0xd80);
     }
     U16(p, 0xbf8) = id;
@@ -1950,7 +1939,6 @@ u32 fn_8003927C(void *p, s8 *r, f32 t, f32 speed) {
 
 extern "C" {
 
-void fn_801F58FC(GSobject *o);
 void fn_80037D2C(void *p, int a);
 
 void fn_8003D82C(Unk80036F88 *obj, u32 kind) {
@@ -1985,7 +1973,7 @@ void fn_8003D82C(Unk80036F88 *obj, u32 kind) {
             {
                 u16 id = fn_8003C25C(p, 0x15);
                 if (OBJ(p)) {
-                    fn_801F58FC(OBJ(p));
+                    OBJ(p)->fn_801F58FC();
                     if (id < 0xff) {
                         OBJ(p)->startAnimation(id, 0, lbl_80640820, lbl_80640830, false, false, false);
                     }
