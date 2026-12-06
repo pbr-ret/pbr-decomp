@@ -682,6 +682,30 @@ def symbol_referrers(
     return referrers
 
 
+def referenced_names(readelf: str, path: Path) -> Set[str]:
+    """Names that an object's code or data refers to.
+
+    Relocations from debug information and exception tables are left out:
+    the linker drops those entries along with the function they describe,
+    so they never keep a function in the link.
+    """
+    names: Set[str] = set()
+    counts = True
+    output = run([readelf, "-rW", str(path)], ROOT).stdout
+    for line in output.splitlines():
+        header = re.match(r"^Relocation section '\.rela(\S+)'", line)
+        if header:
+            counts = not header.group(1).startswith(
+                (".debug", ".line", "extab", "extabindex")
+            )
+            continue
+        fields = line.split()
+        # An entry line starts with a hex offset; this skips the column header.
+        if counts and len(fields) >= 5 and re.match(r"^[0-9a-f]+$", fields[0]):
+            names.add(fields[4])
+    return names
+
+
 def is_compiler_name(name: str) -> bool:
     return (
         name.startswith("@")
@@ -718,6 +742,8 @@ def symbol_issues(tree: Tree, results: List[CompileResult]) -> List[Issue]:
         def in_unit(symbol: Symbol) -> bool:
             return any(start <= symbol.address < end for _, start, end in ranges)
 
+        used: Optional[Set[str]] = None
+
         text_order: List[Tuple[str, int, int, int, str]] = (
             []
         )  # (section, index, offset, address, name)
@@ -735,6 +761,15 @@ def symbol_issues(tree: Tree, results: List[CompileResult]) -> List[Issue]:
                     # uses, which the linker strips. A wrong name still shows
                     # as unmatched code or data in the objdiff report.
                     continue
+                if elf.kind == "FUNC" and elf.bind == "weak":
+                    # A weak inline that nothing in the unit calls (such as
+                    # the destructor of a member's class, which a constructor
+                    # makes MWCC emit) is stripped by the linker. A unit that
+                    # does call it still reports it here.
+                    if used is None:
+                        used = referenced_names(readelf, result.object_path)
+                    if elf.name not in used:
+                        continue
                 issues.append(
                     Issue(
                         "symbols",
