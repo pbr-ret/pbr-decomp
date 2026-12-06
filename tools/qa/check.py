@@ -747,40 +747,42 @@ def symbol_issues(tree: Tree, results: List[CompileResult]) -> List[Issue]:
         text_order: List[Tuple[str, int, int, int, str]] = (
             []
         )  # (section, index, offset, address, name)
-        for elf in per_unit[name]:
-            if elf.kind not in ("FUNC", "OBJECT") or is_compiler_name(elf.name):
+        for elf_symbol in per_unit[name]:
+            if elf_symbol.kind not in ("FUNC", "OBJECT") or is_compiler_name(
+                elf_symbol.name
+            ):
                 continue
-            if elf.section == "UND":
+            if elf_symbol.section == "UND":
                 continue
-            candidates = symbols.get(elf.name, [])
+            candidates = symbols.get(elf_symbol.name, [])
             local = [s for s in candidates if in_unit(s)]
-            where = f"{unit['source']}: {elf.name}"
+            where = f"{unit['source']}: {elf_symbol.name}"
             if not candidates:
                 if unit["source"].startswith("libs/"):
                     # Library sources keep functions and data the game never
                     # uses, which the linker strips. A wrong name still shows
                     # as unmatched code or data in the objdiff report.
                     continue
-                if elf.kind == "FUNC" and elf.bind == "weak":
+                if elf_symbol.kind == "FUNC" and elf_symbol.bind == "weak":
                     # A weak inline that nothing in the unit calls (such as
                     # the destructor of a member's class, which a constructor
                     # makes MWCC emit) is stripped by the linker. A unit that
                     # does call it still reports it here.
                     if used is None:
                         used = referenced_names(readelf, result.object_path)
-                    if elf.name not in used:
+                    if elf_symbol.name not in used:
                         continue
                 issues.append(
                     Issue(
                         "symbols",
-                        (name, "unknown", elf.name),
+                        (name, "unknown", elf_symbol.name),
                         f"{where} is not in symbols.txt (wrong name, or code the game does not have)",
                         unit["source"],
                     )
                 )
                 continue
             if not local:
-                if elf.bind == "weak" and any(
+                if elf_symbol.bind == "weak" and any(
                     s.scope == "weak"
                     and any(
                         section == s.section and s.address < start
@@ -792,15 +794,15 @@ def symbol_issues(tree: Tree, results: List[CompileResult]) -> List[Issue]:
                     # order, which symbols.txt places in an earlier unit.
                     continue
                 stripped_static = (
-                    elf.kind == "FUNC"
-                    and elf.bind == "local"
+                    elf_symbol.kind == "FUNC"
+                    and elf_symbol.bind == "local"
                     and unit["source"].startswith("libs/")
                 )  # a stripped library static sharing another unit's name
                 if ranges and not stripped_static:
                     issues.append(
                         Issue(
                             "symbols",
-                            (name, "outside", elf.name),
+                            (name, "outside", elf_symbol.name),
                             f"{where} belongs to another unit (symbols.txt places it at "
                             f"0x{candidates[0].address:08X})",
                             unit["source"],
@@ -808,18 +810,24 @@ def symbol_issues(tree: Tree, results: List[CompileResult]) -> List[Issue]:
                     )
                 continue
             target = local[0]
-            if target.scope != elf.bind:
+            if target.scope != elf_symbol.bind:
                 issues.append(
                     Issue(
                         "symbols",
-                        (name, "scope", elf.name),
-                        f"{where} is {elf.bind} in the object but scope:{target.scope} in symbols.txt",
+                        (name, "scope", elf_symbol.name),
+                        f"{where} is {elf_symbol.bind} in the object but scope:{target.scope} in symbols.txt",
                         unit["source"],
                     )
                 )
-            if elf.kind == "FUNC":
+            if elf_symbol.kind == "FUNC":
                 text_order.append(
-                    (elf.section, elf.index, elf.value, target.address, elf.name)
+                    (
+                        elf_symbol.section,
+                        elf_symbol.index,
+                        elf_symbol.value,
+                        target.address,
+                        elf_symbol.name,
+                    )
                 )
 
         # The linker places sections of the same name one after another in
@@ -844,13 +852,17 @@ def symbol_issues(tree: Tree, results: List[CompileResult]) -> List[Issue]:
             previous = (address, function)
 
         referrers: Optional[Dict[str, Set[Tuple[str, str]]]] = None
-        for elf in per_unit[name]:
-            if elf.section != "UND" or not elf.name or is_compiler_name(elf.name):
+        for elf_symbol in per_unit[name]:
+            if (
+                elf_symbol.section != "UND"
+                or not elf_symbol.name
+                or is_compiler_name(elf_symbol.name)
+            ):
                 continue
             if (
-                elf.name in symbols
-                or elf.name in defined
-                or LINKER_NAMES.match(elf.name)
+                elf_symbol.name in symbols
+                or elf_symbol.name in defined
+                or LINKER_NAMES.match(elf_symbol.name)
             ):
                 continue
             if unit["source"].startswith("libs/"):
@@ -861,7 +873,7 @@ def symbol_issues(tree: Tree, results: List[CompileResult]) -> List[Issue]:
                     referrers = symbol_referrers(
                         readelf, result.object_path, per_unit[name]
                     )
-                users = referrers.get(elf.name, set())
+                users = referrers.get(elf_symbol.name, set())
                 if not any(
                     user == ""
                     or (
@@ -875,14 +887,14 @@ def symbol_issues(tree: Tree, results: List[CompileResult]) -> List[Issue]:
                     continue
             hint = (
                 " (an uppercase name is usually a missing macro)"
-                if re.match(r"^[A-Z0-9_]+$", elf.name)
+                if re.match(r"^[A-Z0-9_]+$", elf_symbol.name)
                 else ""
             )
             issues.append(
                 Issue(
                     "symbols",
-                    (name, "unresolved", elf.name),
-                    f"{unit['source']}: uses {elf.name}, which neither symbols.txt nor any unit "
+                    (name, "unresolved", elf_symbol.name),
+                    f"{unit['source']}: uses {elf_symbol.name}, which neither symbols.txt nor any unit "
                     f"defines{hint}",
                     unit["source"],
                 )
