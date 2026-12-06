@@ -545,6 +545,10 @@ public:
         mState->_0 |= (1 << 0);
     }
 
+    void setPrimitiveType(u32 type) {
+        mPrimitiveType = type;
+    }
+
     void setCullMode(GXCullMode mode) {
         mState->mCurr.mCullMode = mode;
         mState->_10 |= (1 << 1);

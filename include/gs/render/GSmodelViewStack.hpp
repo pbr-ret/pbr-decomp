@@ -46,6 +46,21 @@ public:
     }
 
     void _unkFunc_1();
+
+    // TODO Name; sets the top matrix to identity
+    void _unkFunc_2() {
+        MTXIdentity(mHead->mPosMtx);
+        mHead->mFlags &= ~(1 << 3);
+        mHead->mFlags |= (1 << 2) | GS_MODELVIEW_NRM_MTX_DIRTY | (1 << 0);
+    }
+
+    // TODO Name; multiplies the top matrix by mtx
+    void _unkFunc_3(const GSmtx &mtx) {
+        mHead->mPosMtx *= mtx;
+
+        mHead->mFlags &= ~(1 << 3);
+        mHead->mFlags |= (1 << 2) | GS_MODELVIEW_NRM_MTX_DIRTY | (1 << 0);
+    }
 };
 
 // Included here rather than at the top: GSrender.hpp includes this header at its end

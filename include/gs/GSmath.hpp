@@ -347,6 +347,11 @@ struct GSmtx : public _UnkMatrixBase {
         return result;
     }
 
+    GSmtx &operator*=(const GSmtx &other) {
+        *this = *this * other;
+        return *this;
+    }
+
     GSvec operator*(const GSvec &vec) const {
         GSvec result;
         MTXMultVec(mMatrix, &vec, &result);
