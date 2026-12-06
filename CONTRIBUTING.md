@@ -50,7 +50,7 @@ Units that don't meet it yet stay `NonMatching` and may contain scaffolding (for
 
 ## Commits and PRs
 
-- Fill in every section of [.github/pull_request_template.md](.github/pull_request_template.md).
+- Fill in every section of [.github/pull_request_template.md](.github/pull_request_template.md). A PR that changes no unit (tools, docs, CI) keeps only *Notes*.
 - Commit subject: `<area>: <what changed>`, with a short body describing the change if useful.
 - Commit messages describe the change only: no attribution lines, co-author trailers or generated footers. No personal names, e-mail addresses or local file paths.
 - No game data should ever be included in a commit or PR.

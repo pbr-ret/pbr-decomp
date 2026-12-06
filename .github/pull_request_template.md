@@ -1,3 +1,5 @@
+<!-- A PR that changes no unit (tools, docs, CI)? Delete this comment and every section except Notes, and use Notes for what changed, how you tested it, and what it doesn't cover. -->
+
 ## Unit
 `<unit path>`: <before>% -> <after>%  (`Matching`: yes/no)
 
