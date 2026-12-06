@@ -40,7 +40,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Dict, Iterator, List, Optional, Set, Tuple
 import argparse
 import dataclasses
 import json
@@ -640,6 +640,30 @@ def read_elf_symbols(readelf: str, path: Path) -> List[ElfSymbol]:
     return symbols
 
 
+def read_relocations(readelf: str, path: Path) -> Iterator[Tuple[str, int, str]]:
+    """Each relocation of an object as (section, offset, symbol name).
+
+    The section is the one the relocation applies to (`.text` for
+    `.rela.text`), and the offset is where it applies within that section.
+    """
+    section = None
+    output = run([readelf, "-rW", str(path)], ROOT).stdout
+    for line in output.splitlines():
+        header = re.match(r"^Relocation section '\.rela(\S+)'", line)
+        if header:
+            section = header.group(1)
+            continue
+        fields = line.split()
+        # An entry line starts with a hex offset; this skips the column header.
+        if (
+            section is None
+            or len(fields) < 5
+            or not re.match(r"^[0-9a-f]+$", fields[0])
+        ):
+            continue
+        yield section, int(fields[0], 16), fields[4]
+
+
 def symbol_referrers(
     readelf: str, path: Path, elf_symbols: List[ElfSymbol]
 ) -> Dict[str, Set[Tuple[str, str]]]:
@@ -655,30 +679,16 @@ def symbol_referrers(
         if symbol.kind in ("FUNC", "OBJECT") and symbol.size > 0:
             spans[symbol.section].append(symbol)
     referrers: Dict[str, Set[Tuple[str, str]]] = defaultdict(set)
-    section = None
-    output = run([readelf, "-rW", str(path)], ROOT).stdout
-    for line in output.splitlines():
-        header = re.match(r"^Relocation section '\.rela(\S+)'", line)
-        if header:
-            section = header.group(1)
-            continue
-        fields = line.split()
-        if (
-            section is None
-            or len(fields) < 5
-            or not re.match(r"^[0-9a-f]+$", fields[0])
-        ):
-            continue
-        offset = int(fields[0], 16)
+    for section, offset, name in read_relocations(readelf, path):
         holders = [
             symbol
             for symbol in spans[section]
             if symbol.value <= offset < symbol.value + symbol.size
         ]
         if not holders or is_compiler_name(holders[0].name):
-            referrers[fields[4]].add(("", ""))
+            referrers[name].add(("", ""))
         else:
-            referrers[fields[4]].add((holders[0].name, holders[0].bind))
+            referrers[name].add((holders[0].name, holders[0].bind))
     return referrers
 
 
@@ -689,21 +699,11 @@ def referenced_names(readelf: str, path: Path) -> Set[str]:
     the linker drops those entries along with the function they describe,
     so they never keep a function in the link.
     """
-    names: Set[str] = set()
-    counts = True
-    output = run([readelf, "-rW", str(path)], ROOT).stdout
-    for line in output.splitlines():
-        header = re.match(r"^Relocation section '\.rela(\S+)'", line)
-        if header:
-            counts = not header.group(1).startswith(
-                (".debug", ".line", "extab", "extabindex")
-            )
-            continue
-        fields = line.split()
-        # An entry line starts with a hex offset; this skips the column header.
-        if counts and len(fields) >= 5 and re.match(r"^[0-9a-f]+$", fields[0]):
-            names.add(fields[4])
-    return names
+    return {
+        name
+        for section, _, name in read_relocations(readelf, path)
+        if not section.startswith((".debug", ".line", "extab", "extabindex"))
+    }
 
 
 def is_compiler_name(name: str) -> bool:
