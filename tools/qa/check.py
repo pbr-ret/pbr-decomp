@@ -578,32 +578,38 @@ def save_base_cache(
         ),
     }
     BASE_CACHE.parent.mkdir(parents=True, exist_ok=True)
-    temporary = BASE_CACHE.with_suffix(".tmp")
+    temporary = BASE_CACHE.with_suffix(f".{os.getpid()}.tmp")
     temporary.write_text(json.dumps(data))
     temporary.replace(BASE_CACHE)
 
 
 def cached_compiled(tree: Tree, cache: dict) -> Optional[List[CompileResult]]:
-    """The cached compile results, or None when they don't fit the tree or an
-    object file is gone."""
-    entries = cache.get("compiled", [])
-    if len(entries) != len(tree.units):
-        return None
-    results = []
-    for unit, entry in zip(tree.units, entries):
-        path = Path(entry["object"]) if entry["object"] else None
-        if path is not None and not path.exists():
+    """The cached compile results, or None when they don't fit the tree, an
+    object file is gone or the entries are malformed."""
+    try:
+        entries = cache["compiled"]
+        if len(entries) != len(tree.units):
             return None
-        diagnostics = [Diagnostic(**d) for d in entry["diagnostics"]]
-        results.append(CompileResult(unit, path, diagnostics, entry["failed"]))
-    return results
+        results = []
+        for unit, entry in zip(tree.units, entries):
+            path = Path(entry["object"]) if entry["object"] else None
+            if path is not None and not path.exists():
+                return None
+            diagnostics = [Diagnostic(**d) for d in entry["diagnostics"]]
+            results.append(CompileResult(unit, path, diagnostics, entry["failed"]))
+        return results
+    except (KeyError, TypeError, ValueError):
+        return None
 
 
 def cached_symbol_issues(cache: dict) -> Optional[List[Issue]]:
-    entries = cache.get("symbols")
-    if entries is None:
+    try:
+        entries = cache["symbols"]
+        if entries is None:
+            return None
+        return [Issue(**{**e, "key": tuple(e["key"])}) for e in entries]
+    except (KeyError, TypeError, ValueError):
         return None
-    return [Issue(**{**e, "key": tuple(e["key"])}) for e in entries]
 
 
 # --------------------------------------------------------------------------
