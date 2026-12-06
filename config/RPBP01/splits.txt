@@ -939,6 +939,10 @@ src/gs/GSobject.cpp:
 src/gs/scene/GSparticle.cpp:
 	.text       start:0x801F98EC end:0x801FA094
 	.ctors      start:0x803E2094 end:0x803E2098
+	.data       start:0x80423720 end:0x80423768
+	.sdata      start:0x8063D798 end:0x8063D7A0
+	.sbss       start:0x8063F3E8 end:0x8063F3F0
+	.sdata2     start:0x80641E40 end:0x80641E50
 
 src/gs/GSscene.cpp:
 	.text       start:0x801FA094 end:0x801FA38C
