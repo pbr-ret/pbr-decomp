@@ -259,6 +259,21 @@ public:
         return mLightCount;
     }
 
+    u16 getJointCount() const {
+        return mJointCount;
+    }
+
+    GSnull *getJoint(u16 index) const {
+        u16 *lookup = mJointLookup;
+        if (!lookup) {
+            return NULL;
+        }
+        if (index >= mJointCount) {
+            return NULL;
+        }
+        return getNode(lookup[index]);
+    }
+
     GScamera *getCamera(u16 index) const {
         u16 *lookup = mCameraLookup;
         if (!lookup) {

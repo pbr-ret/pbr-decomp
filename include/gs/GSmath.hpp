@@ -565,6 +565,8 @@ GSvec *fn_80220AF0(const GSboundingBox *aabb);
 GSvec calcBoundingBoxCenter(const GSboundingBox *aabb);
 void expandBoundingBox(GSboundingBox *dst, const GSboundingBox *src);
 u32 fn_80220B18(GSboundingBox *arg0);
+// TODO Name; whether point lies inside aabb
+bool fn_80220B88(const GSboundingBox *aabb, const GSvec *point);
 
 // GSeuler.cpp
 void eulerToQuat(GSquat *quat, GSvec *euler);

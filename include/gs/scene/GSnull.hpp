@@ -148,6 +148,10 @@ public:
         }
     }
 
+    GSnull *getParent() const {
+        return mParent;
+    }
+
     bool isRoot() {
         return mRoot == this;
     }

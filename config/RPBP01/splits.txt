@@ -954,9 +954,11 @@ src/gs/GSscene.cpp:
 	.ctors      start:0x803E2098 end:0x803E209C
 	.sbss       start:0x8063F3F0 end:0x8063F3F8
 
-src/.unsorted/801FA38C.cpp:
+src/gs/scene/801FA38C.cpp:
 	.text       start:0x801FA38C end:0x801FB42C
 	.ctors      start:0x803E209C end:0x803E20A0
+	.sbss       start:0x8063F3F8 end:0x8063F408
+	.sdata2     start:0x80641E50 end:0x80641E58
 
 src/.unsorted/801FB42C.cpp:
 	.text       start:0x801FB42C end:0x801FF308
