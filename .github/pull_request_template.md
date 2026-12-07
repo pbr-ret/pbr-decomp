@@ -1,3 +1,5 @@
+<!-- This template is for PRs that change a unit (decomp work). For any other PR (tools, docs, CI, ...), delete all of it and describe the change in whatever way fits. -->
+
 ## Unit
 `<unit path>`: <before>% -> <after>%  (`Matching`: yes/no)
 
