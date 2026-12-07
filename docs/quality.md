@@ -33,6 +33,8 @@ python tools/qa/check.py --only symbols,format
 
 The base defaults to the merge base of `HEAD` and `origin/main`, and is checked out as a worktree in `build/qa/base`. Uncommitted changes in the working tree are included.
 
+The base's compile results and `symbols` issues are cached in `build/qa/base-cache.json`, so a second run on the same base skips compiling it. The cache is ignored when the base commit, `check.py`, the units' flags, the compilers or the game's `main.dol` change; delete the file to force a full run.
+
 Requirements: Python 3.12+, the build tools (`python configure.py` then `ninja`), and the packages in `tools/qa/requirements.txt` (`pip install -r tools/qa/requirements.txt`): clang-format 23 and tree-sitter for `lint.py`. The `symbols` check also needs binutils, which a plain `ninja` does not fetch: `ninja build/binutils`, or `--configure-args "--binutils PATH"`; a missing tool stops the run with the command that fetches it. The pinned clang-format is used ahead of another 23.x on `PATH`; to use another clang-format 23 binary, set `CLANG_FORMAT`.
 
 ## Accepting a regression
