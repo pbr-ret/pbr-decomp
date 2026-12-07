@@ -40,7 +40,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Dict, Iterator, List, Optional, Set, Tuple
 import argparse
 import dataclasses
 import json
@@ -640,6 +640,30 @@ def read_elf_symbols(readelf: str, path: Path) -> List[ElfSymbol]:
     return symbols
 
 
+def read_relocations(readelf: str, path: Path) -> Iterator[Tuple[str, int, str]]:
+    """Each relocation of an object as (section, offset, symbol name).
+
+    The section is the one the relocation applies to (`.text` for
+    `.rela.text`), and the offset is where it applies within that section.
+    """
+    section = None
+    output = run([readelf, "-rW", str(path)], ROOT).stdout
+    for line in output.splitlines():
+        header = re.match(r"^Relocation section '\.rela(\S+)'", line)
+        if header:
+            section = header.group(1)
+            continue
+        fields = line.split()
+        # An entry line starts with a hex offset; this skips the column header.
+        if (
+            section is None
+            or len(fields) < 5
+            or not re.match(r"^[0-9a-f]+$", fields[0])
+        ):
+            continue
+        yield section, int(fields[0], 16), fields[4]
+
+
 def symbol_referrers(
     readelf: str, path: Path, elf_symbols: List[ElfSymbol]
 ) -> Dict[str, Set[Tuple[str, str]]]:
@@ -655,31 +679,31 @@ def symbol_referrers(
         if symbol.kind in ("FUNC", "OBJECT") and symbol.size > 0:
             spans[symbol.section].append(symbol)
     referrers: Dict[str, Set[Tuple[str, str]]] = defaultdict(set)
-    section = None
-    output = run([readelf, "-rW", str(path)], ROOT).stdout
-    for line in output.splitlines():
-        header = re.match(r"^Relocation section '\.rela(\S+)'", line)
-        if header:
-            section = header.group(1)
-            continue
-        fields = line.split()
-        if (
-            section is None
-            or len(fields) < 5
-            or not re.match(r"^[0-9a-f]+$", fields[0])
-        ):
-            continue
-        offset = int(fields[0], 16)
+    for section, offset, name in read_relocations(readelf, path):
         holders = [
             symbol
             for symbol in spans[section]
             if symbol.value <= offset < symbol.value + symbol.size
         ]
         if not holders or is_compiler_name(holders[0].name):
-            referrers[fields[4]].add(("", ""))
+            referrers[name].add(("", ""))
         else:
-            referrers[fields[4]].add((holders[0].name, holders[0].bind))
+            referrers[name].add((holders[0].name, holders[0].bind))
     return referrers
+
+
+def referenced_names(readelf: str, path: Path) -> Set[str]:
+    """Names that an object's code or data refers to.
+
+    Relocations from debug information and exception tables are left out:
+    the linker drops those entries along with the function they describe,
+    so they never keep a function in the link.
+    """
+    return {
+        name
+        for section, _, name in read_relocations(readelf, path)
+        if not section.startswith((".debug", ".line", "extab", "extabindex"))
+    }
 
 
 def is_compiler_name(name: str) -> bool:
@@ -710,42 +734,53 @@ def symbol_issues(tree: Tree, results: List[CompileResult]) -> List[Issue]:
 
     for result in results:
         unit = result.unit
-        name = unit["name"]
-        if name not in per_unit:
+        unit_name = unit["name"]
+        if unit_name not in per_unit:
             continue
-        ranges = splits.get(name, [])
+        ranges = splits.get(unit_name, [])
 
         def in_unit(symbol: Symbol) -> bool:
             return any(start <= symbol.address < end for _, start, end in ranges)
 
+        used: Optional[Set[str]] = None
+
         text_order: List[Tuple[str, int, int, int, str]] = (
             []
         )  # (section, index, offset, address, name)
-        for elf in per_unit[name]:
-            if elf.kind not in ("FUNC", "OBJECT") or is_compiler_name(elf.name):
+        for sym in per_unit[unit_name]:
+            if sym.kind not in ("FUNC", "OBJECT") or is_compiler_name(sym.name):
                 continue
-            if elf.section == "UND":
+            if sym.section == "UND":
                 continue
-            candidates = symbols.get(elf.name, [])
+            candidates = symbols.get(sym.name, [])
             local = [s for s in candidates if in_unit(s)]
-            where = f"{unit['source']}: {elf.name}"
+            where = f"{unit['source']}: {sym.name}"
             if not candidates:
                 if unit["source"].startswith("libs/"):
                     # Library sources keep functions and data the game never
                     # uses, which the linker strips. A wrong name still shows
                     # as unmatched code or data in the objdiff report.
                     continue
+                if sym.kind == "FUNC" and sym.bind == "weak":
+                    # A weak inline that nothing in the unit calls (such as
+                    # the destructor of a member's class, which a constructor
+                    # makes MWCC emit) is stripped by the linker. A unit that
+                    # does call it still reports it here.
+                    if used is None:
+                        used = referenced_names(readelf, result.object_path)
+                    if sym.name not in used:
+                        continue
                 issues.append(
                     Issue(
                         "symbols",
-                        (name, "unknown", elf.name),
+                        (unit_name, "unknown", sym.name),
                         f"{where} is not in symbols.txt (wrong name, or code the game does not have)",
                         unit["source"],
                     )
                 )
                 continue
             if not local:
-                if elf.bind == "weak" and any(
+                if sym.bind == "weak" and any(
                     s.scope == "weak"
                     and any(
                         section == s.section and s.address < start
@@ -757,15 +792,15 @@ def symbol_issues(tree: Tree, results: List[CompileResult]) -> List[Issue]:
                     # order, which symbols.txt places in an earlier unit.
                     continue
                 stripped_static = (
-                    elf.kind == "FUNC"
-                    and elf.bind == "local"
+                    sym.kind == "FUNC"
+                    and sym.bind == "local"
                     and unit["source"].startswith("libs/")
                 )  # a stripped library static sharing another unit's name
                 if ranges and not stripped_static:
                     issues.append(
                         Issue(
                             "symbols",
-                            (name, "outside", elf.name),
+                            (unit_name, "outside", sym.name),
                             f"{where} belongs to another unit (symbols.txt places it at "
                             f"0x{candidates[0].address:08X})",
                             unit["source"],
@@ -773,18 +808,24 @@ def symbol_issues(tree: Tree, results: List[CompileResult]) -> List[Issue]:
                     )
                 continue
             target = local[0]
-            if target.scope != elf.bind:
+            if target.scope != sym.bind:
                 issues.append(
                     Issue(
                         "symbols",
-                        (name, "scope", elf.name),
-                        f"{where} is {elf.bind} in the object but scope:{target.scope} in symbols.txt",
+                        (unit_name, "scope", sym.name),
+                        f"{where} is {sym.bind} in the object but scope:{target.scope} in symbols.txt",
                         unit["source"],
                     )
                 )
-            if elf.kind == "FUNC":
+            if sym.kind == "FUNC":
                 text_order.append(
-                    (elf.section, elf.index, elf.value, target.address, elf.name)
+                    (
+                        sym.section,
+                        sym.index,
+                        sym.value,
+                        target.address,
+                        sym.name,
+                    )
                 )
 
         # The linker places sections of the same name one after another in
@@ -800,7 +841,7 @@ def symbol_issues(tree: Tree, results: List[CompileResult]) -> List[Issue]:
                 issues.append(
                     Issue(
                         "symbols",
-                        (name, "order", function),
+                        (unit_name, "order", function),
                         f"{unit['source']}: {function} (0x{address:08X}) is defined after "
                         f"{previous[1]} (0x{previous[0]:08X}); keep address order",
                         unit["source"],
@@ -809,13 +850,13 @@ def symbol_issues(tree: Tree, results: List[CompileResult]) -> List[Issue]:
             previous = (address, function)
 
         referrers: Optional[Dict[str, Set[Tuple[str, str]]]] = None
-        for elf in per_unit[name]:
-            if elf.section != "UND" or not elf.name or is_compiler_name(elf.name):
+        for sym in per_unit[unit_name]:
+            if sym.section != "UND" or not sym.name or is_compiler_name(sym.name):
                 continue
             if (
-                elf.name in symbols
-                or elf.name in defined
-                or LINKER_NAMES.match(elf.name)
+                sym.name in symbols
+                or sym.name in defined
+                or LINKER_NAMES.match(sym.name)
             ):
                 continue
             if unit["source"].startswith("libs/"):
@@ -824,9 +865,9 @@ def symbol_issues(tree: Tree, results: List[CompileResult]) -> List[Issue]:
                 # name no relocation uses cannot reach the link at all.
                 if referrers is None:
                     referrers = symbol_referrers(
-                        readelf, result.object_path, per_unit[name]
+                        readelf, result.object_path, per_unit[unit_name]
                     )
-                users = referrers.get(elf.name, set())
+                users = referrers.get(sym.name, set())
                 if not any(
                     user == ""
                     or (
@@ -840,14 +881,14 @@ def symbol_issues(tree: Tree, results: List[CompileResult]) -> List[Issue]:
                     continue
             hint = (
                 " (an uppercase name is usually a missing macro)"
-                if re.match(r"^[A-Z0-9_]+$", elf.name)
+                if re.match(r"^[A-Z0-9_]+$", sym.name)
                 else ""
             )
             issues.append(
                 Issue(
                     "symbols",
-                    (name, "unresolved", elf.name),
-                    f"{unit['source']}: uses {elf.name}, which neither symbols.txt nor any unit "
+                    (unit_name, "unresolved", sym.name),
+                    f"{unit['source']}: uses {sym.name}, which neither symbols.txt nor any unit "
                     f"defines{hint}",
                     unit["source"],
                 )
