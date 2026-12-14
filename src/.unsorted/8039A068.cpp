@@ -46,7 +46,7 @@ u8 fn_8039A3FC(void) {
 
 void fn_8039A4EC(void) {
     fn_803A357C(lbl_806405A0);
-    MEMDestroyFrmHeap(*(void **)(lbl_8063CEC8 + 4));
+    MEMDestroyFrmHeap((MEMHeapHandle)lbl_8063CEC8.heap);
 }
 
 u8 *fn_8039B238(u8 *p, s32 del) {
@@ -68,8 +68,8 @@ void fn_8039B288(u8 *p, u32 v) {
     *(u32 *)(p + 0x24) = v;
 }
 
-void fn_8039DE00(void *a, void *b) {
-    fn_803A57D4(OSGetAlarmUserData(a));
+void fn_8039DE00(OSAlarm *alarm, OSContext *context) {
+    fn_803A57D4(OSGetAlarmUserData(alarm));
 }
 
 void fn_8039DEEC(s32 a, s32 b) {
@@ -284,8 +284,8 @@ s32 fn_803A4D94(void) {
     return 0;
 }
 
-void fn_803A4FC0(void *al, void *ctx) {
-    u8 *p = lbl_8063D070[(s32)OSGetAlarmUserData(al)];
+void fn_803A4FC0(OSAlarm *alarm, OSContext *context) {
+    u8 *p = lbl_8063D070[(s32)OSGetAlarmUserData(alarm)];
     s32 ch = *(s32 *)p;
     if (WPADIsSpeakerEnabled(ch)) {
         WPADControlSpeaker(ch, 3, 0);
@@ -295,8 +295,8 @@ void fn_803A4FC0(void *al, void *ctx) {
 
 u8 *fn_803A50E8(u8 *p, s32 del) {
     if (p) {
-        OSCancelAlarm(lbl_8063CEF0 + *(s32 *)p * 0x30);
-        OSCancelAlarm(lbl_8063CFB0 + *(s32 *)p * 0x30);
+        OSCancelAlarm(&lbl_8063CEF0[*(s32 *)p]);
+        OSCancelAlarm(&lbl_8063CFB0[*(s32 *)p]);
         if (p + 0x20) {
             fn_8037A9EC(p + 0x20);
         }
@@ -413,16 +413,16 @@ void fn_803A5B48(void) {
     *(u32 *)(p + 0x188) = 0;
 }
 
-u8 *fn_803A5C30(u8 *p, s32 del) {
+Unk803A5C30 *fn_803A5C30(Unk803A5C30 *p, s32 del) {
     if (p) {
-        *(u8 **)(p + 0x1f0) = lbl_80473058;
+        p->_1f0 = lbl_80473058;
         lbl_806405B8 = 0;
-        p[0x1ec] = 0;
-        OSCancelAlarm(p + 0x1a0);
-        u8 *q = p;
+        p->_1ec = 0;
+        OSCancelAlarm(&p->_1a0);
+        Unk803A6070 *q = p->_000;
         for (s32 i = 0; i < 4; i++) {
-            OSCancelAlarm(q);
-            q += 0x68;
+            OSCancelAlarm(&q->_00);
+            q++;
         }
         if (del > 0) {
             ::operator delete(p);
@@ -431,16 +431,16 @@ u8 *fn_803A5C30(u8 *p, s32 del) {
     return p;
 }
 
-void fn_803A5D64(u8 *p) {
-    OSCancelAlarm(p + 0x1a0);
+void fn_803A5D64(Unk803A5C30 *p) {
+    OSCancelAlarm(&p->_1a0);
 }
 
-void fn_803A5D6C(void *a, void *b) {
-    WPADControlSpeaker((s32)OSGetAlarmUserData(a), 1, (void *)fn_803A5D9C);
+void fn_803A5D6C(OSAlarm *alarm, OSContext *context) {
+    WPADControlSpeaker((s32)OSGetAlarmUserData(alarm), 1, (void *)fn_803A5D9C);
 }
 
-void fn_803A5E60(void *a, void *b) {
-    WPADControlSpeaker((s32)OSGetAlarmUserData(a), 4, (void *)fn_803A5E90);
+void fn_803A5E60(OSAlarm *alarm, OSContext *context) {
+    WPADControlSpeaker((s32)OSGetAlarmUserData(alarm), 4, (void *)fn_803A5E90);
 }
 
 u32 fn_803A6070(u8 *p, s32 i) {
