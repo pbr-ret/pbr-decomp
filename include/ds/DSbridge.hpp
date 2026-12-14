@@ -236,7 +236,8 @@ union Unk8048CDE8 {
 // TODO Table of the game data files; each field is a handle read by the getters in 8038F424.
 // size: 0x84
 struct Unk8063CE34 {
-    /* 0x0 */ u8 unk0[0xC];
+    /* 0x0 */ u8 *_0;
+    /* 0x4 */ u8 _unk4[0x8];
     /* 0xC */ u8 *itemData;
     /* 0x10 */ u8 *speciesData;
     /* 0x14 */ u8 unk14[0x4];

@@ -58,6 +58,7 @@ u16 fn_80391FFC(void *, u16);
 u8 fn_80391200(void *, u16);
 u8 fn_803919C4(void *, u16);
 u8 fn_803919F8(void *, u16);
+u8 fn_80392BD4(u8 **, s32);
 int fn_8039394C(void *, int);
 int fn_80393918(void *, int);
 void fn_802565C0(void *, int, int, int, int, int);
@@ -161,7 +162,7 @@ extern char lbl_80408B2E[];
 extern char lbl_80408C47[];
 extern char lbl_80408C90[];
 extern char lbl_80408CC2[];
-extern u8 lbl_8063CE34[];
+extern Unk8063CE34 lbl_8063CE34;
 extern void *lbl_8063E988;
 extern char lbl_80407304[];
 extern char lbl_80408AB9[];
@@ -1739,10 +1740,609 @@ void fn_800137EC(Unk8063E970 *p, Unk800137EC *out) {
             BattleContext_Get(battleSys, BattleSystem_GetBattleContext(battleSys), BATTLECTX_SELECTED_PARTY_SLOT, i),
             0x9f,
             0);
-        o->_4 = fn_80391200(lbl_8063CE34, fn_80391FFC(lbl_8063CE34 + 0x10, v));
-        o->_5 = fn_803919C4(lbl_8063CE34 + 0x10, v);
-        o->_6 = fn_803919F8(lbl_8063CE34 + 0x10, v);
+        o->_4 = fn_80391200(&lbl_8063CE34._0, fn_80391FFC(&lbl_8063CE34.speciesData, v));
+        o->_5 = fn_803919C4(&lbl_8063CE34.speciesData, v);
+        o->_6 = fn_803919F8(&lbl_8063CE34.speciesData, v);
     }
+}
+
+// TODO Picks a message id from the state kept in arg0 and plays it. Called by fn_8000E4A0.
+void fn_800138FC(Unk8063E970 *arg0) {
+    char *str = lbl_80405FC0;
+    Unk8000EC58 *record;
+    int mask10;
+    int mask20;
+    int side;
+    int value;
+    int id;
+    int k;
+    u8 i;
+    u8 limit;
+    Unk8000CC84 *entry;
+    u8 j;
+    Unk80035CB0 *obj;
+    int m;
+    u8 first;
+    u8 second;
+    int gap;
+    Unk8011C974 *info;
+    u32 roll;
+    int total;
+    u16 bits;
+    int n;
+    u16 ids[4];
+    u16 flags[4];
+    u32 words[4];
+    f32 ratios[4];
+    int out;
+
+    if (arg0->_0040 != 4) {
+        return;
+    }
+    if (fn_80256E24(&arg0->_1070) == 1) {
+        fn_80020D44(arg0);
+        fn_8000C52C(str + 0xfec);
+    }
+    fn_80015234(arg0, 0);
+    info = fn_8011C974();
+    if (info->_0014 == 3) {
+        return;
+    }
+    fn_80015D38(arg0);
+    first = arg0->_285c[0];
+    second = arg0->_285c[1];
+    memcpy(ids, arg0->_2824, sizeof(ids));
+    memcpy(flags, arg0->_282c, sizeof(flags));
+    memcpy(words, arg0->_2834, sizeof(words));
+    memcpy(ratios, arg0->_284c, sizeof(ratios));
+    fn_8000C52C(str + 0x1012, first, second);
+    gap = first - second;
+    if (gap < 0) {
+        gap = -gap;
+    }
+    side = -1;
+    out = -1;
+    value = -1;
+    id = 0;
+    roll = fn_8000FECC(100);
+    total = arg0->_281f + arg0->_2820;
+    if (arg0->_004c == 1) {
+        if (total > 0) {
+            switch (total) {
+                case 1:
+                    id = 1;
+                    side = arg0->_281f <= arg0->_2820;
+                    break;
+                case 2:
+                    if (arg0->_281f == arg0->_2820) {
+                        id = 2;
+                    } else {
+                        id = 3;
+                        side = arg0->_281f <= arg0->_2820;
+                    }
+                    break;
+                case 3:
+                case 4: id = 4; break;
+            }
+            if (!fn_800150E0(arg0, id, &out)) {
+                id = 0;
+            }
+        }
+        if (id == 0 && info->_0014 != 0xb) {
+            int low0 = ratios[0] > 0.0001f && ratios[0] < 0.5f;
+            int low1 = ratios[1] > 0.0001f && ratios[1] < 0.5f;
+            if (arg0->_003d == 0) {
+                if (low0 && low1) {
+                    id = 5;
+                }
+            } else {
+                int low2 = ratios[2] > 0.0001f && ratios[2] < 0.5f;
+                int low3 = ratios[3] > 0.0001f && ratios[3] < 0.5f;
+                if ((low0 || low2) && (low1 || low3)) {
+                    id = 5;
+                } else if ((low0 && low2) == TRUE && (low1 && low3) == FALSE) {
+                    id = 6;
+                    side = 1;
+                } else if ((low0 && low2) == FALSE && (low1 && low3) == TRUE) {
+                    id = 6;
+                    side = 0;
+                }
+            }
+            if (!fn_800150E0(arg0, id, &out)) {
+                id = 0;
+            }
+        }
+        if (id == 0 && !(arg0->_003c & 2)) {
+            int count = ((u8)flags[0] ? 1 : 0) + ((u8)flags[1] ? 1 : 0) + ((u8)flags[2] ? 1 : 0) +
+                        ((u8)flags[3] ? 1 : 0) + ((words[0] & 7) ? 1 : 0) + ((words[1] & 7) ? 1 : 0) +
+                        ((words[2] & 7) ? 1 : 0) + ((words[3] & 7) ? 1 : 0);
+            if (count == 1) {
+                u16 all = flags[0] | flags[1] | flags[2] | flags[3];
+                if (all & 0x88) {
+                    id = 7;
+                    side = !((flags[0] | flags[2]) & 0x88);
+                } else if (all & 0x10) {
+                    id = 0xb;
+                    side = !((flags[0] | flags[2]) & 0x10);
+                } else if (all & 7) {
+                    id = 8;
+                    side = !((flags[0] | flags[2]) & 7);
+                } else if (all & 0x20) {
+                    id = 0xa;
+                    side = !((flags[0] | flags[2]) & 0x20);
+                }
+            } else if (count >= 2) {
+                id = 0xc;
+                if (count == 2) {
+                    if ((flags[0] & 7) && (flags[2] & 7)) {
+                        side = 0;
+                        id = 9;
+                    } else if ((flags[1] & 7) && (flags[3] & 7)) {
+                        side = 1;
+                        id = 9;
+                    }
+                }
+            }
+            if (!fn_800150E0(arg0, id, &out)) {
+                id = 0;
+            }
+        }
+        if (id == 0 && total == 0) {
+            id = arg0->_2821 + arg0->_2822 > 0 ? 0xd : 0xe;
+            if (!fn_800150E0(arg0, id, &out)) {
+                id = 0;
+            }
+        }
+    } else {
+        u32 other = fn_8011C974()->_001b != 1;
+        if (arg0->_0058 == 0) {
+            if (total == 1) {
+                if (arg0->_004c >= 4) {
+                    if (other == 1) {
+                        id = arg0->_281f < arg0->_2820 ? 0x10 : 0x11;
+                        side = arg0->_281f >= arg0->_2820;
+                    } else {
+                        id = arg0->_281f < arg0->_2820 ? 0x10 : 0x12;
+                        side = 0;
+                    }
+                } else {
+                    if (other == 1) {
+                        id = arg0->_281f < arg0->_2820 ? 0x14 : 0x15;
+                        side = arg0->_281f >= arg0->_2820;
+                    } else {
+                        id = arg0->_281f < arg0->_2820 ? 0x14 : 0x12;
+                        side = 0;
+                    }
+                }
+            } else if (total == 2) {
+                if (arg0->_281f == arg0->_2820) {
+                    id = 0x16;
+                } else if (other == 1) {
+                    id = arg0->_281f < arg0->_2820 ? 0x18 : 0x19;
+                    side = arg0->_281f >= arg0->_2820;
+                } else {
+                    id = arg0->_281f < arg0->_2820 ? 0x18 : 0x1b;
+                    side = 0;
+                }
+            } else if (total == 3) {
+                id = 0x1d;
+            } else if (arg0->_281e >= 3) {
+                bool high0 = arg0->_003d == 0 ? ratios[0] > 0.5f : ratios[0] > 0.5f && ratios[2] > 0.5f;
+                bool high1 = arg0->_003d == 0 ? ratios[1] > 0.5f : ratios[1] > 0.5f && ratios[3] > 0.5f;
+                if (arg0->_28d0 == 0 && high0 == 1 && high1 == 1) {
+                    switch (roll / 25) {
+                        case 0: id = 0x1e; break;
+                        case 1: id = 0x1f; break;
+                        case 2: id = 0x20; break;
+                    }
+                }
+            }
+            if (!fn_800150E0(arg0, id, &out)) {
+                id = 0;
+            }
+        } else if (arg0->_0058 == 1) {
+            if (total >= 1) {
+                if (first > 1 && second > 1) {
+                    if ((first > second && arg0->_281f <= arg0->_2820) ||
+                        (first < second && arg0->_281f >= arg0->_2820)) {
+                        if (gap >= 3) {
+                            if (other == 1) {
+                                id = 0x21;
+                                side = first <= second;
+                            } else {
+                                id = first > second ? 0x21 : 0x23;
+                                side = 0;
+                            }
+                        } else if (gap == 2) {
+                            if (other == 1) {
+                                id = 0x25;
+                                side = first <= second;
+                            } else {
+                                id = first > second ? 0x25 : 0x26;
+                                side = 0;
+                            }
+                        } else if (gap == 1) {
+                            if (other == 1) {
+                                id = 0x27;
+                                side = first <= second;
+                            } else {
+                                id = first > second ? 0x27 : 0x28;
+                                side = 0;
+                            }
+                        }
+                    }
+                    if (!fn_800150E0(arg0, id, &out)) {
+                        id = 0;
+                    }
+                }
+                if (id == 0 && gap == 0) {
+                    if (fn_80024178(arg0, 0x21, 0) == 1 || fn_80024178(arg0, 0x22, 0) == 1 ||
+                        fn_80024178(arg0, 0x23, 0) == 1 || fn_80024178(arg0, 0x25, 0) == 1 ||
+                        fn_80024178(arg0, 0x26, 0) == 1) {
+                        if (arg0->_281f != arg0->_2820) {
+                            if (arg0->_281f < arg0->_2820) {
+                                if (arg0->_285e[0] < arg0->_285e[1]) {
+                                    id = 0x29;
+                                    side = 0;
+                                }
+                            } else if (arg0->_285e[0] > arg0->_285e[1]) {
+                                id = 0x29;
+                                side = 1;
+                            }
+                        }
+                    } else {
+                        id = 0x2a;
+                    }
+                    if (!fn_800150E0(arg0, id, &out)) {
+                        id = 0;
+                    }
+                }
+            } else if (arg0->_281e >= 3) {
+                id = fn_8000FECC(100) < 50 ? 0x2b : 0x2c;
+                if (!fn_800150E0(arg0, id, &out)) {
+                    id = 0;
+                }
+                if (id == 0 && arg0->_281e >= 2) {
+                    if ((ratios[0] > 0.0001f && ratios[0] < 0.2f) || (ratios[1] > 0.0001f && ratios[1] < 0.2f)) {
+                        id = 0x2e;
+                    } else if (arg0->_003d == 1 && ((ratios[2] > 0.0001f && ratios[2] < 0.2f) ||
+                                                    (ratios[3] > 0.0001f && ratios[3] < 0.2f))) {
+                        id = 0x2e;
+                    }
+                    if (id == 0) {
+                        id = 0x2d;
+                    }
+                    if (!fn_800150E0(arg0, id, &out)) {
+                        id = 0;
+                    }
+                }
+            }
+        } else {
+            if (total >= 1) {
+                if (arg0->_003d == 1) {
+                    if ((first == 1 && second >= 2) || (first >= 2 && second == 1)) {
+                        side = first != 1;
+                        if (ratios[side] > 0.0001f) {
+                            value = ids[side];
+                        } else {
+                            value = ids[side + 2];
+                        }
+                        if (value >= 1 && value <= 0x1ed) {
+                            id = fn_8000FECC(100) < 50 ? 0x2f : 0x30;
+                        } else {
+                            fn_8000C52C(str + 0x1039, value);
+                        }
+                    }
+                }
+                if (id == 0) {
+                    if (first == 1 && second == 1) {
+                        id = 0x33;
+                    } else if (gap >= 2) {
+                        // Never true: both orders of first and second are required, where the 0x21 block uses ||.
+                        if (first > second && arg0->_2820 != 0 && arg0->_281f == 0 && first < second &&
+                            arg0->_281f != 0 && arg0->_2820 == 0) {
+                            id = 0x31;
+                            side = first >= second;
+                        }
+                    } else {
+                        if (first > second && arg0->_281f != 0 && arg0->_2820 == 0 && first < second &&
+                            arg0->_2820 != 0 && arg0->_281f == 0) {
+                            id = 0x32;
+                            side = first >= second;
+                        }
+                    }
+                }
+                if (!fn_800150E0(arg0, id, &out)) {
+                    id = 0;
+                }
+            }
+            if (id == 0 && (first == 1 || second == 1)) {
+                if (first == 1) {
+                    if ((ratios[0] > 0.0001f && ratios[0] < 0.2f) ||
+                        (arg0->_003d == 1 && ratios[2] > 0.0001f && ratios[2] < 0.2f)) {
+                        if (ratios[0] > 0.0001f) {
+                            value = ids[0];
+                        } else {
+                            value = ids[2];
+                        }
+                        if (value >= 1 && value <= 0x1ed) {
+                            id = 0x34;
+                        } else {
+                            fn_8000C52C(str + 0x106c, value);
+                        }
+                    }
+                }
+                if (second == 1) {
+                    if ((ratios[1] > 0.0001f && ratios[1] < 0.2f) ||
+                        (arg0->_003d == 1 && ratios[3] > 0.0001f && ratios[3] < 0.2f)) {
+                        if (ratios[1] > 0.0001f) {
+                            value = ids[1];
+                        } else {
+                            value = ids[3];
+                        }
+                        if (value >= 1 && value <= 0x1ed) {
+                            id = 0x34;
+                        } else {
+                            fn_8000C52C(str + 0x106c, value);
+                        }
+                    }
+                }
+                if (!fn_800150E0(arg0, id, &out)) {
+                    id = 0;
+                }
+            }
+            if (id == 0) {
+                int weak0 = first == 1 && ratios[0] + ratios[2] < 0.2f;
+                int weak1 = second == 1 && ratios[1] + ratios[3] < 0.2f;
+                if (weak0 && weak1) {
+                    id = 0x35;
+                } else if (weak0 || weak1) {
+                    switch (roll / 35) {
+                        case 0:
+                            id = weak0 ? 0x37 : 0x38;
+                            side = !weak0;
+                            break;
+                        case 1:
+                            id = 0x39;
+                            side = !weak0;
+                            break;
+                    }
+                }
+                if (!fn_800150E0(arg0, id, &out)) {
+                    id = 0;
+                }
+            }
+        }
+    }
+
+    if (id == 0) {
+        limit = arg0->_003e;
+        for (i = 0; i < limit; i++) {
+            entry = arg0->_9bb8[i];
+            if (entry == NULL) {
+                continue;
+            }
+            if (i != entry->_1d) {
+                fn_8000C52C(str + 0x109a, i, entry->_1d);
+                continue;
+            }
+            if (entry->_30 != arg0->_2898[i] || entry->_30 > 5) {
+                continue;
+            }
+            bits = arg0->_282c[i];
+            if ((u8)bits == 0) {
+                continue;
+            }
+            mask10 = bits & 0x10;
+            mask20 = bits & 0x20;
+            for (j = 0; j < arg0->_9a54; j++) {
+                obj = arg0->_9a58[j]._04;
+                if (obj == NULL) {
+                    continue;
+                }
+                n = fn_80035F68(obj);
+                for (k = 0; k < n; k++) {
+                    record = &obj->_96c[k];
+                    if (record->_00 != i) {
+                        continue;
+                    }
+                    for (m = 0; m < 2; m++) {
+                        if (bits & 7) {
+                            switch (record->_0c[m]) {
+                                case 0:    break;
+                                case 0x32:
+                                case 0xcd:
+                                case 0xd0:
+                                    if (entry->_20 == 0x9c) {
+                                        value = ids[entry->_1d];
+                                        if (value >= 1 && value <= 0x1ed) {
+                                            id = 0x3b;
+                                        } else {
+                                            fn_8000C52C(str + 0x10ca, value);
+                                        }
+                                    } else if (record->_00 <= 3) {
+                                        value = ids[record->_00];
+                                        if (value >= 1 && value <= 0x1ed) {
+                                            id = 0x3a;
+                                        } else {
+                                            fn_8000C52C(str + 0x10f8, value);
+                                        }
+                                    }
+                                    break;
+                            }
+                        } else if ((bits & 8) || (bits & 0x80) || mask10) {
+                            switch (record->_0c[m]) {
+                                case 0:     break;
+                                case 0x3f:
+                                case 0x42:
+                                case 0x4f:
+                                case 0x55:
+                                case 0x490:
+                                case 0x493:
+                                    if (record->_00 <= 3 && arg0->_289c[record->_00] != 0x5a &&
+                                        arg0->_289c[record->_00] != 0x62) {
+                                        value = ids[record->_00];
+                                        if (value >= 1 && value <= 0x1ed) {
+                                            id = 0x3c;
+                                        } else {
+                                            fn_8000C52C(str + 0x1126, value);
+                                        }
+                                    }
+                                    break;
+                            }
+                        } else if (mask20) {
+                            switch (record->_0c[m]) {
+                                case 0:    break;
+                                case 0x65:
+                                case 0x68:
+                                    if (record->_00 <= 3) {
+                                        value = ids[record->_00];
+                                        if (value >= 1 && value <= 0x1ed) {
+                                            id = 0x3d;
+                                        } else {
+                                            fn_8000C52C(str + 0x1154, value);
+                                        }
+                                    }
+                                    break;
+                            }
+                        }
+                    }
+                    if (id != 0) {
+                        break;
+                    }
+                }
+                if (id != 0) {
+                    break;
+                }
+            }
+            if (id != 0) {
+                if (!fn_800150E0(arg0, id, &out)) {
+                    id = 0;
+                }
+                if (id != 0) {
+                    break;
+                }
+            }
+        }
+
+        if (arg0->_28c0 != 0) {
+            if (id == 0 && (arg0->_28c0 & 0xFFFF7F00)) {
+                if (arg0->_28c0 & 0x70000) {
+                    id = 0x4e;
+                    if (!fn_800150E0(arg0, id, &out)) {
+                        id = 0;
+                    }
+                }
+                if (id == 0 && (arg0->_28c0 & 0x7000)) {
+                    id = 0x4f;
+                    if (!fn_800150E0(arg0, id, &out)) {
+                        id = 0;
+                    }
+                }
+            }
+            if (id == 0 && (arg0->_28c0 & 0x80FF)) {
+                u32 state = arg0->_28c0;
+                if (state & 3) {
+                    if (arg0->_003c & 4) {
+                        id = 0x43;
+                    } else if (state == arg0->_28c8) {
+                        id = 0x3e;
+                    }
+                } else if (state & 0xc) {
+                    if (arg0->_003c & 8) {
+                        id = 0x44;
+                    } else if (state == arg0->_28c8) {
+                        id = 0x3f;
+                    }
+                } else if (state & 0x30) {
+                    if (arg0->_003c & 0x10) {
+                        id = 0x45;
+                    } else if (state == arg0->_28c8) {
+                        id = 0x40;
+                    }
+                } else if (state & 0xc0) {
+                    if (arg0->_003c & 0x20) {
+                        id = 0x46;
+                    } else if (state == arg0->_28c8) {
+                        id = 0x41;
+                    }
+                } else if (state & 0x8000) {
+                    id = 0x42;
+                }
+                if (!fn_800150E0(arg0, id, &out)) {
+                    id = 0;
+                }
+            }
+        }
+
+        if (id == 0) {
+            if (arg0->_281c != 0) {
+                switch (fn_80392BD4(&lbl_8063CE34.moveData, arg0->_281c)) {
+                    case 10: id = 0x47; break;
+                    case 13: id = 0x48; break;
+                    case 17: id = 0x49; break;
+                    case 15: id = 0x4a; break;
+                    case 12:
+                        switch (arg0->_281c) {
+                            case 0xe6:
+                            case 0x138: id = 0x4c; break;
+                            case 0x140: id = 0x4d; break;
+                        }
+                        break;
+                    case 0:
+                        if (arg0->_281c == 0x2f) {
+                            id = 0x4d;
+                        }
+                        break;
+                }
+            }
+            if (!fn_800150E0(arg0, id, &out)) {
+                id = 0;
+            }
+        }
+
+        if (id == 0) {
+            if (arg0->_0058 == 2) {
+                id = fn_80014E88(arg0, 0x50, 0x51, 0x52);
+            } else if (arg0->_0058 == 1) {
+                id = 0x53;
+            }
+            if (id == 0) {
+                id = fn_8000FECC(100) < 50 ? 0x54 : 0x55;
+            }
+            if (!fn_800150E0(arg0, id, &out)) {
+                id = 0;
+            }
+        }
+    }
+
+    if (id != 0) {
+        fn_80020D44(arg0);
+        GSthreadManager::sInstance->sleepCurrentThread();
+        fn_8000CD70(arg0);
+        fn_800153A8(arg0, id, out, side, value);
+        if (arg0->_005c == 0) {
+            fn_8000C52C(str + 0x1182, id);
+            fn_80015234(arg0, 0);
+            return;
+        }
+        if (fn_80009838() == 1) {
+            fn_8000C52C(str + 0x352);
+            fn_80015234(arg0, 0);
+        } else {
+            if (fn_802568BC(&arg0->_1070) != 1) {
+                fn_8000C52C(str + 0x11bf, id);
+            }
+            if (fn_80009838() == 1) {
+                fn_8000C52C(str + 0x3de);
+                fn_80015234(arg0, 5);
+            }
+            fn_800241A8(arg0, id, 0);
+        }
+    } else {
+        fn_8000C52C(str + 0x11e8);
+    }
+    arg0->_280e = id;
 }
 
 // TODO Returns a, b or c at random.
