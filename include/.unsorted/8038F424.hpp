@@ -18,6 +18,31 @@
 #include "ds/string_template.hpp"
 #include "ds/trainer_info.hpp"
 
+#include <revolution/arc.h>
+#include <revolution/mem.h>
+#include <revolution/os.h>
+
+// An entry of Unk803A5C30, indexed by fn_803A6070, fn_803A608C and fn_803A60BC.
+// size: 0x68
+struct Unk803A6070 {
+    /* 0x00 */ OSAlarm _00;
+    /* 0x30 */ u8 _unk30[0x38];
+};
+
+// Constructed by fn_803A5B78, destroyed by fn_803A5C30. fn_803A5B48 writes it through
+// lbl_806405B8.
+// size: 0x1F8
+struct Unk803A5C30 {
+    /* 0x000 */ Unk803A6070 _000[4];
+    /* 0x1A0 */ OSAlarm _1a0;
+    /* 0x1D0 */ ARCHandle _1d0;
+    /* 0x1EC */ u8 _1ec;
+    /* 0x1ED */ u8 _unk1ed[0x3];
+    // vtable pointer: 0x1F0
+    /* 0x1F0 */ u8 *_1f0; // lbl_80473058, destructor fn_803A5C30
+    /* 0x1F4 */ u8 _unk1f4[0x4];
+};
+
 extern "C" {
 extern BattleSystem *lbl_806405C0;
 extern u8 *lbl_806405A0;
@@ -662,17 +687,14 @@ s32 fn_803CE6B4(u8 *a, u8 *b);
 s32 fn_803D5D84(u8 *a, u8 *b);
 s32 fn_803D6A14(u8 *a, u8 *b);
 s32 fn_803D6A80(u8 *a, u8 *b);
-extern u8 *lbl_8063E80C;
+extern MEMAllocator *lbl_8063E80C;
 extern const f32 lbl_80642FC4;
 void fn_803A3078(u8 *p);
 void fn_803A2E70(u8 *p, u32 a);
 void fn_803A5F58(u8 *p, u32 a);
 u32 fn_803A60BC(u8 *p, u32 a);
-void *MEMAllocFromAllocator(void *a, u32 size);
-void MEMFreeToAllocator(void *a, void *p);
-void OSCancelAlarm(void *a);
 void fn_8039A3F4(void);
-void fn_803A5D64(u8 *p);
+void fn_803A5D64(Unk803A5C30 *p);
 void fn_803D6B70(u8 *a, u8 *b);
 void *fn_8039A068(u32 size);
 void fn_8039A074(void *p);
@@ -731,7 +753,6 @@ struct U8Pair {
 extern u16 lbl_80405ACE[];
 extern s32 (*lbl_804056D8[])(u8 *, u8 *);
 void fn_803A57D4(void *p);
-void *OSGetAlarmUserData(void *a);
 void fn_803A36B8(u8 *p);
 void fn_803A58C8(s32 *p);
 u32 fn_803A6070(u8 *p, s32 i);
@@ -744,7 +765,7 @@ u8 fn_803A58A8(s32 *p);
 s32 fn_803CC1C8(u8 *a, u8 *b);
 s32 fn_803CC6E8(u8 *a, u8 *b);
 u8 fn_803D4EE8(u32 i);
-void fn_8039DE00(void *a, void *b);
+void fn_8039DE00(OSAlarm *alarm, OSContext *context);
 u16 fn_803D5004(u32 i);
 u8 *fn_803D90A0(u8 *p, s32 i);
 void fn_803a6138(u8 *a, u8 *b);
@@ -767,12 +788,10 @@ struct VObj2 {
 
 extern "C" {
 extern const char *lbl_8063E808;
-extern u8 lbl_8063CEC8[];
+extern MEMAllocator lbl_8063CEC8;
 extern u8 *lbl_806405B8;
-void OSRegisterVersion(const char *v);
 void fn_8039B474(u8 *p);
 void fn_803A357C(u8 *p);
-void MEMDestroyFrmHeap(void *h);
 void WPADControlMotor(s32 ch, u32 cmd);
 s32 WPADControlSpeaker(s32 ch, u32 cmd, void *cb);
 void fn_803A5D9C(s32 a, s32 b);
@@ -785,8 +804,8 @@ s32 fn_803D4C24(u8 *a, u8 *b);
 void fn_8039DEEC(s32 a, s32 b);
 void fn_803A4174(u8 *p, u32 m, f32 *v);
 void fn_803A5B48(void);
-void fn_803A5D6C(void *a, void *b);
-void fn_803A5E60(void *a, void *b);
+void fn_803A5D6C(OSAlarm *alarm, OSContext *context);
+void fn_803A5E60(OSAlarm *alarm, OSContext *context);
 u32 fn_803A608C(u8 *p, s32 i, s32 v);
 void fn_8039A4EC(void);
 extern u16 lbl_80473AB4[];
@@ -922,7 +941,7 @@ s32 fn_803CE720(u8 *a, u8 *b);
 s32 fn_803D6930(u8 *a, u8 *b);
 s32 fn_803CAEB8(u8 *a, u8 *b);
 s32 fn_803CC0D8(u8 *a, u8 *b);
-void fn_803A4FC0(void *al, void *ctx);
+void fn_803A4FC0(OSAlarm *alarm, OSContext *context);
 s32 fn_803D1150(u8 *a, u8 *b);
 s32 fn_803D5280(u8 *a, u8 *b);
 s32 fn_803D5380(u8 *a, u8 *b);
@@ -933,8 +952,6 @@ extern U8Pair lbl_80405A50[];
 extern u8 lbl_8063CED8[];
 void fn_80379514(u32 a);
 void fn_803A5524(u32 a);
-void OSLockMutex(void *m);
-void OSUnlockMutex(void *m);
 void fn_8016E2E4(u32 a);
 void fn_803A6EA0(u8 *a, u8 *b);
 void fn_803A6F14(u8 *a, u8 *b);
@@ -957,8 +974,8 @@ s32 fn_803CF3B4(u8 *a, u8 *b);
 void fn_803D71CC(u8 *a, u8 *b);
 void fn_8017CED8(u8 *a);
 s32 WPADGetInfoAsync(s32 ch, void *info, void *cb);
-extern u8 lbl_8063CEF0[];
-extern u8 lbl_8063CFB0[];
+extern OSAlarm lbl_8063CEF0[];
+extern OSAlarm lbl_8063CFB0[];
 void fn_8037A9EC(u8 *p);
 extern u8 lbl_80405248[];
 s32 fn_803A5804(s32 *p, void *info);
@@ -1007,7 +1024,7 @@ s32 fn_803D1F84(u8 *a, u8 *b);
 s32 fn_803CBB14(u8 *a, u8 *b);
 s32 fn_803CDC28(u8 *a, u8 *b);
 extern u8 lbl_80473058[];
-u8 *fn_803A5C30(u8 *p, s32 del);
+Unk803A5C30 *fn_803A5C30(Unk803A5C30 *p, s32 del);
 s32 fn_803D6894(u8 *a, u8 *b);
 s32 fn_803CC648(u8 *a, u8 *b);
 s32 fn_803D4DA8(u8 *a, u8 *b);
