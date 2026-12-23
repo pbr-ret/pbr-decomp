@@ -4,9 +4,11 @@
 
 // Types of a script value, which Unk8022898C::_00 holds.
 enum {
-    SCRIPT_VALUE_INT    = 1,
-    SCRIPT_VALUE_FLOAT  = 2,
-    SCRIPT_VALUE_STRING = 3
+    SCRIPT_VALUE_INT      = 1,
+    SCRIPT_VALUE_FLOAT    = 2,
+    SCRIPT_VALUE_STRING   = 3,
+    SCRIPT_VALUE_80044B64 = 0x2A, // index of an Unk80044B64
+    SCRIPT_VALUE_80044A04 = 0x2B  // index of an Unk80044A04
 };
 
 // What a function called by a script returns.

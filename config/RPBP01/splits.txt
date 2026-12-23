@@ -102,6 +102,7 @@ src/.unsorted/8002DE2C.cpp:
 src/.unsorted/80030134.cpp:
 	.text       start:0x80030134 end:0x80030320
 	.ctors      start:0x803E1EA0 end:0x803E1EA4
+	.sbss       start:0x8063EA08 end:0x8063EA10
 
 src/.unsorted/80030320.cpp:
 	.text       start:0x80030320 end:0x80030BA0
