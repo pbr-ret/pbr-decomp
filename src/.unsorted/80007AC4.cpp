@@ -1,6 +1,6 @@
 #include ".unsorted/80007AC4.hpp"
 
-#include ".unsorted/80024914.hpp"
+#include ".unsorted/80024DBC.hpp"
 #include ".unsorted/8004D724.hpp"
 #include ".unsorted/80205954.hpp"
 #include ".unsorted/80226364.hpp"
@@ -53,7 +53,7 @@ BOOL fn_80007B18(u32 fsysId) {
     return FALSE;
 }
 
-// TODO Name: whether the scripts of the archive go to the member _00 of lbl_8063E9B0, which the functions of 80024914
+// TODO Name: whether the scripts of the archive go to the member _00 of lbl_8063E9B0, which the functions of 80024DBC
 // take as 2 (0 is _04)
 static inline BOOL usesScript2(u32 fsysId) {
     if (fsysId == 7901) {
