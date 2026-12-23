@@ -301,6 +301,10 @@ src/.unsorted/8008D8CC.cpp:
 src/.unsorted/80091268.cpp:
 	.text       start:0x80091268 end:0x80094DC0
 	.ctors      start:0x803E1F40 end:0x803E1F44
+	.data       start:0x8040DBB8 end:0x8040E298
+	.bss        start:0x8047B7A8 end:0x8047BD98
+	.sbss       start:0x8063EE58 end:0x8063EE68
+	.sdata2     start:0x80640DB8 end:0x80640E00
 
 src/.unsorted/80094DC0.cpp:
 	.text       start:0x80094DC0 end:0x8009598C
