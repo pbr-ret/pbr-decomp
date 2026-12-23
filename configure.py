@@ -1072,8 +1072,7 @@ config.libs = [
             Object(NonMatching, ".unsorted/80104354.cpp"),
             Object(NonMatching, ".unsorted/801166F8.cpp"),
             Object(NonMatching, ".unsorted/8011B19C.cpp"),
-            # No referenced symbol: mwld strips the object when it is linked.
-            Object(NonMatching, ".unsorted/8011C954.cpp"),
+            Object(Matching, ".unsorted/8011C954.cpp"),
             Object(NonMatching, ".unsorted/8011C974.cpp"),
             Object(NonMatching, ".unsorted/8011E1FC.cpp"),
             Object(NonMatching, ".unsorted/8012F0D8.cpp"),
@@ -1094,7 +1093,7 @@ config.libs = [
             Object(Matching, ".unsorted/80164CE8.cpp"),
             Object(Matching, ".unsorted/80164E3C.cpp"),
             Object(Matching, ".unsorted/80164FA0.cpp"),
-            Object(NonMatching, ".unsorted/80165534.cpp"),
+            Object(Matching, ".unsorted/80165534.cpp"),
             Object(Matching, ".unsorted/80166D6C.cpp"),
             Object(Matching, ".unsorted/80167298.cpp"),
             Object(Matching, ".unsorted/80167820.cpp"),
