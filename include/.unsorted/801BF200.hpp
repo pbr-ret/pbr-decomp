@@ -288,7 +288,7 @@ u32 fn_801C4374(Unk8048DFB8 *battler, s32 divisor);
 u16 fn_801C43B8(Unk8048DFB8 *battler, s32 divisor);
 u16 fn_801C43FC(Unk8048DFB8 *battler, s32 divisor);
 int fn_801C4470(Unk8048DFB8 *battler);
-BOOL fn_801C44A4(Unk8048DFB8 *battler);
+u32 fn_801C44A4(Unk8048DFB8 *battler);
 BOOL fn_801C4510(Unk8048DFB8 *arg0, Unk8048DFB8 *arg1);
 u32 fn_801C45C8(Unk8017CE00 *member, u32 arg1);
 u8 fn_801C45CC(Unk8017CE00 *member);

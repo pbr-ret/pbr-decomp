@@ -2871,7 +2871,7 @@ int fn_801C4470(Unk8048DFB8 *battler) {
     return fn_801C6188(mon);
 }
 
-BOOL fn_801C44A4(Unk8048DFB8 *battler) {
+u32 fn_801C44A4(Unk8048DFB8 *battler) {
     Unk8017DB9C *mon;
     if (!fn_801C37C4(battler)) {
         return TRUE;
