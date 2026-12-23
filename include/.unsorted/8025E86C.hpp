@@ -1,1 +1,141 @@
 #pragma once
+
+#include <revolution/types.h>
+
+namespace gsapi {
+
+// size: >= 0x8
+struct Unk8025EBA4 {
+    /* 0x0 */ u16 mType;
+    /* 0x2 */ u16 mSize;
+    /* 0x4 */ u16 _4;
+    /* 0x6 */ u16 _6;
+    /* 0x8 */ u8 mData[];
+};
+
+typedef s32 (*Unk8025EB40)(const char *name, void *buffer, s32 size);
+typedef s32 (*Unk8025EB48)(const char *name, s32 size);
+typedef s32 (*Unk8025EB50)(u8 idx, const char *name, void *arg2, s32 arg3);
+typedef s32 (*Unk8025EB58)(u8 idx, const char *name, s32 size);
+typedef void (*Unk8025EB60)(u8 idx, void *data, u16 size);
+
+// size: 0x74
+struct Unk8026419C {
+    Unk8026419C() {
+        _00 = 0;
+        _01 = 0;
+        _02 = 0;
+        _04 = 0;
+        _06 = 0;
+        _07 = 0;
+        _08 = 0;
+        _0C = 0;
+        _10 = 0;
+        _14 = 0;
+        _18 = 0;
+        _1C = 0;
+        _20 = 0;
+        _24 = 0;
+        _28 = 200;
+        _2C = 50;
+        _30 = 10;
+    }
+
+    /* 0x00 */ u8 _00;
+    /* 0x01 */ u8 _01;
+    /* 0x02 */ u16 _02;
+    /* 0x04 */ u16 _04;
+    /* 0x06 */ u8 _06;
+    /* 0x07 */ u8 _07;
+    /* 0x08 */ s32 _08;
+    /* 0x0C */ s32 _0C;
+    /* 0x10 */ s32 _10;
+    /* 0x14 */ s32 _14;
+    /* 0x18 */ s32 _18;
+    /* 0x1C */ s32 _1C;
+    /* 0x20 */ s32 _20;
+    /* 0x24 */ s32 _24;
+    /* 0x28 */ s32 _28;
+    /* 0x2C */ s32 _2C;
+    /* 0x30 */ s32 _30;
+    /* 0x34 */ u8 _unk34[0x40];
+};
+
+// Name known from RTTI. Every virtual function is pure; the names are those of the WiFiNetwork overrides.
+// size: 0xF00
+class WiFi {
+public:
+    WiFi() {
+        _EE4 = NULL;
+        _EE8 = NULL;
+        _EEC = NULL;
+        _EF0 = NULL;
+    }
+
+    // vtable pointer: 0x0
+    /* 0x08 */ virtual s32 fn_80264414() = 0;
+    /* 0x0C */ virtual s32 fn_8026441C() = 0;
+    /* 0x10 */ virtual s32 fn_80264454() = 0;
+    /* 0x14 */ virtual s32 fn_802644CC() = 0;
+    /* 0x18 */ virtual s32 fn_802644D4() = 0;
+    /* 0x1C */ virtual BOOL fn_802644DC() = 0;
+    /* 0x20 */ virtual s32 fn_80264504() = 0;
+    /* 0x24 */ virtual s32 fn_80264570() = 0;
+    /* 0x28 */ virtual s32 fn_802645C4() = 0;
+    /* 0x2C */ virtual s32 fn_802672E0() = 0;
+    /* 0x30 */ virtual s32 fn_80264614() = 0;
+    /* 0x34 */ virtual char *fn_80263DB8(u32 runState) = 0;
+    /* 0x38 */ virtual s32 fn_80266CE0() = 0;
+    /* 0x3C */ virtual s32 fn_80266EE8() = 0;
+    /* 0x40 */ virtual char *fn_802640DC() = 0;
+    /* 0x44 */ virtual s32 fn_80266F44() = 0;
+    /* 0x48 */ virtual s32 fn_80266FFC() = 0;
+    /* 0x4C */ virtual s32 fn_80267034() = 0;
+    /* 0x50 */ virtual u32 fn_8026703C() = 0;
+    /* 0x54 */ virtual u16 fn_802670F8() = 0;
+    /* 0x58 */ virtual s32 fn_8026725C(s32 idx) = 0;
+    /* 0x5C */ virtual s32 fn_80267100(void *data, u32 size, u16 idx) = 0;
+    /* 0x60 */ virtual s32 fn_802671E4(u32 idx) = 0;
+    /* 0x64 */ virtual s32 fn_80263D18() = 0;
+    /* 0x68 */ virtual s32 fn_80263D20() = 0;
+    /* 0x6C */ virtual s32 fn_80263D28() = 0;
+
+    void fn_8025E86C(const u16 *key, s32 length);
+    void fn_8025E8D8(u16 idx, u32 arg1);
+    u32 fn_8025E938(u16 idx);
+    s32 fn_8025E9A0();
+    void fn_8025EB40(Unk8025EB40 callback);
+    void fn_8025EB48(Unk8025EB48 callback);
+    void fn_8025EB50(Unk8025EB50 callback);
+    void fn_8025EB58(Unk8025EB58 callback);
+    void fn_8025EB60(Unk8025EB60 callback);
+    void fn_8025EB68(Unk8025EB60 callback);
+    void fn_8025EB70(Unk8025EB60 callback);
+    s32 fn_8025EB78(u16 idx, const void *data, u32 size);
+    s32 fn_8025EBA4(u16 type, u16 packetSize, u16 idx, const void *data, u32 size);
+
+    // TODO Defined in unit 8025EC68.
+    Unk8025EBA4 *fn_8025EE6C(u8 *idx);
+    s32 fn_8025EF04();
+
+    // TODO Defined in unit 8025F07C.
+    void fn_8025F134(Unk8025EBA4 *packet, u8 idx);
+    void fn_8025F2E0(Unk8025EBA4 *packet, u8 idx);
+    void fn_8025F49C(Unk8025EBA4 *packet, u8 idx);
+
+    // TODO Defined in unit 8025FFF8.
+    void fn_8025FFF8(Unk8025EBA4 *packet, u8 idx);
+
+    /* 0x004 */ u16 _004[0x10];
+    /* 0x024 */ Unk8026419C _024[32];
+    /* 0xEA4 */ u32 _EA4[16];
+    /* 0xEE4 */ Unk8025EB48 _EE4;
+    /* 0xEE8 */ Unk8025EB40 _EE8;
+    /* 0xEEC */ Unk8025EB58 _EEC;
+    /* 0xEF0 */ Unk8025EB50 _EF0;
+    /* 0xEF4 */ Unk8025EB60 _EF4;
+    /* 0xEF8 */ Unk8025EB60 _EF8;
+    /* 0xEFC */ Unk8025EB60 _EFC;
+};
+
+} // namespace gsapi

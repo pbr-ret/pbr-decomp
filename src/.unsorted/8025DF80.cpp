@@ -6,8 +6,6 @@
 
 extern "C" {
 
-void fn_8025E370();
-
 Unk8025DF80 *fn_8025DFD0(void) {
     return lbl_8063F998;
 }
