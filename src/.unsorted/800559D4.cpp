@@ -162,7 +162,7 @@ void fn_800559D4() {
     fn_80161164();
 }
 
-// TODO Calls fn_8005C9C8.
+// TODO Name
 void fn_80055D94() {
     fn_8005C9C8();
 }
@@ -199,7 +199,7 @@ f32 fn_80055E3C() {
     return lbl_8063D4A0->_0000 / 1000.0f / 1000.0f;
 }
 
-// TODO Sets flag bit 31.
+// TODO Lets fn_80055EDC call fn_800561B0 every frame.
 void fn_80055EB4(BOOL arg0) {
     lbl_8063D4A0->_0008.b31 = arg0;
 }
@@ -339,12 +339,12 @@ void fn_80056358(BOOL arg0, BOOL arg1, BOOL arg2, u32 arg3, BOOL arg4) {
     lbl_8063D4A0->_000c.b31 = lbl_8063D4A0->_000c.b30 = 0;
 }
 
-// TODO Sets flag bit 6.
+// TODO Option of fn_800568C0.
 void fn_800563CC(BOOL arg0) {
     lbl_8063D4A0->_0008.b6 = arg0;
 }
 
-// TODO Sets _1081.
+// TODO Option of fn_800568C0, used when the one of fn_800563CC is set.
 void fn_800563E0(u8 arg0) {
     lbl_8063D4A0->_1081 = arg0;
 }
@@ -358,7 +358,7 @@ void fn_800563EC(s32 soundId, BOOL arg1) {
     }
 }
 
-// TODO Calls fn_8000B570 with a value or 0.
+// TODO Name
 void fn_80056458(BOOL arg0) {
     if (arg0) {
         fn_8000B570(0.5f + 10.0f * lbl_8063D988);
@@ -367,12 +367,12 @@ void fn_80056458(BOOL arg0) {
     }
 }
 
-// TODO Sets _1084.
+// TODO Sets the message sent by fn_8005650C.
 void fn_800564AC(u32 message) {
     lbl_8063D4A0->_1084 = message;
 }
 
-// TODO Sets _1080 and _107c.
+// TODO Sets the message that fn_800564CC sends once.
 void fn_800564B8(u8 arg0, u32 message) {
     lbl_8063D4A0->_1080 = arg0;
     lbl_8063D4A0->_107c = message;
@@ -386,7 +386,7 @@ void fn_800564CC(s16, Unk802540F8 *) {
     }
 }
 
-// TODO Sends request 9 with _1084 when it is set.
+// TODO Sends the message of fn_800564AC.
 void fn_8005650C() {
     u32 message = lbl_8063D4A0->_1084;
     if (message) {
@@ -394,7 +394,7 @@ void fn_8005650C() {
     }
 }
 
-// TODO Sets bits 31 and 30 of _000c.
+// TODO Makes fn_80056630 move its elements 2 and 3 down once.
 void fn_80056528() {
     lbl_8063D4A0->_000c.b31 = lbl_8063D4A0->_000c.b30 = 1;
 }
@@ -644,7 +644,7 @@ BOOL fn_80056EDC(BoxPokemon *boxMon) {
     return 0;
 }
 
-// TODO Calls fn_80056F68 on the BoxPokemon of a Pokemon.
+// TODO Same as fn_80056F68 for a Pokemon.
 int fn_80056F34(Pokemon *mon, int arg1) {
     return fn_80056F68(Pokemon_GetBoxPokemon(mon), arg1);
 }
@@ -781,15 +781,15 @@ void fn_800574DC(s16 handle, Unk8025402C *element, BoxPokemon *boxMon) {
     fn_80253EB4(handle, element, 2, imageId);
 }
 
-// TODO Empty.
+// TODO Name
 void fn_80057558() {}
 
-// TODO Flag bit 3.
+// TODO Whether fn_8005757C is still copying the trainer archives.
 u32 fn_8005755C() {
     return lbl_8063D4A0->_0008.b3;
 }
 
-// TODO Flag bit 23.
+// TODO Whether fn_8005757C is still copying files.
 u32 fn_8005756C() {
     return lbl_8063D4A0->_0008.b23;
 }
@@ -828,12 +828,12 @@ void fn_80057688() {
     lbl_8063D4A0->_0008.b26 = 1;
 }
 
-// TODO Flag bit 26.
+// TODO Whether the request of fn_80057688 is pending.
 u32 fn_8005769C() {
     return lbl_8063D4A0->_0008.b26;
 }
 
-// TODO Calls fn_800E43D0.
+// TODO Name
 void fn_800576AC() {
     fn_800E43D0();
 }
@@ -1109,32 +1109,32 @@ void fn_80058178() {
     fn_8005650C();
 }
 
-// TODO Sets flag bit 9.
+// TODO Name
 void fn_800583A4() {
     lbl_8063D4A0->_0008.b9 = 1;
 }
 
-// TODO Clears flag bit 9.
+// TODO Name
 void fn_800583B8() {
     lbl_8063D4A0->_0008.b9 = 0;
 }
 
-// TODO Clears flag bit 10.
+// TODO Stops the first countdown.
 void fn_800583CC() {
     lbl_8063D4A0->_0008.b10 = 0;
 }
 
-// TODO Sets flag bit 7.
+// TODO Name
 void fn_800583E0() {
     lbl_8063D4A0->_0008.b7 = 1;
 }
 
-// TODO Clears flag bit 7.
+// TODO Name
 void fn_800583F4() {
     lbl_8063D4A0->_0008.b7 = 0;
 }
 
-// TODO Clears flag bit 8.
+// TODO Stops the second countdown.
 void fn_80058408() {
     lbl_8063D4A0->_0008.b8 = 0;
 }
@@ -1149,32 +1149,32 @@ void fn_8005841C() {
     lbl_8063D4A0->_0008.b4 = 0;
 }
 
-// TODO Flag bit 10.
+// TODO Whether the first countdown runs.
 u32 fn_80058480() {
     return lbl_8063D4A0->_0008.b10;
 }
 
-// TODO Flag bit 9.
+// TODO Name
 u32 fn_80058490() {
     return lbl_8063D4A0->_0008.b9;
 }
 
-// TODO Flag bit 8.
+// TODO Whether the second countdown runs.
 u32 fn_800584A0() {
     return lbl_8063D4A0->_0008.b8;
 }
 
-// TODO Flag bit 7.
+// TODO Name
 u32 fn_800584B0() {
     return lbl_8063D4A0->_0008.b7;
 }
 
-// TODO Sets flag bit 4.
+// TODO Pauses the second countdown.
 void fn_800584C0() {
     lbl_8063D4A0->_0008.b4 = 1;
 }
 
-// TODO Clears flag bit 4.
+// TODO Resumes the second countdown.
 void fn_800584D4() {
     lbl_8063D4A0->_0008.b4 = 0;
 }
@@ -1277,7 +1277,7 @@ u8 fn_80058B10(bool arg0) {
     }
 }
 
-// TODO Value _48 of the object of fn_8015F690.
+// TODO Name; column of lbl_803FB880.
 u8 fn_80058BA4() {
     return fn_8015F690()->_48;
 }
@@ -1407,17 +1407,17 @@ void fn_80059208() {
     GSthreadManager::sInstance->createThread(200, fn_80059288, NULL, 0x2000, 8, 1);
 }
 
-// TODO Flag bit 2.
+// TODO Whether the thread of fn_80059288 is over.
 u32 fn_8005923C() {
     return lbl_8063D4A0->_0008.b2;
 }
 
-// TODO Flag bit 0.
+// TODO Whether fn_80059288 has loaded its archive.
 bool fn_8005924C() {
     return lbl_8063D4A0->_0008.b0;
 }
 
-// TODO Sets flag bit 1, and clears bit 0 when arg0 is 0.
+// TODO Lets fn_80059288 load its archive.
 void fn_8005925C(BOOL arg0) {
     lbl_8063D4A0->_0008.b1 = arg0;
     if (!arg0) {
