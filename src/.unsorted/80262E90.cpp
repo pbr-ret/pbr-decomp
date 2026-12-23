@@ -17,6 +17,15 @@ s32 fn_80262E98(void) {
 s32 fn_80262EA0(void) {
     return 1;
 }
+}
+
+// TODO Name: returns the name of the last result
+char *gsapi::WiFiMPDL::fn_802640DC() {
+    return fn_8025E518(_F40);
+}
+
+extern "C" {
+
 s32 fn_80262EB0(void) {
     return 0;
 }
@@ -53,11 +62,6 @@ s32 fn_80263914(void) {
 }
 
 #include "common.hpp"
-
-// TODO Name: returns the name of the last result
-char *gsapi::WiFiMPDL::fn_802640DC() {
-    return fn_8025E518(_F40);
-}
 
 extern "C" {
 
