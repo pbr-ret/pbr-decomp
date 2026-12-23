@@ -757,6 +757,14 @@ int fn_80180058(Unk8048DFA8 *trainer, Unk8017CE00 *member) {
     return 1;
 }
 
+// TODO Returns the status of a Pokemon.
+u32 fn_801800B8(Unk8017DB9C *mon) {
+    if (mon == NULL) {
+        return 0;
+    }
+    return mon->status;
+}
+
 // TODO Returns the attack of a battler.
 u16 fn_801800D0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
     fn_8017D100(lbl_8063F24C);
@@ -1104,7 +1112,10 @@ u32 fn_80180E1C(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 volatileStatusMa
 // TODO Whether a battler can use the move in a slot.
 u32 fn_80180E78(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u16 moveSlot) {
     fn_8017D100(lbl_8063F24C);
-    return fn_801C4858(battler, moveSlot, 0, NULL) == 0;
+    if (fn_801C4858(battler, moveSlot, 0, NULL)) {
+        return FALSE;
+    }
+    return TRUE;
 }
 
 // TODO Lists the moves of a member with their slots and returns their number. With arg4 set, only those with PP left.

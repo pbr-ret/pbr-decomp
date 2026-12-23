@@ -74,6 +74,7 @@ int fn_8017FEE0(Unk8048DFA8 *trainer, Unk8017CE00 *member);
 u32 fn_8017FF5C(Unk8048DFA8 *trainer, Unk8017CE00 *member, s8 arg2, f32 ratio);
 int fn_80180050(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
 int fn_80180058(Unk8048DFA8 *trainer, Unk8017CE00 *member);
+u32 fn_801800B8(Unk8017DB9C *mon);
 u16 fn_801800D0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
 u16 fn_80180130(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
 u16 fn_80180190(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
@@ -112,8 +113,7 @@ int fn_80180D1C(Unk8048DFA8 *trainer, Unk8048DFB8 *arg1, Unk8048DFB8 *arg2);
 u8 fn_80180DA8(Unk8048DFB8 *battler);
 u32 fn_80180DC0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 statusMask);
 u32 fn_80180E1C(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 volatileStatusMask);
-// The original calls it where the compiler would inline it.
-u32 fn_80180E78(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u16 moveSlot) NO_INLINE;
+u32 fn_80180E78(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u16 moveSlot);
 u16 fn_80180ED4(Unk8048DFA8 *trainer, Unk8017CE00 *member, u16 *moves, s16 *moveSlots, u32 arg4);
 u16 fn_801810F4(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u16 *moves, s16 *moveSlots, u32 arg4);
 int fn_801812F0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 move, s16 *moveSlot, u32 arg4);
@@ -201,15 +201,6 @@ inline Unk8017CE00 *fn_8017F05C(Unk8048DFB8 *battler) {
     return battler->_008;
 }
 
-// The original calls it where the compiler would inline it.
-u32 fn_801800B8(Unk8017DB9C *mon) NO_INLINE;
-inline u32 fn_801800B8(Unk8017DB9C *mon) {
-    if (mon == NULL) {
-        return 0;
-    }
-    return mon->status;
-}
-
 inline u32 fn_80181700(Unk8048DFB8 *battler) {
     if (battler == NULL) {
         return 0;
@@ -252,8 +243,6 @@ inline u8 fn_801818D8(Unk8048DFB8 *battler) {
     return battler->evasionStage;
 }
 
-// The original calls it where the compiler would inline it.
-u32 fn_80181D7C(Unk8048DFB8 *battler) NO_INLINE;
 inline u32 fn_80181D7C(Unk8048DFB8 *battler) {
     if (battler == NULL) {
         return 0;

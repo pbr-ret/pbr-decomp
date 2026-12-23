@@ -219,10 +219,12 @@ u8 fn_8019C6D0(Unk8048DFB8 *battler) {
 }
 
 s32 fn_8019D8E4(Unk8048DFA8 *trainer, u32 move, Unk8048DFB8 *attacker, Unk8048DFB8 *defender) {
+    s32 damage;
     if (move == 0) {
         return 0;
     }
-    return fn_801C256C(trainer, move, attacker, defender, FALSE, NULL, 0);
+    damage = fn_801C256C(trainer, move, attacker, defender, FALSE, NULL, 0);
+    return damage;
 }
 
 s32 fn_8019D908(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
