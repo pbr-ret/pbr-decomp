@@ -56,8 +56,6 @@ static NWC24Err Base64Encode(char *pData, s32 dataSize, u32 *pDataRead, char *pT
     *pTextWritten = textIdx;
 
     if (pDataRead != NULL) {
-        textIdx = dataSize;
-
         if (dataSize < dataIdx) {
             dataIdx = dataSize;
         }

@@ -11,14 +11,14 @@
 
 #include <string.h>
 
-DefineVersion(RVL_SDK, EXI, "Apr 20 2010", "11:19:09");
+DefineVersion(RVL_SDK, EXI, "Nov 30 2006", "03:26:56");
 
 #define EXI_CHAN_REG(chan, idx) (__EXIRegs[((chan) * (EXI_REG_SIZE >> 2)) + (idx >> 2)])
 
 static EXIControl Ecb[EXI_CHAN_MAX];
 static u32 IDSerialPort1;
 
-BOOL __EXIProbe(s32 chan);
+static BOOL __EXIProbe(s32 chan);
 
 static void SetExiInterruptMask(s32 chan, EXIControl* exi) {
     EXIControl* exi2;
@@ -57,14 +57,14 @@ static void CompleteTransfer(s32 chan) {
 
     if (HAS_FLAG(exi->state, EXI_STATE_BUSY)) {
         if (HAS_FLAG(exi->state, EXI_STATE_IMM) && exi->immLen != 0) {
-            int i = 0;
+            int i;
 
             length = exi->immLen;
             buffer = exi->immBuf;
             data = EXI_CHAN_REG(chan, EXI_DATA);
 
             for (i = 0; i < length; i++) {
-                *buffer++ = (u8)((data >> ((3 - i) * 8)) & 0xFF);
+                *buffer++ = (data >> ((3 - i) * 8)) & 0xFF;
             }
         }
 
@@ -237,7 +237,7 @@ void EXIProbeReset() {
     __EXIProbe(EXI_CHAN_1);
 }
 
-BOOL __EXIProbe(s32 chan) {
+static BOOL __EXIProbe(s32 chan) {
     EXIControl* exi;
     BOOL enabled;
     BOOL result;
@@ -534,7 +534,7 @@ static void TCIntrruptHandler(__OSInterrupt interrupt, OSContext* context) {
     EXICallback callback;
     OSContext temp;
 
-    chan = (s32)((interrupt - __OS_INTERRUPT_EXI_0_TC) / EXI_CHAN_MAX);
+    chan = (interrupt - __OS_INTERRUPT_EXI_0_TC) / EXI_CHAN_MAX;
     exi = &Ecb[chan];
 
     __OSMaskInterrupts((u32)OS_INTERRUPTMASK(0) /*?*/ >> interrupt);

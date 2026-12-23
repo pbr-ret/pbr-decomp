@@ -6,6 +6,7 @@
 #include <revolution/types.h>
 
 struct BattleSystem;
+struct Unk8048DFA8;
 
 // TODO Two moves used one after the other, with their users and targets. fn_80182A74 clears one and fn_801859DC copies
 // it. size: 0x2C
@@ -33,8 +34,7 @@ u32 fn_8017EBB0(Unk8048DFB8 *battler);
 u32 fn_8017EBC8(Unk8048DFB8 *battler);
 void fn_8017EC1C(BattleSystem *battleSys, u32 *battlerActions);
 void fn_8017EC50(u16 *arg0);
-// 8017C980 calls it by its plain name.
-extern "C" void fn_8017EC74(Unk8048DFA8 *trainer, u32 battleType);
+void fn_8017EC74(Unk8048DFA8 *trainer, u32 battleType);
 void fn_8017EF38(Unk8048DFA8 *trainer);
 void fn_8017F074(Unk8048DFA8 *trainer);
 void fn_8017F224(Unk8017CE00 *member, u16 arg1, u16 arg2, u32 arg3);

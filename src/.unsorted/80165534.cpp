@@ -2,11 +2,14 @@
 
 #include "common.hpp"
 
-extern "C" {
-
-u8 *fn_80166AAC(u8 *p) {
-    return p + 0x2;
+// TODO Name: called by 8016A25C, and by fn_80164518 when data could not be sent to the connection
+void fn_80166AA0(Unk80165894 *arg0) {
+    arg0->_864 = TRUE;
 }
+
+// TODO Name: the address that fn_80165A74 reads from the gsapi::WiFi object
+u8 *fn_80166AAC(Unk80165894 *arg0) {
+    return arg0->_02;
 }
 
 // TODO Name
@@ -30,6 +33,9 @@ u32 fn_80166ACC(Unk80165894 *arg0) {
 }
 
 extern "C" {
+BOOL fn_80166AF0(u8 *p) {
+    return *(u32 *)(p + 0x1884) != 0;
+}
 void fn_80166C14(u8 *p, u32 v) {
     *(u32 *)(p + 0x1968) = v;
 }
@@ -44,16 +50,4 @@ void fn_80166D3C(u8 *p, u32 v) {
 // TODO Name
 s32 fn_80166D44(Unk80165894 *arg0) {
     return arg0->_860;
-}
-
-#include "common.hpp"
-
-extern "C" {
-
-void fn_80166AA0(u8 *p) {
-    *(u32 *)(p + 0x864) = 0x1;
-}
-BOOL fn_80166AF0(u8 *p) {
-    return *(u32 *)(p + 0x1884) != 0;
-}
 }

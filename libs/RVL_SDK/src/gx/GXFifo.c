@@ -1,4 +1,5 @@
 // Imported from koopthekoopa/wii-ipl (CC0), libs/RVL_SDK/src/gx/GXFifo.c
+// GXGetFifoPtrs and GXDisableBreakPt adapted from SMGCommunity/Petari (CC0), src/RVL_SDK/gx/GXFifo.c
 #include <private/gx.h>
 #include <revolution/gx.h>
 
@@ -369,6 +370,12 @@ GXFifoObj* GXGetGPFifo() {
     return (GXFifoObj*)&GPFifo;
 }
 
+void GXGetFifoPtrs(const GXFifoObj* fifo, void** readPtr, void** writePtr) {
+    __GXFifoObj* realFifo = (__GXFifoObj*)fifo;
+    *readPtr = realFifo->rdPtr;
+    *writePtr = realFifo->wrPtr;
+}
+
 u32 GXGetFifoCount(const GXFifoObj* fifo) {
     __GXFifoObj* realFifo = (__GXFifoObj*)fifo;
     return (u32)realFifo->count;
@@ -386,6 +393,16 @@ GXBreakPtCallback GXSetBreakPtCallback(GXBreakPtCallback cb) {
     BreakPointCB = cb;
     OSRestoreInterrupts(enabled);
     return oldcb;
+}
+
+void GXDisableBreakPt() {
+    BOOL enabled = OSDisableInterrupts();
+
+    GX_SET_REG_FIELD(__GXData->cpEnable, 1, 1, 0);
+    GX_SET_REG_FIELD(__GXData->cpEnable, 1, 5, 0);
+    GX_SET_CP_REG(1, __GXData->cpEnable);
+    __GXCurrentBP = NULL;
+    OSRestoreInterrupts(enabled);
 }
 
 void __GXFifoInit() {

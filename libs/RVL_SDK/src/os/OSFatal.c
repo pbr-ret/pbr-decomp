@@ -11,7 +11,7 @@
 #include <revolution/vi.h>
 #include <string.h>
 
-#define CLAMP(low, high, x) ((x) < (low) ? (low) : ((x) > (high) ? (high) : (x)))
+#define CLAMP(low, high, x) ((x) > (high) ? (high) : ((x) < (low) ? (low) : (x)))
 
 /**
  * Framebuffer formatted as 32-bits per two pixels
@@ -131,7 +131,7 @@ static void ConfigureVideo(u16 width, u16 height) {
     switch (VIGetTvFormat()) {
         case VI_NTSC:
         case VI_MPAL: {
-            if ((*(vu16 *)0xCC00206C) & 1 /* == VI_VICLK_54MHZ */) {
+            if (__VIRegs[VI_CLOCK_SELECT] & VI_CLOCK_SELECT_54MHZ) {
                 // Progressive mode
                 rmode.viTVmode = VI_TVMODE(VI_NTSC, VI_PROGRESSIVE);
                 rmode.viYOrigin = 0;
@@ -191,7 +191,7 @@ void OSFatal(GXColor textColor, GXColor bgColor, const char *msg) {
     s64 start;
     OSBootInfo *bootInfo;
 
-    bootInfo = (OSBootInfo *)OSPhysicalToCached(OS_ADDR_BOOT_INFO);
+    bootInfo = OSPhysicalToCached(OS_ADDR_BOOT_INFO);
 
     OSDisableInterrupts();
 
@@ -241,7 +241,7 @@ void OSFatal(GXColor textColor, GXColor bgColor, const char *msg) {
 
     GXAbortFrame();
 
-    OSSetArenaLo((void *)0x81400000);
+    OSSetArenaLo(OSPhysicalToCached(0x01400000));
     OSSetArenaHi(bootInfo->FSTLocation);
 
     FatalParam.textColor = textColor;
@@ -250,7 +250,6 @@ void OSFatal(GXColor textColor, GXColor bgColor, const char *msg) {
     OSSwitchFiber((u32)Halt, (u32)OSGetArenaHi());
 }
 
-// TODO Does not match yet (0x5F8 vs 0x600)
 static void Halt(void) {
     OSFontHeader *msgFont;
     const char *msg;
@@ -269,7 +268,7 @@ static void Halt(void) {
     msgBuf = OSAllocFromMEM1ArenaLo(msgLen, 32);
     params->msg = memmove(msgBuf, msg, msgLen);
 
-    msgFont = (OSFontHeader *)OSAllocFromMEM1ArenaLo(0xA1004, 32);
+    msgFont = OSAllocFromMEM1ArenaLo(0xA1004, 32);
     OSLoadFont(msgFont, OSGetArenaLo());
 
     fb = OSAllocFromMEM1ArenaLo(FATAL_FB_SIZE, 32);
@@ -279,7 +278,7 @@ static void Halt(void) {
     VIFlush();
 
     retraceCount = VIGetRetraceCount();
-    while (VIGetRetraceCount() - retraceCount < 2) {
+    while ((s32)(VIGetRetraceCount() - retraceCount) < 2) {
         ;
     }
 
@@ -289,7 +288,7 @@ static void Halt(void) {
     VIFlush();
 
     retraceCount = VIGetRetraceCount();
-    while (VIGetRetraceCount() - retraceCount < 1) {
+    while ((s32)(VIGetRetraceCount() - retraceCount) < 1) {
         ;
     }
 

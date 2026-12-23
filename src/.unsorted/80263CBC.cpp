@@ -852,7 +852,7 @@ void WiFiNetwork::fn_802657D8() {
 }
 
 // TODO Requests a peer match. The range of "win" that fn_8025BBFC allows grows with the time already spent.
-void WiFiNetwork::fn_80265978(s32 reg, s32 win, s32 dis) {
+s32 WiFiNetwork::fn_80265978(s32 reg, s32 win, s32 dis) {
     char buf[0x80];
     s32 n;
     _6540[0]._4 = 2;
@@ -870,7 +870,7 @@ void WiFiNetwork::fn_80265978(s32 reg, s32 win, s32 dis) {
     if (dis) {
         sprintf(buf + strlen(buf), " and dis = %d", dis);
     }
-    fn_80265A80(2, buf, 0, 0);
+    return fn_80265A80(2, buf, 0, 0);
 }
 
 // TODO Requests a peer match with a DWC filter string.
@@ -1636,7 +1636,7 @@ s32 WiFiNetwork::fn_8026725C(s32 idx) {
 }
 
 // TODO Name
-s32 WiFiNetwork::fn_802672E0() {
+s32 WiFiNetwork::fn_802672E0(s32 idx, u8 *address) {
     return -1;
 }
 

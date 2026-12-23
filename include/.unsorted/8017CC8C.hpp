@@ -10,7 +10,8 @@ struct MoveEffectsData;
 struct SideConditions;
 
 /*
- * The state of the battle as the game code that chooses the moves of the opponents sees it.
+ * The state of the battle as the game code that chooses the moves of the opponents sees it. The functions below that
+ * take one of its objects accept NULL.
  */
 
 // size: 0x4
@@ -76,7 +77,7 @@ struct Unk8017CE00 {
     /* 0x074 */ u32 _074[224][2];
 };
 
-// The move a battler is about to use. fn_801C64B0 initializes it.
+// A move of a battler, with the power and the type worked out for it. fn_801C64B0 initializes it.
 // size: 0x20
 struct Unk8019DE78 {
     /* 0x00 */ s8 _00;
@@ -581,10 +582,22 @@ inline void Unk8017DB9C_SetSpeedIV(Unk8017DB9C *arg0, u8 speed) {
 
 // TODO Move to the headers of 8017CC8C and 8017E3F4 once these units have C++ linkage
 extern "C" {
-Unk8017CE00 *fn_8017CE00(Unk8048DFA8 *arg0, u8 partySlot);
-u32 fn_8017D100(Unk8063F24C *arg0);
 Unk8017DB9C *fn_8017D118(Unk8017CE00 *arg0);
 Unk8017D170 *fn_8017D170(Unk8017DB9C *arg0, u16 moveSlot);
 Unk8017E398 *fn_8017E398(Unk8017DB9C *arg0);
 u16 fn_8017E900(void);
+}
+
+inline Unk8017CE00 *fn_8017CE00(Unk8048DFA8 *arg0, u32 idx) {
+    if (arg0 == NULL) {
+        return NULL;
+    }
+    return &arg0->_028C[idx];
+}
+
+inline u32 fn_8017D100(Unk8063F24C *arg0) {
+    if (arg0 == NULL) {
+        return 0;
+    }
+    return arg0->battleType;
 }
