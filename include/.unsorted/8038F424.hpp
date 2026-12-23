@@ -854,7 +854,6 @@ void fn_803A5524(u32 a);
 void fn_8016E2E4(u32 a);
 void fn_803A6EA0(u8 *a, u8 *b);
 void fn_803A6F14(u8 *a, u8 *b);
-void fn_8017CED8(u8 *a);
 extern OSAlarm lbl_8063CEF0[];
 extern OSAlarm lbl_8063CFB0[];
 s32 fn_803A5804(s32 *p, void *info);
