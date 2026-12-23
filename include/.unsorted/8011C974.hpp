@@ -27,6 +27,10 @@ struct Unk8011C974_0158 {
 struct Unk8011C974_575C_004 {
     /* 0x00 */ Unk80058EA0_1FC_00 _00;
     /* 0x88 */ u8 _88[0x54];
+
+    Pokemon *mon() {
+        return (Pokemon *)this;
+    }
 };
 
 // The Pokemon of a team.
@@ -92,5 +96,7 @@ struct Unk8011C974 {
 };
 
 Unk8011C974 *fn_8011C974();
+void fn_8011C99C(int arg0, Unk80058EA0 *arg1);
+void fn_8011DDA8(u16 arg0);
 void fn_8011E0AC(int level);
 void fn_8011E158(int level);
