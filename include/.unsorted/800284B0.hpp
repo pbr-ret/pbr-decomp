@@ -1,21 +1,11 @@
 #pragma once
 
-#include ".unsorted/80024914.hpp"
+#include ".unsorted/80024DBC.hpp"
+#include ".unsorted/8022910C.hpp"
 
 #include <revolution/gx/GXStruct.h>
 #include <revolution/mtx.h>
 #include <revolution/types.h>
-
-// Tagged value: the tag at 0x00 says whether the value at 0x04 is an integer or a float.
-struct Unk800284B0Value {
-    /* 0x00 */ s16 _00;
-    /* 0x02 */ u8 unk02[2];
-    /* 0x04 */ union {
-        u32 u;
-        f32 f;
-    } _04;
-    // size: unknown
-};
 
 struct Unk800284B0 {
     /* 0x000 */ u32 mFlags;
@@ -42,6 +32,5 @@ struct Unk800284B0 {
 
 extern "C" {
 // TODO Replace with proper imports
-u32 fn_800282E0(Unk800284B0Value *value);
-u32 fn_800283B0(Unk800284B0Value *value);
+u32 fn_800282E0(Unk8022898C *value);
 }

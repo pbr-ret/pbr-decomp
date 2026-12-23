@@ -89,7 +89,7 @@ void Unk80044A04::fn_80044A8C(u32 message, bool arg1) {
 }
 
 // TODO Name: does nothing
-void Unk80044A04::fn_80044A98() {}
+void Unk80044A04::fn_80044A98(const char *text) {}
 
 // TODO Name: sets a value that messages can show
 void Unk80044A04::fn_80044A9C(s32 id, const void *value) {
@@ -153,7 +153,7 @@ void Unk80044B64::fn_80044C98(s32 arg0) {
 }
 
 // TODO Name: width of the text
-u16 Unk80044B64::fn_80044CD0() {
+s32 Unk80044B64::fn_80044CD0() {
     return fn_80250560(_90, (u8)_1c);
 }
 

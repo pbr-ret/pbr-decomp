@@ -24,10 +24,15 @@ public:
     Unk80044A04();
 
     void fn_80044A8C(u32 message, bool arg1);
-    void fn_80044A98();
+    void fn_80044A98(const char *text);
     void fn_80044A9C(s32 id, const void *value);
     void fn_80044AA8(f32 deltaTime);
     void fn_80044AAC();
+
+    void setPosition(f32 x, f32 y) {
+        _08 = x;
+        _0c = y;
+    }
 };
 
 // A text with colors of its own, one of the 8 of Unk8063EAA8 that the scripts set with fn_80030320.
@@ -52,7 +57,7 @@ public:
     void fn_80044C20(u32 message);
     void fn_80044C8C(s32 id, const void *value);
     void fn_80044C98(s32 arg0);
-    u16 fn_80044CD0();
+    s32 fn_80044CD0();
     void fn_80044D14(f32 x, f32 y, f32 duration, u32 easing);
     void fn_80044D94(f32 deltaTime);
     void fn_80044DF4();
@@ -68,6 +73,20 @@ public:
 
     void fn_80044908(f32 deltaTime);
     void fn_80044990();
+
+    Unk80044B64 *get_000(s32 index) {
+        if (index < 0 || index >= 8) {
+            return NULL;
+        }
+        return &_000[index];
+    }
+
+    Unk80044A04 *get_780(s32 index) {
+        if (index < 0 || index >= 8) {
+            return NULL;
+        }
+        return &_780[index];
+    }
 };
 
 void fn_800447E4();
