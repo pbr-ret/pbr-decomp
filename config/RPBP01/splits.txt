@@ -517,11 +517,16 @@ libs/MSL_C/src/ansi_files.c:
 	extab       start:0x80006520 end:0x80006538
 	extabindex  start:0x800066F0 end:0x80006714
 	.text       start:0x801C7894 end:0x801C7A28
+	.data       start:0x804228F0 end:0x80422A30
+	.bss        start:0x8048EAF0 end:0x8048EDF0
 
 libs/MSL_C/src/ansi_fp.c:
 	extab       start:0x80006538 end:0x80006570
 	extabindex  start:0x80006714 end:0x80006768
 	.text       start:0x801C7A28 end:0x801C9398
+	.rodata     start:0x803FC6D8 end:0x803FC7B8
+	.data       start:0x80422A30 end:0x80422B98
+	.sdata2     start:0x806416F8 end:0x80641730
 
 libs/MSL_C/src/arith.c:
 	.text       start:0x801C9398 end:0x801C93A8
@@ -596,11 +601,15 @@ libs/MSL_C/src/string.c:
 	extab       start:0x80006658 end:0x80006668
 	extabindex  start:0x800068C4 end:0x800068DC
 	.text       start:0x801CE2D0 end:0x801CE80C
+	.sdata      start:0x8063D6B0 end:0x8063D6B8
+	.sdata2     start:0x80641750 end:0x80641758
 
 libs/MSL_C/src/strtold.c:
 	extab       start:0x80006668 end:0x80006670
 	extabindex  start:0x800068DC end:0x800068E8
 	.text       start:0x801CE80C end:0x801CFC00
+	.rodata     start:0x803FCD18 end:0x803FCD28
+	.sdata2     start:0x80641758 end:0x80641778
 
 src/.unsorted/801CFC00.cpp:
 	extab       start:0x80006670 end:0x80006678
@@ -611,6 +620,7 @@ libs/MSL_C/src/strtoul.c:
 	extab       start:0x80006678 end:0x800066A0
 	extabindex  start:0x800068F4 end:0x80006930
 	.text       start:0x801CFC84 end:0x801D07D0
+	.data       start:0x80423100 end:0x80423188
 
 libs/MSL_C/src/wstring.c:
 	.text       start:0x801D07D0 end:0x801D0864
@@ -622,6 +632,7 @@ libs/MSL_C/src/uart_console_io_gcn.c:
 	extab       start:0x800066A0 end:0x800066A8
 	extabindex  start:0x80006930 end:0x8000693C
 	.text       start:0x801D08E8 end:0x801D09C0
+	.sbss       start:0x8063F290 end:0x8063F298
 
 libs/MSL_C/src/math_sun.c:
 	extab       start:0x800066A8 end:0x800066B0
@@ -633,57 +644,79 @@ libs/MSL_C/src/extras.c:
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/e_acos.c:
 	.text       start:0x801D0BFC end:0x801D0EC0
+	.sdata2     start:0x80641790 end:0x80641818
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/e_asin.c:
 	.text       start:0x801D0EC0 end:0x801D1158
+	.sdata2     start:0x80641818 end:0x806418A0
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/e_atan2.c:
 	.text       start:0x801D1158 end:0x801D13C8
+	.sdata2     start:0x806418A0 end:0x806418F8
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/e_fmod.c:
 	.text       start:0x801D13C8 end:0x801D16F8
+	.rodata     start:0x803FD328 end:0x803FD338
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/e_pow.c:
 	.text       start:0x801D16F8 end:0x801D1F40
+	.rodata     start:0x803FD338 end:0x803FD368
+	.sdata2     start:0x806418F8 end:0x80641A08
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/e_rem_pio2.c:
 	.text       start:0x801D1F40 end:0x801D22D8
+	.rodata     start:0x803FD368 end:0x803FD4F0
+	.sdata2     start:0x80641A08 end:0x80641A60
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/k_cos.c:
 	.text       start:0x801D22D8 end:0x801D23E8
+	.sdata2     start:0x80641A60 end:0x80641AA8
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/k_rem_pio2.c:
 	.text       start:0x801D23E8 end:0x801D3AF4
+	.rodata     start:0x803FD4F0 end:0x803FD540
+	.sdata2     start:0x80641AA8 end:0x80641AE8
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/k_sin.c:
 	.text       start:0x801D3AF4 end:0x801D3BB4
+	.sdata2     start:0x80641AE8 end:0x80641B20
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/k_tan.c:
 	.text       start:0x801D3BB4 end:0x801D3E0C
+	.rodata     start:0x803FD540 end:0x803FD5A8
+	.sdata2     start:0x80641B20 end:0x80641B58
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/s_atan.c:
 	.text       start:0x801D3E0C end:0x801D404C
+	.rodata     start:0x803FD5A8 end:0x803FD640
+	.sdata2     start:0x80641B58 end:0x80641B80
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/s_copysign.c:
 	.text       start:0x801D404C end:0x801D4078
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/s_cos.c:
 	.text       start:0x801D4078 end:0x801D414C
+	.sdata2     start:0x80641B80 end:0x80641B88
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/s_floor.c:
 	.text       start:0x801D414C end:0x801D4290
+	.sdata2     start:0x80641B88 end:0x80641B98
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/s_frexp.c:
 	.text       start:0x801D4290 end:0x801D4318
+	.sdata2     start:0x80641B98 end:0x80641BA0
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/s_ldexp.c:
 	.text       start:0x801D4318 end:0x801D4484
+	.sdata2     start:0x80641BA0 end:0x80641BC8
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/s_sin.c:
 	.text       start:0x801D4484 end:0x801D455C
+	.sdata2     start:0x80641BC8 end:0x80641BD0
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/s_tan.c:
 	.text       start:0x801D455C end:0x801D45D4
+	.sdata2     start:0x80641BD0 end:0x80641BD8
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/w_acos.c:
 	.text       start:0x801D45D4 end:0x801D45D8
@@ -702,6 +735,7 @@ libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/w_pow.c:
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/e_sqrt.c:
 	.text       start:0x801D45E8 end:0x801D4830
+	.sdata2     start:0x80641BD8 end:0x80641BE0
 
 libs/MSL_C/src/PPC_EABI/SRC/math_ppc.c:
 	.text       start:0x801D4830 end:0x801D4834
@@ -2426,6 +2460,9 @@ src/ds/battle/battle_controller_player.cpp:
 
 src/ds/battle/battle_lib.cpp:
 	.text       start:0x803BA360 end:0x803C94CC
+	.rodata     start:0x80405248 end:0x804056D8
+	.data       start:0x804734C8 end:0x80473E60
+	.sdata2     start:0x80642FE8 end:0x80642FF8
 
 src/ds/battle/battle_script.cpp:
 	.text       start:0x803C94CC end:0x803D9208

@@ -1,5 +1,7 @@
 #include ".unsorted/8017E954.hpp"
 
+#include "ds/battle/battle_lib.hpp"
+
 #include "common.hpp"
 
 extern "C" {
@@ -1122,8 +1124,6 @@ int fn_801859DC(Unk82A74 *d, Unk82A74 *s) {
     return 1;
 }
 
-u8 fn_803C93C4(void *p, u8 idx, u32 a);
-
 void fn_80184014(void *t, Unk82A74 *s) {
     u8 idx;
     u8 i;
@@ -1140,7 +1140,7 @@ void fn_80184014(void *t, Unk82A74 *s) {
         b = (void *)s->b[i];
         if (a != 0 && b != 0) {
             idx = fn_8017E954((u32)a);
-            if (fn_803C93C4(fn_803AC828(), idx, 0) == 0xff) {
+            if (fn_803C93C4((BattleSystem *)fn_803AC828(), idx, 0) == 0xff) {
                 void *n = fn_801C2120(a, (void *)c, x, (void *)fn_8019C6C8, 1, 0, -1);
                 if (n != 0) {
                     b = n;
@@ -1196,37 +1196,26 @@ u8 fn_8017EA60(u32 x) {
     return 0;
 }
 
-struct Unk8273C {
-    u8 pad0[2];
-    u8 cnt;
-    u8 pad3;
-    u16 h[4];
-    u16 arr[0x1c];
-};
-void fn_803C92C8(void *p, u8 idx);
-u8 fn_803C91C0(u8 a, u8 b);
-Unk8273C *fn_803C940C(void *p, u32 z, u8 a, u8 c);
-
 void fn_8018273C(u8 idx, u32 unused, u16 v) {
-    fn_803C92C8(fn_803AC840(fn_803AC828()), idx);
+    fn_803C92C8(BattleSystem_GetBattleType((BattleSystem *)fn_803AC828()), idx);
     u8 a = fn_8017E9A0((u32)fn_801C0AAC(0x1e, lbl_8048DFB8[idx]));
     u8 b = fn_8017E9DC((u32)fn_8017F05C((void *)lbl_8048DFB8[idx]));
     u8 c = fn_803C91C0(a, b);
-    Unk8273C *r = fn_803C940C(fn_803AC828(), 0, a, c);
+    Unk803C940C *r = fn_803C940C((BattleSystem *)fn_803AC828(), 0, a, c);
     u8 i;
     for (i = 0; i < 4; i++) {
-        if (v == r->h[i]) {
+        if (v == r->_04[i]) {
             break;
         }
-        if (r->h[i] == 0) {
-            r->h[i] = v;
-            r->cnt++;
+        if (r->_04[i] == 0) {
+            r->_04[i] = v;
+            r->_02++;
             break;
         }
     }
-    if (r->cnt >= 4) {
+    if (r->_02 >= 4) {
         for (i = 0; i < 0x1c; i++) {
-            r->arr[i] = 0;
+            r->_0C[i] = 0;
         }
     }
 }
@@ -1264,9 +1253,9 @@ u8 fn_80182624(void *t, u32 x, u16 *out, u8 n) {
     u8 a = fn_8017E9A0((u32)fn_801C0AAC(0x1e, x));
     u8 b = fn_8017E9DC((u32)fn_8017F05C((void *)x));
     u8 c = fn_803C91C0(a, b);
-    Unk8273C *r = fn_803C940C(fn_803AC828(), 0, a, c);
+    Unk803C940C *r = fn_803C940C((BattleSystem *)fn_803AC828(), 0, a, c);
     if (n < 4) {
-        u16 v = r->h[n];
+        u16 v = r->_04[n];
         *out = v;
         if (v == 0) {
             return 0;
@@ -1276,7 +1265,7 @@ u8 fn_80182624(void *t, u32 x, u16 *out, u8 n) {
         }
         return 2;
     } else if (n >= 4 && n < 0x20) {
-        u16 v = r->arr[(u8)(n - 4)];
+        u16 v = r->_0C[(u8)(n - 4)];
         *out = v;
         if (v == 0) {
             return 0;
@@ -1359,7 +1348,7 @@ void fn_8017EF38(void *p) {
     u8 a;
     u16 sp;
     u8 c;
-    Unk8273C *r;
+    Unk803C940C *r;
     u8 b;
     u16 v;
     u16 i;
@@ -1375,19 +1364,17 @@ void fn_8017EF38(void *p) {
         a = fn_8017E9A0((u32)fn_801C0AAC(0x1e, (u32)e));
         b = fn_8017E9DC((u32)fn_8017F05C(e));
         c = fn_803C91C0(a, b);
-        r = fn_803C940C(fn_803AC828(), 0, a, c);
+        r = fn_803C940C((BattleSystem *)fn_803AC828(), 0, a, c);
         sp = fn_8017EB80(fn_801C3AC8(e));
         for (j = 0; j < 0x1c; j++) {
             v = fn_80399524(lbl_8063CE34 + 0x74, sp, j);
-            r->arr[(u8)j] = v;
+            r->_0C[(u8)j] = v;
             if (v != 0) {
-                r->pad3 = n;
+                r->_03 = n;
             }
         }
     }
 }
-
-u32 fn_80180618(void *t, void *p, u32 b);
 
 u16 fn_801808E8(void *t, void *p, u32 c, int d) {
     u16 buf[4];
@@ -1422,7 +1409,7 @@ int fn_801824F8(void *t, void *p, u32 v) {
     u8 a = fn_8017E9A0((u32)fn_801C0AAC(0x1e, (u32)p));
     u8 b = fn_8017E9DC((u32)fn_8017F05C(p));
     u8 c = fn_803C91C0(a, b);
-    Unk8273C *r = fn_803C940C(fn_803AC828(), 0, a, c);
+    Unk803C940C *r = fn_803C940C((BattleSystem *)fn_803AC828(), 0, a, c);
     if (t == 0) {
         return 0;
     }
@@ -1436,7 +1423,7 @@ int fn_801824F8(void *t, void *p, u32 v) {
     fn_8017D118(q);
     if (fn_801C133C(t, q, x) == 0) {
         for (u8 i = 0; i < 0x1c; i++) {
-            if (v == r->arr[i]) {
+            if (v == r->_0C[i]) {
                 return 1;
             }
         }
@@ -1673,7 +1660,7 @@ void **fn_80181BE4(void *t, void **arr, u16 *cnt) {
 int fn_801C5B50(void *d, u8 i);
 
 u8 fn_80182350(void *t, void *p, u32 v) {
-    Unk8273C *r;
+    Unk803C940C *r;
     void *q;
     void *d;
     void *x;
@@ -1687,7 +1674,7 @@ u8 fn_80182350(void *t, void *p, u32 v) {
     a = fn_8017E9A0((u32)fn_801C0AAC(0x1e, (u32)p));
     b = fn_8017E9DC((u32)fn_8017F05C(p));
     c = fn_803C91C0(a, b);
-    r = fn_803C940C(fn_803AC828(), 0, a, c);
+    r = fn_803C940C((BattleSystem *)fn_803AC828(), 0, a, c);
     if (t == 0) {
         return 0;
     }
@@ -1701,12 +1688,12 @@ u8 fn_80182350(void *t, void *p, u32 v) {
     d = fn_8017D118(q);
     if (fn_801C133C(t, q, x) == 0) {
         for (i = 0; i < 4; i++) {
-            if (v == r->h[i]) {
+            if (v == r->_04[i]) {
                 return 2;
             }
         }
         for (i = 0; i < 0x1c; i++) {
-            if (v == r->arr[i]) {
+            if (v == r->_0C[i]) {
                 return 1;
             }
         }
@@ -1880,6 +1867,7 @@ static inline u32 inl_flags(void *p) {
     }
     return *(u32 *)p;
 }
+}
 
 u32 fn_80180618(void *t, void *p, u32 v) {
     u32 type;
@@ -1927,6 +1915,8 @@ done:
     }
     return 1;
 }
+
+extern "C" {
 #pragma dont_inline on
 
 u16 fn_801C1C40(void *t, void *p, u8 j);

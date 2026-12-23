@@ -39,7 +39,7 @@ long double __strtold(int max_width, int (*ReadProc)(void *, int, int), void* Re
 	int exp_negative = 0;
 	long exp_value = 0;
 	int exp_adjust = 0;
-	register long double result = 0.0;
+	long double result = 0.0;
 	int sign_detected	= 0;
 	int radix_marker = *(unsigned char*)(__lconv).decimal_point;
 	
@@ -103,11 +103,7 @@ long double __strtold(int max_width, int (*ReadProc)(void *, int, int), void* Re
 
 				if((i == 3) || (i == 8)) {
 					if (sig_negative) {
-						result = -INFINITY;
-						/* TODO -- I AM A HACK */
-						__asm {
-							frsp result, result
-						};
+						result = (float)-(double)INFINITY;
 					}
 					else {
 						result = INFINITY;
