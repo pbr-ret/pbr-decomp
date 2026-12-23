@@ -346,7 +346,7 @@ void fn_80015740(Unk8063E970 *p, int n, int *a);
 void fn_8001585C(Unk8063E970 *p, int n, int *a, int *b, u32 *cnt, u32 max);
 int fn_80015968(void *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5);
 void fn_80015D38(Unk8063E970 *p);
-void fn_80015E7C(void *, u8 *, u8 *, u16 *, u16 *, u32 *, u16 *, f32 *);
+void fn_80015E7C(Unk8063E970 *arg0, u8 *arg1, u8 *arg2, u16 *arg3, u16 *arg4, u32 *arg5, u16 *arg6, f32 *arg7);
 void fn_80016580(Unk8063E970 *bp);
 void fn_80016640(void *, int, int, u32);
 int fn_80016EE0(void *, u8);
