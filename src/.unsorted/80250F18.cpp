@@ -844,7 +844,7 @@ void Unk80250F18::fn_80253124(bool arg0, bool arg1) {
                             x = _18[j]._38Corners._00;
                             y = _18[j]._38Corners._10;
                             s32 width = (s16)(_18[j]._38Corners._04 - _18[j]._38Corners._00);
-                            u16 textWidth;
+                            s32 textWidth;
                             if (_18[j]._78._8 == 0) {
                                 textWidth = fn_80250560(_18[j]._78._0,
                                                         (_18[j]._38Corners._18 - _18[j]._38Corners._10) / 160.0f);
