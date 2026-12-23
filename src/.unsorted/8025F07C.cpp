@@ -9,10 +9,6 @@
 
 using namespace gsapi;
 
-// Values of Unk8026419C::_00.
-const u8 KIND_RECEIVE = 1;
-const u8 KIND_SEND = 2;
-
 /* 0x8063F9D6 */ static u16 lbl_8063F9D6; // counter of fn_8025FAB8
 
 // TODO Cancels every transfer.
