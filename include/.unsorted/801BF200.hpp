@@ -112,9 +112,8 @@ typedef s32 (*Unk801C6798)(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move
 typedef u32 (*Unk801C67D8)(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender);
 // The damage a move does to a member of a party that is not in battle
 typedef s32 (*Unk801C6858)(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8017CE00 *member);
-// Called for the battlers in turn, until it returns FALSE
-typedef BOOL (*Unk801BFAE0)(Unk8048DFB8 *battler, u32 battleType, void *arg);
-typedef BOOL (*Unk801C0420)(Unk8048DFA8 *trainer, u32 battleType, void *arg);
+// Called for battlers or trainers in turn. For battlers, FALSE stops the search.
+typedef BOOL (*Unk801BFAE0)(void *object, u32 battleType, void *arg);
 // Chooses the target of a move
 typedef Unk8048DFB8 *(*Unk801C2120)(Unk8048DFB8 *attacker, u32 move, u32 battleType);
 // Changes the power or the type of the move the attacker is about to use
@@ -132,20 +131,20 @@ void fn_801BF868(Unk8063F248 *field, Unk8048DFB8 **battlers, u16 count, BOOL arg
 BOOL fn_801BF9AC(Unk8048DFB8 *arg0, Unk8048DFB8 *arg1);
 Unk8048DFB8 *fn_801BFA6C(Unk8063F248 *field, u16 side, u16 trainer, u16 battler);
 BOOL fn_801BFAE0(Unk8063F248 *field, Unk801BFAE0 callback, void *arg, u32 onlyActive);
-BOOL fn_801BFC40(Unk8048DFB8 *battler, u32 battleType, void *arg);
+BOOL fn_801BFC40(void *object, u32 battleType, void *arg);
 u16 fn_801BFC48(Unk8063F248 *field, u32 ability, u32 relation, Unk8048DFB8 *reference);
-BOOL fn_801BFC94(Unk8048DFB8 *battler, u32 battleType, void *arg);
+BOOL fn_801BFC94(void *object, u32 battleType, void *arg);
 Unk8048DFB8 *fn_801BFDDC(Unk8063F248 *field, u32 ability, BOOL onlyActive, u32 relation, Unk8048DFB8 *reference);
-BOOL fn_801BFE24(Unk8048DFB8 *battler, u32 battleType, void *arg);
+BOOL fn_801BFE24(void *object, u32 battleType, void *arg);
 u16 fn_801BFF68(Unk8063F248 *field, u32 relation, Unk8048DFB8 *reference, BOOL onlyActive);
 u8 fn_801BFFB4(Unk8063F248 *field, Unk8048DFB8 *battler, Unk8048DFB8 **arg2);
-BOOL fn_801C0168(Unk8048DFB8 *battler, u32 battleType, void *arg);
+BOOL fn_801C0168(void *object, u32 battleType, void *arg);
 u32 fn_801C0228(Unk8063F248 *field, Unk8048DFB8 *battler, u32 move);
 u16 fn_801C0278(Unk8063F248 *field, u32 onlyActive, u32 relation, Unk8048DFB8 *battler, Unk8048DFB8 **battlers);
-BOOL fn_801C02D8(Unk8048DFB8 *battler, u32 battleType, void *arg);
+BOOL fn_801C02D8(void *object, u32 battleType, void *arg);
 u16 fn_801C03A0(Unk8063F248 *field, Unk8048DFA8 *trainer, Unk8048DFB8 **battlers, BOOL own, BOOL onlyActive);
-void fn_801C0420(Unk8063F248 *field, Unk801C0420 callback, void *arg, u32 arg3);
-BOOL fn_801C04E4(Unk8048DFA8 *trainer, u32 battleType, void *arg);
+void fn_801C0420(Unk8063F248 *field, Unk801BFAE0 callback, void *arg, u32 arg3);
+BOOL fn_801C04E4(void *object, u32 battleType, void *arg);
 u16 fn_801C05F0(Unk8063F248 *field, Unk8048DFA8 *trainer, Unk8017CE00 **members, BOOL own, BOOL onlyAlive);
 u32 fn_801C06CC(Unk8063F248 *field, Unk8048DFA8 *trainer, BOOL own, BOOL onlyActive, u32 move, Unk8048DFB8 *target);
 Unk8048DFB8 *fn_801C075C(Unk8063F248 *field, u32 onlyActive, u32 relation, Unk8048DFB8 *battler);
@@ -314,7 +313,7 @@ BOOL fn_801C5A60(Unk8017DB9C *mon);
 u8 fn_801C5AC0(Unk8017DB9C *mon, u16 moveSlot);
 void fn_801C5B4C();
 u32 fn_801C5B50(Unk8017DB9C *mon, u16 moveSlot);
-s32 fn_801C5BFC(Unk8017DB9C *mon, u32 move);
+s8 fn_801C5BFC(Unk8017DB9C *mon, u32 move);
 BOOL fn_801C5CC4(Unk8017DB9C *mon);
 s8 fn_801C5D88(Unk8017DB9C *mon);
 u8 fn_801C5E08(Unk8017DB9C *mon, u32 personality);

@@ -120,7 +120,7 @@ int fn_801812F0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 move, s16 *moveS
 u16 fn_80181380(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
 u16 fn_80181398(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
 u16 fn_801813B0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
-BOOL fn_801813C8(Unk8048DFB8 *battler, u32 battleType, void *arg);
+BOOL fn_801813C8(void *object, u32 battleType, void *arg);
 Unk8048DFB8 *fn_80181504(
     Unk8048DFA8 *trainer, Unk8063F248 *field, u32 ability, BOOL onlyActive, u32 relation, Unk8048DFB8 *reference);
 u8 fn_80181554(Unk8048DFA8 *trainer, Unk8063F248 *field, Unk8048DFB8 *battler, Unk8048DFB8 **arg3);
@@ -201,7 +201,8 @@ inline Unk8017CE00 *fn_8017F05C(Unk8048DFB8 *battler) {
     return battler->_008;
 }
 
-// The original calls it where the compiler would inline it.
+// The compiler inlines an accessor with a single caller in the file. The original calls this one, so it had another
+// caller that the linker removed.
 u32 fn_801800B8(Unk8017DB9C *mon) NO_INLINE;
 inline u32 fn_801800B8(Unk8017DB9C *mon) {
     if (mon == NULL) {
@@ -245,6 +246,16 @@ inline u8 fn_80181838(Unk8048DFB8 *battler) {
     return battler->spDefenseStage;
 }
 
+// The compiler inlines an accessor with a single caller in the file. The original calls this one, so it had another
+// caller that the linker removed.
+u8 fn_80181860(Unk8048DFB8 *battler) NO_INLINE;
+inline u8 fn_80181860(Unk8048DFB8 *battler) {
+    if (battler == NULL) {
+        return 0;
+    }
+    return battler->accuracyStage;
+}
+
 inline u8 fn_801818D8(Unk8048DFB8 *battler) {
     if (battler == NULL) {
         return 0;
@@ -252,7 +263,8 @@ inline u8 fn_801818D8(Unk8048DFB8 *battler) {
     return battler->evasionStage;
 }
 
-// The original calls it where the compiler would inline it.
+// The compiler inlines an accessor with a single caller in the file. TODO Remove NO_INLINE once its other caller is
+// written.
 u32 fn_80181D7C(Unk8048DFB8 *battler) NO_INLINE;
 inline u32 fn_80181D7C(Unk8048DFB8 *battler) {
     if (battler == NULL) {

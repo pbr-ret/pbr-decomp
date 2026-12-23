@@ -216,19 +216,18 @@ void fn_8017EC74(Unk8048DFA8 *trainer, u32 battleType) {
 
 // TODO Notes in the records of the battle what the trainer can guess of the battlers of the other side: ability and
 // moves.
-// TODO Does not match yet: register allocation
 void fn_8017EF38(Unk8048DFA8 *trainer) {
     Unk8048DFB8 *battlers[8];
-    u16 battlerCount;
+    Unk8048DFB8 *battler;
+    u16 i;
+    Unk803C940C *record;
     u8 trainerId;
     u16 species;
     u8 recordSlot;
-    Unk803C940C *record;
     u8 partySlot;
-    u16 move;
-    u16 i;
-    Unk8048DFB8 *battler;
+    u16 battlerCount;
     u32 j;
+    u16 move;
     battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
     for (i = 0; i < battlerCount; i++) {
         battler = battlers[i];
@@ -532,7 +531,6 @@ u32 fn_8017F838(Unk8048DFA8 *trainer, Unk8017CE00 *member, u16 moveSlot) {
 }
 
 // TODO Returns one of the types of a member, as the trainer knows it.
-// TODO Does not match yet: register allocation
 u16 fn_8017F8DC(Unk8048DFA8 *trainer, Unk8017CE00 *member, u32 typeIdx) {
     u32 battleType = fn_8017D100(lbl_8063F24C);
     u16 species = fn_8017EB80(fn_801C3AA4(member));
@@ -552,6 +550,7 @@ u16 fn_8017F8DC(Unk8048DFA8 *trainer, Unk8017CE00 *member, u32 typeIdx) {
                 return lbl_8063CE34.speciesData.fn_803919F8(species);
             }
         }
+    } else {
         return TYPE_MYSTERY;
     }
     return TYPE_MYSTERY;
@@ -719,17 +718,19 @@ int fn_80180050(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
 }
 
 // TODO Whether a member has no status.
-// TODO Does not match yet: one branch at the end
 int fn_80180058(Unk8048DFA8 *trainer, Unk8017CE00 *member) {
     Unk8017DB9C *mon = fn_801C3AA4(member);
+    int result;
     if (fn_801C1898() == 1) {
         if ((u8)fn_801800B8(mon) != 0) {
-            return 0;
+            result = 0;
         } else {
-            return 1;
+            result = 1;
         }
+    } else {
+        result = 1;
     }
-    return 1;
+    return result;
 }
 
 // TODO Returns the attack of a battler.
@@ -1265,13 +1266,15 @@ u16 fn_801813B0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
 }
 
 // TODO Callback of fn_80181504.
-// TODO Does not match yet: register allocation
-BOOL fn_801813C8(Unk8048DFB8 *battler, u32 battleType, void *arg) {
-    Unk8017CDD8 *side;
+BOOL fn_801813C8(void *object, u32 battleType, void *arg) {
+    Unk8048DFB8 *battler = (Unk8048DFB8 *)object;
     Unk8017CDD8 *battlerSide;
     Unk801813C8 *search = (Unk801813C8 *)arg;
-    Unk8048DFB8 *reference = search->reference;
-    Unk8048DFA8 *trainer = search->trainer;
+    Unk8048DFB8 *reference;
+    Unk8048DFA8 *trainer;
+    Unk8017CDD8 *side;
+    reference = search->reference;
+    trainer = search->trainer;
     if (fn_801C38C0(battler) == FALSE) {
         return TRUE;
     }
@@ -1403,12 +1406,8 @@ u8 fn_80181850(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
 }
 
 // TODO Returns the accuracy stage of a battler.
-// TODO Does not match yet: the order of the NULL check
 u8 fn_80181858(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
-    if (battler == NULL) {
-        return 0;
-    }
-    return battler->accuracyStage;
+    return fn_80181860(battler);
 }
 
 // TODO Returns the evasion stage of a battler, at most normal when Foresight is on it.
@@ -1472,11 +1471,9 @@ u32 fn_80181B40(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
     return stage <= fn_801C19AC();
 }
 
-// TODO Does not match yet: the order of the comparison
 u32 fn_80181B88(Unk8048DFA8 *trainer) {
     u8 percent = fn_801C1A1C();
-    u16 random = fn_8017E900();
-    return percent < (random % 100);
+    return fn_8017E900() % 100 < percent;
 }
 
 // TODO Takes out of a list the battlers that cannot act freely this turn.
@@ -1744,7 +1741,6 @@ void fn_80182AF4(void) {
 }
 
 // TODO Returns the accuracy of a move, lowered for each target that is faster than its user.
-// TODO Does not match yet: one branch in the last switch
 u8 fn_80182B50(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, Unk8048DFB8 **battlers, u32 move) {
     u16 speeds[2];
     u16 speed;
@@ -1784,11 +1780,11 @@ u8 fn_80182B50(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, Unk8048DFB8 **battle
         accuracy = accuracy * 50 / 100;
     }
     switch (fn_80182D00(trainer, attacker, move)) {
-        case 0:  accuracy = 0; break;
+        case 4: break;
+        case 0: accuracy = 0; break;
         case 1:
-        case 2:  accuracy = accuracy * 50 / 100; break;
-        case 3:  accuracy = accuracy * 75 / 100; break;
-        default: break;
+        case 2: accuracy = accuracy * 50 / 100; break;
+        case 3: accuracy = accuracy * 75 / 100; break;
     }
     return accuracy;
 }
