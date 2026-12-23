@@ -3590,14 +3590,13 @@ int fn_8001F024(void *arg0, int arg1, int arg2, u8 arg3) {
 // TODO Name: queues the message (0x189 to 0x19A) of the condition in record for entry arg1; returns 1 when queued. The
 // prints name the cases: SleepBeginMine, MahiMine (paralysis), DokuMine (poison), YakedoMine (burn), KonranMine
 // (confusion)
+// TODO Does not match yet: i and species swap registers r25 and r27.
 int fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
     u16 move;
     u8 slot;
     char *str = lbl_80405FC0;
-    s16 species;
-    Unk8000CC84 *entry;
     int i;
-    entry = &arg0->_9a58[arg1];
+    Unk8000CC84 *entry = &arg0->_9a58[arg1];
     slot = entry->_1d;
     move = entry->_20;
     for (i = 0; i < 2; i++) {
@@ -3608,7 +3607,7 @@ int fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
                 }
                 if (record->_00 <= 3) {
                     int id;
-                    species = entry->_32[record->_00];
+                    s16 species = entry->_32[record->_00];
                     if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
                         id = fn_8000FECC(100) < 50 ? 0x189 : 0x18a;
                         if (id == 0x189 && arg0->_1170 > 0 &&
@@ -3628,7 +3627,7 @@ int fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
             case 0x78:
                 if (record->_00 <= 3) {
                     int id;
-                    species = entry->_32[record->_00];
+                    s16 species = entry->_32[record->_00];
                     if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
                         id = fn_8000FECC(100) < 50 ? 0x18b : 0x18c;
                         if (id == 0x18b && arg0->_1170 > 0 &&
@@ -3648,7 +3647,7 @@ int fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
             case 0x3f:
                 if (record->_00 <= 3) {
                     int id;
-                    species = entry->_32[record->_00];
+                    s16 species = entry->_32[record->_00];
                     if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
                         id = fn_8000FECC(100) < 50 ? 0x18d : 0x18e;
                         if (id == 0x18d && arg0->_1170 > 0 &&
@@ -3668,7 +3667,7 @@ int fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
             case 0x4f:
                 if (record->_00 <= 3) {
                     int id;
-                    species = entry->_32[record->_00];
+                    s16 species = entry->_32[record->_00];
                     if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
                         id = fn_8000FECC(100) < 50 ? 0x18f : 0x190;
                         if (id == 0x18f && arg0->_1170 > 0 &&
@@ -3688,7 +3687,7 @@ int fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
             case 0x65:
                 if (record->_00 <= 3) {
                     int id;
-                    species = entry->_32[record->_00];
+                    s16 species = entry->_32[record->_00];
                     if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
                         id = fn_8000FECC(100) < 50 ? 0x191 : 0x192;
                         if (id == 0x191 && arg0->_1170 > 0 &&
@@ -3708,7 +3707,7 @@ int fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
             case 0x55:
                 if (record->_00 <= 3) {
                     int id;
-                    species = entry->_32[record->_00];
+                    s16 species = entry->_32[record->_00];
                     if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
                         id = fn_8000FECC(100) < 50 ? 0x193 : 0x194;
                         if (id == 0x193 && arg0->_1170 > 0 &&
@@ -3728,7 +3727,7 @@ int fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
             case 0x9c:
                 if (record->_00 <= 3) {
                     int id;
-                    species = entry->_32[record->_00];
+                    s16 species = entry->_32[record->_00];
                     if (species >= 1 && species <= 0x1ed) {
                         id = fn_8000FECC(100) < 50 ? 0x195 : 0x197;
                         if (id == 0x195 && arg0->_1170 > 0 &&
