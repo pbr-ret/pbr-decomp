@@ -15,18 +15,28 @@ s32 fn_80261394(void) {
 s32 fn_8026139C(void) {
     return 1;
 }
-void fn_802615A0(u8 *p, u32 v) {
-    *(u32 *)(p + 0x1000) = v;
 }
+
+// TODO Name: 80162B70 passes the ID it also gives to fn_8026321C of WiFiMPDL, chosen by language
+void gsapi::WiFiMP::fn_802615A0(u32 arg0) {
+    _1000 = arg0;
+}
+
+extern "C" {
 u32 fn_802615A8(u8 *p) {
     return *(u32 *)(p + 0xfc4);
 }
 s32 fn_802624C4(void) {
     return 0;
 }
-void fn_80262548(u8 *p, u32 v) {
-    *(u32 *)(p + 0x1004) = v;
 }
+
+// TODO Name: fn_80162C78 passes the value given to fn_80162C70
+void gsapi::WiFiMP::fn_80262548(u32 arg0) {
+    _1004 = arg0;
+}
+
+extern "C" {
 u32 fn_802625C8(u8 *p) {
     return *(u32 *)(p + 0xfac);
 }
