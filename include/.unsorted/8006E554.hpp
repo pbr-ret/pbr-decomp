@@ -14,3 +14,7 @@ struct Unk8006E554 {
 };
 
 /* lbl_8063D4D0 */ extern Unk8006E554 *lbl_8063D4D0;
+
+void fn_80072920();
+BOOL fn_80072944();
+u8 fn_80073618();

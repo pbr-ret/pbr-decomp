@@ -1,5 +1,6 @@
 #include ".unsorted/8019BEC4.hpp"
 
+#include ".unsorted/8016A25C.hpp"
 #include ".unsorted/8017E3F4.hpp"
 #include ".unsorted/8017E954.hpp"
 #include ".unsorted/8038F1CC.hpp"
@@ -463,26 +464,6 @@ s32 fn_801ADF78(s32 a) {
 #pragma pop
 
 // ---- global option block at lbl_8048CD90 ----
-struct Unk8048CD90 {
-    u32 b0 : 1, b1 : 1, b2 : 1, b3 : 1, b4 : 1, b5 : 1, b6 : 1, b7 : 1, b8 : 1, b9 : 1, b10 : 1, b11 : 1, b12 : 1,
-        b13 : 1, b14 : 1, b15 : 1, b16 : 1, b17 : 1, b18 : 1, b19 : 1, b20 : 1, b21 : 1, b22 : 1, b23 : 1, b24 : 1,
-        b25 : 1, b26 : 1, b27 : 1, b28 : 1, b29 : 1, b30 : 1, b31 : 1;
-    u8 n4h : 4, n4l : 4;
-    u8 n5h : 4, n5l : 4;
-    u8 n6h : 4, n6l : 4;
-    u8 n7h : 4, n7l : 4;
-    u8 n8h : 4, n8l : 4;
-    u8 pad9;
-    u8 nah : 4, nal : 4;
-    u8 padb;
-    u8 c0c, c0d, c0e, c0f, c10, c11, c12, c13;
-    u8 a14[2];
-    u8 a16[2];
-    u16 a18[2];
-    u8 a1c[2];
-    u8 c1e;
-};
-extern Unk8048CD90 lbl_8048CD90;
 inline s32 isCD90(void) {
     if (*(u32 *)&lbl_8048CD90 & 0x80000000) {
         return 1;

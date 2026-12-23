@@ -10,7 +10,9 @@ struct Unk80036F88 {
     /* 0x000 */ u32 _00;
     /* 0x004 */ eftseq::AnimNode<f32> _004[15];
     /* 0x220 */ eftseq::AnimNodeSpring _220[3];
-    /* 0x460 */ u8 _unk460[0x796];
+    /* 0x460 */ u8 _unk460[0xB0];
+    /* 0x510 */ u16 _510;
+    /* 0x512 */ u8 _unk512[0x6E4];
     /* 0xBF6 */ u8 _BF6;
     /* 0xBF7 */ u8 _unkBF7;
     /* 0xBF8 */ u16 _BF8;

@@ -3,6 +3,7 @@
 #include ".unsorted/80032E60.hpp"
 #include ".unsorted/8003E03C.hpp"
 #include ".unsorted/800400E8.hpp"
+#include ".unsorted/8004D724.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include "gs/GShierarchyModule.hpp"
 #include "gs/GSsceneData.hpp"
@@ -81,7 +82,6 @@ extern "C" {
 
 extern const f32 lbl_80640820;
 
-void *fn_8004D80C(void);
 void fn_8004DCAC(void *h, void *e);
 void *fn_8004DC50(void *h);
 void fn_8004E234(void *e, u32 a, u32 b, u32 c);
