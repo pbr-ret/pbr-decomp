@@ -153,7 +153,7 @@ void Unk80044B64::fn_80044C98(s32 arg0) {
 }
 
 // TODO Name: width of the text
-u16 Unk80044B64::fn_80044CD0() {
+s32 Unk80044B64::fn_80044CD0() {
     return fn_80250560(_90, (u8)_1c);
 }
 

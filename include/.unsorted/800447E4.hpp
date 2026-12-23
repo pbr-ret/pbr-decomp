@@ -52,7 +52,7 @@ public:
     void fn_80044C20(u32 message);
     void fn_80044C8C(s32 id, const void *value);
     void fn_80044C98(s32 arg0);
-    u16 fn_80044CD0();
+    s32 fn_80044CD0();
     void fn_80044D14(f32 x, f32 y, f32 duration, u32 easing);
     void fn_80044D94(f32 deltaTime);
     void fn_80044DF4();
