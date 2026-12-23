@@ -122,6 +122,8 @@ src/.unsorted/80031544.cpp:
 src/.unsorted/800321E4.cpp:
 	.text       start:0x800321E4 end:0x800324A8
 	.ctors      start:0x803E1EB4 end:0x803E1EB8
+	.sbss       start:0x8063EA30 end:0x8063EA38
+	.sdata2     start:0x806407A8 end:0x806407B8
 
 src/.unsorted/800324A8.cpp:
 	.text       start:0x800324A8 end:0x80032BC8
