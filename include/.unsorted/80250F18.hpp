@@ -1,5 +1,7 @@
 #pragma once
 
+#include ".unsorted/80253FEC.hpp"
+
 #include <revolution/types.h>
 
 struct Unk80250F18;
@@ -7,13 +9,14 @@ typedef void (*Unk80250F18Callback)(Unk80250F18 *obj);
 typedef void (*Unk80253F6CCallback0)(f32 deltaTime);
 typedef void (*Unk80253F6CCallback1)();
 
+// size: 0x2C
 struct Unk80250F18_04 {
     /* 0x00 */ u8 unk00[0xE];
     /* 0x0E */ u16 _0E;
     /* 0x10 */ u8 unk10[0x1C];
-    // size: 0x2C
 };
 
+// size: 0xC0
 struct Unk80250F18_08 {
     /* 0x00 */ u8 unk00[6];
     /* 0x06 */ u8 _06;
@@ -33,14 +36,18 @@ struct Unk80250F18_08 {
     /* 0x2C */ f32 _2C;
     /* 0x30 */ f32 _30;
     /* 0x34 */ f32 _34;
-    /* 0x38 */ u8 _unk38[0x67];
+    /* 0x38 */ u8 _unk38[0x50];
+    /* 0x88 */ Unk80250F18_88 _88;
+    /* 0x94 */ GStexture *_94;
+    /* 0x98 */ s32 _98;
+    /* 0x9C */ u8 _unk9C[0x3];
     /* 0x9F */ u8 _9F;
     /* 0xA0 */ u8 _unkA0[0x1];
     /* 0xA1 */ u8 _A1;
     /* 0xA2 */ u8 _unkA2[0x1E];
-    // size: 0xC0
 };
 
+// size: 0x170
 struct Unk80250F18 {
     /* 0x000 */ u16 _00;
     /* 0x002 */ u16 _02;
@@ -57,7 +64,12 @@ struct Unk80250F18 {
     /* 0x150 */ u32 _150;
     /* 0x154 */ Unk80250F18Callback _154;
     /* 0x158 */ u8 unk158[0x18];
-    // size: 0x170
+
+    ~Unk80250F18();
+    void fn_8025402C(s32 handle, const Unk8025402C *element, s32 arg2, void *value);
+    void fn_80254080(s32 handle, Unk8025402C *element, s32 arg2, u32 value);
+    void fn_802540F8(s32 handle, Unk802540F8 *element, s32 arg2, void *value);
+    void fn_80254188(s32 handle, Unk802540F8 *element, s32 arg2, void *value);
 };
 
 /* lbl_804FDAB0 */ extern Unk80250F18 lbl_804FDAB0;

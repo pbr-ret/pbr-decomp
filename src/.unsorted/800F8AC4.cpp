@@ -606,7 +606,7 @@ void fn_800F8B04() {
 }
 
 // TODO Loads the screen: the mode 0 has the layouts used in a battle, the others have all but the layout 1.
-void fn_800F8BF4(int mode) {
+void fn_800F8BF4(u32 mode) {
     GSfsys::loadFsys(0x3F2);
     GSfsys::loadFsys(0x3F0);
     lbl_8063D530->_68 = mode;
@@ -759,7 +759,7 @@ void fn_800F959C() {
 }
 
 // TODO -2 when the screen is closed, the index of the shown Pokemon once it is chosen, or -1.
-s32 fn_800F95AC() {
+u32 fn_800F95AC() {
     if (lbl_8063D530->_cc == 44) {
         return -2;
     }

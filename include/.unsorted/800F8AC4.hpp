@@ -71,13 +71,13 @@ struct Unk80418508 {
 /* 0x8063D530 */ extern Unk800F8AC4 *lbl_8063D530;
 
 void fn_800F8B04();
-void fn_800F8BF4(int mode);
+void fn_800F8BF4(u32 mode);
 void fn_800F92D8();
 void fn_800F9404(
     BoxPokemon *boxMon, BoxPokemon *arg1, u32 index, Unk800F9404Callback0 callback0, Unk800F9404Callback1 callback1);
 void fn_800F94E0(Pokemon *mon, Pokemon *arg1, u32 index, Unk800F94E0Callback callback);
 void fn_800F959C();
-s32 fn_800F95AC();
+u32 fn_800F95AC();
 BOOL fn_800F95DC();
 void fn_800F962C();
 void fn_800F97C0(f32 deltaTime);
