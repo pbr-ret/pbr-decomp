@@ -24,3 +24,5 @@ struct Unk8048D068 {
     /* 0x1A */ u16 _1A;
     /* 0x1C */ u16 nickname[16];
 };
+
+const u16 *fn_8016F628(u16 offset);

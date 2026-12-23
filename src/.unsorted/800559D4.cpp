@@ -60,7 +60,6 @@ int fn_8000708C();
 u32 fn_80164BA8();
 int fn_80164D78();
 int fn_80164DA8();
-void fn_80177080(u16 *, u16 *, int);
 void fn_80253EB4(s16, int, int, int);
 int fn_801E07E8();
 int fn_80007084();
