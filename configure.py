@@ -852,7 +852,7 @@ config.libs = [
             Object(Matching, "snd/snd_RemoteSpeakerManager.cpp"),
             Object(Matching, "snd/snd_SeqFile.cpp"),
             Object(Matching, "snd/snd_SeqPlayer.cpp"),
-            Object(NonMatching, "snd/snd_SeqSound.cpp"),
+            Object(Matching, "snd/snd_SeqSound.cpp"),
             Object(Matching, "snd/snd_SeqSoundHandle.cpp"),
             Object(Matching, "snd/snd_SeqTrack.cpp"),
             Object(Matching, "snd/snd_Sound3DListener.cpp"),
