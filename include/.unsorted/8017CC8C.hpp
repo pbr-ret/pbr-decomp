@@ -47,7 +47,8 @@ struct Unk8017DB9C {
     /* 0x15 */ u8 _15;
     /* 0x16 */ u16 _16_15_8 : 8;
     /* 0x16 */ u16 isEgg : 1;
-    /* 0x16 */ u16 _16_6_0 : 7;
+    /* 0x16 */ u16 _16_6 : 1;
+    /* 0x16 */ u16 _16_5_0 : 6;
     /* 0x18 */ u16 _18;
     /* 0x1A */ u8 ability;
     /* 0x1C */ u32 exp;
@@ -95,7 +96,7 @@ struct Unk8019DE78 {
 
 // size: 0xC
 struct Unk801C46C0 {
-    /* 0x0 */ u8 _unk0[0x4];
+    /* 0x0 */ u32 _0;
     /* 0x4 */ u16 move;
     /* 0x6 */ u8 _unk6[0x6];
 };
@@ -127,7 +128,7 @@ struct Unk8048DFB8 {
     /* 0x7F4 */ u16 _7F4;
     /* 0x7F6 */ u16 _7F6;
     /* 0x7F8 */ u16 _7F8;
-    /* 0x7FA */ u16 _7FA[12];
+    /* 0x7FA */ s16 _7FA[12];
     /* 0x814 */ u32 _814[12];
     /* 0x844 */ u8 type1;
     /* 0x845 */ u8 type2;
@@ -229,6 +230,354 @@ struct Unk8063F24C {
 };
 
 void fn_8017CED8(BattleSystem *battleSys);
+
+inline void Unk8017CE00_Set000(Unk8017CE00 *arg0, Unk8017DB9C *_000) {
+    if (arg0 != NULL) {
+        arg0->_000 = _000;
+    }
+}
+
+inline void Unk8017CE00_Set070(Unk8017CE00 *arg0, u8 _070) {
+    if (arg0 != NULL) {
+        arg0->_070 = _070;
+    }
+}
+
+inline void Unk8017D170_SetMove(Unk8017D170 *arg0, u16 move) {
+    if (arg0 != NULL) {
+        arg0->move = move;
+    }
+}
+
+inline void Unk8017D170_SetPp(Unk8017D170 *arg0, u8 pp) {
+    if (arg0 != NULL) {
+        arg0->pp = pp;
+    }
+}
+
+inline void Unk8017D170_SetPpUps(Unk8017D170 *arg0, u8 ppUps) {
+    if (arg0 != NULL) {
+        arg0->ppUps = ppUps;
+    }
+}
+
+inline void Unk8017E398_SetHp(Unk8017E398 *arg0, u16 hp) {
+    if (arg0 != NULL) {
+        arg0->hp = hp;
+    }
+}
+
+inline void Unk8017E398_SetAttack(Unk8017E398 *arg0, u16 attack) {
+    if (arg0 != NULL) {
+        arg0->attack = attack;
+    }
+}
+
+inline void Unk8017E398_SetDefense(Unk8017E398 *arg0, u16 defense) {
+    if (arg0 != NULL) {
+        arg0->defense = defense;
+    }
+}
+
+inline void Unk8017E398_SetSpAttack(Unk8017E398 *arg0, u16 spAttack) {
+    if (arg0 != NULL) {
+        arg0->spAttack = spAttack;
+    }
+}
+
+inline void Unk8017E398_SetSpDefense(Unk8017E398 *arg0, u16 spDefense) {
+    if (arg0 != NULL) {
+        arg0->spDefense = spDefense;
+    }
+}
+
+inline void Unk8017E398_SetSpeed(Unk8017E398 *arg0, u16 speed) {
+    if (arg0 != NULL) {
+        arg0->speed = speed;
+    }
+}
+
+inline void Unk8017DB9C_SetSpecies(Unk8017DB9C *arg0, u16 species) {
+    if (arg0 != NULL) {
+        arg0->species = species;
+    }
+}
+
+inline void Unk8017DB9C_SetCurHP(Unk8017DB9C *arg0, u16 curHP) {
+    if (arg0 != NULL) {
+        arg0->curHP = curHP;
+    }
+}
+
+inline void Unk8017DB9C_SetFriendship(Unk8017DB9C *arg0, u16 friendship) {
+    if (arg0 != NULL) {
+        arg0->friendship = friendship;
+    }
+}
+
+inline void Unk8017DB9C_SetLevel(Unk8017DB9C *arg0, u8 level) {
+    if (arg0 != NULL) {
+        arg0->level = level;
+    }
+}
+
+inline void Unk8017DB9C_SetExp(Unk8017DB9C *arg0, u32 exp) {
+    if (arg0 != NULL) {
+        arg0->exp = exp;
+    }
+}
+
+inline void Unk8017DB9C_SetPersonality(Unk8017DB9C *arg0, u32 personality) {
+    if (arg0 != NULL) {
+        arg0->personality = personality;
+    }
+}
+
+inline void Unk8048DFB8_Set004(Unk8048DFB8 *arg0, Unk8017CE00 *_004) {
+    if (arg0 != NULL) {
+        arg0->_004 = _004;
+    }
+}
+
+inline void Unk8048DFB8_Set008(Unk8048DFB8 *arg0, Unk8017CE00 *_008) {
+    if (arg0 != NULL) {
+        arg0->_008 = _008;
+    }
+}
+
+inline void Unk8048DFB8_SetVolatileStatus(Unk8048DFB8 *arg0, u32 volatileStatus) {
+    if (arg0 != NULL) {
+        arg0->volatileStatus = volatileStatus;
+    }
+}
+
+inline void Unk8048DFB8_SetAttackStage(Unk8048DFB8 *arg0, u8 attackStage) {
+    if (arg0 != NULL) {
+        arg0->attackStage = attackStage;
+    }
+}
+
+inline void Unk8048DFB8_SetDefenseStage(Unk8048DFB8 *arg0, u8 defenseStage) {
+    if (arg0 != NULL) {
+        arg0->defenseStage = defenseStage;
+    }
+}
+
+inline void Unk8048DFB8_SetSpAttackStage(Unk8048DFB8 *arg0, u8 spAttackStage) {
+    if (arg0 != NULL) {
+        arg0->spAttackStage = spAttackStage;
+    }
+}
+
+inline void Unk8048DFB8_SetSpDefenseStage(Unk8048DFB8 *arg0, u8 spDefenseStage) {
+    if (arg0 != NULL) {
+        arg0->spDefenseStage = spDefenseStage;
+    }
+}
+
+inline void Unk8048DFB8_SetSpeedStage(Unk8048DFB8 *arg0, u8 speedStage) {
+    if (arg0 != NULL) {
+        arg0->speedStage = speedStage;
+    }
+}
+
+inline void Unk8048DFB8_SetAccuracyStage(Unk8048DFB8 *arg0, u8 accuracyStage) {
+    if (arg0 != NULL) {
+        arg0->accuracyStage = accuracyStage;
+    }
+}
+
+inline void Unk8048DFB8_SetEvasionStage(Unk8048DFB8 *arg0, u8 evasionStage) {
+    if (arg0 != NULL) {
+        arg0->evasionStage = evasionStage;
+    }
+}
+
+inline void Unk8048DFB8_SetMoveSketched(Unk8048DFB8 *arg0, u16 moveSketched) {
+    if (arg0 != NULL) {
+        arg0->moveSketched = moveSketched;
+    }
+}
+
+inline void Unk8048DFB8_SetMovePrev(Unk8048DFB8 *arg0, u16 movePrev) {
+    if (arg0 != NULL) {
+        arg0->movePrev = movePrev;
+    }
+}
+
+inline void Unk8048DFB8_Set854(Unk8048DFB8 *arg0, u16 _854) {
+    if (arg0 != NULL) {
+        arg0->_854 = _854;
+    }
+}
+
+inline void Unk8048DFB8_SetMoveCopied(Unk8048DFB8 *arg0, u16 moveCopied) {
+    if (arg0 != NULL) {
+        arg0->moveCopied = moveCopied;
+    }
+}
+
+inline void Unk8048DFB8_Set864(Unk8048DFB8 *arg0, BOOL _864) {
+    if (arg0 != NULL) {
+        arg0->_864 = _864;
+    }
+}
+
+Unk8017D170 *fn_8017D170(Unk8017DB9C *arg0, u16 idx);
+
+inline void fn_8017D130(Unk8017DB9C *arg0, u16 idx, u16 move) {
+    if (arg0 != NULL) {
+        Unk8017D170_SetMove(fn_8017D170(arg0, idx), move);
+    }
+}
+
+inline Unk8017D170 *fn_8017D170(Unk8017DB9C *arg0, u16 idx) {
+    if (arg0 == NULL) {
+        return NULL;
+    }
+    return &arg0->moves[idx];
+}
+
+inline void fn_8017D1B0(Unk8017DB9C *arg0, u16 idx, u8 pp) {
+    if (arg0 != NULL) {
+        Unk8017D170_SetPp(fn_8017D170(arg0, idx), pp);
+    }
+}
+
+inline void fn_8017D1F0(Unk8017DB9C *arg0, u16 idx, u8 ppUps) {
+    if (arg0 != NULL) {
+        Unk8017D170_SetPpUps(fn_8017D170(arg0, idx), ppUps);
+    }
+}
+
+inline Unk8017E398 *fn_8017E398(Unk8017DB9C *arg0) {
+    if (arg0 == NULL) {
+        return NULL;
+    }
+    return &arg0->stats;
+}
+
+inline Unk8017E398 *fn_8017E3B0(Unk8017DB9C *arg0) {
+    if (arg0 == NULL) {
+        return NULL;
+    }
+    return &arg0->evs;
+}
+
+inline Unk8017E398 *fn_8017E3C8(Unk8017DB9C *arg0) {
+    if (arg0 == NULL) {
+        return NULL;
+    }
+    return &arg0->ivs;
+}
+
+inline void Unk8017DB9C_SetHpStat(Unk8017DB9C *arg0, u16 hp) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetHp(fn_8017E398(arg0), hp);
+    }
+}
+
+inline void Unk8017DB9C_SetAttackStat(Unk8017DB9C *arg0, u16 attack) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetAttack(fn_8017E398(arg0), attack);
+    }
+}
+
+inline void Unk8017DB9C_SetDefenseStat(Unk8017DB9C *arg0, u16 defense) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetDefense(fn_8017E398(arg0), defense);
+    }
+}
+
+inline void Unk8017DB9C_SetSpAttackStat(Unk8017DB9C *arg0, u16 spAttack) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetSpAttack(fn_8017E398(arg0), spAttack);
+    }
+}
+
+inline void Unk8017DB9C_SetSpDefenseStat(Unk8017DB9C *arg0, u16 spDefense) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetSpDefense(fn_8017E398(arg0), spDefense);
+    }
+}
+
+inline void Unk8017DB9C_SetSpeedStat(Unk8017DB9C *arg0, u16 speed) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetSpeed(fn_8017E398(arg0), speed);
+    }
+}
+
+inline void Unk8017DB9C_SetHpEV(Unk8017DB9C *arg0, u8 hp) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetHp(fn_8017E3B0(arg0), hp);
+    }
+}
+
+inline void Unk8017DB9C_SetAttackEV(Unk8017DB9C *arg0, u8 attack) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetAttack(fn_8017E3B0(arg0), attack);
+    }
+}
+
+inline void Unk8017DB9C_SetDefenseEV(Unk8017DB9C *arg0, u8 defense) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetDefense(fn_8017E3B0(arg0), defense);
+    }
+}
+
+inline void Unk8017DB9C_SetSpAttackEV(Unk8017DB9C *arg0, u8 spAttack) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetSpAttack(fn_8017E3B0(arg0), spAttack);
+    }
+}
+
+inline void Unk8017DB9C_SetSpDefenseEV(Unk8017DB9C *arg0, u8 spDefense) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetSpDefense(fn_8017E3B0(arg0), spDefense);
+    }
+}
+
+inline void Unk8017DB9C_SetSpeedEV(Unk8017DB9C *arg0, u8 speed) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetSpeed(fn_8017E3B0(arg0), speed);
+    }
+}
+
+inline void Unk8017DB9C_SetHpIV(Unk8017DB9C *arg0, u8 hp) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetHp(fn_8017E3C8(arg0), hp);
+    }
+}
+
+inline void Unk8017DB9C_SetAttackIV(Unk8017DB9C *arg0, u8 attack) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetAttack(fn_8017E3C8(arg0), attack);
+    }
+}
+
+inline void Unk8017DB9C_SetDefenseIV(Unk8017DB9C *arg0, u8 defense) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetDefense(fn_8017E3C8(arg0), defense);
+    }
+}
+
+inline void Unk8017DB9C_SetSpAttackIV(Unk8017DB9C *arg0, u8 spAttack) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetSpAttack(fn_8017E3C8(arg0), spAttack);
+    }
+}
+
+inline void Unk8017DB9C_SetSpDefenseIV(Unk8017DB9C *arg0, u8 spDefense) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetSpDefense(fn_8017E3C8(arg0), spDefense);
+    }
+}
+
+inline void Unk8017DB9C_SetSpeedIV(Unk8017DB9C *arg0, u8 speed) {
+    if (arg0 != NULL) {
+        Unk8017E398_SetSpeed(fn_8017E3C8(arg0), speed);
+    }
+}
 
 // TODO Move to the headers of 8017CC8C and 8017E3F4 once these units have C++ linkage
 extern "C" {

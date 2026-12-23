@@ -240,7 +240,7 @@ s32 fn_801C2984(Unk8048DFB8 *attacker, Unk8017CE00 *member, Unk8017CDD8 *side, u
 s32 fn_801C298C(Unk8048DFB8 *attacker, Unk8048DFB8 *defender, Unk8017CDD8 *side, u32 move, u16 power, u8 type);
 s8 fn_801C2994(u32 arg0);
 u32 fn_801C29EC(Unk8048DFB8 *battler, s32 *types);
-int fn_801C2B04(Unk8048DFA8 *trainer, u16 *moves, u32 count, Unk8048DFB8 *battler);
+int fn_801C2B04(Unk8048DFA8 *trainer, u16 *moves, u16 count, Unk8048DFB8 *battler);
 BOOL fn_801C2CDC(u32 move);
 BOOL fn_801C2D3C(u16 move);
 u32 fn_801C2D80(u32 move);
@@ -287,7 +287,7 @@ u32 fn_801C4374(Unk8048DFB8 *battler, s32 divisor);
 u16 fn_801C43B8(Unk8048DFB8 *battler, s32 divisor);
 u16 fn_801C43FC(Unk8048DFB8 *battler, s32 divisor);
 int fn_801C4470(Unk8048DFB8 *battler);
-BOOL fn_801C44A4(Unk8048DFB8 *battler);
+u32 fn_801C44A4(Unk8048DFB8 *battler);
 BOOL fn_801C4510(Unk8048DFB8 *arg0, Unk8048DFB8 *arg1);
 u32 fn_801C45C8(Unk8017CE00 *member, u32 arg1);
 u8 fn_801C45CC(Unk8017CE00 *member);

@@ -2,6 +2,7 @@
 
 #include ".unsorted/80185AE0.hpp"
 #include ".unsorted/8018777C.hpp"
+#include ".unsorted/8019A8B0.hpp"
 #include ".unsorted/8019BEC4.hpp"
 #include ".unsorted/801BF200.hpp"
 #include ".unsorted/8038F1CC.hpp"
@@ -336,11 +337,11 @@ s32 fn_8017F280(s32 score, s32 percent, s32 delta) {
     return fn_8017F244(score, change);
 }
 
-s32 fn_8017F2A8(s32 score, u32 arg1, u32 arg2) {
+s32 fn_8017F2A8(s32 score, Unk8048DFA8 *trainer, u32 arg2) {
     return fn_8017F244(score, lbl_8063CE34._08.fn_8038F86C(arg2));
 }
 
-s32 fn_8017F2F0(s32 score, s32 percent, u32 arg2, u32 arg3) {
+s32 fn_8017F2F0(s32 score, s32 percent, Unk8048DFA8 *trainer, u32 arg3) {
     return fn_8017F280(score, percent, lbl_8063CE34._08.fn_8038F86C(arg3));
 }
 
@@ -711,6 +712,31 @@ int fn_8017FEE0(Unk8048DFA8 *trainer, Unk8017CE00 *member) {
     u16 maxHP = fn_8017FE94(trainer, member);
     u8 lowHPPercent = fn_801C1A88();
     return (curHP * 100) / maxHP <= lowHPPercent;
+}
+
+// TODO Compares the HP of a member with a part of its maximum (all of it when ratio is 0): equal when arg2 is 0, at
+// least when it is above, at most when it is below.
+u32 fn_8017FF5C(Unk8048DFA8 *trainer, Unk8017CE00 *member, s8 arg2, f32 ratio) {
+    u16 curHP = fn_8017FE7C(fn_801C3AA4(member));
+    u16 maxHP = fn_8017FE94(trainer, member);
+    if (0.0f == ratio) {
+        ratio = 1.0f;
+    }
+    int limit = maxHP * ratio;
+    if (arg2 == 0) {
+        if (curHP == limit) {
+            return 1;
+        }
+    } else if (arg2 > 0) {
+        if (curHP >= limit) {
+            return 1;
+        }
+    } else if (arg2 < 0) {
+        if (curHP <= limit) {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 int fn_80180050(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
@@ -1527,6 +1553,143 @@ int fn_80181D94(u32 arg0) {
     return 0;
 }
 
+// TODO Sorts the pairs of moves by rating, then makes the battlers use the best pair that defeats both targets (skipped
+// when arg1 is 1), else the first one that defeats one of them (skipped when arg1 is 2).
+void fn_80181DF4(Unk8048DFA8 *trainer, u32 arg1) {
+    Unk80182A74 pair;
+    u8 chance;
+    Unk80182A74 *entry;
+    u8 j;
+    u8 accuracy;
+    u8 fallbackCount;
+    u8 i;
+    u8 k;
+    u8 n;
+    u8 bestRating;
+    u8 fallbackAccuracy;
+    u8 count;
+    u8 battlerCount;
+    void *target;
+    bestRating = 0;
+    fn_8017D100(lbl_8063F24C);
+    count = 0;
+    if (trainer == NULL) {
+        return;
+    }
+    fn_801C1B9C(trainer);
+    chance = fn_801C1A64();
+    if (chance == 0) {
+        return;
+    }
+    fn_80182A74(&pair);
+    for (i = 0; i < 63; i++) {
+        for (j = i + 1; j < 64; j++) {
+            if (lbl_8048DFE0[i]._1A < lbl_8048DFE0[j]._1A) {
+                fn_801859DC(&pair, &lbl_8048DFE0[i]);
+                fn_801859DC(&lbl_8048DFE0[i], &lbl_8048DFE0[j]);
+                fn_801859DC(&lbl_8048DFE0[j], &pair);
+            }
+        }
+    }
+    fn_80182A74(&pair);
+    if (arg1 != 1) {
+        for (k = 0; k < 64; k++) {
+            entry = &lbl_8048DFE0[k];
+            battlerCount = 0;
+            accuracy = 0;
+            for (j = 0; j < 2; j++) {
+                if (entry->battlers[j] != NULL) {
+                    battlerCount++;
+                    accuracy += entry->_18[j];
+                }
+            }
+            if (battlerCount == lbl_8063F266) {
+                accuracy = accuracy / lbl_8063F266;
+            }
+            if (fn_803C93C4(fn_803AC828(), fn_8017E954(entry->battlers[0]), 0) == 0xff &&
+                fn_803C93C4(fn_803AC828(), fn_8017E954(entry->battlers[1]), 0) == 0xff && entry->_24[0] == 3 &&
+                entry->_24[1] == 3 && fn_80181D94(entry->moves[0]) == 0 && fn_80181D94(entry->moves[1]) == 0) {
+                int rating = accuracy + chance;
+                if (rating >= 100 && bestRating < rating) {
+                    fn_801859DC(&pair, entry);
+                    bestRating = rating;
+                }
+            }
+        }
+        if (pair.battlers[0] != NULL && pair.moves[0] != MOVE_NONE && pair.moves[0] != UNK_8019BEC4_NO_MOVE &&
+            pair.moves[0] != MAX_MOVES) {
+            switch (pair._16[0]) {
+                case 0:  target = fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE_FIRST_BATTLER, pair.battlers[0]); break;
+                case 1:  target = fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE_SECOND_BATTLER, pair.battlers[0]); break;
+                default: target = fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE_FIRST_BATTLER, pair.battlers[0]); break;
+            }
+            fn_801C3CF8(pair.battlers[0], (Unk8048DFB8 *)target, pair.moveSlots[0]);
+            count++;
+        }
+        if (pair.battlers[1] != NULL && pair.moves[1] != MOVE_NONE && pair.moves[1] != UNK_8019BEC4_NO_MOVE &&
+            pair.moves[1] != MAX_MOVES) {
+            switch (pair._16[1]) {
+                case 0:  target = fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE_FIRST_BATTLER, pair.battlers[1]); break;
+                case 1:  target = fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE_SECOND_BATTLER, pair.battlers[1]); break;
+                default: target = fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE_FIRST_BATTLER, pair.battlers[1]); break;
+            }
+            fn_801C3CF8(pair.battlers[1], (Unk8048DFB8 *)target, pair.moveSlots[1]);
+            count++;
+        }
+        if (count != 0) {
+            return;
+        }
+    }
+    fn_80182A74(&pair);
+    fallbackCount = 0;
+    if (arg1 != 2) {
+        for (n = 0; n < 64; n++) {
+            entry = &lbl_8048DFE0[n];
+            battlerCount = 0;
+            fallbackAccuracy = 0;
+            for (j = 0; j < 2; j++) {
+                if (entry->battlers[j] != NULL) {
+                    battlerCount++;
+                    fallbackAccuracy += entry->_18[j];
+                }
+            }
+            if (battlerCount == lbl_8063F266) {
+                fallbackAccuracy = fallbackAccuracy / lbl_8063F266;
+            }
+            if (fn_803C93C4(fn_803AC828(), fn_8017E954(entry->battlers[0]), 0) == 0xff &&
+                fn_803C93C4(fn_803AC828(), fn_8017E954(entry->battlers[1]), 0) == 0xff &&
+                (entry->_24[0] == 3 || entry->_24[1] == 3) && fn_80181D94(entry->moves[0]) == 0 &&
+                fn_80181D94(entry->moves[1]) == 0 && fallbackAccuracy + chance >= 100) {
+                fn_801859DC(&pair, entry);
+                if (pair.battlers[0] != NULL && pair.moves[0] != MOVE_NONE && pair.moves[0] != UNK_8019BEC4_NO_MOVE &&
+                    pair.moves[0] != MAX_MOVES) {
+                    switch (pair._16[0]) {
+                        case 0:  target = fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE_FIRST_BATTLER, pair.battlers[0]); break;
+                        case 1:  target = fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE_SECOND_BATTLER, pair.battlers[0]); break;
+                        default: target = fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE_FIRST_BATTLER, pair.battlers[0]); break;
+                    }
+                    fn_801C3CF8(pair.battlers[0], (Unk8048DFB8 *)target, pair.moveSlots[0]);
+                    fallbackCount++;
+                }
+                if (pair.battlers[1] != NULL && pair.moves[1] != MOVE_NONE && pair.moves[1] != UNK_8019BEC4_NO_MOVE &&
+                    pair.moves[1] != MAX_MOVES) {
+                    switch (pair._16[1]) {
+                        case 0:  target = fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE_FIRST_BATTLER, pair.battlers[1]); break;
+                        case 1:  target = fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE_SECOND_BATTLER, pair.battlers[1]); break;
+                        default: target = fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE_FIRST_BATTLER, pair.battlers[1]); break;
+                    }
+                    fn_801C3CF8(pair.battlers[1], (Unk8048DFB8 *)target, pair.moveSlots[1]);
+                    fallbackCount++;
+                }
+                break;
+            }
+        }
+        if (fallbackCount != 0) {
+            return;
+        }
+    }
+}
+
 // TODO Whether the trainer knows a move of a battler: 2 it was used, 1 the species can have it.
 u8 fn_80182350(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 move) {
     Unk803C940C *record;
@@ -1789,6 +1952,146 @@ u8 fn_80182B50(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, Unk8048DFB8 **battle
     return accuracy;
 }
 
+// TODO Tells how likely it is that a battler can use a move without harm: 0 it cannot, 1 it loses HP, 2 it is confused
+// or in love, 3 it is paralyzed, 4 nothing is in the way.
+u8 fn_80182D00(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 move) {
+    u8 i;
+    Unk8017CE00 *member;
+    s8 moveSlot;
+    BOOL knowsMove = FALSE;
+    Unk8017DB9C *mon;
+    if (battler == NULL) {
+        return 0;
+    }
+    if (trainer == NULL) {
+        return 0;
+    }
+    if (move == MOVE_NONE) {
+        return 0;
+    }
+    fn_8017F5C8(trainer, battler, move);
+    member = fn_8017F05C(battler);
+    mon = fn_8017D118(member);
+    moveSlot = fn_801C5BFC(mon, move);
+    for (i = 0; i < 4; i++) {
+        fn_8017D100(lbl_8063F24C);
+        fn_801C3AA4(member);
+        if (move == fn_8017F7B0(fn_801C3AA4(member), i)) {
+            knowsMove = TRUE;
+            break;
+        }
+    }
+    if (!knowsMove) {
+        return 0;
+    }
+    if (fn_8017F7F4(mon, moveSlot) == 0) {
+        return 0;
+    }
+    if ((u8)(battler == NULL ? 0 : battler->moveEffectsData->encoredTurns) != 0 &&
+        move != fn_8017F7B0(mon, (u8)(battler == NULL ? 0 : battler->moveEffectsData->encoredMoveSlot))) {
+        return 0;
+    }
+    if ((u8)(battler == NULL ? 0 : battler->moveEffectsData->disabledTurns) != 0 &&
+        move == (battler == NULL ? 0 : battler->moveEffectsData->disabledMove)) {
+        return 0;
+    }
+    if ((u8)(battler == NULL ? 0 : battler->moveEffectsData->tauntedTurns) != 0 && fn_801C65B4(move, 1) == 0) {
+        return 0;
+    }
+    if (fn_801C0228(NULL, battler, move) == 1) {
+        return 0;
+    }
+    if ((fn_8017EBB0(battler) & VOLATILE_CONDITION_TORMENT) &&
+        move == (battler == NULL ? 0 : (battler == NULL ? NULL : &battler->_79C)->move)) {
+        return 0;
+    }
+    if ((fn_8017EBC8(battler) & MON_CONDITION_SLEEP) && move != MOVE_SLEEP_TALK && move != MOVE_SNORE) {
+        return 0;
+    }
+    if ((fn_8017EBC8(battler) & MON_CONDITION_FREEZE) && move != MOVE_FLAME_WHEEL && move != MOVE_SACRED_FIRE) {
+        return 0;
+    }
+    if (move == (battler == NULL ? 0 : battler->moveEffectsData->choiceLockedMove)) {
+        return 0;
+    }
+    if (fn_8017F9F0(trainer, member) == ABILITY_TRUANT && fn_80181D7C(battler) == 1) {
+        return 0;
+    }
+    if ((battler == NULL ? 0 : battler->moveEffectsData->fakeOutTurnNumber) !=
+            BattleContext_Get(fn_803AC828(), BattleSystem_GetBattleContext(fn_803AC828()), BATTLECTX_TOTAL_TURNS, 0) &&
+        move == MOVE_FAKE_OUT) {
+        return 0;
+    }
+    if (Move_HealBlocked(fn_803AC828(), BattleSystem_GetBattleContext(fn_803AC828()), fn_8017E954(battler), move)) {
+        return 0;
+    }
+    if (Move_FailsInHighGravity(fn_803AC828(),
+                                BattleSystem_GetBattleContext(fn_803AC828()),
+                                fn_8017E954(battler),
+                                move)) {
+        return 0;
+    }
+    if (move == MOVE_SUBMISSION || move == MOVE_DOUBLE_EDGE || move == MOVE_TAKE_DOWN) {
+        return 1;
+    }
+    if (move == MOVE_CURSE && fn_8017FC1C(trainer, member, TYPE_GHOST) == 1 &&
+        fn_801C43B8(battler, 2) >= fn_801C43FC(battler, 1)) {
+        return 1;
+    }
+    if ((fn_8017EBB0(battler) & VOLATILE_CONDITION_CONFUSION) || (fn_8017EBB0(battler) & VOLATILE_CONDITION_ATTRACT)) {
+        return 2;
+    }
+    if (fn_8017EBC8(battler) & MON_CONDITION_PARALYSIS) {
+        return 3;
+    }
+    return 4;
+}
+
+// TODO Rates a pair of moves from the part of the HP of each target it takes and its accuracy.
+u8 fn_8018316C(Unk8048DFB8 **battlers, u16 (*damages)[2], u8 *accuracies) {
+    f32 curHP;
+    u8 i;
+    u8 defeatedCount = 0;
+    Unk8017DB9C *mons[2];
+    u16 totals[2] = {0};
+    f32 ratios[2] = {0};
+    u16 chances[2] = {0};
+    for (i = 0; i < 2; i++) {
+        if (battlers[i] == NULL) {
+            continue;
+        }
+        totals[i] = damages[0][i] + damages[1][i];
+        mons[i] = fn_801C3AC8(battlers[i]);
+        if (mons[i] == NULL) {
+            continue;
+        }
+        curHP = fn_8017FE7C(mons[i]);
+        if (0.0f == curHP) {
+            continue;
+        }
+        ratios[i] = totals[i] / curHP;
+        if (ratios[i] > 1.0f) {
+            ratios[i] = 1.0f;
+            defeatedCount++;
+        }
+        chances[i] = 0;
+        if (damages[0][i] != 0 && damages[1][i] != 0) {
+            chances[i] = (accuracies[0] + accuracies[1]) / 2;
+        } else if (damages[0][i] != 0) {
+            chances[i] = accuracies[0];
+        } else if (damages[1][i] != 0) {
+            chances[i] = accuracies[1];
+        }
+    }
+    if (defeatedCount == 2) {
+        return (accuracies[0] + accuracies[1]) / 2;
+    } else if (defeatedCount == 1) {
+        return 0.5 * ratios[0] * chances[0] + 0.5 * ratios[1] * chances[1];
+    } else {
+        return 0.25 * ratios[0] * chances[0] + 0.25 * ratios[1] * chances[1];
+    }
+}
+
 // TODO Whether a pair of moves fails or defeats a battler: 0 neither, 1 it is immune, 2 it is out of reach, 3 defeated.
 u8 fn_801833DC(Unk8048DFA8 *trainer, Unk8048DFB8 *defender, u32 move1, u32 move2, u32 damage) {
     Unk8048DFB8 *battlers[8];
@@ -1853,6 +2156,227 @@ u8 fn_80183638(u32 move, u8 arg1) {
         case RANGE_RANDOM_OPPONENT:        return 5;
     }
     return 0;
+}
+
+// TODO Fills lbl_8048DFE0 with the 64 pairs of moves two battlers can use: a move and a target for each.
+void fn_80183720(Unk8048DFA8 *trainer, Unk8048DFB8 **battlers, u8 count) {
+    u16 damageByTarget[2][4][2];
+    s16 moveSlots[2][4];
+    u16 moves[2][4];
+    Unk8048DFB8 *opponents[2];
+    Unk8048DFB8 *targets[2];
+    s16 moveSlots1[4];
+    s16 moveSlots2[4];
+    u16 moves1[4];
+    u16 moves2[4];
+    u8 ranks[2][4];
+    u16 damages[2][2];
+    u16 usedMoves[2];
+    u8 accuracies[2];
+    u8 outcomes[2];
+    u16 opponentCount;
+    u8 i;
+    u8 j;
+    u8 k;
+    u8 l;
+    u8 rating;
+    Unk801C67D8 check;
+    u32 hitsFirst;
+    u32 hitsSecond;
+    if (trainer == NULL) {
+        return;
+    }
+    fn_80182AF4();
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 4; j++) {
+            for (k = 0; k < 2; k++) {
+                damageByTarget[i][j][k] = 0;
+                damages[i][k] = 0;
+                outcomes[k] = 0;
+            }
+            ranks[i][j] = 0;
+            moveSlots[i][j] = 0;
+            moves[i][j] = 0;
+        }
+        opponents[i] = NULL;
+        accuracies[i] = 0;
+        usedMoves[i] = 0;
+        targets[i] = NULL;
+    }
+    if (battlers[0] != NULL) {
+        fn_801810F4(trainer, battlers[0], moves1, moveSlots1, TRUE);
+    }
+    if (battlers[1] != NULL) {
+        fn_801810F4(trainer, battlers[1], moves2, moveSlots2, TRUE);
+    }
+    opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
+    for (i = 0; i < 2; i++) {
+        if (battlers[i] == NULL) {
+            continue;
+        }
+        for (j = 0; j < 4; j++) {
+            if (i == 0) {
+                moves[i][j] = moves1[j];
+                moveSlots[i][j] = moveSlots1[j];
+            } else {
+                moves[i][j] = moves2[j];
+                moveSlots[i][j] = moveSlots2[j];
+            }
+            if (moves[i][j] == MOVE_NONE) {
+                continue;
+            }
+            accuracies[i] = fn_80182B50(trainer, battlers[i], opponents, moves[i][j]);
+            for (k = 0; k < 2; k++) {
+                if (opponents[k] != NULL) {
+                    damageByTarget[i][j][k] = fn_8019C308(trainer, battlers[i], moves[i][j], opponents[k], 0);
+                }
+            }
+        }
+    }
+    lbl_8063F266 = count;
+    for (i = 0; i < 4; i++) {
+        for (k = 0; k < 2; k++) {
+            for (j = 0; j < 4; j++) {
+                for (l = 0; l < 2; l++) {
+                    damages[0][1] = 0;
+                    damages[0][0] = 0;
+                    damages[1][1] = 0;
+                    damages[1][0] = 0;
+                    usedMoves[0] = MOVE_NONE;
+                    usedMoves[1] = MOVE_NONE;
+                    if (battlers[0] != NULL && moves[0][i] != MOVE_NONE) {
+                        ranks[0][i] = fn_80183638(moves[0][i], k);
+                        switch (ranks[0][i]) {
+                            case 0:
+                                damages[0][0] += damageByTarget[0][i][0];
+                                targets[0] = opponents[0];
+                                break;
+                            case 1:
+                                damages[0][1] += damageByTarget[0][i][1];
+                                targets[0] = opponents[1];
+                                break;
+                            case 2:
+                                damages[0][0] += damageByTarget[0][i][0];
+                                damages[0][1] += damageByTarget[0][i][1];
+                                targets[0] = opponents[0];
+                                break;
+                            case 3: targets[0] = opponents[0]; break;
+                            case 4: targets[0] = battlers[0]; break;
+                            case 5: targets[0] = opponents[fn_8017E900() % opponentCount]; break;
+                        }
+                        if (ranks[0][i] == 2) {
+                            check = fn_801C67D8(moves[0][i]);
+                            hitsFirst = 0;
+                            hitsSecond = 0;
+                            if (opponents[0] != NULL &&
+                                check(trainer, battlers[0], moves[0][i], opponents[0]) == TRUE &&
+                                fn_8019C0D4(trainer, battlers[0], moves[0][i], opponents[0]) == TRUE) {
+                                hitsFirst = 1;
+                            }
+                            if (opponents[1] != NULL &&
+                                check(trainer, battlers[0], moves[0][i], opponents[1]) == TRUE &&
+                                fn_8019C0D4(trainer, battlers[0], moves[0][i], opponents[1]) == TRUE) {
+                                hitsSecond = 1;
+                            }
+                            if (hitsFirst == 1 || hitsSecond == 1) {
+                                usedMoves[0] = moves[0][i];
+                            } else {
+                                usedMoves[0] = MOVE_NONE;
+                            }
+                        } else {
+                            check = fn_801C67D8(moves[0][i]);
+                            if (targets[0] != NULL && check(trainer, battlers[0], moves[0][i], targets[0]) == TRUE &&
+                                fn_8019C0D4(trainer, battlers[0], moves[0][i], targets[0]) == TRUE) {
+                                usedMoves[0] = moves[0][i];
+                            } else {
+                                usedMoves[0] = MOVE_NONE;
+                            }
+                        }
+                    }
+                    if (battlers[1] != NULL && moves[1][j] != MOVE_NONE) {
+                        ranks[1][j] = fn_80183638(moves[1][j], l);
+                        switch (ranks[1][j]) {
+                            case 0:
+                                damages[1][0] += damageByTarget[1][j][0];
+                                targets[1] = opponents[0];
+                                break;
+                            case 1:
+                                damages[1][1] += damageByTarget[1][j][1];
+                                targets[1] = opponents[1];
+                                break;
+                            case 3: targets[1] = opponents[0]; break;
+                            case 4: targets[1] = battlers[1]; break;
+                            case 2:
+                                damages[1][0] += damageByTarget[1][j][0];
+                                damages[1][1] += damageByTarget[1][j][1];
+                                targets[1] = opponents[1];
+                                break;
+                            case 5: targets[1] = opponents[fn_8017E900() % opponentCount]; break;
+                        }
+                        if (ranks[1][j] == 2) {
+                            check = fn_801C67D8(moves[1][j]);
+                            hitsFirst = 0;
+                            hitsSecond = 0;
+                            if (opponents[0] != NULL &&
+                                check(trainer, battlers[1], moves[1][j], opponents[0]) == TRUE &&
+                                fn_8019C0D4(trainer, battlers[1], moves[1][j], opponents[0]) == TRUE) {
+                                hitsFirst = 1;
+                            }
+                            if (opponents[1] != NULL &&
+                                check(trainer, battlers[1], moves[1][j], opponents[1]) == TRUE &&
+                                fn_8019C0D4(trainer, battlers[1], moves[1][j], opponents[1]) == TRUE) {
+                                hitsSecond = 1;
+                            }
+                            if (hitsFirst == 1 || hitsSecond == 1) {
+                                usedMoves[1] = moves[1][j];
+                            } else {
+                                usedMoves[1] = MOVE_NONE;
+                            }
+                        } else {
+                            check = fn_801C67D8(moves[1][j]);
+                            if (targets[1] != NULL && check(trainer, battlers[1], moves[1][j], targets[1]) == TRUE &&
+                                fn_8019C0D4(trainer, battlers[1], moves[1][j], targets[1]) == TRUE) {
+                                usedMoves[1] = moves[1][j];
+                            } else {
+                                usedMoves[1] = MOVE_NONE;
+                            }
+                        }
+                    }
+                    rating = fn_8018316C(opponents, damages, accuracies);
+                    outcomes[0] = fn_801833DC(trainer,
+                                              opponents[0],
+                                              usedMoves[0],
+                                              usedMoves[1],
+                                              (u16)(damages[0][0] + damages[1][0]));
+                    outcomes[1] = fn_801833DC(trainer,
+                                              opponents[1],
+                                              usedMoves[0],
+                                              usedMoves[1],
+                                              (u16)(damages[0][1] + damages[1][1]));
+                    s16 index = k * 8 + i * 16 + j * 2 + l;
+                    lbl_8048DFE0[index].battlers[0] = battlers[0];
+                    lbl_8048DFE0[index].battlers[1] = battlers[1];
+                    lbl_8048DFE0[index].targets[0] = targets[0];
+                    lbl_8048DFE0[index].targets[1] = targets[1];
+                    lbl_8048DFE0[index].moves[0] = usedMoves[0];
+                    lbl_8048DFE0[index].moves[1] = usedMoves[1];
+                    lbl_8048DFE0[index].moveSlots[0] = moveSlots[0][i];
+                    lbl_8048DFE0[index].moveSlots[1] = moveSlots[1][j];
+                    lbl_8048DFE0[index]._16[0] = ranks[0][i];
+                    lbl_8048DFE0[index]._16[1] = ranks[1][j];
+                    lbl_8048DFE0[index]._18[0] = accuracies[0];
+                    lbl_8048DFE0[index]._18[1] = accuracies[1];
+                    lbl_8048DFE0[index]._1A = rating;
+                    lbl_8048DFE0[index]._1C[0][0] = damages[0][0];
+                    lbl_8048DFE0[index]._1C[0][1] = damages[0][1];
+                    lbl_8048DFE0[index]._1C[1][0] = damages[1][0];
+                    lbl_8048DFE0[index]._1C[1][1] = damages[1][1];
+                    lbl_8048DFE0[index]._24[0] = outcomes[0];
+                    lbl_8048DFE0[index]._24[1] = outcomes[1];
+                }
+            }
+        }
+    }
 }
 
 // TODO Sets the targets of a pair of moves.
@@ -1992,6 +2516,125 @@ void fn_80184108(Unk8048DFA8 *trainer, Unk80182A74 *arg1, u8 *count, u8 kind0, i
     *count = entryCount;
 }
 
+// TODO Keeps in a list the pairs of moves that meet the two conditions of fn_80184108 (arg7 is 1) or takes them out
+// (0).
+void fn_801843B0(
+    Unk8048DFA8 *trainer, Unk80182A74 *arg1, u8 *count, u8 kind0, int value0, u8 kind1, int value1, u8 arg7) {
+    Unk80182A74 pairs[64];
+    int values[2];
+    u8 kinds[2];
+    u8 count1;
+    u8 count2;
+    Unk80182A74 *entry;
+    int value;
+    Unk80182A74 *listed;
+    u8 i;
+    u8 j;
+    u8 pairCount;
+    kinds[0] = kind0;
+    kinds[1] = kind1;
+    values[0] = value0;
+    values[1] = value1;
+    pairCount = 0;
+    for (i = 0; i < *count; i++) {
+        count1 = 0;
+        count2 = 0;
+        fn_80182A74(&pairs[i]);
+        listed = &arg1[i];
+        entry = &lbl_8048DFE0[i];
+        for (j = 0; j < 2; j++) {
+            switch (kinds[j]) {
+                case 0:
+                    count1++;
+                    count2++;
+                    break;
+                case 1: {
+                    int move = values[j];
+                    if (move == 0) {
+                        break;
+                    }
+                    if (listed->moves[0] == move) {
+                        if (j == 0) {
+                            count1++;
+                        }
+                        if (j == 1) {
+                            count2++;
+                        }
+                    }
+                    if (listed->moves[1] == move) {
+                        if (j == 0) {
+                            count2++;
+                        }
+                        if (j == 1) {
+                            count1++;
+                        }
+                    }
+                    break;
+                }
+                case 2: {
+                    value = values[j];
+                    if (value == 0) {
+                        break;
+                    }
+                    if (fn_801C65B4(listed->moves[0], (u8)value) == 1) {
+                        if (j == 0) {
+                            count1++;
+                        }
+                        if (j == 1) {
+                            count2++;
+                        }
+                    }
+                    if (fn_801C65B4(listed->moves[1], (u8)value) == 1) {
+                        if (j == 0) {
+                            count2++;
+                        }
+                        if (j == 1) {
+                            count1++;
+                        }
+                    }
+                    break;
+                }
+                case 3: {
+                    int type = values[j];
+                    if (type == -1) {
+                        break;
+                    }
+                    if (type == fn_8017F464(trainer, listed->moves[0], entry->battlers[0])) {
+                        if (j == 0) {
+                            count1++;
+                        }
+                        if (j == 1) {
+                            count2++;
+                        }
+                    }
+                    if (type == fn_8017F464(trainer, listed->moves[1], entry->battlers[1])) {
+                        if (j == 0) {
+                            count2++;
+                        }
+                        if (j == 1) {
+                            count1++;
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+        if (count1 == 2 || count2 == 2) {
+            if (arg7 == 1) {
+                fn_801859DC(&pairs[pairCount], listed);
+                pairCount++;
+            }
+        } else if (arg7 == 0) {
+            fn_801859DC(&pairs[pairCount], listed);
+            pairCount++;
+        }
+    }
+    *count = pairCount;
+    for (i = 0; i < 64; i++) {
+        fn_801859DC(&arg1[i], &pairs[i]);
+    }
+}
+
 // TODO Whether a move can hit a battler.
 u32 fn_801846D4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, Unk8048DFB8 *defender, u32 move) {
     Unk8048DFB8 *battlers[8];
@@ -2042,6 +2685,171 @@ u32 fn_801846D4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, Unk8048DFB8 *defend
         return 0;
     }
     return 1;
+}
+
+// TODO Scores a target: what its moves do to the attacker and its side, its speed, level and HP.
+// TODO Does not match yet: trainerCount is kept on the stack and most registers differ
+s16 fn_801848F4(
+    Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, Unk8048DFB8 *defender, s32 arg3, BOOL arg4, s8 arg5, s8 arg6) {
+    Unk8017CE00 *ownMembers[24];
+    Unk8017CE00 *otherMembers[24];
+    Unk8048DFB8 *ownBattlers[8];
+    Unk8048DFB8 *otherBattlers[8];
+    u16 move;
+    u8 i;
+    s16 score = 0;
+    u8 maxLevel = 0;
+    u16 trainerCount = (u8)fn_801C083C(NULL);
+    u16 partySize = fn_801C0860(NULL);
+    u8 battlerCount = fn_801C087C(NULL);
+    Unk8017CE00 *attackerMember;
+    Unk8017CE00 *defenderMember;
+    Unk8017DB9C *attackerMon;
+    Unk8017DB9C *defenderMon;
+    u8 defenderLevel;
+    Unk8017CDD8 *side;
+    u16 attackerSpeed;
+    u16 defenderSpeed;
+    u16 ownCount;
+    u16 curHP;
+    s32 percent;
+    s16 change;
+    if (attacker == NULL) {
+        return 0;
+    }
+    if (defender == NULL) {
+        return 0;
+    }
+    attackerMember = fn_8017F05C(attacker);
+    defenderMember = fn_8017F05C(defender);
+    attackerMon = fn_8017D118(attackerMember);
+    defenderMon = fn_8017D118(defenderMember);
+    fn_801BF5D8(NULL, attackerMember);
+    fn_801BF5D8(NULL, defenderMember);
+    defenderLevel = fn_8018505C(defenderMon);
+    side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OWN_SIDE, trainer);
+    attackerSpeed = fn_8018028C(attackerMon);
+    defenderSpeed = fn_8018028C(defenderMon);
+    ownCount = fn_801C03A0(lbl_8063F248, trainer, ownBattlers, TRUE, TRUE);
+    fn_801C03A0(lbl_8063F248, trainer, otherBattlers, FALSE, TRUE);
+    fn_801C05F0(NULL, trainer, ownMembers, TRUE, TRUE);
+    fn_801C05F0(NULL, trainer, otherMembers, FALSE, TRUE);
+    curHP = fn_8017FE7C(fn_801C3AA4(fn_8017F05C(defender)));
+    for (i = 0; i < 4; i++) {
+        move = fn_8017F7B0(attackerMon, i);
+        if (move == UNK_8019BEC4_NO_MOVE || move == MOVE_NONE || move == MAX_MOVES) {
+            continue;
+        }
+        u32 usable = fn_8019C0D4(trainer, attacker, move, defender);
+        if (usable == TRUE && arg5 == -1) {
+            arg5 = 1;
+        }
+        if (fn_801C65B4(move, 1) != 0) {
+            fn_8019C308(trainer, attacker, move, defender, 1);
+            if (curHP < fn_8019C308(trainer, attacker, move, defender, 0) && usable == TRUE && arg6 == -1) {
+                arg6 = 1;
+            }
+        }
+    }
+    if (arg3 == -1) {
+        arg3 = fn_801BF4C0(NULL, 0);
+    }
+    for (i = 0; i < ownCount; i++) {
+        if (maxLevel < fn_8018505C(fn_801C3AC8(ownBattlers[i]))) {
+            maxLevel = fn_8018505C(fn_801C3AC8(ownBattlers[i]));
+        }
+    }
+    fn_801C09BC(side, trainerCount, partySize, battlerCount);
+    for (i = 0; i < 28; i++) {
+        u8 known = fn_80182624(trainer, defender, &move, i);
+        if (move != MOVE_NONE &&
+            fn_801853F0(attacker, defender, fn_801851A0(move, (u16)arg3)) == TYPE_EFFECTIVENESS_SUPER) {
+            if (known == 2) {
+                score = score + 10 > 200 ? 200 : score + 10;
+            }
+            if (known == 1) {
+                score = score + 4 > 200 ? 200 : score + 4;
+            }
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        move = fn_8017F7B0(attackerMon, i);
+        if (move != MOVE_NONE &&
+            fn_801853F0(attacker, defender, fn_801851A0(move, (u16)arg3)) == TYPE_EFFECTIVENESS_NONE) {
+            score = score - 0;
+        }
+    }
+    score += (s16)((defenderLevel - maxLevel) * lbl_8063CE34._08.fn_8038F86C(1177));
+    for (i = 3; i < 32; i++) {
+        fn_80182624(trainer, defender, &move, i);
+        if (move == MOVE_SELFDESTRUCT || move == MOVE_EXPLOSION) {
+            score = score + 5 > 200 ? 200 : score + 5;
+        }
+        if (move == MOVE_EARTHQUAKE) {
+            score = score - 0;
+        }
+        if (move == MOVE_SPORE) {
+            score = score + 10 > 200 ? 200 : score + 10;
+        }
+        if (attackerSpeed > defenderSpeed) {
+            if (move == MOVE_TRICK_ROOM) {
+                score = score + 10 > 200 ? 200 : score + 10;
+            }
+            if (move == MOVE_RAIN_DANCE) {
+                score = score + 10 > 200 ? 200 : score + 10;
+            }
+            if (move == MOVE_SUNNY_DAY) {
+                score = score + 10 > 200 ? 200 : score + 10;
+            }
+            if (move == MOVE_SANDSTORM) {
+                score = score + 10 > 200 ? 200 : score + 10;
+            }
+            if (move == MOVE_HAIL) {
+                score = score + 10 > 200 ? 200 : score + 10;
+            }
+            if (move == MOVE_WORRY_SEED) {
+                score = score + 10 > 200 ? 200 : score + 10;
+            }
+            if (move == MOVE_SKILL_SWAP) {
+                score = score + 10 > 200 ? 200 : score + 10;
+            }
+            if (move == MOVE_GASTRO_ACID) {
+                score = score + 10 > 200 ? 200 : score + 10;
+            }
+        }
+    }
+    for (i = 0; i < 32; i++) {
+        u8 known = fn_80182624(trainer, defender, &move, i);
+        if (fn_8018537C(ownBattlers, fn_8019C308(trainer, defender, move, attacker, 0)) == 1) {
+            if (known == 2) {
+                score = score + 10 > 200 ? 200 : score + 10;
+            }
+            if (known == 1) {
+                score = score + 4 > 200 ? 200 : score + 4;
+            }
+        }
+    }
+    if (attackerSpeed < defenderSpeed) {
+        score = score + 5 > 200 ? 200 : score + 5;
+    }
+    percent = fn_801C4618(defender);
+    change = ((u16)percent - 42) * lbl_8063CE34._08.fn_8038F86C(1184);
+    if (change > 0) {
+        score += change;
+    }
+    if (fn_80185230(defender) == 2) {
+        score = score + 10 > 200 ? 200 : score + 10;
+    }
+    if (fn_80185230(defender) == 1) {
+        score = score + 5 > 200 ? 200 : score + 5;
+    }
+    if (arg5 == 0) {
+        score = fn_8017F244(score, -200);
+    }
+    if (arg6 == 1) {
+        score = score + 30 > 200 ? 200 : score + 30;
+    }
+    return score;
 }
 
 // TODO Returns the level of a Pokemon.

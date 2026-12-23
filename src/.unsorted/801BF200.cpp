@@ -3,14 +3,17 @@
 #include ".unsorted/8017E954.hpp"
 #include ".unsorted/8018777C.hpp"
 #include ".unsorted/8019BEC4.hpp"
+#include ".unsorted/801A5A54.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_lib.hpp"
+#include "ds/battle/battle_script.hpp"
 #include "ds/battle/battle_system.hpp"
 #include "ds/constants/abilities.hpp"
 #include "ds/constants/moves.hpp"
 #include "ds/constants/species.hpp"
 #include "ds/constants/types.hpp"
+#include "ds/move_table.hpp"
 #include "gs/GSmath.hpp"
 
 // size: 0x10
@@ -303,6 +306,158 @@ inline u8 Unk8017DB9C_GetLevel(Unk8017DB9C *mon) {
     return mon->level;
 }
 
+inline Unk8017CE00 *Unk8048DFB8_Get008(Unk8048DFB8 *battler) {
+    if (battler == NULL) {
+        return NULL;
+    }
+    return battler->_008;
+}
+
+inline Unk8017CE00 *Unk8048DFB8_Get00C(Unk8048DFB8 *battler) {
+    if (battler == NULL) {
+        return NULL;
+    }
+    return &battler->_00C;
+}
+
+inline u32 Unk8048DFB8_GetStatus(Unk8048DFB8 *battler) {
+    Unk8017DB9C *mon;
+    if (battler == NULL) {
+        return 0;
+    }
+    mon = Unk8017CE00_Get004(Unk8048DFB8_Get008(battler));
+    if (mon == NULL) {
+        return 0;
+    }
+    return mon->status;
+}
+
+inline u16 Unk8048DFB8_GetMovePrev(Unk8048DFB8 *battler) {
+    if (battler == NULL) {
+        return 0;
+    }
+    return battler->movePrev;
+}
+
+inline u32 Unk8048DFB8_GetEncoredMoveSlot(Unk8048DFB8 *battler) {
+    if (battler == NULL) {
+        return 0;
+    }
+    return battler->moveEffectsData->encoredMoveSlot;
+}
+
+inline u16 Unk8048DFB8_GetChoiceLockedMove(Unk8048DFB8 *battler) {
+    if (battler == NULL) {
+        return 0;
+    }
+    return battler->moveEffectsData->choiceLockedMove;
+}
+
+inline u8 Unk8017D170_GetPp(Unk8017D170 *arg0) {
+    if (arg0 == NULL) {
+        return 0;
+    }
+    return arg0->pp;
+}
+
+inline u8 Unk8017DB9C_GetPp(Unk8017DB9C *mon, u16 moveSlot) {
+    if (mon == NULL) {
+        return 0;
+    }
+    return Unk8017D170_GetPp(Unk8017DB9C_GetMoveSlot(mon, moveSlot));
+}
+
+inline u16 Unk8017E398_GetSpeed(Unk8017E398 *arg0) {
+    if (arg0 == NULL) {
+        return 0;
+    }
+    return arg0->speed;
+}
+
+inline u16 Unk8017DB9C_GetSpeed(Unk8017DB9C *mon) {
+    if (mon == NULL) {
+        return 0;
+    }
+    return Unk8017E398_GetSpeed(Unk8017DB9C_GetStats(mon));
+}
+
+inline u16 Unk8017E398_GetAttack(Unk8017E398 *arg0) {
+    if (arg0 == NULL) {
+        return 0;
+    }
+    return arg0->attack;
+}
+
+inline u16 Unk8017E398_GetDefense(Unk8017E398 *arg0) {
+    if (arg0 == NULL) {
+        return 0;
+    }
+    return arg0->defense;
+}
+
+inline u16 Unk8017E398_GetSpAttack(Unk8017E398 *arg0) {
+    if (arg0 == NULL) {
+        return 0;
+    }
+    return arg0->spAttack;
+}
+
+inline u16 Unk8017E398_GetSpDefense(Unk8017E398 *arg0) {
+    if (arg0 == NULL) {
+        return 0;
+    }
+    return arg0->spDefense;
+}
+
+inline Unk8017E398 *Unk8017DB9C_GetIvs(Unk8017DB9C *mon) {
+    if (mon == NULL) {
+        return NULL;
+    }
+    return &mon->ivs;
+}
+
+inline u8 Unk8017DB9C_GetHPIv(Unk8017DB9C *mon) {
+    if (mon == NULL) {
+        return 0;
+    }
+    return Unk8017E398_GetHP(Unk8017DB9C_GetIvs(mon));
+}
+
+inline u8 Unk8017DB9C_GetAttackIv(Unk8017DB9C *mon) {
+    if (mon == NULL) {
+        return 0;
+    }
+    return Unk8017E398_GetAttack(Unk8017DB9C_GetIvs(mon));
+}
+
+inline u8 Unk8017DB9C_GetDefenseIv(Unk8017DB9C *mon) {
+    if (mon == NULL) {
+        return 0;
+    }
+    return Unk8017E398_GetDefense(Unk8017DB9C_GetIvs(mon));
+}
+
+inline u8 Unk8017DB9C_GetSpAttackIv(Unk8017DB9C *mon) {
+    if (mon == NULL) {
+        return 0;
+    }
+    return Unk8017E398_GetSpAttack(Unk8017DB9C_GetIvs(mon));
+}
+
+inline u8 Unk8017DB9C_GetSpDefenseIv(Unk8017DB9C *mon) {
+    if (mon == NULL) {
+        return 0;
+    }
+    return Unk8017E398_GetSpDefense(Unk8017DB9C_GetIvs(mon));
+}
+
+inline u8 Unk8017DB9C_GetSpeedIv(Unk8017DB9C *mon) {
+    if (mon == NULL) {
+        return 0;
+    }
+    return Unk8017E398_GetSpeed(Unk8017DB9C_GetIvs(mon));
+}
+
 // TODO Empties an array of battlers.
 void fn_801BF200(Unk8048DFB8 **battlers) {
     for (u16 i = 0; i < 8; i++) {
@@ -505,6 +660,58 @@ u32 fn_801BF6F0(Unk8063F248 *field, Unk8048DFB8 *battler1, Unk8048DFB8 *battler2
         return 0;
     }
     return randomNumber() & 1;
+}
+
+// TODO Sorts battlers by the order in which they act; NULL entries go to the end.
+// TODO Does not match yet: the priorities
+void fn_801BF868(Unk8063F248 *field, Unk8048DFB8 **battlers, u16 count, BOOL arg3) {
+    s32 priority1;
+    s32 priority2;
+    u16 j;
+    u16 i;
+    for (i = 0; i < count - 1; i++) {
+        for (j = i + 1; j < count; j++) {
+            if (battlers[i] == NULL && battlers[j] == NULL) {
+                continue;
+            }
+            if (battlers[i] == NULL) {
+                Unk8048DFB8 *battler = battlers[i];
+                battlers[i] = battlers[j];
+                battlers[j] = battler;
+                continue;
+            }
+            if (battlers[j] == NULL) {
+                continue;
+            }
+            // Both are always 0 in this game, whatever arg3 is
+            priority1 = 0;
+            priority2 = 0;
+            if (arg3) {
+                priority1 = 0;
+                priority2 = 0;
+            }
+            if (priority1 < priority2) {
+                continue;
+            }
+            if (priority1 > priority2) {
+                Unk8048DFB8 *battler = battlers[i];
+                battlers[i] = battlers[j];
+                battlers[j] = battler;
+                continue;
+            }
+            if ((priority1 == 2 && priority2 == 2) || (priority1 == 3 && priority2 == 3)) {
+                if (fn_801BF9AC(battlers[i], battlers[j])) {
+                    Unk8048DFB8 *battler = battlers[i];
+                    battlers[i] = battlers[j];
+                    battlers[j] = battler;
+                }
+            } else if (fn_801BF6F0(field, battlers[i], battlers[j], arg3) == 0) {
+                Unk8048DFB8 *battler = battlers[i];
+                battlers[i] = battlers[j];
+                battlers[j] = battler;
+            }
+        }
+    }
 }
 
 // TODO Whether arg0 comes after arg1 in the order in which the battlers of the two sides alternate.
@@ -1825,6 +2032,93 @@ s32 fn_801C24B4(u32 move, u16 species, u16 level, u16 defenderSpecies, u8 defend
     return damage / 50 + 2;
 }
 
+// TODO Works out the damage of a move with the battle code, or 0 if it has no effect; callback and arg6 are not read.
+s32 fn_801C256C(Unk8048DFA8 *trainer,
+                u32 move,
+                Unk8048DFB8 *attacker,
+                Unk8048DFB8 *defender,
+                BOOL critical,
+                Unk801C256C callback,
+                u32 arg6) {
+    BattleSystem *battleSys = fn_803AC828();
+    BattleContext *battleCtx = BattleSystem_GetBattleContext(battleSys);
+    u8 attackerId = fn_8017E954(attacker);
+    u8 defenderId = fn_8017E954(defender);
+    u32 sideConditions = BattleContext_Get(battleSys, battleCtx, BATTLECTX_SIDE_CONDITIONS_MASK, attackerId);
+    u32 fieldConditions = fn_803C9158();
+    u8 power = 0;
+    u8 type = 0;
+    u8 criticalMul = 1;
+    u8 friendship;
+    s32 damage;
+    u32 moveStatus;
+    if (critical) {
+        criticalMul = 2;
+    }
+    if (move == MOVE_HIDDEN_POWER) {
+        s32 powerBits = ((BattleMon_Get(battleCtx, attackerId, BATTLEMON_HP_IV, NULL) & 2) >> 1) |
+                        ((BattleMon_Get(battleCtx, attackerId, BATTLEMON_ATTACK_IV, NULL) & 2) >> 0) |
+                        ((BattleMon_Get(battleCtx, attackerId, BATTLEMON_DEFENSE_IV, NULL) & 2) << 1) |
+                        ((BattleMon_Get(battleCtx, attackerId, BATTLEMON_SPEED_IV, NULL) & 2) << 2) |
+                        ((BattleMon_Get(battleCtx, attackerId, BATTLEMON_SP_ATTACK_IV, NULL) & 2) << 3) |
+                        ((BattleMon_Get(battleCtx, attackerId, BATTLEMON_SP_DEFENSE_IV, NULL) & 2) << 4);
+        s32 typeBits = ((BattleMon_Get(battleCtx, attackerId, BATTLEMON_HP_IV, NULL) & 1) >> 0) |
+                       ((BattleMon_Get(battleCtx, attackerId, BATTLEMON_ATTACK_IV, NULL) & 1) << 1) |
+                       ((BattleMon_Get(battleCtx, attackerId, BATTLEMON_DEFENSE_IV, NULL) & 1) << 2) |
+                       ((BattleMon_Get(battleCtx, attackerId, BATTLEMON_SPEED_IV, NULL) & 1) << 3) |
+                       ((BattleMon_Get(battleCtx, attackerId, BATTLEMON_SP_ATTACK_IV, NULL) & 1) << 4) |
+                       ((BattleMon_Get(battleCtx, attackerId, BATTLEMON_SP_DEFENSE_IV, NULL) & 1) << 5);
+        power = powerBits * 40 / 63 + 30;
+        type = typeBits * 15 / 63 + 1;
+        if (type >= TYPE_MYSTERY) {
+            type++;
+        }
+    }
+    if (move == MOVE_NATURAL_GIFT) {
+        power = Battler_NaturalGiftPower(battleCtx, attackerId);
+        type = Battler_NaturalGiftType(battleCtx, attackerId);
+    }
+    if (move == MOVE_REVERSAL || move == MOVE_FLAIL) {
+        u16 curHP = fn_80180A9C(trainer, attacker);
+        power = fn_803D01BC(curHP, fn_80180AC8(trainer, attacker));
+    }
+    friendship = BattleMon_Get(battleCtx, attackerId, BATTLEMON_FRIENDSHIP, NULL);
+    if (move == MOVE_RETURN) {
+        power = friendship;
+        if (power != 0) {
+            power = friendship * 10 / 25;
+        }
+    }
+    if (move == MOVE_FRUSTRATION) {
+        power = 255 - friendship;
+        if (power != 0) {
+            power = power * 10 / 25;
+        }
+    }
+    if (move == MOVE_LOW_KICK || move == MOVE_GRASS_KNOT) {
+        power = fn_803D3400(
+            lbl_8063CE34.speciesData.fn_80391DEC(BattleMon_Get(battleCtx, defenderId, BATTLEMON_SPECIES, NULL)));
+    }
+    damage = fn_803C72E0(battleSys,
+                         battleCtx,
+                         move,
+                         sideConditions,
+                         fieldConditions,
+                         power,
+                         type,
+                         attackerId,
+                         defenderId,
+                         criticalMul);
+    BattleMon_Get(battleCtx, defenderId, BATTLEMON_TYPE_1, NULL);
+    BattleMon_Get(battleCtx, defenderId, BATTLEMON_TYPE_2, NULL);
+    moveStatus = 0;
+    damage = fn_803BED40(battleSys, battleCtx, move, type, attackerId, defenderId, damage, &moveStatus);
+    if (moveStatus & MOVE_STATUS_INEFFECTIVE) {
+        return 0;
+    }
+    return damage;
+}
+
 s32 fn_801C297C(Unk8048DFA8 *trainer,
                 u32 move,
                 Unk8048DFB8 *attacker,
@@ -1880,6 +2174,37 @@ u32 fn_801C29EC(Unk8048DFB8 *battler, s32 *types) {
         }
     }
     return count;
+}
+
+// TODO Lists the moves of the other members of the party that can be called, and returns how many.
+int fn_801C2B04(Unk8048DFA8 *trainer, u16 *moves, u16 count, Unk8048DFB8 *battler) {
+    Unk8017CE00 *battlerMember = Unk8048DFB8_Get004(battler);
+    u8 i;
+    Unk8017DB9C *mon;
+    int moveCount;
+    for (u16 j = 0; j < count; j++) {
+        moves[j] = MOVE_NONE;
+    }
+    moveCount = 0;
+    for (i = 0; i < MAX_PARTY_SIZE; i++) {
+        Unk8017CE00 *member = fn_801C0E98(trainer, Unk8048DFA8_GetMon(trainer, i));
+        if (member == NULL || battlerMember == member) {
+            continue;
+        }
+        mon = fn_801C3AA4(member);
+        for (u16 j = 0; j < LEARNED_MOVES_MAX; j++) {
+            if (!fn_801C5B50(mon, j)) {
+                continue;
+            }
+            u16 move = Unk8017DB9C_GetMove(mon, j);
+            if (!fn_801C2D3C(move) && Move_CanBeMetronomed(move) && move != MOVE_NONE && move != UNK_8019BEC4_NO_MOVE &&
+                moveCount < count) {
+                moves[moveCount] = move;
+                moveCount++;
+            }
+        }
+    }
+    return moveCount;
 }
 
 BOOL fn_801C2CDC(u32 move) {
@@ -1969,6 +2294,24 @@ u32 fn_801C2F70(Unk8048DFB8 *battler, u8 type) {
         return TRUE;
     }
     return FALSE;
+}
+
+// TODO Clears a member of a party.
+void fn_801C2FDC(Unk8017CE00 *member) {
+    u8 i;
+    if (member != NULL) {
+        Unk8017CE00_Set000(member, NULL);
+        fn_801C562C(Unk8017CE00_Get004(member));
+        Unk8017CE00_Set070(member, 0xff);
+        for (i = 0; i < ARRAY_LENGTH(member->_074); i++) {
+            if (member != NULL) {
+                member->_074[i][0] = 0;
+            }
+            if (member != NULL) {
+                member->_074[i][1] = 0;
+            }
+        }
+    }
 }
 
 void fn_801C3104(Unk8048DFB8 *battler) {
@@ -2064,6 +2407,90 @@ void fn_801C3218(Unk8048DFB8 *battler) {
     }
     if (battler != NULL) {
         battler->_896 = 0;
+    }
+}
+
+// TODO Clears a battler.
+// TODO Does not match yet: _7FA is an array of s16
+void fn_801C32EC(Unk8048DFB8 *battler) {
+    u8 i;
+    if (battler != NULL) {
+        Unk8048DFB8_Set004(battler, NULL);
+        Unk8048DFB8_Set008(battler, NULL);
+        fn_801C2FDC(Unk8048DFB8_Get00C(battler));
+        Unk8048DFB8_SetVolatileStatus(battler, 0);
+        Unk8048DFB8_SetAttackStage(battler, 0);
+        Unk8048DFB8_SetDefenseStage(battler, 0);
+        Unk8048DFB8_SetSpAttackStage(battler, 0);
+        Unk8048DFB8_SetSpDefenseStage(battler, 0);
+        Unk8048DFB8_SetSpeedStage(battler, 0);
+        Unk8048DFB8_SetAccuracyStage(battler, 0);
+        Unk8048DFB8_SetEvasionStage(battler, 0);
+        if (battler != NULL) {
+            battler->_7F8 = 2;
+        }
+        if (battler != NULL) {
+            battler->_7E8 = 0;
+        }
+        for (i = 0; i < ARRAY_LENGTH(battler->_7FA); i++) {
+            if (battler != NULL) {
+                battler->_7FA[i] = -1;
+            }
+        }
+        fn_801C64B0(Unk8048DFB8_Get7BC(battler));
+        for (i = 0; i < 2; i++) {
+            fn_801C2F5C(battler, i, TYPE_MYSTERY);
+        }
+        fn_801C2F30(battler, ABILITY_NONE);
+        Unk8048DFB8_SetMoveSketched(battler, MOVE_NONE);
+        Unk8048DFB8_SetMovePrev(battler, MOVE_NONE);
+        Unk8048DFB8_Set854(battler, 0);
+        if (battler != NULL) {
+            battler->_856 = 0;
+        }
+        if (battler != NULL) {
+            battler->_858 = 0;
+        }
+        if (battler != NULL) {
+            battler->_85A = TYPE_MYSTERY;
+        }
+        if (battler != NULL) {
+            battler->_85C = 0;
+        }
+        if (battler != NULL) {
+            battler->_85E = 0;
+        }
+        Unk8048DFB8_SetMoveCopied(battler, MOVE_NONE);
+        if (battler != NULL) {
+            battler->_862 = 0;
+        }
+        if (battler != NULL) {
+            battler->_84C = 0;
+        }
+        if (battler != NULL) {
+            battler->_84D = 0;
+        }
+        if (battler != NULL) {
+            battler->_84E = 0;
+        }
+        if (battler != NULL) {
+            battler->_84C = 0;
+        }
+        Unk8048DFB8_Set864(battler, FALSE);
+        if (battler != NULL) {
+            battler->_868 = 0;
+        }
+        fn_801C3104(battler);
+        fn_801C3218(battler);
+        if (battler != NULL) {
+            battler->_898 = 0;
+        }
+        if (battler != NULL) {
+            battler->_899 = 0;
+        }
+        if (battler != NULL) {
+            battler->_89A = -1;
+        }
     }
 }
 
@@ -2227,12 +2654,135 @@ u16 fn_801C3B60(Unk8048DFB8 *battler) {
     return fn_801C3B34(battler);
 }
 
+// TODO Makes a battler switch with a member, unless it already has something else to do.
+void fn_801C3B64(Unk8048DFB8 *battler, Unk8017CE00 *member) {
+    u8 partySlot = MAX_PARTY_SIZE;
+    u8 battlerId;
+    BattleSystem *battleSys = fn_803AC828();
+    u8 i;
+    u32 battleType = BattleSystem_GetBattleType(battleSys);
+    if (battler == NULL || member == NULL) {
+        partySlot = 0xff;
+    } else {
+        for (i = 0; i < 4; i++) {
+            if (lbl_8048DFB8[i] == battler) {
+                battlerId = i;
+                break;
+            }
+        }
+        for (i = 0; i < MAX_PARTY_SIZE; i++) {
+            if (Unk8048DFA8_GetMember(lbl_8048DFA8[fn_803C92C8(battleType, battlerId)], i) == member) {
+                partySlot = i;
+            }
+        }
+    }
+    if (fn_803C93C4(battleSys, battlerId, 0) == 0xff) {
+        fn_803C9378(battleSys, battlerId, 0, 3);
+    }
+    if (fn_803C93C4(battleSys, battlerId, 0) == 3 && fn_803C93C4(battleSys, battlerId, 2) == 0xff) {
+        fn_803C9378(battleSys, battlerId, 2, fn_803C91C0(battlerId, partySlot));
+    }
+}
+
+// TODO Makes a battler use a move, unless it already has something else to do.
+void fn_801C3CF8(Unk8048DFB8 *attacker, Unk8048DFB8 *defender, s8 moveSlot) {
+    u8 attackerId;
+    u8 defenderId;
+    BattleSystem *battleSys = fn_803AC828();
+    u8 i;
+    for (i = 0; i < 4; i++) {
+        if (lbl_8048DFB8[i] == attacker) {
+            attackerId = i;
+            break;
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if (lbl_8048DFB8[i] == defender) {
+            defenderId = i;
+            break;
+        }
+    }
+    if (fn_803C93C4(battleSys, attackerId, 0) == 0xff) {
+        fn_803C9378(battleSys, attackerId, 0, 1);
+    }
+    if (fn_803C93C4(battleSys, attackerId, 0) == 1) {
+        if (fn_803C93C4(battleSys, attackerId, 1) == 0xff) {
+            fn_803C9378(battleSys, attackerId, 1, defenderId);
+        }
+        if (fn_803C93C4(battleSys, attackerId, 2) == 0xff) {
+            fn_803C9378(battleSys, attackerId, 2, moveSlot);
+        }
+    }
+}
+
+// TODO Whether a battler is about to use a move, on a given target if there is one.
+u32 fn_801C3E94(Unk8048DFB8 *battler, s32 move, Unk8048DFB8 *target) {
+    u8 battlerId = fn_8017E954(battler);
+    u8 targetId = target != NULL ? fn_8017E954(target) : (u8)0xff;
+    u8 moveSlot;
+    u8 chosenTargetId;
+    if (fn_803C93C4(fn_803AC828(), battlerId, 0) != 1) {
+        return FALSE;
+    }
+    moveSlot = fn_803C93C4(fn_803AC828(), battlerId, 2);
+    if (move != BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()),
+                              battlerId,
+                              (BattleMonParam)(BATTLEMON_MOVE_1 + moveSlot),
+                              NULL)) {
+        return FALSE;
+    }
+    chosenTargetId = fn_803C93C4(fn_803AC828(), battlerId, 1);
+    if (fn_801C6728(move) == BATTLE_EFFECT_BOOST_ALLY_POWER_BY_50_PERCENT) {
+        Unk8048DFB8 *partner = (Unk8048DFB8 *)fn_801C0AAC(UNK_801C0AAC_PARTNER_BATTLER, battler);
+        if (partner == NULL) {
+            return FALSE;
+        }
+        if (battlerId == fn_8017E954(partner)) {
+            targetId = 0xff;
+        }
+    }
+    if (targetId != chosenTargetId && targetId != 0xff) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
 // TODO Whether a battler is a member of a party.
 u32 fn_801C3FD4(Unk8017CE00 *member, Unk8048DFB8 *battler) {
     if (Unk8048DFB8_Get004(battler) == member) {
         return TRUE;
     }
     return FALSE;
+}
+
+// TODO Returns the speed of a battler under a weather; arg1 and arg3 are not read.
+u32 fn_801C4000(Unk8048DFB8 *battler, u32 arg1, u8 weather, u8 arg3) {
+    Unk8017DB9C *mon = fn_801C3AC8(battler);
+    u16 ability;
+    u16 holdEffect;
+    u8 stage;
+    u32 speed;
+    if (mon == NULL) {
+        return 0;
+    }
+    ability = fn_801C2E3C(battler);
+    holdEffect = fn_801C4278(battler);
+    fn_801C4290(battler);
+    stage = Unk8048DFB8_GetStage(battler, 4);
+    speed = Unk8017DB9C_GetSpeed(mon);
+    if (ability == ABILITY_SWIFT_SWIM && weather == BATTLE_WEATHER_RAINING) {
+        speed *= 2;
+    } else if (ability == ABILITY_CHLOROPHYLL && weather == BATTLE_WEATHER_SUNNY) {
+        speed *= 2;
+    }
+    speed = ApplyStatStage(stage, speed);
+    if (holdEffect == HOLD_EFFECT_EVS_UP_SPEED_DOWN) {
+        speed /= 2;
+    }
+    if (Unk8048DFB8_GetStatus(battler) & MON_CONDITION_PARALYSIS) {
+        speed /= 4;
+    }
+    return speed;
 }
 
 u16 fn_801C4150(Unk8017CE00 *member) {
@@ -2340,7 +2890,7 @@ int fn_801C4470(Unk8048DFB8 *battler) {
     return fn_801C6188(mon);
 }
 
-BOOL fn_801C44A4(Unk8048DFB8 *battler) {
+u32 fn_801C44A4(Unk8048DFB8 *battler) {
     Unk8017DB9C *mon;
     if (!fn_801C37C4(battler)) {
         return TRUE;
@@ -2452,6 +3002,69 @@ u32 fn_801C47A0(Unk8048DFB8 *battler) {
     return 0;
 }
 
+// TODO Why a battler cannot use a move, or 0 if it can; arg3 gets the move its Choice item holds it to.
+u8 fn_801C4858(Unk8048DFB8 *battler, u16 moveSlot, u32 arg2, u16 *arg3) {
+    Unk8017DB9C *mon;
+    u16 move;
+    u8 pp;
+    u16 power;
+    u16 holdEffect;
+    u16 movePrev;
+    u16 disabledMove;
+    u8 reason = 0;
+    u16 encoredMove;
+    if (battler == NULL) {
+        return 6;
+    }
+    mon = fn_801C3AC8(battler);
+    move = Unk8017DB9C_GetMove(mon, moveSlot);
+    power = fn_801C66F4(move);
+    pp = Unk8017DB9C_GetPp(mon, moveSlot);
+    holdEffect = fn_801C4278(battler);
+    movePrev = Unk8048DFB8_GetMovePrev(battler);
+    disabledMove = fn_801AC4E8(battler);
+    if (disabledMove != MOVE_NONE && disabledMove == move && disabledMove != UNK_8019BEC4_NO_MOVE) {
+        reason = 1;
+    }
+    if (fn_8017EBB0(battler) & VOLATILE_CONDITION_TORMENT && move == movePrev && move != MOVE_STRUGGLE) {
+        reason = 2;
+    }
+    if (fn_801B8C44(battler) != 0 && power == 0) {
+        reason = 3;
+    }
+    if (fn_801C0228(NULL, battler, move) == TRUE) {
+        reason = 4;
+    }
+    if (Move_FailsInHighGravity(fn_803AC828(),
+                                BattleSystem_GetBattleContext(fn_803AC828()),
+                                fn_8017E954(battler),
+                                move)) {
+        reason = 9;
+    }
+    if (Move_HealBlocked(fn_803AC828(), BattleSystem_GetBattleContext(fn_803AC828()), fn_8017E954(battler), move)) {
+        reason = 8;
+    }
+    encoredMove = fn_801AC4CC(battler);
+    if (encoredMove != MOVE_NONE && encoredMove == move && encoredMove != UNK_8019BEC4_NO_MOVE) {
+        reason = 7;
+    }
+    if (holdEffect == HOLD_EFFECT_CHOICE_ATK || holdEffect == HOLD_EFFECT_CHOICE_SPEED ||
+        holdEffect == HOLD_EFFECT_CHOICE_SPATK) {
+        u16 choiceLockedMove = Unk8048DFB8_GetChoiceLockedMove(battler);
+        if (choiceLockedMove != MOVE_NONE && choiceLockedMove != UNK_8019BEC4_NO_MOVE && choiceLockedMove != 0xffff &&
+            choiceLockedMove != move) {
+            reason = 5;
+        }
+        if (arg3 != NULL) {
+            *arg3 = choiceLockedMove;
+        }
+    }
+    if (!fn_801C5B50(mon, moveSlot) || pp == 0) {
+        reason = 6;
+    }
+    return reason;
+}
+
 // TODO Lists the slots of the moves that a battler can use, and returns their number.
 // TODO Does not match yet: the stores of the first loop
 u32 fn_801C4B2C(Unk8048DFB8 *battler, u16 *moveSlots) {
@@ -2477,6 +3090,64 @@ u32 fn_801C4B2C(Unk8048DFB8 *battler, u16 *moveSlots) {
     return count;
 }
 
+// TODO Whether a battler has no move left but Struggle.
+u32 fn_801C4C70(Unk8048DFB8 *battler) {
+    if ((u8)fn_801C4B2C(battler, NULL) == 0) {
+        return TRUE;
+    }
+    if (fn_801AC4CC(battler) != MOVE_NONE &&
+        fn_801C4858(battler, Unk8048DFB8_GetEncoredMoveSlot(battler), 0, NULL) != 0) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// TODO Whether a battler has no choice of move: 1 it can only use Struggle, 2 it is held by Encore. With arg1 set,
+// makes it use that move.
+u8 fn_801C4D0C(Unk8048DFB8 *battler, BOOL arg1) {
+    u16 moveSlot;
+    Unk8017DB9C *mon;
+    u32 battleType = Unk8063F24C_GetBattleType(lbl_8063F24C);
+    if (battler == NULL) {
+        return 0;
+    }
+    if (!fn_801C38C0(battler)) {
+        return 0;
+    }
+    mon = fn_801C3AC8(battler);
+    if (fn_801C4C70(battler) == TRUE) {
+        if (arg1) {
+            fn_801C3CF8(battler, fn_801C2120(battler, MOVE_STRUGGLE, battleType, NULL, 1, 1, -1), -1);
+        }
+        return 1;
+    }
+    if (fn_801AC4CC(battler) != MOVE_NONE) {
+        moveSlot = Unk8048DFB8_GetEncoredMoveSlot(battler);
+        u16 move = Unk8017DB9C_GetMove(mon, moveSlot);
+        fn_801C6678(move);
+        if (arg1) {
+            fn_801C3CF8(battler, fn_801C2120(battler, move, battleType, NULL, 1, 1, -1), moveSlot);
+        }
+        return 2;
+    }
+    return 0;
+}
+
+// TODO Copies the data of a Pokemon.
+void fn_801C4E9C(Unk8017DB9C *dest, const Unk8017DB9C *src) {
+    if (dest != NULL && src != NULL) {
+        *dest = *src;
+    }
+}
+
+// TODO Copies a battler.
+// TODO Does not match yet: the first field of Unk801C46C0 is a u32
+void fn_801C5048(Unk8048DFB8 *dest, const Unk8048DFB8 *src) {
+    if (dest != NULL && src != NULL) {
+        *dest = *src;
+    }
+}
+
 BOOL fn_801C54C8(void *arg0) {
     return TRUE;
 }
@@ -2488,6 +3159,15 @@ u32 fn_801C54D0(u32 arg0, u32 arg1) {
 
 u32 fn_801C5504(u32 arg0, u32 arg1) {
     return fn_801C54D0(arg0, arg1);
+}
+
+// TODO Clears a move of a Pokemon.
+void fn_801C5508(Unk8017DB9C *mon, u16 moveSlot) {
+    if (mon != NULL) {
+        fn_8017D130(mon, moveSlot, MOVE_NONE);
+        fn_8017D1B0(mon, moveSlot, 0);
+        fn_8017D1F0(mon, moveSlot, 0);
+    }
 }
 
 void fn_801C55A0(Unk8017DB9C *mon, u32 count) {
@@ -2505,6 +3185,44 @@ void fn_801C5608(Unk8017DB9C *mon) {
     }
     if (mon != NULL) {
         mon->status = MON_CONDITION_NONE;
+    }
+}
+
+// TODO Clears the data of a Pokemon.
+// TODO Does not match yet: the bit after isEgg is a field of its own
+void fn_801C562C(Unk8017DB9C *mon) {
+    if (mon != NULL) {
+        mon->_60 = 0;
+        Unk8017DB9C_SetSpecies(mon, SPECIES_NONE);
+        Unk8017DB9C_SetPersonality(mon, 0);
+        Unk8017DB9C_SetExp(mon, 0);
+        Unk8017DB9C_SetLevel(mon, 0);
+        fn_801C5608(mon);
+        fn_801C55A0(mon, LEARNED_MOVES_MAX);
+        fn_801C5EC0(mon, 0, FALSE);
+        Unk8017DB9C_SetCurHP(mon, 0);
+        Unk8017DB9C_SetHpStat(mon, 0);
+        Unk8017DB9C_SetAttackStat(mon, 0);
+        Unk8017DB9C_SetDefenseStat(mon, 0);
+        Unk8017DB9C_SetSpAttackStat(mon, 0);
+        Unk8017DB9C_SetSpDefenseStat(mon, 0);
+        Unk8017DB9C_SetSpeedStat(mon, 0);
+        Unk8017DB9C_SetHpEV(mon, 0);
+        Unk8017DB9C_SetAttackEV(mon, 0);
+        Unk8017DB9C_SetDefenseEV(mon, 0);
+        Unk8017DB9C_SetSpAttackEV(mon, 0);
+        Unk8017DB9C_SetSpDefenseEV(mon, 0);
+        Unk8017DB9C_SetSpeedEV(mon, 0);
+        Unk8017DB9C_SetHpIV(mon, 0);
+        Unk8017DB9C_SetAttackIV(mon, 0);
+        Unk8017DB9C_SetDefenseIV(mon, 0);
+        Unk8017DB9C_SetSpAttackIV(mon, 0);
+        Unk8017DB9C_SetSpDefenseIV(mon, 0);
+        Unk8017DB9C_SetSpeedIV(mon, 0);
+        Unk8017DB9C_SetFriendship(mon, 0);
+        if (mon != NULL) {
+            mon->_16_6 = 0;
+        }
     }
 }
 
@@ -2745,6 +3463,31 @@ BOOL fn_801C6210(u32 arg0, u16 species) {
         return FALSE;
     }
     return species < SPECIES_BAD_EGG;
+}
+
+// TODO Works out the power and the type of the Hidden Power of a Pokemon.
+void fn_801C6270(Unk8017DB9C *mon, u16 *power, u8 *type) {
+    u8 hp = Unk8017DB9C_GetHPIv(mon);
+    u8 attack = Unk8017DB9C_GetAttackIv(mon);
+    u8 defense = Unk8017DB9C_GetDefenseIv(mon);
+    u8 spAttack = Unk8017DB9C_GetSpAttackIv(mon);
+    u8 spDefense = Unk8017DB9C_GetSpDefenseIv(mon);
+    u8 speed = Unk8017DB9C_GetSpeedIv(mon);
+    s32 powerBits = ((hp & 2) >> 1) | (attack & 2) | ((defense & 2) << 1) | ((speed & 2) << 2) | ((spAttack & 2) << 3) |
+                    ((spDefense & 2) << 4);
+    s32 typeBits = (hp & 1) | ((attack & 1) << 1) | ((defense & 1) << 2) | ((speed & 1) << 3) | ((spAttack & 1) << 4) |
+                   ((spDefense & 1) << 5);
+    u16 hiddenPower = powerBits * 40 / 63 + 30;
+    u8 hiddenType = typeBits * 15 / 63 + 1;
+    if (hiddenType >= TYPE_MYSTERY) {
+        hiddenType++;
+    }
+    if (power != NULL) {
+        *power = hiddenPower;
+    }
+    if (type != NULL) {
+        *type = hiddenType;
+    }
 }
 
 void fn_801C6474(Unk8019DE78 *arg0) {
