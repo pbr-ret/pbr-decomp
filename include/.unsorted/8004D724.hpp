@@ -28,3 +28,5 @@ void fn_8004DCAC(Unk8063EAF0 *pool, Unk8004DF4C *entry);
 Unk800478E4 *fn_8004DD98(Unk8063EAF0 *pool);
 // TODO Name; stops an effect sequence and gives it back to the pool
 void fn_8004DDCC(Unk8063EAF0 *pool, Unk800478E4 *sequence);
+// TODO Name; the particle entry with this id, or NULL
+Unk8004DF4C *fn_8004DE28(Unk8063EAF0 *pool, u32 id);

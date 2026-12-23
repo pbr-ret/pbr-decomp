@@ -40,8 +40,3 @@ struct Unk800284B0 {
     /* 0xDB4 */ Vec _DB4;
     // size: unknown
 };
-
-extern "C" {
-// TODO Replace with proper imports
-u32 fn_800282E0(Unk800284B0Value *value);
-}

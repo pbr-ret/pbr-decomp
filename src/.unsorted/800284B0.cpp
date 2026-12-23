@@ -50,11 +50,9 @@ void fn_8002A35C(Vec *dst, const Vec *src) {
     *dst = *src;
 }
 
-u32 fn_8002A3D8(Unk800284B0Value *value) {
-    if (value->_00 == 4) {
-        return value->_04.u;
-    }
-    return fn_800282E0(value);
+// TODO Name: out of line copy of toVec
+GSvec *fn_8002A3D8(Unk8022DD34 *value) {
+    return toVec(value);
 }
 
 void fn_8002A484(Unk800284B0 *obj, f32 v) {
