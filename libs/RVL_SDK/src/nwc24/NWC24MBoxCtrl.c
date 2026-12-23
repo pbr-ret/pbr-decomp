@@ -1,8 +1,8 @@
 // Imported from doldecomp/ogws (CC0), src/revolution/NWC24/NWC24MBoxCtrl.c
+// NWC24iInitMBox and CreateCtrlFile are from SMGCommunity/Petari (CC0), src/RVL_SDK/nwc24/NWC24MBoxCtrl.c
 #include <private/nwc24_ogws.h>
 #include <private/nwc24_ogws/NWC24Internal.h>
 
-#include <decomp.h>
 #include <private/macros.h>
 #include <string.h>
 
@@ -47,66 +47,13 @@ static NWC24Err ClearMBCEntry(NWC24iMBCHeader *pHeader, NWC24File *pFile, u32 of
 static NWC24Err GetNewMsgId(NWC24iMBCHeader *pHeader, u32 *pMsgId);
 static int CompareMsgId(u32 lhs, u32 rhs);
 
-static NWC24Err MountVFMBox(NWC24MsgBoxId id) NO_INLINE;
+static NWC24Err MountVFMBox(NWC24MsgBoxId id);
 static NWC24Err UnmountVFMBox(void);
 static NWC24Err UnmountVFMBoxForced(void);
 
 static u32 PackNWC24Data(const NWC24Data *pData);
 static NWC24Err CopyMsgObjToMBCFmt(const NWC24iMsgObj *pSrc, NWC24iMBCEntry *pDst);
-
-DECOMP_FORCE_ACTIVE(NWC24MBoxCtrl_c,
-                    "/wc24send.ctl",
-                    "/wc24recv.ctl",
-                    "/wc24recv.mbx",
-                    "/wc24send.mbx",
-                    "/shared2/wc24/mbox/recvtmp.msg",
-                    "/shared2/wc24/mbox/dlcnt.bin");
-
-NWC24Err NWC24iOpenMBox(void) {
-    NWC24Err result;
-    NWC24iMBCHeader *pHeader;
-    char *pPath;
-    const char *pMBoxDir;
-
-    pPath = NWC24WorkP->pathWork;
-
-    Mail_memset(&NWC24WorkP->sendCtrl, 0, sizeof(NWC24iMBCHeader));
-    result = GetCachedMBCHeader(NWC24_MSGBOX_SEND, &pHeader);
-    if (result != NWC24_OK) {
-        return result;
-    }
-
-    Mail_memset(&NWC24WorkP->recvCtrl, 0, sizeof(NWC24iMBCHeader));
-    result = GetCachedMBCHeader(NWC24_MSGBOX_RECV, &pHeader);
-    if (result != NWC24_OK) {
-        return result;
-    }
-
-    result = GetMBoxFilePath(NWC24_MSGBOX_SEND, pPath, NWC24i_PATH_WORK_SIZE);
-    if (result != NWC24_OK) {
-        return result;
-    }
-
-    result = IsFileThere(pPath);
-    if (result != NWC24_OK) {
-        return result;
-    }
-
-    result = GetMBoxFilePath(NWC24_MSGBOX_RECV, pPath, NWC24i_PATH_WORK_SIZE);
-    if (result != NWC24_OK) {
-        return result;
-    }
-
-    result = IsFileThere(pPath);
-    if (result != NWC24_OK) {
-        return result;
-    }
-
-    MountInfo.count = 0;
-    MountInfo.id = NWC24_MSGBOX_SEND;
-
-    return NWC24_OK;
-}
+static NWC24Err CreateCtrlFile(NWC24MsgBoxId id, BOOL forceCreate);
 
 NWC24Err NWC24iMBoxGetCtrlFilePath(NWC24MsgBoxId id, char *pDst, s32 maxlen) {
     const char *pMBoxDir = NWC24GetMBoxDir();
@@ -132,6 +79,94 @@ NWC24Err NWC24iMBoxGetCtrlFilePath(NWC24MsgBoxId id, char *pDst, s32 maxlen) {
     }
 
     return NWC24_OK;
+}
+
+NWC24Err NWC24iOpenMBox(void) {
+    NWC24Err result;
+    NWC24iMBCHeader *pHeader;
+    char *pPath;
+
+    pPath = NWC24WorkP->pathWork;
+
+    Mail_memset(&NWC24WorkP->sendCtrl, 0, sizeof(NWC24iMBCHeader));
+    result = GetCachedMBCHeader(NWC24_MSGBOX_SEND, &pHeader);
+    if (result != NWC24_OK) {
+        return result;
+    }
+
+    Mail_memset(&NWC24WorkP->recvCtrl, 0, sizeof(NWC24iMBCHeader));
+    result = GetCachedMBCHeader(NWC24_MSGBOX_RECV, &pHeader);
+    if (result != NWC24_OK) {
+        return result;
+    }
+
+    result = GetMBoxFilePath(NWC24_MSGBOX_RECV, pPath, NWC24i_PATH_WORK_SIZE);
+    if (result != NWC24_OK) {
+        return result;
+    }
+
+    result = IsFileThere(pPath);
+    if (result != NWC24_OK) {
+        return result;
+    }
+
+    result = GetMBoxFilePath(NWC24_MSGBOX_SEND, pPath, NWC24i_PATH_WORK_SIZE);
+    if (result != NWC24_OK) {
+        return result;
+    }
+
+    result = IsFileThere(pPath);
+    if (result != NWC24_OK) {
+        return result;
+    }
+
+    MountInfo.count = 0;
+    MountInfo.id = NWC24_MSGBOX_SEND;
+
+    return NWC24_OK;
+}
+
+NWC24Err NWC24iInitMBox(void) {
+    NWC24Err result;
+    char *path = NWC24WorkP->pathWork;
+    int renewSend, renewRecv;
+    Mail_memset(&NWC24WorkP->sendCtrl, 0, sizeof(NWC24iMBCHeader));
+    renewSend = CreateCtrlFile(NWC24_MSGBOX_SEND, FALSE);
+    if (renewSend < 0) {
+        return renewSend;
+    }
+    Mail_memset(&NWC24WorkP->recvCtrl, 0, sizeof(NWC24iMBCHeader));
+    renewRecv = CreateCtrlFile(NWC24_MSGBOX_RECV, FALSE);
+    if (renewRecv < 0) {
+        return renewRecv;
+    }
+    result = GetMBoxFilePath(NWC24_MSGBOX_RECV, path, NWC24i_PATH_WORK_SIZE);
+    if (result != NWC24_OK) {
+        return result;
+    }
+    result = IsFileThere(path);
+    if (result == NWC24_ERR_FILE_NOEXISTS || renewRecv) {
+        result = NWC24CreateVF(path, 0x700000);
+    }
+    if (result != NWC24_OK) {
+        return result;
+    }
+    result = GetMBoxFilePath(NWC24_MSGBOX_SEND, path, NWC24i_PATH_WORK_SIZE);
+    if (result != NWC24_OK) {
+        return result;
+    }
+    result = IsFileThere(path);
+    if (result == NWC24_ERR_FILE_NOEXISTS || renewSend) {
+        result = NWC24CreateVF(path, 0x200000);
+    }
+    if (result != NWC24_OK) {
+        return result;
+    }
+    MountInfo.count = 0;
+    MountInfo.id = NWC24_MSGBOX_SEND;
+    NWC24FDelete("/shared2/wc24/mbox/recvtmp.msg");
+    NWC24FDelete("/shared2/wc24/mbox/dlcnt.bin");
+    return result;
 }
 
 NWC24Err NWC24iMBoxOpenNewMsg(NWC24MsgBoxId id, NWC24File *pFile, u32 *pMsgId) {
@@ -279,7 +314,7 @@ NWC24Err NWC24iMBoxFlushHeader(NWC24MsgBoxId id) {
 NWC24Err NWC24iMBoxCheck(NWC24MsgBoxId id, u32 size) {
     NWC24Err result;
     NWC24iMBCHeader *pHeader;
-    volatile u32 oldestMsgId;
+    u32 oldestMsgId;
     u32 freeSpaceNeed;
 
     if (size >= NWC24i_MBOX_MAX_SIZE) {
@@ -540,7 +575,6 @@ DuplicationCheck(NWC24iMBCHeader *pHeader, const NWC24iMsgObj *pMsg, NWC24File *
     u32 bestOffset;
     u32 oldestMsgId;
     NWC24iMBCEntry *pEntry;
-    char *pPath;
 
     result = NWC24_OK;
     checkedCount = 0;
@@ -810,7 +844,6 @@ static int CompareMsgId(u32 lhs, u32 rhs) {
 
 static NWC24Err MountVFMBox(NWC24MsgBoxId id) {
     NWC24Err result;
-    const char *pMBoxDir;
     char *pPath;
 
     if (MountInfo.count != 0 && MountInfo.id != id) {
@@ -917,4 +950,50 @@ static NWC24Err CopyMsgObjToMBCFmt(const NWC24iMsgObj *pSrc, NWC24iMBCEntry *pDs
     }
 
     return NWC24_OK;
+}
+
+static NWC24Err CreateCtrlFile(NWC24MsgBoxId id, BOOL forceCreate) {
+    NWC24Err result;
+    NWC24Err close;
+    NWC24File file;
+    NWC24iMBCHeader *header;
+    NWC24iMBCEntry *entry = &NWC24WorkP->mbcEntry;
+    char *path = NWC24WorkP->pathWork;
+    u32 offset;
+    result = GetCachedMBCHeader(id, &header);
+    if (result == NWC24_OK && !forceCreate) {
+        return result;
+    }
+    result = NWC24iMBoxGetCtrlFilePath(id, path, NWC24i_PATH_WORK_SIZE);
+    if (result != NWC24_OK) {
+        return result;
+    }
+    result = NWC24FOpen(&file, path, NWC24_OPEN_NAND_W);
+    if (result != NWC24_OK) {
+        return result;
+    }
+    header = id == NWC24_MSGBOX_SEND ? &NWC24WorkP->sendCtrl : &NWC24WorkP->recvCtrl;
+    Mail_memset(header, 0, sizeof(NWC24iMBCHeader));
+    header->magic = MBOX_CTRL_MAGIC;
+    header->version = MBOX_CTRL_VERSION;
+    header->capacity = id == NWC24_MSGBOX_SEND ? 127 : 255;
+    header->freeSpace = id == NWC24_MSGBOX_SEND ? 0x200000 : 0x700000;
+    Mail_memset(header->lastUIDL, '0', sizeof(header->lastUIDL) - 1);
+    header->fileSize = sizeof(NWC24iMBCHeader) + header->capacity * sizeof(NWC24iMBCEntry);
+    header->nextMsgId = MSG_ID_MIN;
+    header->freeChain = sizeof(NWC24iMBCHeader);
+    result = NWC24FWrite(header, sizeof(NWC24iMBCHeader), &file);
+    Mail_memset(entry, 0, sizeof(NWC24iMBCEntry));
+    for (offset = sizeof(NWC24iMBCHeader); offset < header->fileSize; offset += sizeof(NWC24iMBCEntry)) {
+        entry->appId = (offset + sizeof(NWC24iMBCEntry)) % header->fileSize;
+        close = NWC24FWrite(entry, sizeof(NWC24iMBCEntry), &file);
+        if (result == NWC24_OK) {
+            result = close;
+        }
+    }
+    close = NWC24FClose(&file);
+    if (result != NWC24_OK) {
+        return result;
+    }
+    return close != NWC24_OK ? close : 1;
 }
