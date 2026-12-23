@@ -11,12 +11,15 @@ void fn_800074C0(void) {
         fn_8000764C(lbl_8063E918);
     }
 }
+}
 
-void fn_800074D4(void) {
+void fn_800074D4() {
     if (lbl_8063E918 != NULL) {
         fn_800077C0(lbl_8063E918);
     }
 }
+
+extern "C" {
 
 void fn_800074E8(void) {
     if (lbl_8063E918 != NULL) {
