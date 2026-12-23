@@ -1,13 +1,22 @@
 #include ".unsorted/8031C124.hpp"
 
 #include ".unsorted/802ED204.hpp"
+#include ".unsorted/8033F008.hpp"
 
+#include <cctype>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
 #include "common.hpp"
+
+#define QUESTION_LENGTH 32
+
+// Start of a message of fn_8034C1C4: lbl_8063E580, type, number of the message and next number that is expected.
+#define MESSAGE_TYPE_OFFSET 2
+#define MESSAGE_NEXT_NUMBER_OFFSET 5
+#define MESSAGE_HEADER_SIZE 7
 
 extern "C" {
 
@@ -34,11 +43,10 @@ extern u64 lbl_8060FBF0[3];
 extern Unk80349DB8 *lbl_8060FC08[32];
 extern Unk803231FC lbl_8060FC88[32];
 extern u8 lbl_806104C0[32];
-void fn_80349498();
-void fn_8034953C();
 void fn_8035A5CC();
-void fn_8034994C(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7);
-void fn_80339338(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7);
+extern u8 lbl_8063E580[2]; // two bytes 0xFE that start the messages
+extern s32 lbl_80640370;   // buffer that fn_8034DB4C used last
+extern char lbl_80620C60[2][22];
 void fn_8035F020(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7);
 
 // TODO Encodes data in base64 with the alphabet of lbl_8063DFE8 and '*' as padding; returns the length.
@@ -1396,8 +1404,8 @@ s32 fn_80335DB4(void) {
 }
 
 // TODO Returns the length of an array.
-s32 fn_80335EE8(const Unk80335EE8 *arg0) {
-    return arg0->_00;
+s32 fn_80335EE8(const Unk80335EE8 *array) {
+    return array->_00;
 }
 
 // TODO Returns the last socket error; the callers pass a socket.
@@ -1424,58 +1432,1087 @@ u32 fn_8033CDE4(const Unk8033CDDC *arg0) {
     return arg0->_4;
 }
 
-void fn_80349A8C(void) {
-    fn_80349498();
+// TODO Name: whether two answers of fn_80348644 are the same. Bytes 0 and 13 are random and not compared
+BOOL fn_80348834(const u8 *answer0, const u8 *answer1) {
+    for (s32 i = 0; i < QUESTION_LENGTH; i++) {
+        if (i != 0 && i != 13 && answer0[i] != answer1[i]) {
+            return FALSE;
+        }
+    }
+    return TRUE;
 }
 
-void fn_80349A90(void) {
-    fn_8034953C();
+// TODO Name: allocates a buffer
+BOOL fn_803488F8(Unk80348950 *buffer, s32 size) {
+    buffer->mData = (u8 *)fn_80339314(size);
+    if (buffer->mData == NULL) {
+        return FALSE;
+    }
+    buffer->mSize = size;
+    return TRUE;
 }
 
-// TODO Sends the ping of fn_80330EEC (DWC_Ping).
-void fn_80349D38(Unk80349DB8 *connection) {
-    fn_8034CC6C(connection);
+// TODO Name: free space of a buffer
+s32 fn_80348950(const Unk80348950 *buffer) {
+    return buffer->mSize - buffer->mLength;
 }
 
-// TODO fn_8031E340 calls it for a connection that failed.
+// TODO Name: appends a byte
+void fn_80348960(Unk80348950 *buffer, u8 value) {
+    buffer->mData[buffer->mLength++] = value;
+}
+
+// TODO Name: appends a 16-bit value, high byte first
+void fn_80348978(Unk80348950 *buffer, u16 value) {
+    buffer->mData[buffer->mLength++] = value >> 8;
+    buffer->mData[buffer->mLength++] = value;
+}
+
+// TODO Name: appends data; a length of -1 stands for the length of the string
+void fn_803489A4(Unk80348950 *buffer, const void *data, s32 length) {
+    if (data == NULL || length == 0) {
+        return;
+    }
+    if (length == -1) {
+        length = strlen((const char *)data);
+    }
+    memcpy(buffer->mData + buffer->mLength, data, length);
+    buffer->mLength += length;
+}
+
+// TODO Name: removes data; a start of -1 stands for the last bytes of the buffer
+void fn_80348A30(Unk80348950 *buffer, s32 start, s32 length) {
+    if (start == -1) {
+        start = buffer->mLength - length;
+    }
+    memmove(buffer->mData + start, buffer->mData + start + length, buffer->mLength - start - length);
+    buffer->mLength -= length;
+}
+
+// TODO Name: calls the function at 0x24 of a socket. Like the next functions, returns FALSE when that call freed the
+// socket
+BOOL fn_80348A9C(Unk80349DE8 *socket) {
+    if (socket == NULL) {
+        return TRUE;
+    }
+    if (socket->_24 == NULL) {
+        return TRUE;
+    }
+
+    socket->_1C++;
+    socket->_24(socket);
+    socket->_1C--;
+
+    if (socket->_14 && socket->_1C == 0) {
+        fn_8034D29C(socket);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// TODO Name: calls the function at 0x20 of a socket
+BOOL fn_80348B30(
+    Unk80349DE8 *socket, Unk80349DB8 *connection, u32 address, u16 port, s32 time, void *message, s32 length) {
+    if (socket == NULL || connection == NULL) {
+        return TRUE;
+    }
+    if (socket->_20 == NULL) {
+        return TRUE;
+    }
+    if (length == 0 || message == NULL) {
+        message = NULL;
+        length = 0;
+    }
+
+    socket->_1C++;
+    connection->_24++;
+    socket->_20(socket, connection, address, port, time, message, length);
+    socket->_1C--;
+    connection->_24--;
+
+    if (socket->_14 && socket->_1C == 0) {
+        fn_8034D29C(socket);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// TODO Name: stores the result of a connection and calls its function at 0x28
+BOOL fn_80348C18(Unk80349DB8 *connection, Unk8034D060Result result, void *message, s32 length) {
+    if (connection == NULL) {
+        return TRUE;
+    }
+    connection->_18 = result;
+    if (connection->_28._0 == NULL) {
+        return TRUE;
+    }
+    if (length == 0 || message == NULL) {
+        message = NULL;
+        length = 0;
+    }
+
+    connection->_24++;
+    connection->_08->_1C++;
+    connection->_28._0(connection, result, message, length);
+    connection->_24--;
+    connection->_08->_1C--;
+
+    if (connection->_08->_14 && connection->_08->_1C == 0) {
+        fn_8034D29C(connection->_08);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// TODO Name: calls the function at 0x2C of a connection
+BOOL fn_80348CF4(Unk80349DB8 *connection, void *message, s32 length, BOOL numbered) {
+    if (connection == NULL) {
+        return TRUE;
+    }
+    if (connection->_28._4 == NULL) {
+        return TRUE;
+    }
+    if (length == 0 || message == NULL) {
+        message = NULL;
+        length = 0;
+    }
+
+    connection->_24++;
+    connection->_08->_1C++;
+    connection->_28._4(connection, message, length, numbered);
+    connection->_24--;
+    connection->_08->_1C--;
+
+    if (connection->_08->_14 && connection->_08->_1C == 0) {
+        fn_8034D29C(connection->_08);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// TODO Name: calls the function at 0x30 of a connection
+BOOL fn_80348DCC(Unk80349DB8 *connection, s32 arg1) {
+    if (connection == NULL) {
+        return TRUE;
+    }
+    if (connection->_28._8 == NULL) {
+        return TRUE;
+    }
+
+    connection->_24++;
+    connection->_08->_1C++;
+    connection->_28._8(connection, arg1);
+    connection->_24--;
+    connection->_08->_1C--;
+
+    if (connection->_08->_14 && connection->_08->_1C == 0) {
+        fn_8034D29C(connection->_08);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// TODO Name: calls the function at 0x34 of a connection
+BOOL fn_80348E88(Unk80349DB8 *connection, s32 time) {
+    if (connection == NULL) {
+        return TRUE;
+    }
+    if (connection->_28._C == NULL) {
+        return TRUE;
+    }
+
+    connection->_24++;
+    connection->_08->_1C++;
+    connection->_28._C(connection, time);
+    connection->_24--;
+    connection->_08->_1C--;
+
+    if (connection->_08->_14 && connection->_08->_1C == 0) {
+        fn_8034D29C(connection->_08);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// TODO Name: calls a function of the array at 0x98 of a connection
+BOOL fn_80348F44(Unk80349DB8 *connection, s32 index, const void *message, s32 length, BOOL numbered) {
+    if (connection == NULL) {
+        return TRUE;
+    }
+    Unk80348F44Callback *callback = (Unk80348F44Callback *)fn_80335EF0(connection->_98, index);
+    if (callback == NULL) {
+        return TRUE;
+    }
+    if (length == 0 || message == NULL) {
+        message = NULL;
+        length = 0;
+    }
+
+    connection->_24++;
+    connection->_08->_1C++;
+    (*callback)(connection, index, message, length, numbered);
+    connection->_24--;
+    connection->_08->_1C--;
+
+    if (connection->_08->_14 && connection->_08->_1C == 0) {
+        fn_8034D29C(connection->_08);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// TODO Name: calls a function of the array at 0x9C of a connection
+BOOL fn_8034904C(Unk80349DB8 *connection, s32 index, const void *message, s32 length, BOOL numbered) {
+    if (connection == NULL) {
+        return TRUE;
+    }
+    Unk80348F44Callback *callback = (Unk80348F44Callback *)fn_80335EF0(connection->_9C, index);
+    if (callback == NULL) {
+        return TRUE;
+    }
+    if (length == 0 || message == NULL) {
+        message = NULL;
+        length = 0;
+    }
+
+    connection->_24++;
+    connection->_08->_1C++;
+    (*callback)(connection, index, message, length, numbered);
+    connection->_24--;
+    connection->_08->_1C--;
+
+    if (connection->_08->_14 && connection->_08->_1C == 0) {
+        fn_8034D29C(connection->_08);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// TODO Name: calls the function at 0x28 of a socket for a message that is sent, or at 0x2C for one that is received
+BOOL fn_80349154(Unk80349DE8 *socket,
+                 Unk80349DB8 *connection,
+                 u32 address,
+                 u16 port,
+                 BOOL noMessage,
+                 const void *message,
+                 s32 length,
+                 BOOL sent) {
+    Unk80349154Callback callback;
+
+    if (socket == NULL) {
+        return TRUE;
+    }
+    if (sent) {
+        callback = socket->_28;
+    } else {
+        callback = socket->_2C;
+    }
+    if (callback == NULL) {
+        return TRUE;
+    }
+    if (length == 0 || message == NULL) {
+        message = NULL;
+        length = 0;
+    }
+
+    socket->_1C++;
+    if (connection != NULL) {
+        connection->_24++;
+    }
+    callback(socket, connection, address, port, noMessage, message, length);
+    socket->_1C--;
+    if (connection != NULL) {
+        connection->_24--;
+    }
+
+    if (socket->_14 && socket->_1C == 0) {
+        fn_8034D29C(socket);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// TODO Name: calls the function at 0x30 of a socket
+BOOL fn_80349250(Unk80349DE8 *socket, u32 address, u16 port, void *message, s32 length, BOOL *handled) {
+    *handled = FALSE;
+    if (socket == NULL) {
+        return TRUE;
+    }
+    if (socket->_30 == NULL) {
+        return TRUE;
+    }
+    if (length == 0 || message == NULL) {
+        message = NULL;
+        length = 0;
+    }
+
+    socket->_1C++;
+    *handled = socket->_30(socket, address, port, message, length);
+    socket->_1C--;
+
+    if (socket->_14 && socket->_1C == 0) {
+        fn_8034D29C(socket);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// TODO Name: makes a connection in state UNK_80349DB8_STARTED_HERE
+Unk8034D060Result fn_8034931C(Unk80349DE8 *socket, Unk80349DB8 **connection, u32 address, u16 port) {
+    Unk8034D060Result result = fn_8034D308(socket, connection, address, port);
+    if (result != UNK_8034D060_SUCCESS) {
+        return result;
+    }
+    (*connection)->_0C = UNK_80349DB8_STARTED_HERE;
+    (*connection)->_10 = TRUE;
+    return UNK_8034D060_SUCCESS;
+}
+
+// TODO Name: makes a connection in state UNK_80349DB8_STARTED_BY_PEER
+Unk8034D060Result fn_80349370(Unk80349DE8 *socket, Unk80349DB8 **connection, u32 address, u16 port) {
+    Unk8034D060Result result = fn_8034D308(socket, connection, address, port);
+    if (result != UNK_8034D060_SUCCESS) {
+        return result;
+    }
+    (*connection)->_0C = UNK_80349DB8_STARTED_BY_PEER;
+    (*connection)->_10 = FALSE;
+    return UNK_8034D060_SUCCESS;
+}
+
+// TODO Name: sends a message of type UNK_8034C1C4_REFUSE to a connection in state UNK_80349DB8_UNDECIDED
+void fn_8034953C(Unk80349DB8 *connection, const void *message, s32 length) {
+    connection->_14 = FALSE;
+    if (connection->_0C != UNK_80349DB8_UNDECIDED) {
+        return;
+    }
+    fn_8034DDD4(&message, &length);
+    fn_8034C704(connection, message, length);
+    connection->_0C = UNK_80349DB8_CLOSING;
+}
+
+// TODO Name: sends data to the address of a connection
+BOOL fn_803495A4(Unk80349DB8 *connection, const void *message, s32 length) {
+    if (!fn_8034D648(connection->_08, connection->_00, connection->_04, message, length)) {
+        return FALSE;
+    }
+    connection->_88 = fn_80338FD8();
+    return TRUE;
+}
+
+// TODO Name: sets the state UNK_80349DB8_CLOSED and moves the connection to the array at 0x10 of its socket
+void fn_803498F0(Unk80349DB8 *connection) {
+    if (connection->_0C != UNK_80349DB8_CLOSED) {
+        connection->_0C = UNK_80349DB8_CLOSED;
+        fn_80336A78(connection->_08->_0C, &connection);
+        fn_80335F20(connection->_08->_10, &connection);
+    }
+}
+
+// TODO Name: frees a connection
+void fn_8034994C(Unk80349DB8 *connection) {
+    if (connection->_38 != NULL) {
+        fn_80339338(connection->_38);
+    }
+    if (connection->_44.mData != NULL) {
+        fn_80339338(connection->_44.mData);
+    }
+    if (connection->_50.mData != NULL) {
+        fn_80339338(connection->_50.mData);
+    }
+    if (connection->_5C != NULL) {
+        fn_80335E54(connection->_5C);
+    }
+    if (connection->_60 != NULL) {
+        fn_80335E54(connection->_60);
+    }
+    if (connection->_98 != NULL) {
+        fn_80335E54(connection->_98);
+    }
+    if (connection->_9C != NULL) {
+        fn_80335E54(connection->_9C);
+    }
+    fn_80339338(connection);
+}
+
+// TODO Name: opens a socket whose messages have nothing in front
+Unk8034D060Result fn_803499F0(Unk80349DE8 **socket,
+                              const char *ownAddress,
+                              s32 sendBufferSize,
+                              s32 receiveBufferSize,
+                              Unk803499F0Callback callback) {
+    return fn_8034D060(socket, ownAddress, sendBufferSize, receiveBufferSize, callback, 0);
+}
+
+// TODO Name: closes a socket and its connections
+void fn_803499F8(Unk80349DE8 *socket) {
+    fn_80336BBC(socket->_0C, fn_80349D64, NULL);
+    fn_8034D29C(socket);
+}
+
+// TODO Name: calls fn_8034BF94, fn_8034D980 and fn_8034D9CC until one of them reports that the socket is gone
+void fn_80349A3C(Unk80349DE8 *socket) {
+    if (fn_8034BF94(socket) && fn_8034D980(socket)) {
+        fn_8034D9CC(socket);
+    }
+}
+
+// TODO Name: forwards to fn_8034D300
+void fn_80349A88(Unk80349DE8 *socket, Unk80349A88Callback callback) {
+    fn_8034D300(socket, callback);
+}
+
+// TODO Name: forwards to fn_80349498
+BOOL fn_80349A8C(Unk80349DB8 *connection, const Unk80349A8C *callbacks) {
+    return fn_80349498(connection, callbacks);
+}
+
+// TODO Name: forwards to fn_8034953C
+void fn_80349A90(Unk80349DB8 *connection, const void *message, s32 length) {
+    fn_8034953C(connection, message, length);
+}
+
+// TODO Name: sends a message, or gives it to function 0 of the array at 0x98 when there is one
+Unk8034D060Result fn_80349C3C(Unk80349DB8 *connection, const void *message, s32 length, BOOL numbered) {
+    if (connection->_0C != UNK_80349DB8_OPEN) {
+        return UNK_8034D060_NOT_OPEN;
+    }
+    fn_8034DDD4(&message, &length);
+    if (numbered && connection->_08->_40 == UNK_80349DE8_LENGTH_IN_FRONT) {
+        u16 dataLength;
+        memcpy(&dataLength, message, sizeof(dataLength));
+        if (length != dataLength + connection->_08->_44) {
+            return UNK_8034D060_BAD_LENGTH;
+        }
+    }
+    if (fn_80335EE8(connection->_98) != 0) {
+        fn_80348F44(connection, 0, message, length, numbered);
+        return UNK_8034D060_SUCCESS;
+    }
+    if (!fn_8034CEC8(connection, message, length, numbered)) {
+        return UNK_8034D060_SEND_FAILED;
+    }
+    return UNK_8034D060_SUCCESS;
+}
+
+// TODO Name: forwards to fn_8034CC6C
+BOOL fn_80349D38(Unk80349DB8 *connection) {
+    return fn_8034CC6C(connection);
+}
+
+// TODO Name: closes a connection without a message of type UNK_8034C1C4_END
 void fn_80349D3C(Unk80349DB8 *connection) {
-    fn_80349848(connection, 1);
+    fn_80349848(connection, TRUE);
 }
 
-// TODO Returns the address that fn_8031E340 prints ("connect to %s").
+// TODO Name: called by fn_80349D50 for each connection
+void fn_80349D44(void *element, void *) {
+    fn_80349848(*(Unk80349DB8 **)element, FALSE);
+}
+
+// TODO Name: sends a message of type UNK_8034C1C4_END to each connection of a socket
+void fn_80349D50(Unk80349DE8 *socket) {
+    fn_80336BBC(socket->_0C, fn_80349D44, NULL);
+}
+
+// TODO Name: called by fn_80349D70 and fn_803499F8 for each connection
+void fn_80349D64(void *element, void *) {
+    fn_80349848(*(Unk80349DB8 **)element, TRUE);
+}
+
+// TODO Name: closes each connection of a socket without a message of type UNK_8034C1C4_END
+void fn_80349D70(Unk80349DE8 *socket) {
+    fn_80336BBC(socket->_0C, fn_80349D64, NULL);
+}
+
+// TODO Name: state of a connection
+Unk80349D84State fn_80349D84(const Unk80349DB8 *connection) {
+    if (connection->_0C < UNK_80349DB8_OPEN) {
+        return UNK_80349D84_STARTING;
+    }
+    if (connection->_0C == UNK_80349DB8_OPEN) {
+        return UNK_80349D84_OPEN;
+    }
+    if (connection->_0C == UNK_80349DB8_CLOSING) {
+        return UNK_80349D84_CLOSING;
+    }
+    return UNK_80349D84_CLOSED;
+}
+
+// TODO Name: IP address of the other side of a connection
 u32 fn_80349DB8(const Unk80349DB8 *connection) {
     return connection->_00;
 }
 
-u16 fn_80349DC0(u8 *p) {
-    return *(u16 *)(p + 0x8);
+// TODO Name: port of a socket
+u16 fn_80349DC0(const Unk80349DE8 *socket) {
+    return socket->_08;
 }
 
-// TODO Returns the value that fn_803242D0 passes to fn_80337FA8 for the socket error.
+// TODO Name: free space of the buffer at 0x44 of a connection
+s32 fn_80349DC8(const Unk80349DB8 *connection) {
+    return connection->_44.mSize - connection->_44.mLength;
+}
+
+// TODO Name: free space of the buffer at 0x50 of a connection
+s32 fn_80349DD8(const Unk80349DB8 *connection) {
+    return connection->_50.mSize - connection->_50.mLength;
+}
+
+// TODO Name: number that fn_80337BC4 gave to a socket
 s32 fn_80349DE8(const Unk80349DE8 *socket) {
     return socket->_00;
 }
 
-// TODO Sets the callback of the messages that are not gt2 data ("GT2 Unrecognized" in fn_8032639C).
+// TODO Name: sets the function that fn_80349250 calls
 void fn_80349DF0(Unk80349DE8 *socket, Unk80349DF0Callback callback) {
     socket->_30 = callback;
 }
 
-void fn_80349DF8(u8 *p, u32 v) {
-    *(u32 *)(p + 0x40) = v;
+// TODO Name: sets the data that fn_80349E00 returns
+void fn_80349DF8(Unk80349DB8 *connection, Unk803231FC *data) {
+    connection->_40 = data;
 }
 
-// TODO Returns the pointer that fn_80349DF8 sets; fn_80323024 reads the aid in it.
+// TODO Name: data set by fn_80349DF8
 Unk803231FC *fn_80349E00(const Unk80349DB8 *connection) {
     return connection->_40;
 }
 
-void fn_8034D00C(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7) {
-    fn_8034994C(*(u32 *)(a0 + 0x0), a1, a2, a3, a4, a5, a6, a7);
+// TODO Name: removes the messages before a number from the buffer at 0x50
+BOOL fn_80349E08(Unk80349DB8 *connection, u16 number) {
+    s32 count = fn_80335EE8(connection->_60);
+    if (count == 0) {
+        return TRUE;
+    }
+
+    s32 i;
+    for (i = 0; i < count; i++) {
+        const Unk8034CE0C *message = (const Unk8034CE0C *)fn_80335EF0(connection->_60, i);
+        if ((s16)(message->_8 - number) >= 0) {
+            break;
+        }
+    }
+    if (i == 0) {
+        return TRUE;
+    }
+    while (i--) {
+        fn_80336270(connection->_60, i);
+    }
+
+    count = fn_80335EE8(connection->_60);
+    if (count == 0) {
+        connection->_50.mLength = 0;
+        return TRUE;
+    }
+
+    s32 start = ((Unk8034CE0C *)fn_80335EF0(connection->_60, 0))->mStart;
+    for (i = 0; i < count; i++) {
+        Unk8034CE0C *message = (Unk8034CE0C *)fn_80335EF0(connection->_60, i);
+        message->mStart -= start;
+    }
+    fn_80348A30(&connection->_50, 0, start);
+    return TRUE;
 }
 
-void fn_8034D300(u8 *p, u32 v) {
-    *(u32 *)(p + 0x20) = v;
+// Sends the last message of the buffer at 0x50.
+static inline BOOL sendLastMessage(Unk80349DB8 *connection) {
+    const Unk8034CE0C *message = (const Unk8034CE0C *)fn_80335EF0(connection->_60, fn_80335EE8(connection->_60) - 1);
+
+    if (!fn_803495A4(connection, connection->_50.mData + message->mStart, message->mLength)) {
+        return FALSE;
+    }
+    connection->_90 = FALSE;
+    return TRUE;
+}
+
+// TODO Name: sends a message of type UNK_8034C1C4_QUESTION
+BOOL fn_8034C558(Unk80349DB8 *connection, const char *question) {
+    BOOL overflow;
+
+    if (!fn_8034C1C4(connection,
+                     UNK_8034C1C4_QUESTION,
+                     connection->_08->_44 + MESSAGE_HEADER_SIZE + QUESTION_LENGTH,
+                     &overflow)) {
+        return FALSE;
+    }
+    if (overflow) {
+        return TRUE;
+    }
+    fn_803489A4(&connection->_50, question, QUESTION_LENGTH);
+    if (!sendLastMessage(connection)) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// TODO Name: sends a message of type UNK_8034C1C4_ACCEPT
+BOOL fn_8034C63C(Unk80349DB8 *connection) {
+    BOOL overflow;
+
+    if (!fn_8034C1C4(connection, UNK_8034C1C4_ACCEPT, connection->_08->_44 + MESSAGE_HEADER_SIZE, &overflow)) {
+        return FALSE;
+    }
+    if (overflow) {
+        return TRUE;
+    }
+    if (!sendLastMessage(connection)) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// TODO Name: sends a message of type UNK_8034C1C4_REFUSE
+BOOL fn_8034C704(Unk80349DB8 *connection, const void *message, s32 length) {
+    BOOL overflow;
+
+    if (!fn_8034C1C4(connection, UNK_8034C1C4_REFUSE, length + connection->_08->_44 + MESSAGE_HEADER_SIZE, &overflow)) {
+        return FALSE;
+    }
+    if (overflow) {
+        return TRUE;
+    }
+    fn_803489A4(&connection->_50, message, length);
+    if (!sendLastMessage(connection)) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// TODO Name: sends a message of type UNK_8034C1C4_END
+BOOL fn_8034C7F8(Unk80349DB8 *connection) {
+    BOOL overflow;
+
+    if (!fn_8034C1C4(connection, UNK_8034C1C4_END, connection->_08->_44 + MESSAGE_HEADER_SIZE, &overflow)) {
+        return FALSE;
+    }
+    if (overflow) {
+        return TRUE;
+    }
+    if (!sendLastMessage(connection)) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// TODO Name: sends a message of type UNK_8034C1C4_EMPTY
+BOOL fn_8034C8C0(Unk80349DB8 *connection) {
+    BOOL overflow;
+
+    if (!fn_8034C1C4(connection, UNK_8034C1C4_EMPTY, connection->_08->_44 + MESSAGE_HEADER_SIZE, &overflow)) {
+        return FALSE;
+    }
+    if (overflow) {
+        return TRUE;
+    }
+    if (!sendLastMessage(connection)) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// TODO Name: sends a message without a header. When it starts with lbl_8063E580, these bytes are sent twice
+BOOL fn_8034C988(Unk80349DB8 *connection, const void *message, s32 length) {
+    if (length < 2 || memcmp((const u8 *)message + connection->_08->_44, lbl_8063E580, 2) != 0) {
+        if (!fn_803495A4(connection, message, length)) {
+            return FALSE;
+        }
+        return TRUE;
+    }
+
+    s32 escapedLength = length + 2;
+    if (fn_80348950(&connection->_50) < escapedLength) {
+        return TRUE;
+    }
+    u8 *start = connection->_50.mData + connection->_50.mLength;
+    if (connection->_08->_40 == UNK_80349DE8_LENGTH_IN_FRONT) {
+        fn_803489A4(&connection->_50, message, 2);
+    }
+    fn_803489A4(&connection->_50, lbl_8063E580, 2);
+    fn_803489A4(&connection->_50, (const u8 *)message + connection->_08->_44, length - connection->_08->_44);
+    if (!fn_803495A4(connection, start, escapedLength)) {
+        return FALSE;
+    }
+    fn_80348A30(&connection->_50, -1, escapedLength);
+    return TRUE;
+}
+
+// Writes a 16-bit value, high byte first.
+static inline void writeShort(u8 *buffer, s32 position, u16 value) {
+    buffer[position++] = (value >> 8) & 0xFF;
+    buffer[position] = value;
+}
+
+// TODO Name: sends a message of type UNK_8034C1C4_RECEIVED
+BOOL fn_8034CAB4(Unk80349DB8 *connection) {
+    u8 message[7];
+    s32 length = 0;
+
+    if (connection->_08->_40 == UNK_80349DE8_LENGTH_IN_FRONT) {
+        u16 dataLength = 5;
+        memcpy(message, &dataLength, 2);
+        length = 2;
+    }
+    memcpy(message + length, lbl_8063E580, 2);
+    length += 2;
+    message[length++] = UNK_8034C1C4_RECEIVED;
+    writeShort(message, length, connection->_66);
+    length += 2;
+    if (!fn_803495A4(connection, message, length)) {
+        return FALSE;
+    }
+    connection->_90 = FALSE;
+    return TRUE;
+}
+
+// TODO Name: sends a message of type UNK_8034C1C4_MISSING
+BOOL fn_8034CB78(Unk80349DB8 *connection, u16 first, u16 last) {
+    u8 message[9];
+    s32 length = 0;
+
+    if (connection->_08->_40 == UNK_80349DE8_LENGTH_IN_FRONT) {
+        u16 dataLength = 7;
+        memcpy(message, &dataLength, 2);
+        length = 2;
+    }
+    memcpy(message + length, lbl_8063E580, 2);
+    length += 2;
+    message[length++] = UNK_8034C1C4_MISSING;
+    writeShort(message, length, first);
+    length += 2;
+    if (first != last) {
+        writeShort(message, length, last);
+        length += 2;
+    }
+    if (!fn_803495A4(connection, message, length)) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// TODO Name: sends a message of type UNK_8034C1C4_TIME
+BOOL fn_8034CC6C(Unk80349DB8 *connection) {
+    u8 message[13];
+    s32 length = 0;
+
+    if (connection->_08->_40 == UNK_80349DE8_LENGTH_IN_FRONT) {
+        u16 dataLength = 11;
+        memcpy(message, &dataLength, 2);
+        length = 2;
+    }
+    memcpy(message + length, lbl_8063E580, 2);
+    length += 2;
+    message[length++] = UNK_8034C1C4_TIME;
+    memcpy(message + length, "time", 4);
+    length += 4;
+    u32 time = fn_80338FD8();
+    memcpy(message + length, &time, 4);
+    length += 4;
+    if (!fn_803495A4(connection, message, length)) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// fn_8034B7F0 and fn_8034C1C4 have the same code.
+static inline BOOL sendNoConnection(Unk80349DE8 *socket, u32 address, u16 port) {
+    u8 message[5];
+    s32 length = 0;
+
+    if (socket->_40 == UNK_80349DE8_LENGTH_IN_FRONT) {
+        u16 dataLength = 3;
+        memcpy(message, &dataLength, 2);
+        length = 2;
+    }
+    memcpy(message + length, lbl_8063E580, 2);
+    length += 2;
+    message[length++] = UNK_8034C1C4_NO_CONNECTION;
+    return fn_8034D648(socket, address, port, message, length) != FALSE;
+}
+
+// TODO Name: sends a message of type UNK_8034C1C4_NO_CONNECTION
+BOOL fn_8034CD54(Unk80349DB8 *connection) {
+    return sendNoConnection(connection->_08, connection->_00, connection->_04);
+}
+
+// TODO Name: sends a message of the buffer at 0x50 again
+BOOL fn_8034CE0C(Unk80349DB8 *connection, Unk8034CE0C *message) {
+    writeShort(connection->_50.mData,
+               message->mStart + connection->_08->_44 + MESSAGE_NEXT_NUMBER_OFFSET,
+               connection->_66);
+    if (!fn_803495A4(connection, connection->_50.mData + message->mStart, message->mLength)) {
+        return FALSE;
+    }
+    message->_C = connection->_88;
+    s32 position = message->mStart + connection->_08->_44 + MESSAGE_TYPE_OFFSET;
+    s32 type = connection->_50.mData[position];
+    if (type == UNK_8034C1C4_QUESTION_AND_ANSWER) {
+        connection->_8C = connection->_88;
+    }
+    return TRUE;
+}
+
+// TODO Name: sends a message, with a header when numbered is TRUE
+BOOL fn_8034CEC8(Unk80349DB8 *connection, const void *message, s32 length, BOOL numbered) {
+    if (numbered) {
+        BOOL overflow;
+
+        if (!fn_8034C1C4(connection, UNK_8034C1C4_DATA, length + MESSAGE_HEADER_SIZE, &overflow)) {
+            return FALSE;
+        }
+        if (overflow) {
+            return TRUE;
+        }
+        fn_803489A4(&connection->_50, message, length);
+        return sendLastMessage(connection) != FALSE;
+    }
+    return fn_8034C988(connection, message, length);
+}
+
+// TODO Name: hash of the address and port of a connection
+s32 fn_8034CFB8(const void *element, s32 bucketCount) {
+    const Unk80349DB8 *connection = *(const Unk80349DB8 *const *)element;
+    return connection->_00 * connection->_04 % bucketCount;
+}
+
+// TODO Name: compares the addresses and ports of two connections
+s32 fn_8034CFD8(const void *element0, const void *element1) {
+    const Unk80349DB8 *connection0 = *(const Unk80349DB8 *const *)element0;
+    const Unk80349DB8 *connection1 = *(const Unk80349DB8 *const *)element1;
+    if (connection0->_00 != connection1->_00) {
+        return connection0->_00 - connection1->_00;
+    }
+    return (s16)(connection0->_04 - connection1->_04);
+}
+
+// TODO Name: called for each element of the array at 0x10 of a socket
+void fn_8034D00C(void *element) {
+    fn_8034994C(*(Unk80349DB8 **)element);
+}
+
+// TODO Name: connection of a socket to an address and port, NULL for none
+Unk80349DB8 *fn_8034D014(Unk80349DE8 *socket, u32 address, u16 port) {
+    Unk80349DB8 key;
+    Unk80349DB8 *keyPointer;
+
+    key._00 = address;
+    key._04 = port;
+    keyPointer = &key;
+    Unk80349DB8 **element = (Unk80349DB8 **)fn_80336B1C(socket->_0C, &keyPointer);
+    if (element != NULL) {
+        return *element;
+    }
+    return NULL;
+}
+
+// TODO Name: opens a socket
+Unk8034D060Result fn_8034D060(Unk80349DE8 **socket,
+                              const char *ownAddress,
+                              s32 sendBufferSize,
+                              s32 receiveBufferSize,
+                              Unk803499F0Callback callback,
+                              s32 prefix) {
+    SOSockAddrIn socketAddress;
+    u32 address;
+    s32 addressLength;
+    u16 port;
+    Unk80349DE8 *newSocket;
+
+    fn_80338FD0();
+    if (receiveBufferSize == 0) {
+        receiveBufferSize = 0x10000;
+    }
+    if (sendBufferSize == 0) {
+        sendBufferSize = 0x10000;
+    }
+    if (!fn_8034DC30(ownAddress, &address, &port)) {
+        return UNK_8034D060_BAD_ADDRESS;
+    }
+    newSocket = (Unk80349DE8 *)fn_80339314(sizeof(Unk80349DE8));
+    if (newSocket == NULL) {
+        return UNK_8034D060_OUT_OF_MEMORY;
+    }
+    memset(newSocket, 0, sizeof(Unk80349DE8));
+    newSocket->_00 = -1;
+    newSocket->_3C = receiveBufferSize;
+    newSocket->_38 = sendBufferSize;
+    newSocket->_24 = callback;
+    newSocket->_0C = fn_80336828(sizeof(Unk80349DB8 *), 32, 2, fn_8034CFB8, fn_8034CFD8, NULL);
+    if (newSocket->_0C == NULL) {
+        fn_80339338(newSocket);
+        return UNK_8034D060_OUT_OF_MEMORY;
+    }
+    newSocket->_10 = fn_80335DB8(sizeof(Unk80349DB8 *), 4, fn_8034D00C);
+    if (newSocket->_10 == NULL) {
+        fn_803368CC(newSocket->_0C);
+        fn_80339338(newSocket);
+        return UNK_8034D060_OUT_OF_MEMORY;
+    }
+    newSocket->_00 = fn_80337BC4(SO_PF_INET, SO_SOCK_DGRAM, SO_IPPROTO_UDP);
+    newSocket->_40 = prefix;
+    if (prefix == UNK_80349DE8_NO_ADDRESS) {
+        newSocket->_44 = 0;
+    } else {
+        newSocket->_44 = prefix;
+    }
+    if (newSocket->_00 == -1) {
+        fn_803368CC(newSocket->_0C);
+        fn_80335E54(newSocket->_10);
+        fn_80339338(newSocket);
+        return UNK_8034D060_SOCKET_ERROR;
+    }
+
+    memset(&socketAddress, 0, sizeof(socketAddress));
+    socketAddress.family = SO_PF_INET;
+    socketAddress.addr.addr = address;
+    socketAddress.port = SOHtoNs(port);
+    if (prefix != UNK_80349DE8_NO_ADDRESS) {
+        prefix = fn_80337C64(newSocket->_00, &socketAddress, sizeof(socketAddress));
+    }
+    if (prefix == -1) {
+        fn_80337BFC(newSocket->_00);
+        fn_803368CC(newSocket->_0C);
+        fn_80335E54(newSocket->_10);
+        fn_80339338(newSocket);
+        return UNK_8034D060_SOCKET_ERROR;
+    }
+    addressLength = sizeof(socketAddress);
+    fn_80337F14(newSocket->_00, &socketAddress, &addressLength);
+    newSocket->_04 = socketAddress.addr.addr;
+    newSocket->_08 = SONtoHs(socketAddress.port);
+    *socket = newSocket;
+    return UNK_8034D060_SUCCESS;
+}
+
+// TODO Name: frees a socket, or leaves it to the function that is calling back
+void fn_8034D29C(Unk80349DE8 *socket) {
+    if (socket->_1C != 0) {
+        socket->_14 = TRUE;
+        return;
+    }
+    fn_80337BFC(socket->_00);
+    fn_803368CC(socket->_0C);
+    fn_80335E54(socket->_10);
+    fn_80339338(socket);
+    fn_80338FD4();
+}
+
+// TODO Name: sets the function that fn_80348B30 calls
+void fn_8034D300(Unk80349DE8 *socket, Unk80349A88Callback callback) {
+    socket->_20 = callback;
+}
+
+// TODO Name: takes a connection out of its socket, unless it is in use
+void fn_8034D57C(Unk80349DB8 *connection) {
+    if (connection->_14 || connection->_24 != 0) {
+        return;
+    }
+    if (connection->_0C == UNK_80349DB8_CLOSED) {
+        s32 count = fn_80335EE8(connection->_08->_10);
+        for (s32 i = 0; i < count; i++) {
+            if (connection == *(Unk80349DB8 **)fn_80335EF0(connection->_08->_10, i)) {
+                fn_80336270(connection->_08->_10, i);
+                return;
+            }
+        }
+    } else {
+        fn_80336A78(connection->_08->_0C, &connection);
+    }
+}
+
+// TODO Name: calls fn_8034D864 for each connection until it returns FALSE
+BOOL fn_8034D980(Unk80349DE8 *socket) {
+    u32 time = fn_80338FD8();
+    return fn_80336C28(socket->_0C, fn_8034D864, &time) == NULL;
+}
+
+// TODO Name: writes an IP address and a port, in one of two buffers when string is NULL
+const char *fn_8034DB4C(u32 address, u16 port, char *string) {
+    char *result;
+
+    if (string != NULL) {
+        result = string;
+    } else {
+        lbl_80640370 ^= 1;
+        result = lbl_80620C60[lbl_80640370];
+    }
+    if (address != 0) {
+        SOInAddr networkAddress;
+        networkAddress.addr = address;
+        if (port != 0) {
+            sprintf(result, "%s:%d", SOInetNtoA(networkAddress), port);
+        } else {
+            sprintf(result, "%s", SOInetNtoA(networkAddress));
+        }
+    } else if (port != 0) {
+        sprintf(result, ":%d", port);
+    } else {
+        result[0] = '\0';
+    }
+    return result;
+}
+
+// TODO Name: reads an IP address or host name and a port, both optional
+BOOL fn_8034DC30(const char *string, u32 *address, u16 *port) {
+    char host[256 + 1];
+    u32 hostAddress = 0;
+    u16 hostPort;
+
+    if (string == NULL || string[0] == '\0') {
+        hostAddress = 0;
+        hostPort = 0;
+    } else {
+        const char *colon = strchr(string, ':');
+        if (colon == NULL) {
+            hostPort = 0;
+        } else {
+            if (colon == string) {
+                string = NULL;
+                hostAddress = 0;
+            } else {
+                s32 length = colon - string;
+                memcpy(host, string, length);
+                host[length] = '\0';
+                string = host;
+            }
+            for (const char *digit = colon + 1; *digit != '\0'; digit++) {
+                if (!isdigit(*digit)) {
+                    return FALSE;
+                }
+            }
+            s32 number = atoi(colon + 1);
+            if (number < 0 || number > 0xFFFF) {
+                return FALSE;
+            }
+            hostPort = number;
+        }
+        if (string != NULL) {
+            hostAddress = fn_80337F70(string);
+            if (hostAddress == 0xFFFFFFFF) {
+                SOHostEnt *entry = fn_803380D8(string);
+                if (entry == NULL) {
+                    return FALSE;
+                }
+                hostAddress = ((const SOInAddr *)entry->addrList[0])->addr;
+            }
+        }
+    }
+    if (address != NULL) {
+        *address = hostAddress;
+    }
+    if (port != NULL) {
+        *port = hostPort;
+    }
+    return TRUE;
+}
+
+// TODO Name: replaces NULL with an empty message, and the length -1 with the size of the string
+void fn_8034DDD4(const void **message, s32 *length) {
+    if (*message == NULL) {
+        *message = "";
+        *length = 0;
+    } else if (*length == -1) {
+        *length = strlen((const char *)*message) + 1;
+    }
 }
 
 void fn_803512E4(void) {}
@@ -1498,8 +2535,9 @@ void fn_8035CCBC(u8 *p, u32 v) {
     *(u32 *)(p + 0x28) = v;
 }
 
-void fn_8035D454(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7) {
-    fn_80339338(*(u32 *)(a0 + 0x0), a1, a2, a3, a4, a5, a6, a7);
+// TODO Name: frees the string that an element points to
+void fn_8035D454(void *element) {
+    fn_80339338(*(char **)element);
 }
 
 u32 fn_8035D824(u8 *p) {
