@@ -330,6 +330,7 @@ int fn_8000FF64(Unk8063E970 *p, int x);
 int fn_80010078(void *p, int *a, int *b, int *c, int k);
 int fn_800101FC(Unk8063E970 *arg0, int *arg1, int *arg2, int *arg3, int arg4);
 int fn_80010968(void *p, int *a, int *b, int *c, int k);
+int fn_80010AF0(Unk8063E970 *arg0, int *arg1, int *arg2, int *arg3, int arg4);
 int fn_80011290(void *p, int *cnt, int *out, int unused, int k);
 void fn_80011514(Unk8063E970 *arg0);
 u32 fn_80012908(void *p, u32 a, u32 b, u32 c, u32 d);

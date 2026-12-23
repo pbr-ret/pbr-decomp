@@ -1,6 +1,7 @@
 #include ".unsorted/8000ADC0.hpp"
 
 #include ".unsorted/80024914.hpp"
+#include ".unsorted/8007F8C4.hpp"
 #include ".unsorted/8011C974.hpp"
 #include ".unsorted/8038F424.hpp"
 #include "ds/battle/battle_system.hpp"
@@ -157,6 +158,8 @@ extern char lbl_804084BD[];
 extern char lbl_804082E1[];
 extern char lbl_804082B2[];
 extern char lbl_80409258[];
+extern char lbl_80406873[];
+extern char lbl_80406891[];
 extern char lbl_804068E0[];
 extern char lbl_804088C5[];
 extern char lbl_80408508[];
@@ -2109,6 +2112,202 @@ int fn_80010968(void *p, int *a, int *b, int *c, int k) {
         return 2;
     }
     return *a <= *b;
+}
+
+// TODO Name: appends to arg2 the id that matches the win, loss and draw counts of fn_80010968, or for the fifth battle
+// the points of the league; arg4 is the result of the battle; called by fn_8000EEF4
+int fn_80010AF0(Unk8063E970 *arg0, int *arg1, int *arg2, int *arg3, int arg4) {
+    int count = fn_8011C974()->_0016;
+    if (count <= 4) {
+        int wins = 0;
+        int losses = 0;
+        int draws = 0;
+        fn_80010968(arg0, &wins, &losses, &draws, arg4);
+        switch (arg4) {
+            case 0:
+                switch (losses) {
+                    case 0:
+                        if (draws == 0) {
+                            switch (wins) {
+                                case 1:
+                                    arg2[*arg1] = 0x1f1;
+                                    (*arg1)++;
+                                    break;
+                                case 2:
+                                    arg2[*arg1] = 0x1f2;
+                                    (*arg1)++;
+                                    break;
+                                case 3:
+                                    arg2[*arg1] = 0x1f3;
+                                    (*arg1)++;
+                                    break;
+                                case 4:
+                                    arg2[*arg1] = 0x1f5;
+                                    (*arg1)++;
+                                    break;
+                            }
+                        } else {
+                            if (wins >= 2) {
+                                arg2[*arg1] = 0x1f8;
+                                (*arg1)++;
+                            } else {
+                                arg2[*arg1] = 0x1f4;
+                                (*arg1)++;
+                            }
+                        }
+                        break;
+                    case 1:
+                        switch (wins) {
+                            case 1:
+                                arg2[*arg1] = 0x1f6;
+                                (*arg1)++;
+                                break;
+                            case 2:
+                                arg2[*arg1] = 0x1f7;
+                                (*arg1)++;
+                                break;
+                            case 3:
+                                arg2[*arg1] = 0x1f8;
+                                (*arg1)++;
+                                break;
+                        }
+                        break;
+                    case 2:
+                        if (wins == 1) {
+                            arg2[*arg1] = 0x1f9;
+                            (*arg1)++;
+                        } else {
+                            arg2[*arg1] = 0x1f6;
+                            (*arg1)++;
+                        }
+                        break;
+                    case 3:
+                        arg2[*arg1] = 0x1f9;
+                        (*arg1)++;
+                        break;
+                }
+                break;
+            case 1:
+                switch (wins) {
+                    case 0:
+                        if (draws == 0) {
+                            switch (losses) {
+                                case 1:
+                                    arg2[*arg1] = 0x1e8;
+                                    (*arg1)++;
+                                    break;
+                                case 2:
+                                    arg2[*arg1] = 0x1e9;
+                                    (*arg1)++;
+                                    break;
+                                case 3:
+                                    arg2[*arg1] = fn_8000FECC(100) < 50 ? 0x1ea : 0x1eb;
+                                    (*arg1)++;
+                                    break;
+                                case 4:
+                                    arg2[*arg1] = 0x1ec;
+                                    (*arg1)++;
+                                    break;
+                            }
+                        } else {
+                            if (losses == 3) {
+                                arg2[*arg1] = 0x1ec;
+                                (*arg1)++;
+                            } else {
+                                arg2[*arg1] = 0x1ea;
+                                (*arg1)++;
+                            }
+                        }
+                        break;
+                    case 1:
+                        switch (losses) {
+                            case 1:
+                                arg2[*arg1] = 0x1ed;
+                                (*arg1)++;
+                                break;
+                            case 2:
+                                arg2[*arg1] = 0x1ee;
+                                (*arg1)++;
+                                break;
+                            case 3:
+                                arg2[*arg1] = 0x1ef;
+                                (*arg1)++;
+                                break;
+                        }
+                        break;
+                    case 2:
+                        if (losses == 1) {
+                            arg2[*arg1] = 0x1f0;
+                            (*arg1)++;
+                        } else {
+                            arg2[*arg1] = 0x1ed;
+                            (*arg1)++;
+                        }
+                        break;
+                    case 3:
+                        arg2[*arg1] = 0x1f0;
+                        (*arg1)++;
+                        break;
+                }
+                break;
+            case 2:
+                if (wins == 1 && losses == 1) {
+                    arg2[*arg1] = 0x1fd;
+                    (*arg1)++;
+                } else if (wins + losses == 0) {
+                    switch (draws) {
+                        case 1: break;
+                        case 2:
+                        case 3:
+                            arg2[*arg1] = 0x1fb;
+                            (*arg1)++;
+                            break;
+                        case 4:
+                            arg2[*arg1] = 0x1fc;
+                            (*arg1)++;
+                            break;
+                    }
+                } else if (draws == 1 && wins + losses == 1) {
+                    arg2[*arg1] = 0x1fa;
+                    (*arg1)++;
+                } else if (wins > losses) {
+                    arg2[*arg1] = 0x1fe;
+                    (*arg1)++;
+                } else if (wins < losses) {
+                    arg2[*arg1] = 0x1ff;
+                    (*arg1)++;
+                } else {
+                    fn_8000C52C(lbl_80406873, wins, losses, draws);
+                }
+                break;
+        }
+    } else if (count == 5) {
+        u8 order = fn_80083184(0);
+        u8 points = fn_80082CA0(0);
+        u8 lastPoints = fn_80082CA0(5);
+        u8 highestPoints = 0;
+        for (int i = 1; i < 5; i++) {
+            if (highestPoints < fn_80082CA0(i)) {
+                highestPoints = fn_80082CA0(i);
+            }
+        }
+        if (order != 0xff && points != 0xff && highestPoints != 0xff) {
+            fn_8000C52C(lbl_80406891, order, points, lastPoints, highestPoints);
+            if (order == 1) {
+                if (arg4 == 0 && points - lastPoints >= 0 &&
+                    ((arg0->_003d == 0 && points - highestPoints >= 4) ||
+                     (arg0->_003d == 1 && points - highestPoints >= 5))) {
+                    arg2[*arg1] = 0x208;
+                    (*arg1)++;
+                }
+            } else if ((arg0->_003d == 0 && highestPoints - points >= 4) ||
+                       (arg0->_003d == 1 && highestPoints - points >= 5)) {
+                arg2[*arg1] = 0x20b;
+                (*arg1)++;
+            }
+        }
+    }
+    return *arg1;
 }
 
 // TODO Appends to out the id that matches the 0x16 count of the fn_8011C974 object.
