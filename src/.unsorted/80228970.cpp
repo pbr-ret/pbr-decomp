@@ -24,15 +24,11 @@ u32 fn_8022898C(u32 a, u32 b, u32 c, u32 d, u32 e) {
     if (p == 0) {
         return 0;
     }
-    Unk8022898C x[4];
-    x[0]._00 = 1;
-    x[0]._04 = b;
-    x[1]._00 = 1;
-    x[1]._04 = c;
-    x[2]._00 = 1;
-    x[2]._04 = d;
-    x[3]._00 = 1;
-    x[3]._04 = e;
+    Unk8022DD34 x[4];
+    x[0].setInt(b);
+    x[1].setInt(c);
+    x[2].setInt(d);
+    x[3].setInt(e);
     u32 result = fn_8022A6A4(p, a, x, 4, 0);
     lbl_8063F658 = fn_8022CFB8(p, result);
     return result;

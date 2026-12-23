@@ -49,10 +49,15 @@ public:
 
     Unk80044B64();
 
+    void setPosition(f32 x, f32 y) {
+        _08 = x;
+        _0c = y;
+    }
+
     void fn_80044C20(u32 message);
-    void fn_80044C8C(s32 id, const void *value);
+    void fn_80044C8C(s32 id, s32 value);
     void fn_80044C98(s32 arg0);
-    u16 fn_80044CD0();
+    s32 fn_80044CD0();
     void fn_80044D14(f32 x, f32 y, f32 duration, u32 easing);
     void fn_80044D94(f32 deltaTime);
     void fn_80044DF4();
@@ -65,6 +70,14 @@ public:
     /* 0x780 */ Unk80044A04 _780[8];
 
     Unk8063EAA8();
+
+    // Inlined by fn_80030134 and fn_80030320.
+    Unk80044B64 *getAt000(s32 index) {
+        if (index < 0 || index >= 8) {
+            return NULL;
+        }
+        return &_000[index];
+    }
 
     void fn_80044908(f32 deltaTime);
     void fn_80044990();

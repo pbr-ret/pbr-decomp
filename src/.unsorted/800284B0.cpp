@@ -4,9 +4,9 @@
 
 extern "C" {
 
-void fn_80028554(Unk800284B0Value *value, u32 v) {
-    value->_04.u = v;
-    value->_00 = 1;
+// TODO Name: out of line copy of Unk8022DD34::setInt
+void fn_80028554(Unk8022DD34 *value, u32 v) {
+    value->setInt(v);
 }
 
 u32 fn_8002A2EC(Unk800284B0 *obj) {
@@ -41,20 +41,18 @@ u32 fn_8002A344(Unk800284B0 *obj) {
     return obj->_518;
 }
 
-void fn_8002A34C(Unk800284B0Value *value, f32 v) {
-    value->_04.f = v;
-    value->_00 = 2;
+// TODO Name: out of line copy of Unk8022DD34::setFloat
+void fn_8002A34C(Unk8022DD34 *value, f32 v) {
+    value->setFloat(v);
 }
 
 void fn_8002A35C(Vec *dst, const Vec *src) {
     *dst = *src;
 }
 
-u32 fn_8002A3D8(Unk800284B0Value *value) {
-    if (value->_00 == 4) {
-        return value->_04.u;
-    }
-    return fn_800282E0(value);
+// TODO Name: out of line copy of toVec
+GSvec *fn_8002A3D8(Unk8022DD34 *value) {
+    return toVec(value);
 }
 
 void fn_8002A484(Unk800284B0 *obj, f32 v) {
@@ -91,11 +89,9 @@ u32 fn_8002A564(Unk800284B0 *obj) {
     return (obj->mFlags >> 23) & 0x1;
 }
 
-u32 fn_8002A570(Unk800284B0Value *value) {
-    if (value->_00 == 3) {
-        return value->_04.u;
-    }
-    return fn_800283B0(value);
+// TODO Name: out of line copy of toString
+char *fn_8002A570(Unk8022DD34 *value, char *buffer) {
+    return toString(value, buffer);
 }
 
 Vec *fn_8002A5C0(Unk800284B0 *obj) {

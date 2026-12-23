@@ -137,8 +137,8 @@ void Unk80044B64::fn_80044C20(u32 message) {
 }
 
 // TODO Name: sets a value that messages can show
-void Unk80044B64::fn_80044C8C(s32 id, const void *value) {
-    fn_8015C308(id, value);
+void Unk80044B64::fn_80044C8C(s32 id, s32 value) {
+    fn_8015C308(id, reinterpret_cast<const void *>(value));
 }
 
 // TODO Name: sets bit 2 of the flags to arg0 and clears bit 5
@@ -153,7 +153,7 @@ void Unk80044B64::fn_80044C98(s32 arg0) {
 }
 
 // TODO Name: width of the text
-u16 Unk80044B64::fn_80044CD0() {
+s32 Unk80044B64::fn_80044CD0() {
     return fn_80250560(_90, (u8)_1c);
 }
 
