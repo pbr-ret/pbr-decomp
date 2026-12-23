@@ -61,7 +61,6 @@ void fn_802504A0(int, int, int, GXColor, int, f32);
 u8 fn_800E5410(int);
 u32 fn_801502A0(void *, int, int);
 void fn_800599C8(int, int, int, int, int, int);
-void fn_8015CC78(int, int, int, int);
 void fn_80253F04(s16, Unk802540F8 *, int, int);
 }
 
