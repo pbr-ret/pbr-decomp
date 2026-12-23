@@ -14,6 +14,7 @@ struct Unk80024914 {
 /* lbl_8063E9B0 */ extern Unk80024914 *lbl_8063E9B0;
 
 int fn_80024960(int arg0);
+int fn_80024970(int arg0);
 int fn_80024C88(int arg0, int arg1);
 int fn_80024D04(int arg0, int arg1);
 void fn_80025048(Unk80024914 *obj, int arg1, u32 arg2, u32 arg3);
