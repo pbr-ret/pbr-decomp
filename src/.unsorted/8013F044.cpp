@@ -2244,7 +2244,7 @@ void fn_8014E9C8() {
     if ((lbl_8063D578->_d30 >> 19) & 1) {
         lbl_8063D578->_d30 &= ~0x80000;
         fn_8009FC9C();
-        memcpy(lbl_8063D578->_d28->_008a, lbl_8063D578->_dcc, 0xe);
+        memcpy(&lbl_8063D578->_d28->_008a, lbl_8063D578->_dcc, 0xe);
     }
     fn_80056330();
     if (lbl_8063D578->_d6c != 0) {
@@ -2416,7 +2416,7 @@ void fn_8014F2CC(u32 a, Unk8014F2CC *b) {
 #pragma dont_inline on
 int fn_8014F2F8() {
     int id;
-    memcpy(&lbl_8063D578->_d88._0c[0], lbl_8063D578->_d28->_008a, 0xe);
+    memcpy(&lbl_8063D578->_d88._0c[0], &lbl_8063D578->_d28->_008a, 0xe);
     lbl_8063D578->_d88._04 = lbl_8063D578->_d28->_0010;
     lbl_8063D578->_d88._08 = lbl_8063D578->_d28->_0008;
     lbl_8063D578->_d88._1a = lbl_8063D578->_d28->_0004 >> 28;
