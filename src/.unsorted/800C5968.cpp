@@ -1,5 +1,6 @@
 #include ".unsorted/800C5968.hpp"
 
+#include ".unsorted/800559D4.hpp"
 #include ".unsorted/8005A588.hpp"
 #include ".unsorted/800B9E10.hpp"
 #include ".unsorted/8011C974.hpp"
@@ -15,8 +16,6 @@
 #include "common.hpp"
 
 #pragma optimize_for_size on
-
-extern Unk8063CE34 lbl_8063CE34;
 
 extern "C" {
 
@@ -600,8 +599,6 @@ extern f32 lbl_8064105C;
 u8 fn_800E5224(int, u8);
 void fn_802501AC(const u16 *, int, int, int, s16, s16, u32);
 u16 *fn_800E5630(int, int, u8);
-u16 fn_80058BFC(int, int, u32);
-u16 fn_80058BCC(u16);
 struct Obj5E8 {
     u8 pad[0x5e8];
     void *x5e8;
@@ -898,9 +895,7 @@ struct PkmFlag {
 };
 extern u16 lbl_8063EEEE;
 extern u32 lbl_8041BFE0[];
-u8 fn_80056F68(void *, int);
 u32 fn_8005A9F8(u32);
-u8 fn_80056A5C(void *);
 
 static inline void fn_800D1E50_sub(s16 a, Unk8025402C *b, int type, PkmFlag *p) {
     switch (type) {
@@ -910,22 +905,22 @@ static inline void fn_800D1E50_sub(s16 a, Unk8025402C *b, int type, PkmFlag *p) 
                         1,
                         BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_CHECKSUM_FAILED, NULL) ?
                             0 :
-                            fn_8005A9F8(lbl_8041BFE0[fn_80056F68(p, 0)]));
+                            fn_8005A9F8(lbl_8041BFE0[fn_80056F68((BoxPokemon *)p, 0)]));
             break;
         case 0x14: {
-            if (fn_80056F68(p, 0) != fn_80056F68(p, 1)) {
+            if (fn_80056F68((BoxPokemon *)p, 0) != fn_80056F68((BoxPokemon *)p, 1)) {
                 fn_80253EB4(a,
                             b,
                             1,
                             BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_CHECKSUM_FAILED, NULL) ?
                                 0 :
-                                fn_8005A9F8(lbl_8041BFE0[fn_80056F68(p, 1)]));
+                                fn_8005A9F8(lbl_8041BFE0[fn_80056F68((BoxPokemon *)p, 1)]));
             }
             break;
         }
         case 0x15: break;
         case 0x16:
-            switch (fn_80056A5C(p)) {
+            switch (fn_80056A5C((BoxPokemon *)p)) {
                 case 0: fn_80253EB4(a, b, 2, 0xe8d); break;
                 case 1: fn_80253EB4(a, b, 2, 0xe90); break;
             }
@@ -1256,7 +1251,6 @@ extern "C" {
 u8 fn_800E63D0(void);
 u16 fn_800F78A4(int);
 u8 fn_800E63E4(int);
-void *fn_8005697C(void *);
 
 #define GET_TEAM_IDX(i)                                                                                                \
     i = fn_800BA7EC(0) * 4;                                                                                            \
@@ -1618,7 +1612,7 @@ void fn_800D2BF4(s16 a, Unk802540F8 *b) {
     }
     switch (t.type) {
         case 0x15:
-            fn_8015C308(0x54, fn_8005697C(p));
+            fn_8015C308(0x54, fn_8005697C((BoxPokemon *)p));
             fn_80253EDC(a, b, 6, &t.r);
             DRAW(0x2db0, hl ? (0x00EEFF00 | b->_0c._5) : WHITE);
             break;

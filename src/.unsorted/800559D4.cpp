@@ -57,7 +57,6 @@ struct Unk803FB838 {
 // TODO A method of GSrenderTarget that its header does not declare yet.
 extern "C" u32 fn_8023B330(GSrenderTarget *target, u32 key);
 
-extern Unk8063CE34 lbl_8063CE34;
 extern f32 lbl_8063D988;
 
 // Archive and files of the startup images, indexed by fn_80058B10.
