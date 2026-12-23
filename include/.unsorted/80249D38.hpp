@@ -80,6 +80,7 @@ void fn_8025006C(u32 *file);
 void fn_8025007C(void *file);
 // TODO Name; closes a file that fn_8025006C opened
 void fn_8025008C(void *file);
+void fn_8025009C(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7);
 void fn_80250134(u32 message, s32 x, s32 y, s16 arg3, s16 arg4, u32 color);
 BOOL fn_802502E4(u32 value);
 const u16 *fn_802502F4(u32 textID);
