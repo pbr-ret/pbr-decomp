@@ -1,5 +1,6 @@
 #pragma once
 
+#include ".unsorted/80228B0C.hpp"
 #include "gs/GSthread.hpp"
 
 #include <revolution/types.h>
@@ -66,28 +67,6 @@ public:
 
 } // namespace gsapi
 
-struct Unk80226364_00 {
-    /* 0x000 */ u32 _00;
-    /* 0x004 */ u32 _04;
-    /* 0x008 */ u32 _08;
-    /* 0x00C */ u32 _0C;
-    /* 0x010 */ u8 _10;
-    /* 0x011 */ u8 _11;
-    /* 0x012 */ u8 unk012[2];
-    /* 0x014 */ u32 _14;
-    /* 0x018 */ u8 unk018[4];
-    /* 0x01C */ GSthreadHandle *_1C;
-    /* 0x020 */ u8 unk020[0x200];
-    /* 0x220 */ u32 _220;
-    // size: 0x224
-};
-
-struct Unk80226364_04 {
-    /* 0x00 */ Unk80226364_00 *_00;
-    /* 0x04 */ u32 _04;
-    // size: unknown
-};
-
 namespace gsapi {
 
 // Name known from RTTI.
@@ -104,11 +83,11 @@ public:
     GSfloor *fn_802275FC(u32 id);
 
     /* 0x00 */ FloorModuleList *_00;
-    /* 0x04 */ Unk80226364_04 *_04;
+    /* 0x04 */ Unk80228D38 *_04;
     /* 0x08 */ u8 _unk08[0xC];
     /* 0x14 */ u8 _14;
     /* 0x15 */ u8 _unk15[0xB];
-    /* 0x20 */ u32 _20;
+    /* 0x20 */ Unk80025390 *_20; // the script shared by all floors
     /* 0x24 */ u8 _unk24[0x18];
 
     // vtable pointer: 0x3C
@@ -125,13 +104,12 @@ struct Unk80227558 {
 };
 
 /* lbl_8063F640 */ extern gsapi::FloorManager *lbl_8063F640;
+/* lbl_8063F644 */ extern gsapi::GSfloorData *lbl_8063F644;
 
 extern "C" {
 // TODO Replace with proper imports
 u32 fn_80226868(gsapi::FloorManager *obj);
-u32 fn_80226910(gsapi::FloorManager *obj);
-u32 fn_80228B84(Unk80226364_00 *obj);
-void fn_80228CF8(Unk80226364_00 *obj);
+Unk80025390 *fn_80226910(gsapi::FloorManager *obj);
 }
 
 BOOL fn_80226700(gsapi::FloorManager *arg0, u32 arg1);

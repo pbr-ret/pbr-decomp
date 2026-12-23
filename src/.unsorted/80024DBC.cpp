@@ -108,7 +108,7 @@ Unk80228A54 *fn_800250E8(Unk80024914 *obj, int arg1) {
         return obj->_00;
     }
     if (arg1 == 1) {
-        return (Unk80228A54 *)fn_80226910(lbl_8063F640);
+        return fn_80226910(lbl_8063F640);
     }
     return NULL;
 }
