@@ -711,7 +711,7 @@ config.libs = [
         "mtx",
         [
             Object(NonMatching, "mtx/mtx.c"),
-            Object(NonMatching, "mtx/mtxvec.c"),
+            Object(Matching, "mtx/mtxvec.c"),
             Object(Matching, "mtx/mtx44.c"),
             Object(NonMatching, "mtx/vec.c"),
             Object(NonMatching, "mtx/quat.c"),
@@ -1182,7 +1182,7 @@ config.libs = [
             Object(NonMatching, ".unsorted/8027C5C0.cpp"),
             Object(NonMatching, ".unsorted/8027CCC4.cpp"),
             Object(NonMatching, ".unsorted/8027CE24.cpp"),
-            Object(NonMatching, ".unsorted/8027D5D8.cpp"),
+            Object(Matching, ".unsorted/8027D5D8.cpp"),
             Object(NonMatching, ".unsorted/80281F38.cpp"),
             Object(NonMatching, ".unsorted/8028680C.cpp"),
             Object(NonMatching, ".unsorted/8029259C.cpp"),
