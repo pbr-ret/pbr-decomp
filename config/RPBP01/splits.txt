@@ -1505,6 +1505,7 @@ src/.unsorted/80250F18.cpp:
 src/.unsorted/80253FEC.cpp:
 	.text       start:0x80253FEC end:0x80254260
 	.ctors      start:0x803E21E0 end:0x803E21E4
+	.sbss       start:0x8063F8F0 end:0x8063F8F8
 
 src/.unsorted/80254260.cpp:
 	.text       start:0x80254260 end:0x80254460
