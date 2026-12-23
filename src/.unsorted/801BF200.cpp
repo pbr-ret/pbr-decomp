@@ -668,19 +668,19 @@ u32 fn_801BF6F0(Unk8063F248 *field, Unk8048DFB8 *battler1, Unk8048DFB8 *battler2
 }
 
 // TODO Sorts battlers by the order in which they act; NULL entries go to the end.
-// TODO Does not match yet: the priorities
 void fn_801BF868(Unk8063F248 *field, Unk8048DFB8 **battlers, u16 count, BOOL arg3) {
-    s32 priority1;
-    s32 priority2;
-    u16 j;
     u16 i;
+    u16 j;
+    s8 priority1;
+    Unk8048DFB8 *battler;
+    s8 priority2;
     for (i = 0; i < count - 1; i++) {
         for (j = i + 1; j < count; j++) {
             if (battlers[i] == NULL && battlers[j] == NULL) {
                 continue;
             }
             if (battlers[i] == NULL) {
-                Unk8048DFB8 *battler = battlers[i];
+                battler = battlers[i];
                 battlers[i] = battlers[j];
                 battlers[j] = battler;
                 continue;
@@ -688,9 +688,7 @@ void fn_801BF868(Unk8063F248 *field, Unk8048DFB8 **battlers, u16 count, BOOL arg
             if (battlers[j] == NULL) {
                 continue;
             }
-            // Both are always 0 in this game, whatever arg3 is
-            priority1 = 0;
-            priority2 = 0;
+            // Not set without arg3. The compiler gives them 0 in both cases.
             if (arg3) {
                 priority1 = 0;
                 priority2 = 0;
@@ -699,19 +697,19 @@ void fn_801BF868(Unk8063F248 *field, Unk8048DFB8 **battlers, u16 count, BOOL arg
                 continue;
             }
             if (priority1 > priority2) {
-                Unk8048DFB8 *battler = battlers[i];
+                battler = battlers[i];
                 battlers[i] = battlers[j];
                 battlers[j] = battler;
                 continue;
             }
             if ((priority1 == 2 && priority2 == 2) || (priority1 == 3 && priority2 == 3)) {
                 if (fn_801BF9AC(battlers[i], battlers[j])) {
-                    Unk8048DFB8 *battler = battlers[i];
+                    battler = battlers[i];
                     battlers[i] = battlers[j];
                     battlers[j] = battler;
                 }
             } else if (fn_801BF6F0(field, battlers[i], battlers[j], arg3) == 0) {
-                Unk8048DFB8 *battler = battlers[i];
+                battler = battlers[i];
                 battlers[i] = battlers[j];
                 battlers[j] = battler;
             }
