@@ -847,6 +847,7 @@ void fn_800576B0() {
         GSfsys::loadFsys(0x401);
         lbl_8063D4A0->_001c = static_cast<GSsceneData *>(fn_80055D98(0x401, 0x44a0000));
         sceneData = lbl_8063D4A0->_001c;
+        // fn_801E34DC adds its second argument, the load address, to the file offsets.
         fn_801E34DC(sceneData, reinterpret_cast<u32>(sceneData));
         lbl_8063D4A0->_0028 = new GSscene(sceneData);
         lbl_8063D4A0->_0030 = NULL;
@@ -859,6 +860,7 @@ void fn_800576B0() {
         fn_80253DF0(lbl_8063D4A0->_0034, 10, 1);
         lbl_8063D4A0->_0024 = static_cast<GSsceneData *>(fn_80055D98(0x401, 0x23800000));
         sceneData = lbl_8063D4A0->_0024;
+        // fn_801E34DC adds its second argument, the load address, to the file offsets.
         fn_801E34DC(sceneData, reinterpret_cast<u32>(sceneData));
         lbl_8063D4A0->_002c = new GSscene(sceneData);
         object = lbl_8063D4A0->_002c->getObject(0);
@@ -906,15 +908,17 @@ void fn_800578BC() {
     lbl_8063D4A0->_0024 = NULL;
 }
 
-// TODO Name; sets the camera of the render target with id 2.
-static inline void setCamera(Unk80242A00 *target, GScamera *camera) {
+// TODO Name; writes the value that Unk80242A00::getCamera(0) reads back when _20 is 0. Inlined in fn_800579FC and
+// fn_80057FB4.
+static inline void fn_80057FB4Inline(Unk80242A00 *target, GScamera *camera) {
     target->_20 = 0;
     // The type of GSrenderTarget::_c is not settled.
     target->_c = reinterpret_cast<u32>(camera);
 }
 
-// TODO Name; whether the render target of a key has its pass.
-static inline u32 hasPass(u32 key) {
+// TODO Name; whether the counter _8 of the entry of a key is not 0. Calls fn_8023B330 on the render target of the key,
+// the way GSrenderTarget::_unkFunc_1 calls fn_8023B3B8.
+static inline u32 fn_8023B330Inline(u32 key) {
     GSrenderTarget *target = GSrenderTarget::findTarget((key >> 16) & 0xff);
     if (target) {
         return fn_8023B330(target, key);
@@ -922,9 +926,9 @@ static inline u32 hasPass(u32 key) {
     return 0;
 }
 
-// TODO Name; adds a render pass to the target of its key unless the target has it.
-static inline void addPass(u32 key) {
-    if (!hasPass(key)) {
+// TODO Name; increments the counter _8 of the entry of a key when it is 0.
+static inline void fn_8023B3B8Inline(u32 key) {
+    if (!fn_8023B330Inline(key)) {
         GSrenderTarget::_unkFunc_1(key);
     }
 }
@@ -942,7 +946,7 @@ void fn_800579FC(int mode) {
                 GSobject *object;
                 GScamera *camera;
                 if (currentTarget && (camera = lbl_8063D4A0->_0038) != NULL) {
-                    setCamera(currentTarget, camera);
+                    fn_80057FB4Inline(currentTarget, camera);
                 }
                 object = lbl_8063D4A0->_0028->getObject(0);
                 if (object) {
@@ -987,7 +991,7 @@ void fn_800579FC(int mode) {
                     GShierarchyModule::fn_80200594(object);
                     camera = object->getCamera(0);
                     if (target && camera) {
-                        setCamera(target, camera);
+                        fn_80057FB4Inline(target, camera);
                     }
                 }
             }
@@ -1027,13 +1031,13 @@ void fn_800579FC(int mode) {
                 offset.y = 0.0f;
                 lbl_8063F410->_424 = offset;
                 object = lbl_8063D4A0->_002c->getObject(0);
-                addPass(GShierarchyModule::sInstance->get_138());
-                addPass(GShierarchyModule::sInstance->get_144());
+                fn_8023B3B8Inline(GShierarchyModule::sInstance->get_138());
+                fn_8023B3B8Inline(GShierarchyModule::sInstance->get_144());
                 if (object) {
                     GShierarchyModule::fn_80200594(object);
                     camera = object->getCamera(0);
                     if (target && camera) {
-                        setCamera(target, camera);
+                        fn_80057FB4Inline(target, camera);
                         camera->initTransform(false);
                         if ((camera->_104 & CAMERA_PROJECTION_MASK) == GS_CAMERA_PERSPECTIVE) {
                             camera->_168 = 60.0f;
@@ -1061,7 +1065,7 @@ void fn_80057FB4(int mode) {
                 GSobject *object;
                 GScamera *camera;
                 if (target && (camera = lbl_8063D4A0->_0038) != NULL) {
-                    setCamera(target, camera);
+                    fn_80057FB4Inline(target, camera);
                 }
                 object = lbl_8063D4A0->_0028->getObject(0);
                 if (object) {
@@ -1077,7 +1081,7 @@ void fn_80057FB4(int mode) {
                 GSobject *object;
                 GScamera *camera;
                 if (target && (camera = lbl_8063D4A0->_0038) != NULL) {
-                    setCamera(target, camera);
+                    fn_80057FB4Inline(target, camera);
                 }
                 object = lbl_8063D4A0->_002c->getObject(0);
                 if (object) {

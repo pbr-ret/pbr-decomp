@@ -10,6 +10,7 @@ struct GSsceneData;
 struct Unk8025402C;
 struct Unk802540F8;
 
+// size: 0x4
 struct Unk8063D4A0Bits {
     u32 b31 : 1;
     u32 b30 : 1;

@@ -20,7 +20,7 @@ struct Unk802540F8 {
     /* 0x00 */ u8 _unk00[0x8];
     /* 0x08 */ u32 _08;
     /* 0x0C */ Unk8025402C _0c;
-    /* 0x18 */ u8 _unk18[0x20];
+    /* 0x16 */ u8 _unk16[0x22];
     // The x of the four corners, then their y.
     /* 0x38 */ f32 _38[8];
 };
