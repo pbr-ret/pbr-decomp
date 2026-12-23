@@ -2,6 +2,7 @@
 
 #include ".unsorted/8000ADC0.hpp"
 #include ".unsorted/8011C974.hpp"
+#include ".unsorted/80162784.hpp"
 #include ".unsorted/80163674.hpp"
 #include ".unsorted/80164CE8.hpp"
 #include ".unsorted/80176EB4.hpp"
@@ -96,8 +97,6 @@ void fn_8011E1FC();
 void fn_8013A930();
 void fn_80131CF0();
 void fn_801581B8();
-void fn_80162790();
-void fn_8016281C(int);
 void fn_80161164();
 u32 fn_8023B330(GSrenderTarget *, u32);
 }

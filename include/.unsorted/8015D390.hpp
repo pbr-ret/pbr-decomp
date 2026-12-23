@@ -1,1 +1,19 @@
 #pragma once
+
+#include <revolution/types.h>
+
+// One of the four objects behind the first 0x380 bytes of the buffer that lbl_80488300 points to.
+// size: 0x6FF00
+struct Unk8015F6E0 {
+    /* 0x00000 */ u8 _unk0[0x10];
+    /* 0x00010 */ u8 _00010[0x124C8];
+    // Bit fields that the rows of lbl_8063CE34._44 describe. The length is the largest possible one: the entries of
+    // 0x6EC bytes that fn_800E4234 fills start at 0x134D8.
+    /* 0x124D8 */ u32 _124d8[0x400];
+    /* 0x134D8 */ u8 _unk134D8[0x52C0A];
+    /* 0x660E2 */ u8 _660e2[0x48];
+    /* 0x6612A */ u8 _unk6612A[0x9DD6];
+};
+
+Unk8015F6E0 *fn_8015F6B0(u8 arg0);
+Unk8015F6E0 *fn_8015F6E0();
