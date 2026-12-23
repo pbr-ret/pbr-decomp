@@ -50,10 +50,44 @@ u32 fn_80166C1C(Unk80165894 *arg0) {
     return arg0->_1968;
 }
 
+// TODO Name: called by fn_80168148 and fn_80165960
+void fn_80166C24(Unk80165894 *arg0) {
+    arg0->_18C4 = FALSE;
+    memset(arg0->_18C8, 0, sizeof(arg0->_18C8));
+}
+
+// TODO Name: called by fn_80167874 and fn_80167994
+void fn_80166C3C(Unk80165894 *arg0, const void *arg1) {
+    memcpy(arg0->_18C8, arg1, sizeof(arg0->_18C8));
+    arg0->_18C4 = TRUE;
+}
+
+// TODO Name: only called by fn_80168148
+u8 *fn_80166C78(Unk80165894 *arg0) {
+    if (arg0->_18C4) {
+        return arg0->_18C8;
+    }
+    return NULL;
+}
+
+// TODO Name: called by fn_80168224 and fn_80165960
+void fn_80166C94(Unk80165894 *arg0) {
+    arg0->_18D4 = FALSE;
+    memset(arg0->_18D8, 0, sizeof(arg0->_18D8));
+}
+
 // TODO Name: only called by fn_801678B4
 void fn_80166CAC(Unk80165894 *arg0, const void *arg1) {
     memcpy(arg0->_18D8, arg1, sizeof(arg0->_18D8));
     arg0->_18D4 = TRUE;
+}
+
+// TODO Name: only called by fn_80168224
+u8 *fn_80166CE8(Unk80165894 *arg0) {
+    if (arg0->_18D4) {
+        return arg0->_18D8;
+    }
+    return NULL;
 }
 
 // TODO Name: only called by fn_801678F4

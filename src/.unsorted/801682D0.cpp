@@ -5,11 +5,6 @@
 
 #include "common.hpp"
 
-// The data goes to a DS (fn_80167D60 sends the party with Party_ToDS), which is little-endian.
-static inline u16 swapBytes(u16 value) {
-    return ((value & 0xFF) << 8) + ((value >> 8) & 0xFF);
-}
-
 // TODO Name: swaps the bytes of count characters; src and dst may be the same
 void fn_801682D0(u16 *src, s32 count, u16 *dst) {
     for (s32 i = 0; i < count; i++) {
