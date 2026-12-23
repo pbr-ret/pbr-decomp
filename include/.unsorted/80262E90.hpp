@@ -39,6 +39,7 @@ public:
     virtual s32 fn_80263D20();
     virtual s32 fn_80263D28();
 
+    s32 fn_80262FEC(s32 idx);
     void fn_8026321C(u32 arg0);
     s32 fn_80263230(char *arg0, const wchar_t *arg1, const wchar_t *arg2, s32 arg3);
     u32 fn_80263674();
