@@ -115,6 +115,7 @@ extern Unk8063D578 *lbl_8063D578;
 void fn_8013F044();
 void fn_8013F31C();
 void fn_8013FFB8();
+void fn_80140068();
 void fn_80149234();
 void fn_80149348(s16 a, Unk8025402C *b);
 void fn_80149374(s16 a, Unk802540F8 *b);
