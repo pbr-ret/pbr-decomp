@@ -2762,10 +2762,6 @@ inline s32 addScore(s32 score, s32 delta) {
     return score > 200 ? 200 : score;
 }
 
-inline u16 getCurHP(Unk8048DFB8 *battler) {
-    return fn_8017FE7C(fn_801C3AA4(fn_8017F05C(battler)));
-}
-
 // TODO Scores a target: what its moves do to the attacker and its side, its speed, level and HP.
 s16 fn_801848F4(
     Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, Unk8048DFB8 *defender, s32 arg3, BOOL arg4, s8 arg5, s8 arg6) {
@@ -2812,7 +2808,7 @@ s16 fn_801848F4(
     fn_801C03A0(lbl_8063F248, trainer, otherBattlers, FALSE, TRUE);
     fn_801C05F0(NULL, trainer, ownMembers, TRUE, TRUE);
     fn_801C05F0(NULL, trainer, otherMembers, FALSE, TRUE);
-    curHP = getCurHP(defender);
+    curHP = fn_80180A9C(trainer, defender);
     for (i = 0; i < 4; i++) {
         move = fn_8017F7B0(attackerMon, i);
         if (move == UNK_8019BEC4_NO_MOVE || move == MOVE_NONE || move == MAX_MOVES) {

@@ -24,8 +24,9 @@ struct Unk80182A74 {
     /* 0x28 */ u16 _28;
 };
 
-// TODO The number of battlers fn_80183720 last worked out pairs of moves for. Nothing reads past the first byte, but
-// the data of the next unit starts too late for a single byte. size: >= 0x3
+// TODO The number of battlers fn_80183720 last worked out pairs of moves for. Only the first byte is used. The .sbss of
+// the next unit is aligned to 8 and starts at 0x8063F270, so the object ends after 0x8063F268.
+// size: >= 0x3
 struct Unk8063F266 {
     /* 0x0 */ u8 _0;
     /* 0x1 */ u8 _unk1[0x2];
