@@ -1,4 +1,18 @@
 #include ".unsorted/8038F424.hpp"
+#include <nw4r/snd/snd_SoundHandle.h>
+
+#include <revolution/wpad.h>
+
+// Deleted by fn_803A50E8. fn_803A5208 clears its callbacks.
+// size: >= 0x30
+struct Unk803A50E8 {
+    /* 0x00 */ s32 _00; // WPAD channel
+    /* 0x04 */ u8 _unk04[0x1c];
+    /* 0x20 */ nw4r::snd::SoundHandle _20;
+    /* 0x24 */ u8 *_24;
+    /* 0x28 */ WPADConnectCallback _28;
+    /* 0x2C */ WPADExtensionCallback _2c;
+};
 
 extern "C" {
 
@@ -293,12 +307,12 @@ void fn_803A4FC0(OSAlarm *alarm, OSContext *context) {
     p[0x41] = 0;
 }
 
-u8 *fn_803A50E8(u8 *p, s32 del) {
+Unk803A50E8 *fn_803A50E8(Unk803A50E8 *p, s32 del) {
     if (p) {
-        OSCancelAlarm(&lbl_8063CEF0[*(s32 *)p]);
-        OSCancelAlarm(&lbl_8063CFB0[*(s32 *)p]);
-        if (p + 0x20) {
-            fn_8037A9EC(p + 0x20);
+        OSCancelAlarm(&lbl_8063CEF0[p->_00]);
+        OSCancelAlarm(&lbl_8063CFB0[p->_00]);
+        if (&p->_20) {
+            p->_20.DetachSound();
         }
         if (del > 0) {
             ::operator delete(p);
@@ -307,11 +321,11 @@ u8 *fn_803A50E8(u8 *p, s32 del) {
     return p;
 }
 
-void fn_803A5208(s32 *p) {
-    WPADSetConnectCallback(*p, *(void **)(p + 10));
-    *(void **)(p + 10) = 0;
-    WPADSetExtensionCallback(*p, *(void **)(p + 11));
-    *(void **)(p + 11) = 0;
+void fn_803A5208(Unk803A50E8 *p) {
+    WPADSetConnectCallback(p->_00, p->_28);
+    p->_28 = NULL;
+    WPADSetExtensionCallback(p->_00, p->_2c);
+    p->_2c = NULL;
 }
 
 void fn_803A53E0(u8 *p) {
@@ -377,7 +391,7 @@ s32 fn_803A5804(s32 *p, void *info) {
     if (fn_803A6070(*(u8 **)(p + 9), *p) != 0 || ((u8 *)p)[0x1c] != 0) {
         return -2;
     }
-    return WPADGetInfoAsync(*p, info, (void *)fn_803A5888);
+    return WPADGetInfoAsync(*p, (WPADInfo *)info, fn_803A5888);
 }
 
 void fn_803A5888(s32 i, s32 a) {
@@ -436,11 +450,11 @@ void fn_803A5D64(Unk803A5C30 *p) {
 }
 
 void fn_803A5D6C(OSAlarm *alarm, OSContext *context) {
-    WPADControlSpeaker((s32)OSGetAlarmUserData(alarm), 1, (void *)fn_803A5D9C);
+    WPADControlSpeaker((s32)OSGetAlarmUserData(alarm), 1, fn_803A5D9C);
 }
 
 void fn_803A5E60(OSAlarm *alarm, OSContext *context) {
-    WPADControlSpeaker((s32)OSGetAlarmUserData(alarm), 4, (void *)fn_803A5E90);
+    WPADControlSpeaker((s32)OSGetAlarmUserData(alarm), 4, fn_803A5E90);
 }
 
 u32 fn_803A6070(u8 *p, s32 i) {
