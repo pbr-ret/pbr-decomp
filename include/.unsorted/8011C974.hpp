@@ -90,3 +90,5 @@ struct Unk8011C974 {
 };
 
 Unk8011C974 *fn_8011C974();
+void fn_8011E0AC(int level);
+void fn_8011E158(int level);
