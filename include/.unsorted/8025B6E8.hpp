@@ -28,12 +28,18 @@ struct Unk80425110 {
     // size: 0x34
 };
 
-struct Unk8025CEF8 {
-    /* 0x0000 */ u8 unk0000[0x6050];
-    /* 0x6050 */ u32 _6050;
+// size: 0x605C
+class Unk8025CEF8 {
+public:
+    Unk8025CEF8();
+
+    void fn_8025CF0C(void *buffer, u32 size);
+    void fn_8025CF50();
+
+    /* 0x0000 */ u8 _unk0[0x6050];
+    /* 0x6050 */ void *_6050;
     /* 0x6054 */ u32 _6054;
-    /* 0x6058 */ u32 _6058;
-    // size: unknown
+    /* 0x6058 */ BOOL _6058;
 };
 
 s32 fn_8025BBFC(char *dst, s32 arg1, s32 arg2);

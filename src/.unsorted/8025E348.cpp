@@ -6,10 +6,9 @@
 
 /* lbl_8063F9B0 */ extern MEMHeapHandle lbl_8063F9B0;
 
-extern "C" {
+// TODO Name: fn_8025DF80 passes the heap given by 80162B70
 void fn_8025E40C(MEMHeapHandle heap) {
     lbl_8063F9B0 = heap;
-}
 }
 
 // TODO Name: allocates from the heap set by fn_8025E40C

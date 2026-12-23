@@ -94,13 +94,14 @@ void fn_8025CC38() {
 s32 fn_8025CC94() {
     return lbl_80502548[1];
 }
-extern "C" {
 
-void fn_8025CEF8(Unk8025CEF8 *obj) {
-    obj->_6050 = 0;
-    obj->_6054 = 0;
-    obj->_6058 = 0;
+Unk8025CEF8::Unk8025CEF8() {
+    _6050 = NULL;
+    _6054 = 0;
+    _6058 = FALSE;
 }
+
+extern "C" {
 
 void fn_8025D390(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7) {
     fn_8025DBA0(a0 + 0x6030, a1, a2, a3, a4, a5, a6, a7);

@@ -1,8 +1,11 @@
 #pragma once
 
+#include <revolution/mem.h>
 #include <revolution/types.h>
 
+void fn_8025E348();
 u32 fn_8025E370();
+void fn_8025E40C(MEMHeapHandle heap);
 void *fn_8025E414(u32 size, u16 align);
 void *fn_8025E474(u32 size);
 void *fn_8025E47C(u32 size);
