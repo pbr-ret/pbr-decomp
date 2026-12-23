@@ -45,7 +45,9 @@ public:
     void fn_80262548(u32 arg0);
     s32 fn_80262550(u32 arg0, void *arg1);
 
-    /* 0x0F00 */ u8 _unkF00[0x100];
+    /* 0x0F00 */ u8 _unkF00[0xEC];
+    /* 0x0FEC */ u32 _FEC; // error code, see fn_8025E6C0
+    /* 0x0FF0 */ u8 _unkFF0[0x10];
     /* 0x1000 */ u32 _1000;
     /* 0x1004 */ u32 _1004;
     /* 0x1008 */ u8 _unk1008[0xC];
