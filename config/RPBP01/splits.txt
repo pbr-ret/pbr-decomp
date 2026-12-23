@@ -1454,6 +1454,7 @@ src/.unsorted/802674CC.cpp:
 
 libs/RVL_SDK/src/base/PPCArch.c:
 	.text       start:0x80268228 end:0x80268398
+	.data       start:0x804265A8 end:0x804265E0
 
 libs/RVL_SDK/src/os/OS.c:
 	.text       start:0x80268398 end:0x802696CC
@@ -1463,9 +1464,12 @@ libs/RVL_SDK/src/os/OSAlarm.c:
 
 libs/RVL_SDK/src/os/OSAlloc.c:
 	.text       start:0x80269EB0 end:0x8026A0CC
+	.sbss       start:0x8063FA78 end:0x8063FA80
 
 libs/RVL_SDK/src/os/OSArena.c:
 	.text       start:0x8026A0CC end:0x8026A160
+	.sdata      start:0x8063DA70 end:0x8063DA78
+	.sbss       start:0x8063FA80 end:0x8063FA88
 
 libs/RVL_SDK/src/os/OSAudioSystem.c:
 	.text       start:0x8026A160 end:0x8026A614
@@ -1473,12 +1477,17 @@ libs/RVL_SDK/src/os/OSAudioSystem.c:
 
 libs/RVL_SDK/src/os/OSCache.c:
 	.text       start:0x8026A614 end:0x8026AC14
+	.data       start:0x80426A60 end:0x80426C98
 
 libs/RVL_SDK/src/os/OSContext.c:
 	.text       start:0x8026AC14 end:0x8026B49C
+	.data       start:0x80426C98 end:0x80426E78
 
 libs/RVL_SDK/src/os/OSError.c:
 	.text       start:0x8026B49C end:0x8026BB40
+	.data       start:0x80426E78 end:0x80427198
+	.bss        start:0x80503CF0 end:0x80503D40
+	.sdata      start:0x8063DA78 end:0x8063DA80
 
 src/.unsorted/8026BB40.cpp:
 	.text       start:0x8026BB40 end:0x8026BD08
@@ -1492,9 +1501,15 @@ libs/RVL_SDK/src/os/OSFatal.c:
 
 libs/RVL_SDK/src/os/OSFont.c:
 	.text       start:0x8026DA94 end:0x8026E75C
+	.data       start:0x804271C8 end:0x80427CD8
+	.sdata      start:0x8063DA98 end:0x8063DAA0
+	.sbss       start:0x8063FAA8 end:0x8063FAB8
+	.sdata2     start:0x80642660 end:0x80642668
 
 libs/RVL_SDK/src/os/OSInterrupt.c:
 	.text       start:0x8026E75C end:0x8026EEE0
+	.data       start:0x80427CD8 end:0x80427D08
+	.sbss       start:0x8063FAB8 end:0x8063FAD0
 
 libs/RVL_SDK/src/os/OSLink.c:
 	.text       start:0x8026EEE0 end:0x8026EEF8
@@ -1540,26 +1555,37 @@ src/.unsorted/80272BCC.cpp:
 
 libs/RVL_SDK/src/os/OSUtf.c:
 	.text       start:0x80272E6C end:0x802730A4
+	.data       start:0x80427E28 end:0x80433C68
 
 libs/RVL_SDK/src/os/OSIpc.c:
 	.text       start:0x802730A4 end:0x802730CC
+	.sdata      start:0x8063DAA8 end:0x8063DAB0
+	.sbss       start:0x8063FAF8 end:0x8063FB00
 
 libs/RVL_SDK/src/os/OSStateTM.c:
 	.text       start:0x802730CC end:0x8027380C
+	.data       start:0x80433C68 end:0x80433D30
+	.bss        start:0x805151E0 end:0x805152A0
+	.sbss       start:0x8063FB00 end:0x8063FB20
 
 libs/RVL_SDK/src/os/OSPlayRecord.c:
 	.text       start:0x8027380C end:0x80273F04
 
 libs/RVL_SDK/src/os/OSStateFlags.c:
 	.text       start:0x80273F04 end:0x80274110
+	.data       start:0x80433D78 end:0x80433DA0
+	.bss        start:0x805154A0 end:0x805154C0
 
 libs/RVL_SDK/src/os/OSNet.c:
 	.text       start:0x80274110 end:0x802741B4
+	.data       start:0x80433DA0 end:0x80433F08
 
 libs/RVL_SDK/src/os/OSNandbootInfo.c:
 	.text       start:0x802741B4 end:0x802744A4
+	.data       start:0x80433F08 end:0x80433F28
 
 libs/RVL_SDK/src/os/__ppc_eabi_init.cpp:
+	.init       start:0x800063C8 end:0x80006420
 	.text       start:0x802744A4 end:0x80274558
 
 libs/RVL_SDK/src/exi/EXIBios.c:
@@ -1570,6 +1596,7 @@ src/.unsorted/80275DEC.cpp:
 
 libs/RVL_SDK/src/exi/EXIUart.c:
 	.text       start:0x80275F64 end:0x80276120
+	.sbss       start:0x8063FB50 end:0x8063FB60
 
 src/.unsorted/80276120.cpp:
 	.text       start:0x80276120 end:0x802772B4
@@ -1582,6 +1609,8 @@ src/.unsorted/8027738C.cpp:
 
 libs/RVL_SDK/src/db/db.c:
 	.text       start:0x80277394 end:0x80277498
+	.data       start:0x80434078 end:0x80434090
+	.sbss       start:0x8063FB78 end:0x8063FB80
 
 src/.unsorted/80277498.cpp:
 	.text       start:0x80277498 end:0x8027762C
@@ -1591,9 +1620,15 @@ libs/RVL_SDK/src/vi/vi.c:
 
 libs/RVL_SDK/src/vi/i2c.c:
 	.text       start:0x80279E6C end:0x8027A888
+	.sdata      start:0x8063DAE8 end:0x8063DAF0
+	.sbss       start:0x8063FC30 end:0x8063FC38
 
 libs/RVL_SDK/src/vi/vi3in1.c:
 	.text       start:0x8027A888 end:0x8027BF2C
+	.data       start:0x80434510 end:0x80434AA0
+	.bss        start:0x80515910 end:0x80515930
+	.sdata      start:0x8063DAF0 end:0x8063DB08
+	.sbss       start:0x8063FC38 end:0x8063FC50
 
 libs/RVL_SDK/src/mtx/mtx.c:
 	.text       start:0x8027BF2C end:0x8027C5C0
@@ -1606,6 +1641,7 @@ libs/RVL_SDK/src/mtx/mtxvec.c:
 
 libs/RVL_SDK/src/mtx/mtx44.c:
 	.text       start:0x8027CAA4 end:0x8027CCC4
+	.sdata2     start:0x80642690 end:0x806426A8
 
 src/.unsorted/8027CCC4.cpp:
 	.text       start:0x8027CCC4 end:0x8027CD28
@@ -1676,12 +1712,16 @@ libs/RVL_SDK/src/gx/GXPerf.c:
 
 libs/RVL_SDK/src/dvd/dvdfs.c:
 	.text       start:0x8028768C end:0x8028818C
+	.data       start:0x80435D68 end:0x80435EF8
+	.sdata      start:0x8063DB68 end:0x8063DB78
+	.sbss       start:0x8063FCB0 end:0x8063FCD0
 
 libs/RVL_SDK/src/dvd/dvd.c:
 	.text       start:0x8028818C end:0x8028C98C
 
 libs/RVL_SDK/src/dvd/dvdqueue.c:
 	.text       start:0x8028C98C end:0x8028CBE4
+	.bss        start:0x8051B550 end:0x8051B580
 
 libs/RVL_SDK/src/dvd/dvderror.c:
 	.text       start:0x8028CBE4 end:0x8028CEEC
@@ -1691,36 +1731,65 @@ libs/RVL_SDK/src/dvd/dvdidutils.c:
 
 libs/RVL_SDK/src/dvd/dvdFatal.c:
 	.text       start:0x8028CFDC end:0x8028D118
+	.rodata     start:0x803FD9B8 end:0x803FD9D8
+	.data       start:0x804361F0 end:0x804366A0
+	.sbss       start:0x8063FD60 end:0x8063FD68
+	.sdata2     start:0x80642810 end:0x80642818
 
 libs/RVL_SDK/src/dvd/dvd_broadway.c:
 	.text       start:0x8028D118 end:0x8028EB04
+	.data       start:0x804366A0 end:0x80437298
+	.bss        start:0x8051B760 end:0x8051B880
+	.sdata      start:0x8063DB90 end:0x8063DBA0
+	.sbss       start:0x8063FD68 end:0x8063FD90
 
 libs/RVL_SDK/src/ai/ai.c:
 	.text       start:0x8028EB04 end:0x8028F038
+	.data       start:0x80437298 end:0x804372E0
+	.sdata      start:0x8063DBA0 end:0x8063DBA8
+	.sbss       start:0x8063FD90 end:0x8063FDD0
 
 libs/RVL_SDK/src/ax/AX.c:
 	.text       start:0x8028F038 end:0x8028F094
+	.data       start:0x804372E0 end:0x80437328
+	.sdata      start:0x8063DBA8 end:0x8063DBB0
+	.sbss       start:0x8063FDD0 end:0x8063FDD8
 
 libs/RVL_SDK/src/ax/AXAlloc.c:
 	.text       start:0x8028F094 end:0x8028F54C
+	.bss        start:0x8051B8C0 end:0x8051B9C0
+	.sbss       start:0x8063FDD8 end:0x8063FDE0
 
 libs/RVL_SDK/src/ax/AXAux.c:
 	.text       start:0x8028F54C end:0x8028FD64
+	.bss        start:0x8051B9C0 end:0x8051EB40
+	.sbss       start:0x8063FDE0 end:0x8063FE28
 
 libs/RVL_SDK/src/ax/AXCL.c:
 	.text       start:0x8028FD64 end:0x802907F0
+	.bss        start:0x8051EB40 end:0x8051EC40
+	.sbss       start:0x8063FE28 end:0x8063FE48
 
 libs/RVL_SDK/src/ax/AXOut.c:
 	.text       start:0x802907F0 end:0x80290FDC
+	.bss        start:0x8051EC40 end:0x8051FA40
+	.sbss       start:0x8063FE48 end:0x8063FE88
 
 libs/RVL_SDK/src/ax/AXSPB.c:
 	.text       start:0x80290FDC end:0x802913FC
+	.bss        start:0x8051FA40 end:0x8051FAC0
+	.sbss       start:0x8063FE88 end:0x8063FED8
 
 libs/RVL_SDK/src/ax/AXVPB.c:
 	.text       start:0x802913FC end:0x80292324
+	.data       start:0x80437328 end:0x804373C0
+	.bss        start:0x8051FAC0 end:0x805311C0
+	.sbss       start:0x8063FED8 end:0x8063FEF8
+	.sdata2     start:0x80642818 end:0x80642838
 
 libs/RVL_SDK/src/ax/AXProf.c:
 	.text       start:0x80292324 end:0x80292364
+	.sbss       start:0x8063FEF8 end:0x8063FF08
 
 libs/RVL_SDK/src/axfx/AXFXReverbHi.c:
 	.text       start:0x80292364 end:0x80292460
@@ -1751,6 +1820,8 @@ libs/RVL_SDK/src/axfx/AXFXHooks.c:
 
 libs/RVL_SDK/src/mem/mem_heapCommon.c:
 	.text       start:0x802964CC end:0x80296938
+	.bss        start:0x805311C0 end:0x805311E8
+	.sbss       start:0x8063FF08 end:0x8063FF10
 
 libs/RVL_SDK/src/mem/mem_expHeap.c:
 	.text       start:0x80296938 end:0x802973F8
@@ -1763,6 +1834,7 @@ libs/RVL_SDK/src/mem/mem_frameHeap.c:
 
 libs/RVL_SDK/src/mem/mem_allocator.c:
 	.text       start:0x802976F8 end:0x8029777C
+	.sdata2     start:0x80642968 end:0x80642978
 
 libs/RVL_SDK/src/mem/mem_list.c:
 	.text       start:0x8029777C end:0x80297890
@@ -1772,6 +1844,7 @@ src/.unsorted/80297890.cpp:
 
 libs/RVL_SDK/src/dsp/dsp.c:
 	.text       start:0x8029ADF8 end:0x8029B034
+	.data       start:0x8043BD00 end:0x8043BD80
 	.sdata      start:0x8063DBC0 end:0x8063DBC4
 	.sbss       start:0x8063FF28 end:0x8063FF2C
 
@@ -1780,6 +1853,7 @@ libs/RVL_SDK/src/dsp/dsp_debug.c:
 
 libs/RVL_SDK/src/dsp/dsp_task.c:
 	.text       start:0x8029B084 end:0x8029B918
+	.data       start:0x8043BD80 end:0x8043BEC0
 	.sbss       start:0x8063FF30 end:0x8063FF48
 
 src/.unsorted/8029B918.cpp:
@@ -1825,9 +1899,11 @@ libs/RVL_SDK/src/wpad/debug_msg.c:
 
 libs/RVL_SDK/src/euart/euart.c:
 	.text       start:0x802B38B0 end:0x802B3C20
+	.sbss       start:0x80640148 end:0x80640158
 
 libs/RVL_SDK/src/usb/usb.c:
 	.text       start:0x802B3C20 end:0x802B4CC0
+	.data       start:0x8043DA28 end:0x8043E048
 	.sdata      start:0x8063DC70 end:0x8063DC80
 	.sbss       start:0x80640158 end:0x80640168
 
@@ -1839,6 +1915,9 @@ libs/RVL_SDK/src/nand/nand.c:
 
 libs/RVL_SDK/src/nand/NANDOpenClose.c:
 	.text       start:0x802E82F4 end:0x802E8FE8
+	.data       start:0x80445640 end:0x80445660
+	.sdata      start:0x8063DD38 end:0x8063DD40
+	.sbss       start:0x806401C0 end:0x806401C8
 
 libs/RVL_SDK/src/nand/NANDCore.c:
 	.text       start:0x802E8FE8 end:0x802EA66C
@@ -1854,18 +1933,23 @@ libs/RVL_SDK/src/sc/scapi.c:
 
 libs/RVL_SDK/src/sc/scapi_prdinfo.c:
 	.text       start:0x802EC78C end:0x802EC97C
+	.data       start:0x80445A38 end:0x80445A80
+	.sdata      start:0x8063DE80 end:0x8063DE88
 
 src/.unsorted/802EC97C.cpp:
 	.text       start:0x802EC97C end:0x802ECCF8
 
 libs/RVL_SDK/src/arc/arc.c:
 	.text       start:0x802ECCF8 end:0x802ED204
+	.data       start:0x80445A80 end:0x80445AA8
+	.sdata      start:0x8063DEA0 end:0x8063DEA8
 
 src/.unsorted/802ED204.cpp:
 	.text       start:0x802ED204 end:0x80300FE4
 
 libs/RVL_SDK/src/nwc24/NWC24StdApi.c:
 	.text       start:0x80300FE4 end:0x80301B48
+	.data       start:0x80446250 end:0x804462D8
 
 libs/RVL_SDK/src/nwc24/NWC24FileApi.c:
 	.text       start:0x80301B48 end:0x80302B58
@@ -1895,14 +1979,17 @@ libs/RVL_SDK/src/nwc24/NWC24Schedule.c:
 
 libs/RVL_SDK/src/nwc24/NWC24FriendList.c:
 	.text       start:0x80304268 end:0x80304384
+	.data       start:0x80446508 end:0x80446528
 	.sdata      start:0x8063DF70 end:0x8063DF78
 
 libs/RVL_SDK/src/nwc24/NWC24SecretFList.c:
 	.text       start:0x80304384 end:0x803044A0
+	.data       start:0x80446528 end:0x80446548
 	.sdata      start:0x8063DF78 end:0x8063DF80
 
 libs/RVL_SDK/src/nwc24/NWC24Time.c:
 	.text       start:0x803044A0 end:0x8030467C
+	.data       start:0x80446548 end:0x80446570
 	.bss        start:0x8057E920 end:0x8057EA00
 	.sbss       start:0x80640280 end:0x80640288
 
@@ -1912,10 +1999,12 @@ libs/RVL_SDK/src/nwc24/NWC24Ipc.c:
 
 libs/RVL_SDK/src/nwc24/NWC24Download.c:
 	.text       start:0x803047F0 end:0x80304D1C
+	.data       start:0x80446570 end:0x80446590
 	.sdata      start:0x8063DF80 end:0x8063DF88
 
 libs/RVL_SDK/src/nwc24/NWC24System.c:
 	.text       start:0x80304D1C end:0x80304E94
+	.data       start:0x80446590 end:0x804465D8
 	.bss        start:0x8057EA00 end:0x8057EA60
 	.sdata      start:0x8063DF88 end:0x8063DF90
 	.sbss       start:0x80640290 end:0x806402A0
