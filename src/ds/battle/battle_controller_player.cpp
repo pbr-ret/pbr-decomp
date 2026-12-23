@@ -9,6 +9,7 @@
 #include "ds/battle/battle_display.hpp"
 #include "ds/battle/battle_io_command.hpp"
 #include "ds/battle/battle_lib.hpp"
+#include "ds/battle/battle_script.hpp"
 #include "ds/battle/battle_system.hpp"
 #include "ds/constants/items.hpp"
 #include "ds/constants/types.hpp"
@@ -168,8 +169,8 @@ BattleContext *BattleContext_New(BattleSystem *battleSys) {
 }
 
 BOOL BattleContext_Main(BattleSystem *battleSys, BattleContext *battleCtx) {
-    if (battleCtx->battleEndFlag == FALSE && fn_803ADCD8(battleSys) &&
-        (fn_803ADCD8(battleSys) & BATTLE_RESULT_TRY_FLEE_WAIT) == FALSE) {
+    if (battleCtx->battleEndFlag == FALSE && BattleSystem_GetResultMask(battleSys) &&
+        (BattleSystem_GetResultMask(battleSys) & BATTLE_RESULT_TRY_FLEE_WAIT) == FALSE) {
         battleCtx->command = BATTLE_CONTROL_RESULT;
     }
 
@@ -2817,7 +2818,7 @@ enum BeforeMoveState {
 };
 
 static void BattleControllerPlayer_ExecScript(BattleSystem *battleSys, BattleContext *battleCtx) {
-    if (fn_803C94CC((u8 *)battleSys, (u8 *)battleCtx) == TRUE) {
+    if (BattleScript_Exec(battleSys, battleCtx) == TRUE) {
         battleCtx->scriptCursor = 0;
         battleCtx->command = battleCtx->commandNext;
     }

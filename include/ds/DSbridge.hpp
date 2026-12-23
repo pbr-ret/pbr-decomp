@@ -209,7 +209,7 @@ struct Unk8048CE28 {
     /* 0x4 */ u32 pendingCommand;
     /* 0x8 */ u8 unk8[0x4];
     /* 0xC */ u32 _0C;
-    /* 0x10 */ u8 unk10[0x4];
+    /* 0x10 */ u32 _10;
     /* 0x14 */ u32 _14;
     /* 0x18 */ u32 _18;
     /* 0x1C */ u32 _1C;
@@ -229,6 +229,23 @@ union Unk8048CDE8 {
         /* 0x10 */ u32 _10;
         /* 0x14 */ u32 _14;
     } message;
+    // A Pokemon sent out (see fn_803C98DC)
+    struct {
+        /* 0x0 */ u32 battler;
+        /* 0x4 */ u32 species;
+        /* 0x8 */ u16 *nickname;
+        /* 0xC */ u32 form;
+        /* 0x10 */ BOOL isShiny;
+        /* 0x14 */ BOOL _14; // The gender is not male
+        /* 0x18 */ u32 personality;
+        /* 0x1C */ u32 friendship;
+        /* 0x20 */ u32 curHP;
+        /* 0x24 */ u32 pokeball;
+        /* 0x28 */ u32 status;
+        /* 0x2C */ u32 partySlot;
+        /* 0x30 */ u32 ability;
+        /* 0x34 */ BOOL _34; // It replaces a Pokemon called back or forced out
+    } pokemon;
     // Other commands: a battler index and integers
     /* 0x0 */ u32 args[0x10];
 };
@@ -262,7 +279,8 @@ BOOL fn_803D97E4(void *, u16);
 // TODO probably Text_IsPrinterActive (pret). The printer id is an int here: battle_script passes a word without
 // truncating it.
 BOOL fn_803D97EC(int printerID);
-void fn_803D97F4();
+// TODO probably Sound_PlayBGM (pret): battle_script calls it where the DS game starts the victory music.
+void fn_803D97F4(int bgmID);
 // TODO probably Sound_PlayEffect (pret). It returns nothing here: the stub is a single blr.
 void fn_803D97F8(int seqID);
 s32 fn_803D97FC(u32, u32);
@@ -303,8 +321,8 @@ void NARC_ReadFromMemberByIndexPair(void *dest, u32 narcId, u32 memberIndex, u32
 void *NARC_AllocAndReadFromMemberByIndexPair(u32 narcId, u32 memberIndex, u32 heapId, u32 offset, u32 bytesToRead);
 u8 fn_803D9A44(Strbuf *str, void *param);
 const u16 *fn_803D9AEC(BattleMessage *battleMsg, u32 *size);
-void *fn_803D9BAC();
-void fn_803D9BB4(void *data);
+s32 fn_803D9BAC();
+void fn_803D9BB4(s32 mode);
 void fn_803D9BBC();
 Unk806405F4 *fn_803D9C18();
 u32 fn_803D9D1C();

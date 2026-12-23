@@ -44,7 +44,6 @@ struct Unk803A5C30 {
 };
 
 extern "C" {
-extern BattleSystem *lbl_806405C0;
 extern u8 *lbl_806405A0;
 u8 fn_8039A3FC(void);
 void fn_8039B278(u8 *p, u32 v);
@@ -76,12 +75,6 @@ void fn_803A5418(u8 *p, f32 v);
 void fn_803A576C(void);
 void fn_803A61A8(void);
 void fn_803AA430(void);
-void fn_803AC820(BattleSystem *battleSys);
-BattleSystem *fn_803AC828(void);
-s32 fn_803AC830(void);
-s32 fn_803ADBB4(u8 *a);
-void fn_803ADE5C(u8 *a, u32 b);
-s32 fn_803D6B68(void);
 u8 *fn_8038FD10(u8 **h, s32 i);
 u16 fn_8038F804(u8 **h);
 u8 fn_8038FD78(u8 **h, s32 i);
@@ -622,8 +615,6 @@ u32 fn_80399F14(u8 **h);
 void fn_8016E0A0(void *ptr);
 void fn_803AF5F0(u8 *a, u32 b, u32 c, void *d, u32 e);
 void *fn_8016DF70(u32 a, u32 b);
-u32 fn_803D6E6C(u8 *b);
-u32 fn_803D803C(u8 *a, u8 *b, u32 c);
 s16 fn_80394020(u8 **h, s32 i, u32 j);
 s16 fn_803942A4(u8 **h, s32 i, u32 j);
 s16 fn_80394528(u8 **h, s32 i, u32 j);
@@ -680,13 +671,6 @@ void fn_803A71B0(u8 *a, u8 *b);
 void fn_803A71E8(u8 *a, u8 *b);
 void fn_803A7220(u8 *a, u8 *b);
 void fn_803AADCC(u8 *a, u8 *b);
-s32 fn_803CDCB0(u8 *a, u8 *b);
-s32 fn_803CDD1C(u8 *a, u8 *b);
-s32 fn_803CE648(u8 *a, u8 *b);
-s32 fn_803CE6B4(u8 *a, u8 *b);
-s32 fn_803D5D84(u8 *a, u8 *b);
-s32 fn_803D6A14(u8 *a, u8 *b);
-s32 fn_803D6A80(u8 *a, u8 *b);
 extern MEMAllocator *lbl_8063E80C;
 extern const f32 lbl_80642FC4;
 void fn_803A3078(u8 *p);
@@ -695,7 +679,6 @@ void fn_803A5F58(u8 *p, u32 a);
 u32 fn_803A60BC(u8 *p, u32 a);
 void fn_8039A3F4(void);
 void fn_803A5D64(Unk803A5C30 *p);
-void fn_803D6B70(u8 *a, u8 *b);
 void *fn_8039A068(u32 size);
 void fn_8039A074(void *p);
 void fn_8039A3E8(u32 a);
@@ -712,10 +695,6 @@ struct BF_3_2_3 {
     u8 c : 3;
 };
 
-u8 *fn_803D915C(u8 *p, s32 i);
-u8 *fn_803D916C(u8 *p, s32 i);
-u8 *fn_803D91D4(u8 *p, s32 i);
-u8 *fn_803D91E4(u8 *p, s32 i);
 void fn_803A53E0(u8 *p);
 }
 struct VObj {
@@ -744,14 +723,11 @@ extern "C" {
 extern u8 lbl_80472EF0[];
 extern u8 lbl_806405B0[4];
 extern u32 lbl_806405A8;
-extern u8 lbl_80405AC1[];
 struct U8Pair {
     u8 a;
     u8 b;
 };
 
-extern u16 lbl_80405ACE[];
-extern s32 (*lbl_804056D8[])(u8 *, u8 *);
 void fn_803A57D4(void *p);
 void fn_803A36B8(u8 *p);
 void fn_803A58C8(s32 *p);
@@ -762,24 +738,8 @@ void fn_803A3D44(u8 *p);
 void fn_803A44C0(u8 *o, u8 *b);
 void fn_803A5888(s32 i, s32 a);
 u8 fn_803A58A8(s32 *p);
-s32 fn_803CC1C8(u8 *a, u8 *b);
-s32 fn_803CC6E8(u8 *a, u8 *b);
-u8 fn_803D4EE8(u32 i);
 void fn_8039DE00(OSAlarm *alarm, OSContext *context);
-u16 fn_803D5004(u32 i);
-u8 *fn_803D90A0(u8 *p, s32 i);
 void fn_803a6138(u8 *a, u8 *b);
-s32 fn_803C94CC(u8 *a, u8 *b);
-s32 fn_803C94F4(u8 *a, u8 *b);
-s32 fn_803CBE50(u8 *a, u8 *b);
-s32 fn_803CC1E8(u8 *a, u8 *b);
-s32 fn_803D59BC(u8 *a, u8 *b);
-s32 fn_803D5C98(u8 *a, u8 *b);
-s32 fn_803D5CC8(u8 *a, u8 *b);
-s32 fn_803D6540(u8 *a, u8 *b);
-s32 fn_803D6570(u8 *a, u8 *b);
-s32 fn_803D65A0(u8 *a, u8 *b);
-s32 fn_803D6BE0(u8 *a, u8 *b);
 }
 struct VObj2 {
     virtual void v00();
@@ -800,7 +760,6 @@ void fn_8039A22C(void);
 void fn_803A3EA4(u8 *p);
 u32 fn_803A3F9C(u8 *p, u32 x);
 void fn_803A4D68(u8 *p, VObj2 *o);
-s32 fn_803D4C24(u8 *a, u8 *b);
 void fn_8039DEEC(s32 a, s32 b);
 void fn_803A4174(u8 *p, u32 m, f32 *v);
 void fn_803A5B48(void);
@@ -811,8 +770,6 @@ void fn_8039A4EC(void);
 void fn_80395B40(u8 **h, s32 i, u16 v);
 void fn_80396754(u8 **h, s32 i, u32 v);
 void fn_803A37C4(u8 *p, s32 m, f32 a, f32 b, f32 c);
-s32 fn_803D3DA8(u8 *a, u8 *b);
-void fn_803D8004(u8 *a, u8 *b);
 void fn_803A6BA4(u8 *a, u8 *b);
 void fn_803A6D7C(u8 *a, u8 *b);
 void fn_803A7000(u8 *a, u8 *b);
@@ -826,20 +783,9 @@ u8 *fn_803A36D4(u8 *p, s32 del);
 u8 *fn_803A4440(u8 *p, s32 del);
 u8 *fn_803A4480(u8 *p, s32 del);
 extern Unk8048CE28 lbl_8048CE28;
-extern u16 lbl_804732E8[];
-extern u8 lbl_80643000[5];
 void fn_8039BD7C(u8 *p, u32 a);
-void fn_803CACF0(u8 *a, u8 *b);
 s32 fn_8039A258(u32 a);
-s32 fn_803CB100(u8 *a, u8 *b);
 void fn_803a6160(u8 *a, u8 *b, s32 c);
-s32 fn_803CAF20(u8 *a, u8 *b);
-s32 fn_803CBACC(u8 *a, u8 *b);
-s32 fn_803CBED0(u8 *a, u8 *b);
-u16 fn_803AF3F0(u32 v);
-s32 fn_803CD978(u8 *a, u8 *b);
-s32 fn_803D3D5C(u8 *a, u8 *b);
-s32 fn_803D5470(u8 *a, u8 *b);
 u8 fn_80390660(u8 **h, s32 i, u32 j);
 u16 fn_8039229C(u8 **h, s32 i, u32 j);
 u32 fn_80392560(u8 **h, s32 i, u32 j);
@@ -850,7 +796,6 @@ u8 fn_80399C58(u8 **h, s32 i, u32 j);
 u32 fn_80399F64(u8 **h, s32 i, u32 j);
 u32 fn_80399FB8(u8 **h, s32 i, u32 j);
 u32 fn_8039A010(u8 **h, s32 i, u32 j);
-extern u32 lbl_80405AE8[];
 void WPADSetConnectCallback(s32 ch, void *cb);
 void WPADSetExtensionCallback(s32 ch, void *cb);
 void fn_803A61AC(u8 *a, u8 *b);
@@ -858,25 +803,12 @@ struct Inner18 {
     u32 w[6];
 };
 
-s32 fn_803CBE80(u8 *a, u8 *b);
-s32 fn_803CD9C4(u8 *a, u8 *b);
-s32 fn_803D5028(u8 *a, u8 *b);
-s32 fn_803D5078(u8 *a, u8 *b);
 void fn_803A5208(s32 *p);
 void fn_803A6314(u8 *a, u8 *b);
-s32 fn_803CAC9C(u8 *a, u8 *b);
-s32 fn_803D3B28(u8 *a, u8 *b);
 void fn_803A64B0(u8 *a, u8 *b);
-s32 fn_803D37FC(u8 *a, u8 *b);
-u32 fn_803D917C(u8 *a, u8 *b, s32 c);
 void *memset(void *p, int c, unsigned long n);
 void fn_803B2784(u8 *a, u32 b, void *c, u32 d, u8 *e);
-void fn_803D8444(u8 *b, void *c);
-void fn_803D8520(u8 *a, u8 *b, void *c, u8 *d);
 void fn_803A6BE0(u8 *a, u8 *b);
-s32 fn_803D3018(u8 *a, u8 *b);
-s32 fn_803D3D00(u8 *a, u8 *b);
-s32 fn_803D583C(u8 *a, u8 *b);
 u32 fn_803A54B4(s32 *p, s32 v);
 u8 *fn_803A60D8(u8 *a, u8 *b);
 struct BF_2700 {
@@ -886,7 +818,6 @@ struct BF_2700 {
     u32 rest : 9;
 };
 
-s32 fn_803D25D4(u8 *a, u8 *b);
 void fn_803A5770(s32 *p);
 struct BF_344 {
     u32 b0 : 1;
@@ -900,10 +831,6 @@ struct BF_344 {
     u32 b8 : 1;
     u32 rest : 23;
 };
-
-s32 fn_803CB144(u8 *a, u8 *b);
-s32 fn_803D43A8(u8 *a, u8 *b);
-u32 fn_803D903C(u8 *a, u8 *b, s32 c);
 }
 struct VObj3 {
     virtual void v00();
@@ -918,75 +845,27 @@ struct VObj3 {
 };
 
 extern "C" {
-u32 *fn_803D6E8C(u8 *a, u8 *b, u32 c);
 s32 WPADIsSpeakerEnabled(s32 ch);
 extern u8 *lbl_8063D070[];
 void fn_803A3E3C(u8 *p);
 void fn_803A41A4(u8 *p);
 void fn_803A420C(u8 *p);
-s32 fn_803C9F44(u8 *a, u8 *b);
-s32 fn_803D5AF8(u8 *a, u8 *b);
-s32 fn_803D5B60(u8 *a, u8 *b);
-s32 fn_803D5BC8(u8 *a, u8 *b);
-s32 fn_803D5C30(u8 *a, u8 *b);
-s32 fn_803D6B78(u8 *a, u8 *b);
-s32 fn_803CE720(u8 *a, u8 *b);
-s32 fn_803D6930(u8 *a, u8 *b);
-s32 fn_803CAEB8(u8 *a, u8 *b);
-s32 fn_803CC0D8(u8 *a, u8 *b);
 void fn_803A4FC0(OSAlarm *alarm, OSContext *context);
-s32 fn_803D1150(u8 *a, u8 *b);
-s32 fn_803D5280(u8 *a, u8 *b);
-s32 fn_803D5380(u8 *a, u8 *b);
 void fn_803A66C8(u8 *a, u8 *b);
-s32 fn_803CDA14(u8 *a, u8 *b);
-s32 fn_803D2E38(u8 *a, u8 *b);
-extern U8Pair lbl_80405A50[];
 extern u8 lbl_8063CED8[];
 void fn_80379514(u32 a);
 void fn_803A5524(u32 a);
 void fn_8016E2E4(u32 a);
 void fn_803A6EA0(u8 *a, u8 *b);
 void fn_803A6F14(u8 *a, u8 *b);
-s32 fn_803CE560(u8 *a, u8 *b);
-s32 fn_803CE5D4(u8 *a, u8 *b);
-u8 fn_803D01BC(s32 a, s32 b);
-s32 fn_803D520C(u8 *a, u8 *b);
-s32 fn_803D5DF0(u8 *a, u8 *b);
-s32 fn_803D64CC(u8 *a, u8 *b);
-s32 fn_803D69A0(u8 *a, u8 *b);
-s32 fn_803D225C(u8 *a, u8 *b);
-s32 fn_803D6458(u8 *a, u8 *b);
-s32 fn_803CD4E0(u8 *a, u8 *b);
-s32 fn_803CD2F0(u8 *a, u8 *b);
-s32 fn_803CDD88(u8 *a, u8 *b);
-s32 fn_803CDE04(u8 *a, u8 *b);
-s32 fn_803D6AEC(u8 *a, u8 *b);
-s32 fn_803CD270(u8 *a, u8 *b);
-s32 fn_803CF3B4(u8 *a, u8 *b);
-void fn_803D71CC(u8 *a, u8 *b);
 void fn_8017CED8(u8 *a);
 s32 WPADGetInfoAsync(s32 ch, void *info, void *cb);
 extern OSAlarm lbl_8063CEF0[];
 extern OSAlarm lbl_8063CFB0[];
 void fn_8037A9EC(u8 *p);
 s32 fn_803A5804(s32 *p, void *info);
-s32 fn_803D50C8(u8 *a, u8 *b);
-s32 fn_803D53EC(u8 *a, u8 *b);
-s32 fn_803CC140(u8 *a, u8 *b);
-s32 fn_803D440C(u8 *a, u8 *b);
 u8 *fn_803A50E8(u8 *p, s32 del);
-s32 fn_803D63CC(u8 *a, u8 *b);
-s32 fn_803D4C50(u8 *a, u8 *b);
-s32 fn_803D5898(u8 *a, u8 *b);
-s32 fn_803D5CF8(u8 *a, u8 *b);
-s32 fn_803CAFE0(u8 *a, u8 *b);
-s32 fn_803CB070(u8 *a, u8 *b);
-s32 fn_803CC5B4(u8 *a, u8 *b);
-s32 fn_803D3F04(u8 *a, u8 *b);
 void fn_803A9E68(u8 *a, u8 *m);
-s32 fn_803D11BC(u8 *a, u8 *b);
-s32 fn_803D5A68(u8 *a, u8 *b);
 extern void (*lbl_80405178[])(u8 *, u8 *);
 extern Unk8048CDE8 lbl_8048CDE8;
 void fn_8016FA4C(u32 command, Unk8048CDE8 *args);
@@ -994,40 +873,16 @@ static inline s32 SelIdx(u8 *p, s32 i) {
     return i;
 }
 
-s32 fn_803D5924(u8 *a, u8 *b);
-s32 fn_803D52EC(u8 *a, u8 *b);
-s32 fn_803D4494(u8 *a, u8 *b);
-s32 fn_803CED18(u8 *a, u8 *b);
 void fn_803A4274(u8 *p, u8 *arg);
 u8 *fn_803A476C(u8 *p, u32 key);
-s32 fn_803CAF68(u8 *a, u8 *b);
-s32 fn_803D59F0(u8 *a, u8 *b);
-s32 fn_803D28DC(u8 *a, u8 *b);
 struct BF_2DC8 {
     u32 hi : 18;
     u32 k : 3;
     u32 lo : 11;
 };
 
-s32 fn_803D1788(u8 *a, u8 *b);
-s32 fn_803CA838(u8 *a, u8 *b);
-s32 fn_803D3F98(u8 *a, u8 *b);
-s32 fn_803D1F84(u8 *a, u8 *b);
-s32 fn_803CBB14(u8 *a, u8 *b);
-s32 fn_803CDC28(u8 *a, u8 *b);
 extern u8 lbl_80473058[];
 Unk803A5C30 *fn_803A5C30(Unk803A5C30 *p, s32 del);
-s32 fn_803D6894(u8 *a, u8 *b);
-s32 fn_803CC648(u8 *a, u8 *b);
-s32 fn_803D4DA8(u8 *a, u8 *b);
-s32 fn_803D67F4(u8 *a, u8 *b);
-s32 fn_803CC028(u8 *a, u8 *b);
-s32 fn_803CF434(u8 *a, u8 *b);
-s32 fn_803CB1A8(u8 *a, u8 *b);
-s32 fn_803D091C(u8 *a, u8 *b);
-s32 fn_803D19A0(u8 *a, u8 *b);
-s32 fn_803CF6A4(u8 *a, u8 *b);
-s32 fn_803CC708(u8 *a, u8 *b);
 struct BF_1C4 {
     u32 a : 10;
     u32 y : 2;
@@ -1035,33 +890,16 @@ struct BF_1C4 {
     u32 rest : 17;
 };
 
-s32 fn_803CEFFC(u8 *a, u8 *b);
 u32 fn_803DA0C0(TrainerInfo *trInfo);                        // TrainerInfo_ID
 u32 fn_803DA0C8(TrainerInfo *trInfo);                        // TrainerInfo_Gender
 const u16 *fn_803DA0BC(TrainerInfo *trInfo);                 // TrainerInfo_Name
 BOOL fn_803DECAC(const u16 *str1, const u16 *str2, u32 len); // CharCode_CompareNumChars
-s32 fn_803D180C(u8 *a, u8 *b);
-s32 fn_803D2C80(u8 *a, u8 *b);
-s32 fn_803CBA04(u8 *a, u8 *b);
-s32 fn_803D1B7C(u8 *a, u8 *b);
-s32 fn_803D48F8(u8 *a, u8 *b);
-s32 fn_803D514C(u8 *a, u8 *b);
-s32 fn_803D2AB4(u8 *a, u8 *b);
-s32 fn_803D333C(u8 *a, u8 *b);
-s32 fn_803D4CDC(u8 *a, u8 *b);
 struct BF_1C8 {
     u32 t : 2;
     u32 u : 2;
     u32 rest : 28;
 };
 
-s32 fn_803D0EC8(u8 *a, u8 *b);
-s32 fn_803D4528(u8 *a, u8 *b);
-s32 fn_803D0F94(u8 *a, u8 *b);
-s32 fn_803D4008(u8 *a, u8 *b);
-s32 fn_803CDE80(u8 *a, u8 *b, u32 c);
-s32 fn_803D5660(u8 *a, u8 *b);
-s32 fn_803D62F0(u8 *a, u8 *b);
 struct BF_1C4b {
     u32 a : 15;
     u32 y : 2;
@@ -1069,12 +907,6 @@ struct BF_1C4b {
     u32 rest : 12;
 };
 
-s32 fn_803D18CC(u8 *a, u8 *b);
-s32 fn_803CE014(u8 *a, u8 *b);
-s32 fn_803D1DFC(u8 *a, u8 *b);
-s32 fn_803D2168(u8 *a, u8 *b);
-s32 fn_803D4F08(u8 *a, u8 *b);
-s32 fn_803D1064(u8 *a, u8 *b);
 struct BF_1C4c {
     u32 a : 2;
     u32 x : 3;
@@ -1083,28 +915,11 @@ struct BF_1C4c {
     u32 rest : 22;
 };
 
-s32 fn_803D2D44(u8 *a, u8 *b);
-s32 fn_803D34C8(u8 *a, u8 *b);
-s32 fn_803D5E64(u8 *a, u8 *b);
-s32 fn_803D5F64(u8 *a, u8 *b);
-s32 fn_803D5738(u8 *a, u8 *b);
-s32 fn_803D66F0(u8 *a, u8 *b);
-s32 fn_803D2634(u8 *a, u8 *b);
-s32 fn_803CC4B0(u8 *a, u8 *b);
-s32 fn_803D65D0(u8 *a, u8 *b);
-s32 fn_803D45F4(u8 *a, u8 *b);
-s32 fn_803CB5B4(u8 *a, u8 *b);
-s32 fn_803CBF18(u8 *a, u8 *b);
 struct BF_2DC8b {
     u32 t : 3;
     u32 rest : 29;
 };
 
-s32 fn_803CF758(u8 *a, u8 *b);
-s32 fn_803C9528(u8 *a, u8 *b);
-s32 fn_803D1A58(u8 *a, u8 *b);
-s32 fn_803CB438(u8 *a, u8 *b);
-s32 fn_803D02D8(u8 *a, u8 *b);
 struct BF_2DCC {
     u32 hi : 23;
     u32 k : 4;

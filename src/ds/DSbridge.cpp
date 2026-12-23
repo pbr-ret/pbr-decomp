@@ -24,7 +24,6 @@ void fn_8016EEC8(Unk806405F4 *params);
 void *fn_8016F0F4(void *archive, u32 narcId, u32 memberIndex, u32 *size);
 void fn_8016FA4C(u32 command, Unk8048CDE8 *args);
 void fn_8017CC8C(u32 battleType);
-s32 fn_803AC830();
 BOOL fn_803AB534(ApplicationManager *appMan, s32 *state);
 
 u16 fn_8038FD44(u8 **file, s32 item);
@@ -77,7 +76,7 @@ static BOOL fn_803D9D14(ApplicationManager *appMan, s32 *state);
 
 /* lbl_806405F0 */ static Unk806405F0 *sUnk806405F0;
 /* lbl_806405F4 */ static Unk806405F4 *sUnk806405F4;
-/* lbl_806405F8 */ static void *sUnk806405F8;
+/* lbl_806405F8 */ static s32 sUnk806405F8;
 
 s32 Item_LoadParam(u16 item, ItemDataParam param, u32 heapId) {
     if (gItemTable == NULL) {
@@ -240,7 +239,7 @@ BOOL fn_803D97EC(int printerID) {
     return FALSE;
 }
 
-void fn_803D97F4() {}
+void fn_803D97F4(int bgmID) {}
 
 void fn_803D97F8(int seqID) {}
 
@@ -395,13 +394,13 @@ const u16 *fn_803D9AEC(BattleMessage *battleMsg, u32 *size) {
 }
 #pragma dont_inline reset
 
-// TODO Accessors of a pointer set by the Wii battle code.
-void *fn_803D9BAC() {
+// TODO Accessors of a mode that fn_801697AC sets from the result of fn_80058B10; it selects battle message variants.
+s32 fn_803D9BAC() {
     return sUnk806405F8;
 }
 
-void fn_803D9BB4(void *data) {
-    sUnk806405F8 = data;
+void fn_803D9BB4(s32 mode) {
+    sUnk806405F8 = mode;
 }
 
 void fn_803D9BBC() {
