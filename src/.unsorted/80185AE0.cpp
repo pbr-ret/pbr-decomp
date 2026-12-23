@@ -2,7 +2,7 @@
 
 #include ".unsorted/8017E3F4.hpp"
 #include ".unsorted/8018777C.hpp"
-#include ".unsorted/8019BEC4.hpp"
+#include ".unsorted/801BF200.hpp"
 #include "ds/battle/battle_constants.hpp"
 #include "ds/battle/battle_lib.hpp"
 #include "ds/constants/abilities.hpp"
@@ -94,13 +94,6 @@ inline u16 Unk8017DB9C_GetCurHP(Unk8017DB9C *mon) {
         return 0;
     }
     return mon->curHP;
-}
-
-inline u32 Unk8048DFB8_GetVolatileStatus(Unk8048DFB8 *battler) {
-    if (battler == NULL) {
-        return 0;
-    }
-    return battler->volatileStatus;
 }
 
 inline u32 Unk8048DFB8_GetMoveEffectsMask(Unk8048DFB8 *battler) {

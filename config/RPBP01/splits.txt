@@ -511,7 +511,10 @@ src/.unsorted/80185AE0.cpp:
 	.sdata2     start:0x806416A0 end:0x806416B0
 
 src/.unsorted/8018777C.cpp:
-	.text       start:0x8018777C end:0x8019BEC4
+	.text       start:0x8018777C end:0x8019A8B0
+
+src/.unsorted/8019A8B0.cpp:
+	.text       start:0x8019A8B0 end:0x8019BEC4
 	.ctors      start:0x803E2038 end:0x803E203C
 
 src/.unsorted/8019BEC4.cpp:
