@@ -3,6 +3,7 @@
 #include ".unsorted/800097D8.hpp"
 #include ".unsorted/80024914.hpp"
 #include ".unsorted/80044F28.hpp"
+#include ".unsorted/8005CEAC.hpp"
 #include ".unsorted/8007F8C4.hpp"
 #include ".unsorted/8011C974.hpp"
 #include ".unsorted/80162784.hpp"
@@ -43,7 +44,6 @@ void fn_80024D80();
 int fn_80024AEC(int);
 int fn_80024A70(int, u32);
 u32 fn_80255834(void *, int);
-u8 fn_8005F198();
 int fn_80254E70(void *, int, int, int, int);
 int fn_802550F8(void *, int, int, int, int);
 void fn_80254460(void *, void *, int, Unk8000ADC0 *, int);

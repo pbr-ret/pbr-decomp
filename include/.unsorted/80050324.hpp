@@ -106,6 +106,8 @@ public:
 
     // TODO Name: draws the pointers and their trails.
     void fn_800514A8();
+    // TODO Name: updates and returns the position of the pointer of a Wii Remote on the screen.
+    GSvec2 fn_80051954(u8 channel);
     // TODO Name: sets the corners of a button.
     void fn_80051AC0(u32 id, Unk80058FD4 *quad);
     // TODO Name: gives the corners of a button.

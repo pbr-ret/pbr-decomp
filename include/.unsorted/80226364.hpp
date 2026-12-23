@@ -52,6 +52,7 @@ namespace gsapi {
 // size: 0x40
 class FloorManager {
 public:
+    BOOL fn_802267A8(u32 id);
     u32 fn_8022683C();
     BOOL fn_802268D8();
     BOOL fn_802268F4();
