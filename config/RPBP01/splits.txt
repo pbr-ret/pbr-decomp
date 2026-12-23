@@ -455,6 +455,9 @@ src/.unsorted/80168C1C.cpp:
 src/.unsorted/80169268.cpp:
 	.text       start:0x80169268 end:0x801697AC
 	.ctors      start:0x803E1FFC end:0x803E2000
+	.data       start:0x8041F738 end:0x8041F758
+	.bss        start:0x8048CB90 end:0x8048CBC8
+	.sbss       start:0x8063F138 end:0x8063F150
 
 src/.unsorted/801697AC.cpp:
 	.text       start:0x801697AC end:0x8016A25C
