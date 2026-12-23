@@ -436,6 +436,7 @@ src/.unsorted/80167298.cpp:
 src/.unsorted/80167820.cpp:
 	.text       start:0x80167820 end:0x80167994
 	.ctors      start:0x803E1FE4 end:0x803E1FE8
+	.sbss       start:0x8063F0D8 end:0x8063F0E0
 
 src/.unsorted/80167994.cpp:
 	.text       start:0x80167994 end:0x801679F8
