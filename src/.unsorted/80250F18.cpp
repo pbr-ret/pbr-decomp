@@ -47,12 +47,12 @@ void fn_80253B20(Unk80250F18 *obj, u32 x, u32 y) {
 
 // TODO role: stores two values in a free entry of the tables at 0x2C/0xAC (index -1) or in the given entry; returns the
 // entry, -1 when full, -2 for an unused entry, -3 for a bad index
-s32 fn_80253B2C(Unk80250F18 *obj, u32 x, u32 y, s32 index) {
+s32 fn_80253B2C(Unk80250F18 *obj, Unk80253F6CCallback0 callback0, Unk80253F6CCallback1 callback1, s32 index) {
     if (index == -1) {
         for (s32 i = 0; i < 32; i++) {
             if (obj->_12C[i] == 0) {
-                obj->_2C[i] = x;
-                obj->_AC[i] = y;
+                obj->_2C[i] = callback0;
+                obj->_AC[i] = callback1;
                 obj->_12C[i] = 1;
                 return i;
             }
@@ -63,8 +63,8 @@ s32 fn_80253B2C(Unk80250F18 *obj, u32 x, u32 y, s32 index) {
         return -3;
     }
     if (obj->_12C[index] != 0) {
-        obj->_2C[index] = x;
-        obj->_AC[index] = y;
+        obj->_2C[index] = callback0;
+        obj->_AC[index] = callback1;
         return index;
     }
     return -2;
@@ -75,8 +75,8 @@ void fn_80253BC8(Unk80250F18 *obj, s32 index) {
     if (index < 0 || index >= 32) {
         return;
     }
-    obj->_2C[index] = 0;
-    obj->_AC[index] = 0;
+    obj->_2C[index] = NULL;
+    obj->_AC[index] = NULL;
     obj->_12C[index] = 0;
 }
 
@@ -105,10 +105,13 @@ void fn_80253C28(u16 count) {
 void fn_80253CBC(u32 index) {
     fn_80251AD4(&lbl_804FDAB0, index);
 }
-
-void fn_80253CCC(s32 a) {
-    fn_80251AF8(&lbl_804FDAB0, a);
 }
+
+void fn_80253CCC(u16 handle) {
+    fn_80251AF8(&lbl_804FDAB0, handle);
+}
+
+extern "C" {
 
 void fn_80253D98(void) {}
 void fn_80253D9C(void) {}
@@ -116,22 +119,25 @@ void fn_80253D9C(void) {}
 void fn_80253DA0(Unk80250F18Callback callback) {
     fn_80253C08(&lbl_804FDAB0, callback);
 }
-
-void fn_80253DB0(u32 a, u32 b, u32 c) {
-    fn_80253A74(&lbl_804FDAB0, a, b, c);
 }
 
-void fn_80253DD0(s16 a) {
-    fn_80253ABC(&lbl_804FDAB0, a);
+void fn_80253DB0(s32 handle, u32 arg1, u32 arg2) {
+    fn_80253A74(&lbl_804FDAB0, handle, arg1, arg2);
 }
 
-void fn_80253DE0(s16 a) {
-    fn_80253AEC(&lbl_804FDAB0, a);
+u16 fn_80253DD0(s16 handle) {
+    return fn_80253ABC(&lbl_804FDAB0, handle);
 }
 
-void fn_80253DF0(u32 a, u32 b, u32 c) {
-    fn_80254260(&lbl_804FDAB0, a, b, c);
+u16 fn_80253DE0(s16 handle) {
+    return fn_80253AEC(&lbl_804FDAB0, handle);
 }
+
+void fn_80253DF0(s32 handle, u32 arg1, u32 arg2) {
+    fn_80254260(&lbl_804FDAB0, handle, arg1, arg2);
+}
+
+extern "C" {
 
 void fn_80253E4C(u32 arg0, u32 arg1, u32 *arg2) {
     fn_80254334(&lbl_804FDAB0, arg0, arg1, arg2);
@@ -145,14 +151,17 @@ void fn_80253E6C(u32 arg0, u32 arg1, f32 *arg2) {
 void fn_80253F54(u32 x, u32 y) {
     fn_80253B20(&lbl_804FDAB0, x, y);
 }
+}
 
-void fn_80253F6C(u32 a, u32 b, u32 c) {
-    fn_80253B2C(&lbl_804FDAB0, a, b, c);
+s32 fn_80253F6C(Unk80253F6CCallback0 callback0, Unk80253F6CCallback1 callback1, s32 index) {
+    return fn_80253B2C(&lbl_804FDAB0, callback0, callback1, index);
 }
 
 void fn_80253F8C(s32 index) {
     fn_80253BC8(&lbl_804FDAB0, index);
 }
+
+extern "C" {
 
 void fn_80253F9C(u32 x, u32 y) {
     fn_80253BFC(&lbl_804FDAB0, x, y);

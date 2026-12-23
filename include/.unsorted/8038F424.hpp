@@ -4,6 +4,7 @@
 // Each unit moves to its own module header as it is decompiled.
 
 #include ".unsorted/8016E2B8.hpp"
+#include ".unsorted/8038F600.hpp"
 #include ".unsorted/803DEEA4.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_controller.hpp"
@@ -209,8 +210,6 @@ u8 fn_803918F4(u8 **h, s32 i);
 u8 fn_80391928(u8 **h, s32 i);
 u8 fn_8039195C(u8 **h, s32 i);
 u8 fn_80391990(u8 **h, s32 i);
-u8 fn_803919C4(u8 **h, s32 i);
-u8 fn_803919F8(u8 **h, s32 i);
 u8 fn_80391A2C(u8 **h, s32 i);
 u8 fn_80391A60(u8 **h, s32 i);
 u32 fn_80391A94(u8 **h, s32 i);
@@ -237,7 +236,6 @@ u32 fn_80391EC4(u8 **h, s32 i);
 u32 fn_80391EF8(u8 **h, s32 i);
 u32 fn_80391F2C(u8 **h, s32 i);
 u32 fn_80391F60(u8 **h, s32 i);
-u16 fn_80391F94(u8 **h, s32 i);
 u16 fn_80391FC8(u8 **h, s32 i);
 u16 fn_80391FFC(u8 **h, s32 i);
 u16 fn_80392B38(u8 **h, s32 i);

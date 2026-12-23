@@ -121,3 +121,6 @@ u32 fn_8015AAF0(Unk80158E50 *obj, Unk8015AAF0 *arg, void *member);
 // TODO Replace with proper imports
 u32 fn_8015ABD8(Unk80158E50 *obj, Unk8015AAF0 *arg, s32 member, u32 kind);
 }
+
+void fn_8015C308(s32 id, void *value);
+void fn_8015C4F4(s32 arg0, u32 message);

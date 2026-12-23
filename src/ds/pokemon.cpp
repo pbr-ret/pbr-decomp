@@ -1,5 +1,6 @@
 #include "ds/pokemon.hpp"
 
+#include ".unsorted/8038F600.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_system.hpp"
 #include "ds/charcode.hpp"
@@ -23,8 +24,6 @@ u8 fn_803918F4(u8 **file, s32 species);
 u8 fn_80391928(u8 **file, s32 species);
 u8 fn_8039195C(u8 **file, s32 species);
 u8 fn_80391990(u8 **file, s32 species);
-u8 fn_803919C4(u8 **file, s32 species);
-u8 fn_803919F8(u8 **file, s32 species);
 u8 fn_80391A2C(u8 **file, s32 species);
 u8 fn_80391A60(u8 **file, s32 species);
 u32 fn_80391A94(u8 **file, s32 species);

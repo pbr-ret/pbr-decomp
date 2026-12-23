@@ -354,8 +354,9 @@ BOOL fn_800B9BC8(u32 a) {
     }
     return 0;
 }
+}
 
-void fn_800AA470(void) {
+void fn_800AA470() {
     s32 i;
     for (i = 0; i < 0x20; i++) {
         ((u32 *)lbl_8063D500)[i] = 0;
@@ -369,6 +370,8 @@ void fn_800AA470(void) {
         lbl_8063EEC0 = p;
     }
 }
+
+extern "C" {
 
 void fn_800B7960(s16 a, u8 *b) {
     s32 v;

@@ -922,22 +922,25 @@ u8 fn_80391990(u8 **h, s32 i) {
     }
     return 0;
 }
+}
 
-u8 fn_803919C4(u8 **h, s32 i) {
-    u8 *p = fn_80391858(h, i);
+u32 fn_803919C4(u8 **file, s32 species) {
+    u8 *p = fn_80391858(file, species);
     if (p) {
         return *(u8 *)(p + 0x24);
     }
     return 0;
 }
 
-u8 fn_803919F8(u8 **h, s32 i) {
-    u8 *p = fn_80391858(h, i);
+u32 fn_803919F8(u8 **file, s32 species) {
+    u8 *p = fn_80391858(file, species);
     if (p) {
         return *(u8 *)(p + 0x25);
     }
     return 0;
 }
+
+extern "C" {
 
 u8 fn_80391A2C(u8 **h, s32 i) {
     u8 *p = fn_80391858(h, i);
@@ -1146,14 +1149,17 @@ u32 fn_80391F60(u8 **h, s32 i) {
     }
     return 0;
 }
+}
 
-u16 fn_80391F94(u8 **h, s32 i) {
-    u8 *p = fn_80391858(h, i);
+u16 fn_80391F94(u8 **file, s32 species) {
+    u8 *p = fn_80391858(file, species);
     if (p) {
         return *(u16 *)(p + 0x18);
     }
     return 0;
 }
+
+extern "C" {
 
 u16 fn_80391FC8(u8 **h, s32 i) {
     u8 *p = fn_80391858(h, i);

@@ -1,9 +1,8 @@
+#include ".unsorted/801E07E8.hpp"
+
 #include "common.hpp"
 
-extern "C" {
-
 // TODO role: always returns 0
-s32 fn_801E07E8(void) {
+BOOL fn_801E07E8() {
     return 0;
-}
 }

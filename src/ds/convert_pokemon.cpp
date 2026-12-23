@@ -1,5 +1,6 @@
 #include "ds/convert_pokemon.hpp"
 
+#include ".unsorted/80176EB4.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/message.hpp"
 #include "ds/party.hpp"
@@ -8,7 +9,6 @@
 
 // TODO Replace with proper imports
 extern "C" {
-void fn_80177080(u16 *dst, const void *src, u32 length);
 void fn_8017714C(u16 *dst, u16 *src, u32 size);
 }
 

@@ -34,7 +34,4 @@ struct Unk8011C974 {
     /* 0xC608 */ u8 _c608[3][0x6EC];
 };
 
-extern "C" {
-// TODO Replace with proper imports
 Unk8011C974 *fn_8011C974();
-}
