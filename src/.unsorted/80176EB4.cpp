@@ -546,9 +546,11 @@ u8 fn_80177580(BattleSystem *battleSys, u8 battler, s32 arg2, s32 arg3, u32 arg4
 
 // TODO Name: sends a message to a DS; called by unit 8016A25C
 u8 fn_80177A48(u8 arg0, u16 *text, s32 arg2) {
+    u8 result;
     switch (arg2) {
-        case 4: return fn_80167FC4(arg0, text);
+        case 4: result = fn_80167FC4(arg0, text); break;
     }
+    return result;
 }
 
 // TODO Name: sends a message about a Pokemon or the partner of a battler to a DS; called by unit 8016A25C
@@ -601,8 +603,10 @@ void fn_80177BD4(s32 arg0, u32 arg1) {
 
 // TODO Name: tells a DS that the turn has ended (9) or that the time is up (10)
 u8 fn_80177BDC(s32 arg0, s32 arg1) {
+    u8 result;
     switch (arg1) {
-        case 9:  return fn_80168064(arg0);
-        case 10: return fn_80168074(arg0);
+        case 9:  result = fn_80168064(arg0); break;
+        case 10: result = fn_80168074(arg0); break;
     }
+    return result;
 }
