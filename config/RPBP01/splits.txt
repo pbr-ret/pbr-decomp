@@ -200,10 +200,16 @@ src/.unsorted/8004ACF4.cpp:
 src/.unsorted/8004D724.cpp:
 	.text       start:0x8004D724 end:0x8004DE88
 	.ctors      start:0x803E1EF8 end:0x803E1EFC
+	.sbss       start:0x8063EAE8 end:0x8063EAF8
 
 src/.unsorted/8004DE88.cpp:
 	.text       start:0x8004DE88 end:0x8004E9F0
 	.ctors      start:0x803E1EFC end:0x803E1F00
+	.rodata     start:0x803FB778 end:0x803FB7A8
+	.data       start:0x8040AAF8 end:0x8040AB08
+	.sdata      start:0x8063D448 end:0x8063D458
+	.sbss       start:0x8063EAF8 end:0x8063EB00
+	.sdata2     start:0x80640A30 end:0x80640A48
 
 src/.unsorted/8004E9F0.cpp:
 	.text       start:0x8004E9F0 end:0x8004F37C

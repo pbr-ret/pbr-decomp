@@ -164,6 +164,30 @@ public:
         return &mTransform;
     }
 
+    GSnull *getParent() const {
+        return mParent;
+    }
+
+    void setLocalTranslation(const GSvec &translation) {
+        mLocalTranslation = translation;
+        markNeedsUpdate(true);
+    }
+
+    // No component is set closer to zero than EPSILON
+    void setLocalScale(const GSvec &scale) {
+        mLocalScale = scale;
+        if (mLocalScale.x < EPSILON && mLocalScale.x > -EPSILON) {
+            mLocalScale.x = mLocalScale.x < 0.f ? -EPSILON : EPSILON;
+        }
+        if (mLocalScale.y < EPSILON && mLocalScale.y > -EPSILON) {
+            mLocalScale.y = mLocalScale.y < 0.f ? -EPSILON : EPSILON;
+        }
+        if (mLocalScale.z < EPSILON && mLocalScale.z > -EPSILON) {
+            mLocalScale.z = mLocalScale.z < 0.f ? -EPSILON : EPSILON;
+        }
+        markNeedsUpdate(true);
+    }
+
     static void updateAllTrees(f32 deltaTime) {
         GSnull *node = sRootNodeList;
         while (node) {
