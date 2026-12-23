@@ -164,6 +164,26 @@ public:
         return &mTransform;
     }
 
+    GSnull *getParent() const {
+        return mParent;
+    }
+
+    void setLocalTranslation(const GSvec &translation) {
+        mLocalTranslation = translation;
+        markNeedsUpdate(true);
+    }
+
+    void setLocalRotation(const GSquat &rotation) {
+        mLocalRotationQuat = rotation;
+        mFlags &= ~(1 << 2);
+        markNeedsUpdate(true);
+    }
+
+    // TODO Name
+    void setFlag1() {
+        mFlags |= (1 << 1);
+    }
+
     static void updateAllTrees(f32 deltaTime) {
         GSnull *node = sRootNodeList;
         while (node) {

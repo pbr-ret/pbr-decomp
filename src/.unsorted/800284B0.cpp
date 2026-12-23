@@ -4,8 +4,8 @@
 
 extern "C" {
 
-void fn_80028554(Unk800284B0Value *value, u32 v) {
-    value->_04.u = v;
+void fn_80028554(Unk8022898C *value, u32 v) {
+    value->_04 = v;
     value->_00 = 1;
 }
 
@@ -41,8 +41,8 @@ u32 fn_8002A344(Unk800284B0 *obj) {
     return obj->_518;
 }
 
-void fn_8002A34C(Unk800284B0Value *value, f32 v) {
-    value->_04.f = v;
+void fn_8002A34C(Unk8022898C *value, f32 v) {
+    value->asFloat = v;
     value->_00 = 2;
 }
 
@@ -50,11 +50,12 @@ void fn_8002A35C(Vec *dst, const Vec *src) {
     *dst = *src;
 }
 
-u32 fn_8002A3D8(Unk800284B0Value *value) {
-    if (value->_00 == 4) {
-        return value->_04.u;
+// TODO Copy of Unk8022898C::toVector that is not inlined
+GSvec *fn_8002A3D8(Unk8022898C *value) {
+    if (value->_00 == SCRIPT_VALUE_VECTOR) {
+        return value->asVector;
     }
-    return fn_800282E0(value);
+    return value->fn_800282E0();
 }
 
 void fn_8002A484(Unk800284B0 *obj, f32 v) {
@@ -91,11 +92,12 @@ u32 fn_8002A564(Unk800284B0 *obj) {
     return (obj->mFlags >> 23) & 0x1;
 }
 
-u32 fn_8002A570(Unk800284B0Value *value) {
-    if (value->_00 == 3) {
-        return value->_04.u;
+// TODO Copy of Unk8022898C::toString that is not inlined
+const char *fn_8002A570(Unk8022898C *value, char *buffer) {
+    if (value->_00 == SCRIPT_VALUE_STRING) {
+        return value->asString;
     }
-    return fn_800283B0(value);
+    return value->fn_800283B0(buffer);
 }
 
 Vec *fn_8002A5C0(Unk800284B0 *obj) {

@@ -145,6 +145,11 @@ public:
     GSobject(GSscene *parentScene, GSobjectData *data);
     ~GSobject();
 
+    // TODO Name; the light that the object is lit with
+    void set_40(GSlight *light) {
+        _40 = light;
+    }
+
     GSnull *getNode(u16 index) const {
         if (!mNodes) {
             return NULL;

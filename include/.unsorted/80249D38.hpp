@@ -92,6 +92,6 @@ void fn_80250360(void *block);
 u32 fn_80250398(u32 key, u8 flag, u8 arg2);
 s16 fn_802503D8(u32 key, u16 *out);
 void fn_80250420(const u16 *text, s16 x, s16 y, GScolor<u8> color, f32 scale, u8 arg5);
-u16 fn_80250560(const u16 *text, f32 scale);
+s32 fn_80250560(const u16 *text, f32 scale);
 void fn_802505F0(u32 index, GScolor<u8> color);
 void fn_80250654(u8 v);

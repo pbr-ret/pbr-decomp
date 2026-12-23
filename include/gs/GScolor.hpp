@@ -45,6 +45,11 @@ struct GScolor {
         return *this;
     }
 
+    // Only for GScolor<u8>, which has the layout of GXColor.
+    operator const GXColor &() const {
+        return *reinterpret_cast<const GXColor *>(this);
+    }
+
     bool operator!=(const GScolor &other) const {
         return r != other.r || g != other.g || b != other.b || a != other.a;
     }
