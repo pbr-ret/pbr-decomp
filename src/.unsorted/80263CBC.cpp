@@ -39,18 +39,18 @@ void WiFiNetwork::fn_80263CBC() {
     }
 }
 
-// TODO Clears the flag set by fn_80263CBC and stops the local connection library.
+// TODO Stops the local connection library.
 void fn_80263D0C() {
     lbl_8063FA10 = 0;
     fn_8031E014();
 }
 
-// TODO Fixed value 300; the callers are outside this unit.
+// TODO Name
 s32 WiFiNetwork::fn_80263D18() {
     return 300;
 }
 
-// TODO Fixed value 40; the callers are outside this unit.
+// TODO fn_80263D28 never returns more than this value.
 s32 WiFiNetwork::fn_80263D20() {
     return 40;
 }
@@ -236,7 +236,7 @@ void fn_80264400(u32, void *block) {
     }
 }
 
-// TODO Always returns 0.
+// TODO Name
 s32 WiFiNetwork::fn_80264414() {
     return 0;
 }
@@ -268,7 +268,7 @@ s32 WiFiNetwork::fn_80264454() {
     return 0;
 }
 
-// TODO Always returns -1.
+// TODO Name
 s32 WiFiNetwork::fn_802644CC() {
     return -1;
 }
@@ -345,7 +345,7 @@ s32 WiFiNetwork::fn_802645EC() {
     return 0;
 }
 
-// TODO Current run state.
+// TODO Name
 s32 WiFiNetwork::fn_80264614() {
     return mRunState;
 }
@@ -461,7 +461,7 @@ s32 WiFiNetwork::fn_802648FC() {
     return -1;
 }
 
-// TODO Whether the key is among the 64 entries of _33B8.
+// TODO Whether the player name was already used for a login.
 s32 WiFiNetwork::fn_80264938(const u16 *name) {
     for (s32 i = 0; i < 64; i++) {
         if (_33B8[i]._20 == 1 && fn_8025E80C(_33B8[i]._00, name, 0x10) == 0) {
@@ -471,13 +471,13 @@ s32 WiFiNetwork::fn_80264938(const u16 *name) {
     return 0;
 }
 
-// TODO Clears the table of known keys.
+// TODO Clears the names already used for a login.
 void WiFiNetwork::fn_802649C8() {
     _33B4 = 0;
     memset(_33B8, 0, sizeof(_33B8));
 }
 
-// TODO Adds the key to the 64 entries of _33B8, overwriting the oldest one.
+// TODO Remembers a player name used for a login, over the oldest one when the table is full.
 void WiFiNetwork::fn_802649E0(const u16 *name) {
     if (fn_80264938(name) == 0) {
         if (_33B4 >= 64) {
@@ -577,7 +577,7 @@ void WiFiNetwork::fn_80264A70() {
     }
 }
 
-// TODO Undoes the login: clears _3390 and, outside local mode, calls fn_80321E84.
+// TODO Undoes the login and shuts the DWC friend matching down, which local mode does not use.
 void WiFiNetwork::fn_80264DC8() {
     _3390 = 0;
     fn_802673B4();
@@ -851,7 +851,7 @@ void WiFiNetwork::fn_802657D8() {
     }
 }
 
-// TODO Builds the matchmaking filter for version a and region b, then requests a peer match.
+// TODO Requests a peer match. The range of "win" that fn_8025BBFC allows grows with the time already spent.
 void WiFiNetwork::fn_80265978(s32 reg, s32 win, s32 dis) {
     char buf[0x80];
     s32 n;
@@ -873,7 +873,7 @@ void WiFiNetwork::fn_80265978(s32 reg, s32 win, s32 dis) {
     fn_80265A80(2, buf, 0, 0);
 }
 
-// TODO Requests a peer match; checks the player counts and copies the filter string.
+// TODO Requests a peer match with a DWC filter string.
 s32 WiFiNetwork::fn_80265A80(u8 arg0, const char *filter, s32 arg2, u8 arg3) {
     if (_3C58) {
         return -2;
@@ -912,7 +912,7 @@ s32 WiFiNetwork::fn_80265A80(u8 arg0, const char *filter, s32 arg2, u8 arg3) {
     return 0;
 }
 
-// TODO Requests to host a match for a players.
+// TODO Requests to host a match for arg0 players.
 s32 WiFiNetwork::fn_80265BB0(u8 arg0) {
     if (_3C58) {
         return -2;
@@ -1006,7 +1006,7 @@ s32 WiFiNetwork::fn_80265DEC() {
     return 0;
 }
 
-// TODO Checks the key against the known ones and asks for a new login when it is unknown.
+// TODO Sets the player name; asks for a new login when it was not used for one yet.
 s32 WiFiNetwork::fn_80265E2C(const u16 *name, s32 length) {
     if (_3C58) {
         return -2;
@@ -1240,7 +1240,7 @@ s32 fn_8026648C(s32 idx, void *param) {
 
 // TODO Elapsed matchmaking time divided by 10.
 u32 WiFiNetwork::fn_80266538() {
-    return (u32)_3C80 / 10;
+    return _3C80 / 10;
 }
 
 // TODO Handler of WIFINETWORK_RUNSTATE_MATCHING.
@@ -1269,7 +1269,7 @@ void WiFiNetwork::fn_80266550() {
     if (_3C58) {
         fn_80265DEC();
     }
-    if (_3C84 == 3 && (u32)_3C80 >= 450) {
+    if (_3C84 == 3 && _3C80 >= 450) {
         fn_80265DEC();
     }
     if (_3C5C) {
@@ -1437,7 +1437,7 @@ void WiFiNetwork::fn_80266BEC() {
     _3C70 = 0;
     if (_3C54 == 0) {
         fn_8031C4A4(&code, &type);
-        switch ((u32)type) {
+        switch (type) {
             case 0: fn_8026461C(WIFINETWORK_RUNSTATE_DISCONNECT_HOOK); break;
             case 1:
                 fn_80267534();
@@ -1463,7 +1463,7 @@ void WiFiNetwork::fn_80266BEC() {
 s32 WiFiNetwork::fn_80266CE0() {
     u8 changed = FALSE;
     fn_8025F4E0();
-    switch ((u32)mRunState) {
+    switch (mRunState) {
         case WIFINETWORK_RUNSTATE_INIT:            fn_80264718(); break;
         case WIFINETWORK_RUNSTATE_START:           fn_80264764(); break;
         case WIFINETWORK_RUNSTATE_CONNECT:         fn_80264790(); break;
@@ -1533,7 +1533,7 @@ s32 WiFiNetwork::fn_80266F44() {
     return fn_8031C48C(&code);
 }
 
-// TODO Current error code as a positive number.
+// TODO Current error code, negated.
 s32 WiFiNetwork::fn_80266F7C() {
     s32 code;
     if (_3D18) {
@@ -1635,12 +1635,12 @@ s32 WiFiNetwork::fn_8026725C(s32 idx) {
     return fn_80322DC8(idx);
 }
 
-// TODO Always returns -1.
+// TODO Name
 s32 WiFiNetwork::fn_802672E0() {
     return -1;
 }
 
-// TODO Clears the send queue, the friend data and the known keys.
+// TODO Clears the packet queue, the friend data and the names already used for a login.
 void WiFiNetwork::fn_802672E8() {
     fn_8025EE18();
     fn_802650EC();
@@ -1657,7 +1657,7 @@ void WiFiNetwork::fn_80267324() {
     fn_802650EC();
 }
 
-// TODO Empty.
+// TODO Called by the handler of WIFINETWORK_RUNSTATE_LOGIN_HOOK.
 void fn_80267374() {}
 
 // TODO Clears the send queue and the DWC status data.
@@ -1668,13 +1668,13 @@ void WiFiNetwork::fn_80267378() {
     }
 }
 
-// TODO Empty.
+// TODO Called by fn_80264DC8 before it shuts the DWC friend matching down.
 void fn_802673B4() {}
 
-// TODO Empty.
+// TODO Called by fn_80264DC8 after it shut the DWC friend matching down.
 void WiFiNetwork::fn_802673B8() {}
 
-// TODO Sends a request with a value between 0 and 6 while online.
+// TODO Sends up to 6 Pokemon in the request of fn_8025CCA4 while online.
 s32 WiFiNetwork::fn_802673BC(const DSPokemon *pokemon, s32 count) {
     if (count < 0 || count > 6) {
         return -1;
