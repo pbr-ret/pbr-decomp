@@ -8,8 +8,8 @@ extern u32 lbl_806402D8;
 extern u32 lbl_806402E8;
 extern u32 lbl_80640364;
 void fn_8033102C();
-void fn_80333588();
-void fn_80334A88();
+void fn_80333588(Unk80333578 *userData);
+s32 fn_80334A88();
 void fn_80349498();
 void fn_8034953C();
 void fn_8034CC6C();
@@ -25,7 +25,7 @@ void fn_8035F020(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)
 u32 fn_8031C8D8(void) {
     return lbl_806402D8;
 }
-void fn_8031CB2C(u32 v) {
+void fn_8031CB2C(s32 v) {
     lbl_806402E8 = v;
 }
 void fn_8031E1CC(void) {}
@@ -50,11 +50,11 @@ u32 fn_80332B1C(u8 *p) {
 void fn_80332B44(u8 *p, u32 v) {
     *(u32 *)(p + 0x8) = v;
 }
-void fn_80333584(void) {
-    fn_80333588();
+void fn_80333584(Unk80333578 *userData) {
+    fn_80333588(userData);
 }
-void fn_80335DB4(void) {
-    fn_80334A88();
+s32 fn_80335DB4(void) {
+    return fn_80334A88();
 }
 u32 fn_80335EE8(u8 *p) {
     return *(u32 *)(p + 0x0);
@@ -172,8 +172,8 @@ void fn_8035E8B8(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)
 u32 fn_80332B70(u8 *p) {
     return (*(u32 *)(p + 0x0) >> 11) & 0x3;
 }
-u32 fn_80333578(u8 *p) {
-    return *(u32 *)(p + 0x20) & 0x1;
+s32 fn_80333578(const Unk80333578 *userData) {
+    return userData->_20 & 0x1;
 }
 u32 fn_8035D83C(u8 *p) {
     return (*(u8 *)(p + 0x15) >> 1) & 0x1;

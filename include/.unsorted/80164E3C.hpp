@@ -9,5 +9,4 @@ u64 fn_80164F58();
 extern "C" {
 // TODO Replace with proper imports
 void *fn_8015F704(void);
-u64 fn_802677F8(u8 *);
 }
