@@ -596,10 +596,14 @@ u8 BattleSystem_IsInitialized(BattleSystem *battleSys) {
 int BattleSystem_GetNumSafariBalls(BattleSystem *battleSys) {
     return battleSys->safariBalls;
 }
-
-s32 fn_803ADBB4(u8 *a) {
-    return 1;
 }
+
+// Always on in this game.
+BOOL BattleSystem_AreAnimationsOn(BattleSystem *battleSys) {
+    return TRUE;
+}
+
+extern "C" {
 
 u8 BattleSystem_GetTextSpeed(BattleSystem *battleSys) {
     return 0;
@@ -698,9 +702,9 @@ u32 BattleSystem_CalcMoneyPenalty(Party *party, TrainerInfo *trainerInfo) {
 
 #pragma pop
 
-extern "C" {
+void BattleSystem_DexFlagSeen(BattleSystem *battleSys, int battler) {}
 
-void fn_803ADE5C(u8 *a, u32 b) {}
+extern "C" {
 
 BOOL BattleSystem_HasCaughtSpecies(BattleSystem *battleSys, int species) {
     return fn_803D97E4(battleSys->pokedex, species);

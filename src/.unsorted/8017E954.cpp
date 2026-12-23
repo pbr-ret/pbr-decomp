@@ -1195,8 +1195,9 @@ u8 fn_8017EA60(u32 x) {
     }
     return 0;
 }
+}
 
-void fn_8018273C(u8 idx, u32 unused, u16 v) {
+void fn_8018273C(u8 idx, u8 arg1, u16 v) {
     fn_803C92C8(BattleSystem_GetBattleType((BattleSystem *)fn_803AC828()), idx);
     u8 a = fn_8017E9A0((u32)fn_801C0AAC(0x1e, lbl_8048DFB8[idx]));
     u8 b = fn_8017E9DC((u32)fn_8017F05C((void *)lbl_8048DFB8[idx]));
@@ -1219,6 +1220,8 @@ void fn_8018273C(u8 idx, u32 unused, u16 v) {
         }
     }
 }
+
+extern "C" {
 
 int fn_803919C4(void *p, u16 a);
 int fn_803919F8(void *p, u16 a);

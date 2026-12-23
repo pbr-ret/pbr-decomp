@@ -240,7 +240,7 @@ BOOL fn_803D97EC(int printerID) {
     return FALSE;
 }
 
-void fn_803D97F4() {}
+void fn_803D97F4(int bgmID) {}
 
 void fn_803D97F8(int seqID) {}
 

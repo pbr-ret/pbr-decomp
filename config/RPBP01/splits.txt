@@ -750,27 +750,38 @@ libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/mainloop.c:
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/nubevent.c:
 	.text       start:0x801D4930 end:0x801D4B58
+	.bss        start:0x8048EDF0 end:0x8048EE18
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/nubinit.c:
 	.text       start:0x801D4B58 end:0x801D4CDC
+	.rodata     start:0x803FD640 end:0x803FD660
+	.bss        start:0x8048EE18 end:0x8048EE20
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/msg.c:
 	.text       start:0x801D4CDC end:0x801D4D08
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/msgbuf.c:
 	.text       start:0x801D4D08 end:0x801D5544
+	.rodata     start:0x803FD660 end:0x803FD680
+	.bss        start:0x8048EE20 end:0x804907D0
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/serpoll.c:
 	.text       start:0x801D5544 end:0x801D56F0
+	.bss        start:0x804907D0 end:0x804907E8
+	.sbss       start:0x8063F2A0 end:0x8063F2A8
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Os/dolphin/usr_put.c:
 	.text       start:0x801D56F0 end:0x801D577C
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/dispatch.c:
 	.text       start:0x801D577C end:0x801D58C4
+	.data       start:0x80423188 end:0x804231F8
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/msghndlr.c:
 	.text       start:0x801D58C4 end:0x801D69A0
+	.rodata     start:0x803FD680 end:0x803FD6B8
+	.data       start:0x804231F8 end:0x80423230
+	.bss        start:0x804907E8 end:0x804907F0
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/support.c:
 	.text       start:0x801D69A0 end:0x801D7054
@@ -785,6 +796,7 @@ libs/MetroTRK/src/debugger/embedded/MetroTRK/Processor/ppc/Generic/flush_cache.c
 	.text       start:0x801D7104 end:0x801D713C
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/mem_TRK.c:
+	.init       start:0x80004134 end:0x80004188
 	.text       start:0x801D713C end:0x801D71F4
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/string_TRK.c:
@@ -792,6 +804,9 @@ libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/string_TRK.c:
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Processor/ppc/Generic/targimpl.c:
 	.text       start:0x801D7210 end:0x801D8C30
+	.rodata     start:0x803FD6B8 end:0x803FD740
+	.data       start:0x80423230 end:0x80423260
+	.bss        start:0x804907F0 end:0x80490D70
 
 src/.unsorted/801D8C30.cpp:
 	.text       start:0x801D8C30 end:0x801D8C50
@@ -803,25 +818,35 @@ libs/MetroTRK/src/debugger/embedded/MetroTRK/Export/mslsupp.c:
 	.text       start:0x801D8FC0 end:0x801D9138
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk.c:
+	.init       start:0x800060BC end:0x800060E8
 	.text       start:0x801D9138 end:0x801D9454
+	.data       start:0x80423260 end:0x804232A0
+	.bss        start:0x80490D70 end:0x80490D78
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/main_TRK.c:
 	.text       start:0x801D9454 end:0x801D9498
+	.bss        start:0x80490D78 end:0x80490D80
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk_glue.c:
 	.text       start:0x801D9498 end:0x801D9958
+	.rodata     start:0x803FD740 end:0x803FD848
+	.data       start:0x804232A0 end:0x804232C8
+	.bss        start:0x80490D80 end:0x80490D88
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Os/dolphin/targcont.c:
 	.text       start:0x801D9958 end:0x801D998C
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Os/dolphin/target_options.c:
 	.text       start:0x801D998C end:0x801D99A8
+	.bss        start:0x80490D88 end:0x80490D90
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Os/dolphin/UDP_Stubs.c:
 	.text       start:0x801D99A8 end:0x801D99F0
 
 libs/MetroTRK/src/gamedev/cust_connection/cc/exi2/GCN/EXI2_GDEV_GCN/main.c:
 	.text       start:0x801D99F0 end:0x801D9CB0
+	.bss        start:0x80490D90 end:0x804912B0
+	.sbss       start:0x8063F2A8 end:0x8063F2B0
 
 libs/MetroTRK/src/gamedev/cust_connection/utils/common/CircleBuffer.c:
 	.text       start:0x801D9CB0 end:0x801D9F18
@@ -1484,6 +1509,11 @@ src/.unsorted/80262E90.cpp:
 src/.unsorted/80263CBC.cpp:
 	.text       start:0x80263CBC end:0x802674CC
 	.ctors      start:0x803E223C end:0x803E2240
+	.data       start:0x80425E60 end:0x804265A4
+	.bss        start:0x80503BF8 end:0x80503C78
+	.sdata      start:0x8063DA18 end:0x8063DA40
+	.sbss       start:0x8063FA08 end:0x8063FA1C
+	.sdata2     start:0x80642608 end:0x80642614
 
 src/.unsorted/802674CC.cpp:
 	.text       start:0x802674CC end:0x80268228
@@ -2469,6 +2499,10 @@ src/ds/battle/battle_lib.cpp:
 src/ds/battle/battle_script.cpp:
 	.text       start:0x803C94CC end:0x803D9208
 	.ctors      start:0x803E2284 end:0x803E2288
+	.rodata     start:0x804056D8 end:0x80405B38
+	.data       start:0x80473E60 end:0x804743B8
+	.sbss       start:0x806405D0 end:0x806405D8
+	.sdata2     start:0x80642FF8 end:0x80643008
 
 src/ds/DSbridge.cpp:
 	.text       start:0x803D9208 end:0x803D9EB4

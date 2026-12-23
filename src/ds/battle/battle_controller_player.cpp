@@ -9,6 +9,7 @@
 #include "ds/battle/battle_display.hpp"
 #include "ds/battle/battle_io_command.hpp"
 #include "ds/battle/battle_lib.hpp"
+#include "ds/battle/battle_script.hpp"
 #include "ds/battle/battle_system.hpp"
 #include "ds/constants/items.hpp"
 #include "ds/constants/types.hpp"
@@ -2817,7 +2818,7 @@ enum BeforeMoveState {
 };
 
 static void BattleControllerPlayer_ExecScript(BattleSystem *battleSys, BattleContext *battleCtx) {
-    if (fn_803C94CC((u8 *)battleSys, (u8 *)battleCtx) == TRUE) {
+    if (BattleScript_Exec(battleSys, battleCtx) == TRUE) {
         battleCtx->scriptCursor = 0;
         battleCtx->command = battleCtx->commandNext;
     }
