@@ -1,5 +1,8 @@
 #pragma once
 
+#include "gs/GScolor.hpp"
+#include "gs/GSmath.hpp"
+
 #include <revolution/types.h>
 
 class GStexture;
@@ -17,7 +20,7 @@ enum {
     EFT_SEQ_NODE_LENS_FLARE = 6
 };
 
-// Values of Unk80048E90::_00, named after the RTTI of the eftseq class fn_8004AF3C creates for each of them.
+// Values of Unk80048E90::_00, named after the RTTI of the class that EftSeqNodeProgram::fn_800491F8 creates for each.
 enum {
     PROGRAM_EFFECT_FILTER        = 0,
     PROGRAM_EFFECT_BONE_FILL     = 1,
@@ -78,41 +81,135 @@ struct Unk80048E04 {
     /* 0x0C */ void *_0c; // what fn_80206D8C makes of _08
 };
 
-// Data of PROGRAM_EFFECT_NEEDLES, read by fn_8004C4D4.
+// Data of PROGRAM_EFFECT_FILTER, read by fn_8004B2F0.
+// size: >= 0x14
+struct Unk8004B2F0 {
+    // size: 0xC
+    struct Key {
+        /* 0x00 */ GScolor<u8> _00; // color at the start
+        /* 0x04 */ GScolor<u8> _04; // color at the end
+        /* 0x08 */ f32 _08;         // duration
+    };
+
+    // Bit 0: keeps the alpha of the keys. 1: gray instead of the color of the keys. 2: uses fn_8003C2C4 instead of
+    // fn_8003C4BC.
+    /* 0x00 */ u32 _00;
+    /* 0x04 */ u8 _04; // what is colored; 0: the screen, 1: object 0x100 of the field, 2: the pokemon
+    /* 0x05 */ u8 _05; // key count
+    /* 0x06 */ u8 _unk06[0x2];
+    /* 0x08 */ Key _08[1]; // as many as the key count
+};
+
+// Data of PROGRAM_EFFECT_ENV_MAP, read by fn_8004B900.
+// size: >= 0x14
+struct Unk8004B900 {
+    // size: 0xC
+    struct Key {
+        /* 0x00 */ f32 _00; // value at the start
+        /* 0x04 */ f32 _04; // value at the end
+        /* 0x08 */ f32 _08; // duration
+    };
+
+    /* 0x00 */ u8 _unk00[0x6];
+    /* 0x06 */ u16 _06;    // key count
+    /* 0x08 */ Key _08[1]; // as many as the key count
+};
+
+// Data of PROGRAM_EFFECT_MOTION_BLUR, read by fn_8004BC8C.
+// size: >= 0x14
+struct Unk8004BC8C {
+    // size: 0xC
+    struct Key {
+        /* 0x00 */ f32 _00; // value at the start
+        /* 0x04 */ f32 _04; // value at the end
+        /* 0x08 */ f32 _08; // duration
+    };
+
+    /* 0x00 */ u32 _00;    // bit 0: the effect is shown
+    /* 0x04 */ s32 _04;    // key count
+    /* 0x08 */ Key _08[1]; // as many as the key count
+};
+
+// Data of PROGRAM_EFFECT_MODEL_BREAK, read by the function at 0x8004C0E0, which copies it into a ModelBreak.
+// size: >= 0x44
+struct Unk8004C0E0 {
+    /* 0x00 */ u32 _00; // bits 0, 1 and 2: ModelBreak::_1e, _20 and _1f
+    /* 0x04 */ f32 _04;
+    /* 0x08 */ f32 _08;
+    /* 0x0C */ GScolor<u8> _0c;
+    /* 0x10 */ GSvec _10;
+    /* 0x1C */ GSvec _1c;
+    /* 0x28 */ GSvec _28;
+    /* 0x34 */ f32 _34;
+    /* 0x38 */ GSvec _38; // relative to the pokemon
+};
+
+// Data of PROGRAM_EFFECT_EXPAND, read by fn_8004C7E4.
+// size: >= 0x1C
+struct Unk8004C7E4 {
+    // size: 0x14
+    struct Key {
+        /* 0x00 */ f32 _00;         // value at the start
+        /* 0x04 */ f32 _04;         // value at the end
+        /* 0x08 */ GScolor<u8> _08; // color at the start; the next key has that at the end
+        /* 0x0C */ u8 _unk0c[0x4];
+        /* 0x10 */ f32 _10; // duration
+    };
+
+    /* 0x00 */ u8 _unk00[0x4];
+    /* 0x04 */ s32 _04;    // key count
+    /* 0x08 */ Key _08[1]; // as many as the key count
+};
+
+// Data of PROGRAM_EFFECT_NEEDLES, read by the function at 0x8004C4D4.
 // size: >= 0x20
 struct Unk8004C4D4 {
-    /* 0x00 */ u8 _unk00[0x18];
+    /* 0x00 */ u8 _unk00[0x4];
+    /* 0x04 */ u16 _04; // Needles::_24 is 1 if this is 1, else 0
+    /* 0x06 */ u8 _unk06[0x2];
+    /* 0x08 */ GSvec2 _08;
+    /* 0x10 */ GScolor<u8> _10;
+    /* 0x14 */ u8 _unk14[0x4];
     /* 0x18 */ void *_18;
     /* 0x1C */ GStexture *_1c; // made from _18
 };
 
-// Data of PROGRAM_EFFECT_DECAL, read by fn_8004CC2C.
+// Data of PROGRAM_EFFECT_DECAL, read by the function at 0x8004CC2C.
 // size: >= 0x30
 struct Unk8004CC2C {
-    /* 0x00 */ u8 _unk00[0x28];
+    // Bit 1: the texture scrolls. 2: random angle. 3: projected on the pokemon instead of the ground.
+    /* 0x00 */ u32 _00;
+    /* 0x04 */ u8 _unk04[0x14];
+    /* 0x18 */ GSvec2 _18; // size, or scale of the texture coordinates when projected
+    /* 0x20 */ u8 _unk20[0x8];
     /* 0x28 */ void *_28;
     /* 0x2C */ GStexture *_2c; // made from _28
 };
 
-// Data of PROGRAM_EFFECT_PROJECTION, read by fn_8004D2F4.
+// Data of PROGRAM_EFFECT_PROJECTION, read by the function at 0x8004D2F4.
 // size: >= 0x28
 struct Unk8004D2F4 {
     /* 0x00 */ u32 _00; // bits 0 and 1: repeat and mirror in S; bits 2 and 3: the same in T
-    /* 0x04 */ u8 _unk04[0x1C];
+    /* 0x04 */ u8 _unk04[0x4];
+    /* 0x08 */ GSvec2 _08; // scale of the texture coordinates
+    /* 0x10 */ GSvec2 _10; // scroll speed
+    /* 0x18 */ f32 _18;    // time at which the fade out starts
+    /* 0x1C */ u8 _unk1c[0x4];
     /* 0x20 */ void *_20;
     /* 0x24 */ GStexture *_24; // made from _20
 };
 
-// Data after an EFT_SEQ_NODE_PROGRAM.
-// size: >= 0x38
+// Data after an EFT_SEQ_NODE_PROGRAM, followed by the data of its effect.
+// size: 0x8
 struct Unk80048E90 {
     /* 0x00 */ u16 _00; // which program effect
     /* 0x02 */ u8 _unk02[0x6];
-    /* 0x08 */ union {
-        Unk8004C4D4 needles;
-        Unk8004CC2C decal;
-        Unk8004D2F4 projection;
-    };
+
+    // The data of the effect: the type T that belongs to _00
+    template <typename T>
+    T *getData() {
+        return (T *)(this + 1);
+    }
 };
 
 // Data after an EFT_SEQ_NODE_LENS_FLARE.
