@@ -48,7 +48,6 @@ u32 fn_80256E24(void *);
 void fn_802565C0(void *, int, int, int, int, int);
 void fn_80256850(void *, int, int, int);
 int fn_80254A30(void *, int, int, int);
-u32 fn_803C9158();
 u32 fn_802568BC(void *);
 void fn_80255684(void *, int, f32);
 void fn_8025565C(void *, int, int, f32);
