@@ -1,5 +1,6 @@
 #include ".unsorted/800AA470.hpp"
 
+#include ".unsorted/800598F8.hpp"
 #include ".unsorted/80249D38.hpp"
 #include ".unsorted/80250F18.hpp"
 #include ".unsorted/80253FEC.hpp"
@@ -50,7 +51,6 @@ extern const f32 lbl_80640F68;
 extern const f32 lbl_80640F4C;
 
 s32 fn_8005A9F8(s32 a);
-void fn_80059A3C(s32 a, void *b);
 void fn_800B0F44(s16 a, Unk8025402C *b, s32 c, u16 *d, s32 e);
 void fn_8005A44C(void);
 void fn_800B8088(s16 a, Unk802540F8 *b, u16 c);
