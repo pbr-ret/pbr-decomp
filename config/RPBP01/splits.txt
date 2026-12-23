@@ -140,6 +140,8 @@ src/.unsorted/8003E854.cpp:
 src/.unsorted/800400E8.cpp:
 	.text       start:0x800400E8 end:0x800447E4
 	.ctors      start:0x803E1ED8 end:0x803E1EDC
+	.sbss       start:0x8063EA90 end:0x8063EAA0
+	.sdata2     start:0x806408B0 end:0x80640978
 
 src/.unsorted/800447E4.cpp:
 	.text       start:0x800447E4 end:0x80044F28
