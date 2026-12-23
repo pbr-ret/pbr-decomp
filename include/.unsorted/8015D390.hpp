@@ -2,6 +2,14 @@
 
 #include <revolution/types.h>
 
+// Object returned by fn_8015F690.
+// size: >= 0x50
+struct Unk8015F690 {
+    /* 0x00 */ u8 _unk00[0x48];
+    /* 0x48 */ s32 _48;
+    /* 0x4C */ s32 _4c;
+};
+
 // One of the four objects behind the first 0x380 bytes of the buffer that lbl_80488300 points to.
 // size: 0x6FF00
 struct Unk8015F6E0 {
@@ -15,5 +23,9 @@ struct Unk8015F6E0 {
     /* 0x6612A */ u8 _unk6612A[0x9DD6];
 };
 
+Unk8015F690 *fn_8015F690();
 Unk8015F6E0 *fn_8015F6B0(u8 arg0);
 Unk8015F6E0 *fn_8015F6E0();
+void fn_8015F758(f64 arg0);
+f64 fn_8015F7A0();
+void fn_80161164();

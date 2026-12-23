@@ -1,11 +1,11 @@
 #pragma once
 
+#include ".unsorted/8033F008.hpp"
+
 #include <revolution/os.h>
 #include <revolution/types.h>
 
 struct Unk8033D5AC;
-struct Unk80349DB8;
-struct Unk80349DE8;
 struct Unk8035E8B0;
 
 typedef void *(*Unk8031C598Alloc)(u32 arg0, u32 size, s32 align);
@@ -28,10 +28,6 @@ typedef void (*Unk80330FB4Callback)(u8 aid, void *data, s32 size);
 typedef void (*Unk80330FD4Callback)(s32 latency, u8 aid);
 typedef void (*Unk80331798Callback)(u8 aid);
 typedef void (*Unk8033D13CCallback)(void **arg0, void *arg1, void *param);
-typedef void (*Unk803499F0Callback)(Unk80349DE8 *socket);
-typedef void (*Unk80349A88Callback)(
-    Unk80349DE8 *socket, Unk80349DB8 *connection, u32 address, u16 port, s32 latency, void *message, s32 size);
-typedef BOOL (*Unk80349DF0Callback)(Unk80349DE8 *socket, u32 address, u16 port, void *message, s32 size);
 
 // Levels of fn_8031CB34, which prints the name of each.
 enum Unk8031CB34 {
@@ -103,15 +99,6 @@ struct Unk8031CF8C {
 struct Unk8031E340 {
     /* 0x0 */ Unk80349DB8 *_0;
     /* 0x4 */ s32 _4;
-};
-
-// Callbacks of a connection.
-// size: 0x10
-struct Unk80349A8C {
-    /* 0x0 */ void (*_0)(Unk80349DB8 *connection, s32 result, void *message, s32 size);
-    /* 0x4 */ void (*_4)(Unk80349DB8 *connection, void *message, s32 size, s32 arg3);
-    /* 0x8 */ void (*_8)(Unk80349DB8 *connection, s32 reason);
-    /* 0xC */ void (*_C)(Unk80349DB8 *connection, s32 latency);
 };
 
 // Connections of the LAN match.
@@ -312,13 +299,6 @@ struct Unk80322E90 {
     /* 0x7F8 */ Unk80330FF4 _7F8;
 };
 
-// Array with its length.
-// size: 0x18
-struct Unk80335EE8 {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ u8 _unk4[0x14];
-};
-
 // size: >= 0x8
 struct Unk8033CDDC {
     /* 0x0 */ u32 _0;
@@ -333,24 +313,6 @@ struct Unk8033D5AC {
     /* 0x008 */ char _008[0x100];
     /* 0x108 */ char _108[0x100];
     /* 0x208 */ u8 _unk208[0x8];
-};
-
-// gt2 connection.
-// size: 0xA0
-struct Unk80349DB8 {
-    /* 0x00 */ u32 _00;
-    /* 0x04 */ u8 _unk4[0x3C];
-    /* 0x40 */ Unk803231FC *_40;
-    /* 0x44 */ u8 _unk44[0x5C];
-};
-
-// gt2 socket.
-// size: 0x4C
-struct Unk80349DE8 {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ u8 _unk4[0x2C];
-    /* 0x30 */ Unk80349DF0Callback _30;
-    /* 0x34 */ u8 _unk34[0x18];
 };
 
 // Server in the list of fn_8035E8B0.
@@ -548,22 +510,6 @@ s32 fn_8033CE38(void **arg0);
 s32 fn_8033D13C(void **arg0, s32 arg1, s32 arg2, s32 arg3, Unk8033D13CCallback callback, void *param);
 s32 fn_8033D794(void **arg0, s32 profileId);
 s32 fn_8033D80C(void **arg0, s32 profileId);
-void fn_80349848(Unk80349DB8 *connection, s32 arg1);
-s32 fn_803499F0(Unk80349DE8 **socket, const char *address, s32 arg2, s32 arg3, Unk803499F0Callback callback);
-void fn_803499F8(Unk80349DE8 *socket);
-void fn_80349A88(Unk80349DE8 *socket, Unk80349A88Callback callback);
-s32 fn_80349C3C(Unk80349DB8 *connection, const void *message, s32 size, s32 arg3);
-void fn_80349D38(Unk80349DB8 *connection);
-void fn_80349D3C(Unk80349DB8 *connection);
-void fn_80349D50(Unk80349DE8 *socket);
-s32 fn_80349D84(const Unk80349DB8 *connection);
-u32 fn_80349DB8(const Unk80349DB8 *connection);
-s32 fn_80349DC8(const Unk80349DB8 *connection);
-s32 fn_80349DE8(const Unk80349DE8 *socket);
-void fn_80349DF0(Unk80349DE8 *socket, Unk80349DF0Callback callback);
-Unk803231FC *fn_80349E00(const Unk80349DB8 *connection);
-void fn_8034CC6C(Unk80349DB8 *connection);
-const char *fn_8034DB4C(u32 address, u16 port, char *text);
 void fn_8034E5C0(void *arg0);
 void fn_8034E634(void *arg0);
 void fn_80353EC8();
