@@ -23,9 +23,11 @@ struct Unk80260394;
 struct Unk80260FA0;
 
 // Values of Unk8026419C::_00.
+const u8 KIND_NONE = 0;
 const u8 KIND_RECEIVE = 1;
 const u8 KIND_SEND = 2;
 
+// Transfer of a block of data to or from another console, in packets.
 // size: 0x74
 struct Unk8026419C {
     Unk8026419C() {
@@ -74,11 +76,11 @@ struct Unk8026419C {
     char *fn_80260E88();
     void fn_80260EC8(u16 idx, const char *name);
     s32 fn_80260F20(u16 id, void *data, u32 size);
-    s32 fn_80260FA0(const Unk80260FA0 *packet);
+    s32 fn_80260FA0(Unk80260FA0 *packet);
     s32 fn_802610F0(u16 id, void *data, u32 size, u16 idx);
     s32 fn_80261178();
     s32 fn_802611E8(Unk80260FA0 *packet, u32 packetSize, u16 *idx);
-    s32 fn_802612B8(const Unk80260FA0 *packet);
+    s32 fn_802612B8(Unk80260FA0 *packet);
 
     /* 0x00 */ u8 _00;
     /* 0x01 */ u8 _01;
@@ -86,18 +88,18 @@ struct Unk8026419C {
     /* 0x04 */ u16 _04;
     /* 0x06 */ u8 _06;
     /* 0x07 */ u8 _07;
-    /* 0x08 */ s32 _08;
-    /* 0x0C */ s32 _0C;
-    /* 0x10 */ s32 _10;
-    /* 0x14 */ s32 _14;
-    /* 0x18 */ s32 _18;
-    /* 0x1C */ s32 _1C;
-    /* 0x20 */ s32 _20;
-    /* 0x24 */ s32 _24;
-    /* 0x28 */ s32 _28;
-    /* 0x2C */ s32 _2C;
-    /* 0x30 */ s32 _30;
-    /* 0x34 */ u8 _unk34[0x40];
+    /* 0x08 */ void *_08;      // the data
+    /* 0x0C */ u32 _0C;        // size of the data
+    /* 0x10 */ u32 _10;        // how much of the data was sent or received so far
+    /* 0x14 */ u32 _14;        // size of the data; 0 on the receiving side until a packet arrives
+    /* 0x18 */ u32 _18;        // time of the last data packet, sent or received
+    /* 0x1C */ u32 _1C;        // time of the last packet
+    /* 0x20 */ u32 _20;        // time of the last call of fn_80260C8C
+    /* 0x24 */ u32 _24;        // time the name was set
+    /* 0x28 */ u32 _28;        // time without a data packet after which the transfer fails, twice that for a reception
+    /* 0x2C */ u32 _2C;        // time after which a packet is sent again
+    /* 0x30 */ u32 _30;        // least time between two calls of fn_80260C8C
+    /* 0x34 */ char _34[0x40]; // name
 };
 
 // Name known from RTTI. Every virtual function is pure; the names are those of the WiFiNetwork overrides.
