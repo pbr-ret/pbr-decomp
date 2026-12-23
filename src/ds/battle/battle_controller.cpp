@@ -1341,7 +1341,7 @@ void BattleController_EmitSubmitResult(BattleSystem *battleSys) {
     ResultSubmitMessage message;
 
     message.command = BATTLE_COMMAND_SUBMIT_RESULT;
-    message.resultMask = fn_803ADCD8(battleSys);
+    message.resultMask = BattleSystem_GetResultMask(battleSys);
 
     SendMessage(battleSys, COMM_RECIPIENT_CLIENT, 0, &message, sizeof(ResultSubmitMessage));
 }

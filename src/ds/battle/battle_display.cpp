@@ -732,7 +732,7 @@ static inline void LoadResultMessage(BattleSystem *battleSys, BattlerData *battl
     u32 battleType = BattleSystem_GetBattleType(battleSys);
     int battler1;
     int battler2;
-    int battleResultMask = fn_803ADCD8(battleSys);
+    int battleResultMask = BattleSystem_GetResultMask(battleSys);
 
     if (battleType & BATTLE_TYPE_DOUBLES) {
         battler1 = BattleSystem_GetBattlerOfType(battleSys, BATTLER_TYPE_ENEMY_SIDE_SLOT_1);
@@ -2458,8 +2458,6 @@ void BattlerData_SetTaskFuncs(BattleSystem *battleSys, BattlerData *battlerData)
     }
 }
 
-extern "C" {
-
 u8 BattlerData_GetBattlerType(BattlerData *battlerData) {
     return battlerData->battlerType;
 }
@@ -2477,4 +2475,3 @@ void fn_803AB52C(BattleSystem *battleSys) {}
 
 // TODO Empty; SendMessage calls it for link battles where pokeplatinum calls sub_0207A81C.
 void fn_803AB530(BattleSystem *battleSys, int recipient, int battler, void *message, u8 size) {}
-}

@@ -13,8 +13,8 @@ struct MessageLoader;
 struct PCBoxes;
 struct StringTemplate;
 
-// Only the fields used so far (pokeplatinum BattleSystem; the layout is the same up to 0xAC).
-// size: unknown
+// The layout is the same as in pokeplatinum up to 0xAC.
+// size: 0x240C
 struct BattleSystem {
     /* 0x0 */ u8 unk0[0x4];
     /* 0x4 */ void *bgConfig;
@@ -81,46 +81,24 @@ struct BattleSystem {
     /* 0x2408 */ u8 unk2408;
 };
 
-// TODO Defined in unit 803A60D8, which is not decompiled yet
-extern "C" {
+// TODO The current battle system, probably defined in battle_main, whose .sbss is not split.
+extern BattleSystem *lbl_806405C0;
+
+// TODO Set by BattleDisplay_SetAlertMessage while it prints for some battle types; BattleMessage_CheckSide then
+// keeps the message as it is.
+extern u32 lbl_806405C8;
+
+void fn_803AC820(BattleSystem *battleSys);
+BattleSystem *fn_803AC828();
+s32 fn_803AC830();
 void *BattleSystem_GetBgConfig(BattleSystem *battleSys);
 u32 BattleSystem_GetBattleType(BattleSystem *battleSys);
 BattleContext *BattleSystem_GetBattleContext(BattleSystem *battleSys);
 BattlerData *BattleSystem_GetBattlerData(BattleSystem *battleSys, int battler);
 int BattleSystem_GetMaxBattlers(BattleSystem *battleSys);
-Pokemon *BattleSystem_GetPartyPokemon(BattleSystem *battleSys, int battler, int partySlot);
-u8 BattleSystem_GetBattlerSide(BattleSystem *battleSys, int battler);
-u8 BattlerData_GetBattlerType(BattlerData *battlerData);
 Party *BattleSystem_GetParty(BattleSystem *battleSys, int battler);
 int BattleSystem_GetPartyCount(BattleSystem *battleSys, int battler);
-u8 BattleSystem_GetBattlerType(BattleSystem *battleSys, int battler);
-int BattleSystem_GetPartner(BattleSystem *battleSys, int battler);
-int BattleSystem_GetEnemyInSlot(BattleSystem *battleSys, int battler, int slot);
-u16 Battler_GetTrainerID(BattleSystem *battleSys, int battler);
-int BattleSystem_GetFieldWeather(BattleSystem *battleSys);
-TrainerInfo *BattleSystem_GetTrainerInfo(BattleSystem *battleSys, int battler);
-u8 fn_803ADCD8(BattleSystem *battleSys); // BattleSystem_GetResultMask
-void BattleSystem_SetResultMask(BattleSystem *battleSys, u8 resultMask);
-HealthBox *BattleSystem_GetHealthBox(BattleSystem *battleSys, int battler);
-BOOL BattleSystem_UseBagItem(BattleSystem *battleSys, int battler, int partySlot, int moveSlot, int item);
-u8 BattleMessage_Print(BattleSystem *battleSys, MessageLoader *msgLoader, BattleMessage *battleMsg, int renderDelay);
-void fn_803ADEF0(BattleMessage *dst, BattleMessage *src);
-void BattleMessage_CheckSide(BattleSystem *battleSys, BattleMessage *battleMsg, int swapSides);
-void BattleMessage_FillFormatBuffers(BattleSystem *battleSys,
-                                     BattleMessage *battleMsg,
-                                     MessageLoader *msgLoader,
-                                     int swapSides);
-void BattleMessage_Format(BattleSystem *battleSys, MessageLoader *msgLoader, BattleMessage *battleMsg);
-void fn_803AF38C(BattleSystem *battleSys, BattleMessage *battleMsg, MessageLoader *msgLoader);
-void fn_803AF0D8(BattleSystem *battleSys, u32 idx, int offset, MessageLoader *msgLoader, u32 msgID);
-void BattleMessage_SetNickname(BattleSystem *battleSys, u32 idx, int nicknameTag, int swapSides);
-Trainer *fn_803ACB30(BattleSystem *battleSys, int battler);
-int BattleSystem_GetBattlerOfType(BattleSystem *battleSys, int type);
-void *BattleSystem_GetChatotCry(BattleSystem *battleSys, int battler);
-void BattleSystem_GetBattleParticipantMask(BattleSystem *battleSys, int battler, int partySlot);
-void BattleSystem_SetBattlersByType(BattleSystem *battleSys, u8 *battlersByType);
-void BattleSystem_SetBattlerTypes(BattleSystem *battleSys, u8 *battlerTypes);
-u32 BattleSystem_CalcMoneyPenalty(Party *party, TrainerInfo *trainerInfo);
+Pokemon *BattleSystem_GetPartyPokemon(BattleSystem *battleSys, int battler, int partySlot);
 void *fn_803ACA58(BattleSystem *battleSys);
 MessageLoader *BattleSystem_GetMessageLoader(BattleSystem *battleSys);
 MessageLoader *BattleSystem_GetAttackMessageLoader(BattleSystem *battleSys);
@@ -129,24 +107,37 @@ u16 *BattleSystem_GetServerReadIndex(BattleSystem *battleSys);
 u16 *BattleSystem_GetServerWriteIndex(BattleSystem *battleSys);
 u16 *BattleSystem_GetServerEndIndex(BattleSystem *battleSys);
 Strbuf *BattleSystem_GetMsgBuffer(BattleSystem *battleSys);
+u16 Battler_GetTrainerID(BattleSystem *battleSys, int battler);
+Trainer *BattleSystem_GetTrainer(BattleSystem *battleSys, int battler);
+TrainerInfo *BattleSystem_GetTrainerInfo(BattleSystem *battleSys, int battler);
+int BattleSystem_GetBattlerOfType(BattleSystem *battleSys, int type);
+u8 BattleSystem_GetBattlerType(BattleSystem *battleSys, int battler);
+u8 BattleSystem_GetBattlerSide(BattleSystem *battleSys, int battler);
 int BattleSystem_GetTerrain(BattleSystem *battleSys);
 int BattleSystem_GetMapHeader(BattleSystem *battleSys);
+int BattleSystem_GetPartner(BattleSystem *battleSys, int battler);
+int BattleSystem_GetEnemyInSlot(BattleSystem *battleSys, int battler, int slot);
+BOOL BattleSystem_UseBagItem(BattleSystem *battleSys, int battler, int partySlot, int moveSlot, int item);
 u32 BattleSystem_GetBattleStatusMask(BattleSystem *battleSys);
 u8 BattleSystem_IsInitialized(BattleSystem *battleSys);
 int BattleSystem_GetNumSafariBalls(BattleSystem *battleSys);
-BOOL BattleSystem_HasCaughtSpecies(BattleSystem *battleSys, int species);
+BOOL BattleSystem_AreAnimationsOn(BattleSystem *battleSys);
 u8 BattleSystem_GetTextSpeed(BattleSystem *battleSys);
 int BattleSystem_GetBattleStyle(BattleSystem *battleSys);
-// TODO probably BattleSystem_GetRulesetMask (pret)
-u32 fn_803AF43C(BattleSystem *battleSys);
+void *BattleSystem_GetChatotCry(BattleSystem *battleSys, int battler);
+void BattleSystem_GetBattleParticipantMask(BattleSystem *battleSys, int battler, int partySlot);
+int BattleSystem_GetFieldWeather(BattleSystem *battleSys);
 void BattleSystem_SetCommandSelectionFlags(BattleSystem *battleSys, u32 flags);
 void BattleSystem_SetUnread_2440(BattleSystem *battleSys, u8 value);
+HealthBox *BattleSystem_GetHealthBox(BattleSystem *battleSys, int battler);
+u8 BattleSystem_GetResultMask(BattleSystem *battleSys);
+void BattleSystem_SetResultMask(BattleSystem *battleSys, u8 resultMask);
 void BattleSystem_SetRedHPSoundFlag(BattleSystem *battleSys, u8 flag);
-}
-
-BOOL BattleSystem_AreAnimationsOn(BattleSystem *battleSys);
+void BattleSystem_SetBattlersByType(BattleSystem *battleSys, u8 *battlersByType);
+void BattleSystem_SetBattlerTypes(BattleSystem *battleSys, u8 *battlerTypes);
+u32 BattleSystem_CalcMoneyPenalty(Party *party, TrainerInfo *trainerInfo);
 void BattleSystem_DexFlagSeen(BattleSystem *battleSys, int battler);
-
-// TODO Set by BattleDisplay_SetAlertMessage while it prints for some battle types; BattleMessage_CheckSide then
-// keeps the message as it is.
-extern u32 lbl_806405C8;
+BOOL BattleSystem_HasCaughtSpecies(BattleSystem *battleSys, int species);
+u8 BattleMessage_Print(BattleSystem *battleSys, MessageLoader *msgLoader, BattleMessage *battleMsg, int renderDelay);
+void fn_803AF38C(BattleSystem *battleSys, BattleMessage *battleMsg, MessageLoader *msgLoader);
+u32 fn_803AF43C(BattleSystem *battleSys);
