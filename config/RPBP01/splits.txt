@@ -536,6 +536,8 @@ src/.unsorted/8018777C.cpp:
 src/.unsorted/8019A8B0.cpp:
 	.text       start:0x8019A8B0 end:0x8019BEC4
 	.ctors      start:0x803E2038 end:0x803E203C
+	.rodata     start:0x803FC670 end:0x803FC688
+	.sbss       start:0x8063F278 end:0x8063F280
 
 src/.unsorted/8019BEC4.cpp:
 	.text       start:0x8019BEC4 end:0x801A0C34
