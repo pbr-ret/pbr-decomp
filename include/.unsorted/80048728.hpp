@@ -36,22 +36,36 @@ enum {
 // file until it is loaded.
 // size: 0x38
 struct Unk80048B54 {
-    /* 0x00 */ u8 _unk00[0x8];
+    // Bit 0: a model or particle is not attached to a node; a lens flare is placed at a node "attach_glf" of object
+    // 0x100 of the field instead of one of the pokemon. 1: attached to a node of the model of the sequence instead of
+    // one of the pokemon. 2: does not follow the node after the start. 3: does not take the scale of the pokemon.
+    /* 0x00 */ u32 _00;
+    /* 0x04 */ f32 _04; // duration, or 0 for that of the data
     /* 0x08 */ u16 _08; // index in the nodes of the sequence
     /* 0x0A */ u16 _0a; // type
-    /* 0x0C */ u8 _unk0c[0x10];
-    /* 0x1C */ void *_1c;
+    /* 0x0C */ u8 _0c;  // which node it is attached to
+    // What it takes from the node. EftSeqNode::fn_80049128 reads bits, 0: translation, 1: rotation, 2: scale.
+    // EftSeqNodeModel::fn_80049918 reads a value, 1: translation, 2: rotation, 3: scale, 4: translation and rotation,
+    // 5: rotation and scale, 6: translation and scale, 7: all three.
+    /* 0x0D */ u8 _0d;
+    /* 0x0E */ u8 _unk0e[0xE];
+    /* 0x1C */ Unk80048B54 *_1c;
     /* 0x20 */ Unk80048B54 *_20; // next node
     /* 0x24 */ void *_24;
     /* 0x28 */ Unk80048B54 *_28; // first child
-    /* 0x2C */ void *_2c;
+    /* 0x2C */ char *_2c;        // name
     /* 0x30 */ u8 _unk30[0x8];
 };
 
 // Data after an EFT_SEQ_NODE_MODEL.
 // size: >= 0x14
 struct Unk80048D9C {
-    /* 0x00 */ u8 _unk00[0xC];
+    // Bit 0: moves the pokemon to the node "attach_poke". 1: stays until the sequence stops. 4: moved to the center of
+    // the pokemon.
+    /* 0x00 */ u32 _00;
+    /* 0x04 */ u8 _04; // index of the animation
+    /* 0x05 */ u8 _05; // type of the animation, see GSobject::startAnimation
+    /* 0x06 */ u8 _unk06[0x6];
     /* 0x0C */ GSsceneData *_0c;
     /* 0x10 */ GSsceneData *_10; // _0c once its pointers are set up
 };
@@ -104,9 +118,29 @@ struct Unk80048E90 {
 // Data after an EFT_SEQ_NODE_LENS_FLARE.
 // size: >= 0x14
 struct Unk80048FC0 {
-    /* 0x00 */ u8 _unk00[0xC];
+    /* 0x00 */ u8 _unk00[0x4];
+    /* 0x04 */ s32 _04; // number of the node "attach_glf"
+    /* 0x08 */ u8 _unk08[0x4];
     /* 0x0C */ _UnkLensFlareData_1 *_0c;
     /* 0x10 */ s32 _10; // GSlensFlare handle
+};
+
+// Data after an EFT_SEQ_NODE_SOUND.
+// size: >= 0xE
+struct Unk8004AC50 {
+    /* 0x00 */ u8 _unk00[0x4];
+    /* 0x04 */ s32 _04; // sound id
+    /* 0x08 */ u8 _unk08[0x4];
+    /* 0x0C */ s16 _0c; // volume; 0 stands for 1
+};
+
+// Data after an EFT_SEQ_NODE_EVENT.
+// size: >= 0x10
+struct Unk8004A820 {
+    /* 0x00 */ u8 _unk00[0x4];
+    /* 0x04 */ u32 _04; // which event
+    /* 0x08 */ u32 _08; // arguments of the script function of event 10
+    /* 0x0C */ u32 _0c;
 };
 
 // Track of an effect sequence file. The pointers are offsets like those of a node.

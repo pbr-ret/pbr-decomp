@@ -19,6 +19,8 @@ int fn_80024C88(int arg0, int arg1);
 int fn_80024D04(int arg0, int arg1);
 void fn_80025048(Unk80024914 *obj, int arg1, u32 arg2, u32 arg3);
 void fn_80025120(Unk80024914 *obj, int arg1);
+// TODO Name; runs a function of a script
+u32 fn_800252EC(Unk80024914 *obj, int arg1, const char *name, u32 arg3, u32 arg4, u32 arg5, u32 arg6);
 void fn_80025360(Unk80024914 *obj, u32 arg1);
 
 extern "C" {
