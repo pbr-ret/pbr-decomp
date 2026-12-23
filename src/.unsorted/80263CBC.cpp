@@ -225,12 +225,12 @@ void WiFiNetwork::fn_802643AC() {
 }
 
 // TODO Allocation callback given to the DWC library.
-void *fn_802643F8(u32, u32 size) {
+void *fn_802643F8(u32, u32 size, s32) {
     return fn_8025E47C(size);
 }
 
 // TODO Free callback given to the DWC library.
-void fn_80264400(u32, void *block) {
+void fn_80264400(u32, void *block, u32) {
     if (block != NULL) {
         fn_8025E4D0(block);
     }
@@ -638,7 +638,7 @@ void fn_80264F20(s32 idx, u8, const char *statusString, void *param) {
         } else {
             memset(&self->_1D08[idx], 0, sizeof(Unk80264F20));
         }
-        u8 r = fn_8031F198(self->fn_802674E4(idx), &maxEntry, &numEntry, 0);
+        u8 r = fn_8031F198(self->fn_802674E4(idx), &maxEntry, &numEntry, NULL);
         self->_3298[idx]._1 = maxEntry;
         self->_3298[idx]._2 = numEntry;
         self->_3298[idx]._3 = 1;
@@ -949,7 +949,7 @@ s32 WiFiNetwork::fn_80265C1C(s32 idx) {
     if (fn_803331D0(fn_802674E4(idx)) == 0) {
         return -5;
     }
-    if (fn_8031F198(fn_802674E4(idx), &maxEntry, &numEntry, 0) != 6) {
+    if (fn_8031F198(fn_802674E4(idx), &maxEntry, &numEntry, NULL) != 6) {
         return -6;
     }
     if (numEntry >= maxEntry) {
@@ -1575,7 +1575,7 @@ u32 WiFiNetwork::fn_8026703C() {
         }
         return 0;
     }
-    return (u8)fn_80322BF8();
+    return fn_80322BF8();
 }
 
 // TODO Number of connected players.
