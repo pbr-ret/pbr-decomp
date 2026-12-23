@@ -539,7 +539,7 @@ config.libs = [
             Object(Matching, "os/OSStateFlags.c"),
             Object(Matching, "os/OSNet.c"),
             Object(Matching, "os/OSNandbootInfo.c"),
-            Object(Matching, "os/__ppc_eabi_init.cpp"),
+            Object(NonMatching, "os/__ppc_eabi_init.cpp"),
         ],
     ),
     RVLSDKLib(
