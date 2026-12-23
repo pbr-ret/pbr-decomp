@@ -1,6 +1,7 @@
 #include ".unsorted/800C5968.hpp"
 
 #include ".unsorted/800559D4.hpp"
+#include ".unsorted/800598F8.hpp"
 #include ".unsorted/8005A588.hpp"
 #include ".unsorted/800B9E10.hpp"
 #include ".unsorted/8011C954.hpp"
@@ -96,10 +97,8 @@ void fn_800D13FC(void) {
 
 extern "C" {
 
-void fn_80059A6C(void *, void *, int, int);
-
 #pragma optimize_for_size on
-void fn_800D7BF8(void *a, void *b) {
+void fn_800D7BF8(u32 a, int b) {
     Unk8011C974 *f = fn_8011C974();
     int r = 0;
     if (fn_80162A90(0x261) == 2 && f->_0000_24 && fn_80162A90(0x265) != 0) {
@@ -142,8 +141,6 @@ void fn_800D642C(Obj1638 *o, int a, int b, int c) {
     o->p->x64 |= 4;
     o->p->x0 |= 0x40;
 }
-
-void fn_80059A3C(int, void *);
 
 struct Rect6 {
     f32 v[11];

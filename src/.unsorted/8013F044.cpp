@@ -2,6 +2,7 @@
 
 #include ".unsorted/8000ADC0.hpp"
 #include ".unsorted/800559D4.hpp"
+#include ".unsorted/800598F8.hpp"
 #include ".unsorted/8005A588.hpp"
 #include ".unsorted/8011E1FC.hpp"
 #include ".unsorted/80158E50.hpp"
@@ -48,19 +49,15 @@ static inline const wchar_t *fn_8014DCF4Inline(void) {
 extern "C" {
 void fn_80253E4C(s16, int, void *);
 int fn_8005A9F8(int);
-void fn_80059A3C(int, void *);
 void fn_8011F050();
 void fn_800E7044();
 void fn_8009FC9C();
 void fn_802502D4(u16);
-void fn_800598F8(int, int);
 void fn_801558F0(void *, void *);
-u32 fn_80059A6C(int, int, int, int);
 void fn_800E71B0(int, Unk800E71B0);
 void fn_802504A0(int, int, int, GXColor, int, f32);
 u8 fn_800E5410(int);
 u32 fn_801502A0(void *, int, int);
-void fn_800599C8(int, int, int, int, int, int);
 void fn_80253F04(s16, Unk802540F8 *, int, int);
 }
 

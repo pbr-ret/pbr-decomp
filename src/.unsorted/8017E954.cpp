@@ -1,5 +1,6 @@
 #include ".unsorted/8017E954.hpp"
 
+#include ".unsorted/8017C980.hpp"
 #include ".unsorted/8017E3F4.hpp"
 #include ".unsorted/80185AE0.hpp"
 #include ".unsorted/8018777C.hpp"
@@ -8,6 +9,7 @@
 #include ".unsorted/801BF200.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include "ds/battle/battle_lib.hpp"
+#include "ds/battle/battle_strings.hpp"
 #include "ds/battle/battle_system.hpp"
 #include "ds/constants/abilities.hpp"
 #include "ds/constants/moves.hpp"
@@ -30,18 +32,8 @@ struct Unk80421000 {
     /* 0x4 */ u16 _4;
 };
 
-extern Unk8063F248 *lbl_8063F248;
-extern Unk8063F24C *lbl_8063F24C;
-extern Unk8048DFA8 *lbl_8048DFA8[4];
-extern Unk8048DFB8 *lbl_8048DFB8[4];
-extern Unk80182A74 lbl_8048DFE0[64];
-extern u8 lbl_8063F266;
-
-extern Unk80421000 lbl_80421000[56];
-extern u16 lbl_80641688;
-extern u16 lbl_8064168A;
-extern u16 lbl_8064168C;
-extern u16 lbl_8064168E;
+/* 0x8048DFE0 */ Unk80182A74 lbl_8048DFE0[64];
+/* 0x8063F266 */ Unk8063F266 lbl_8063F266;
 
 // TODO Returns the index of a battler.
 u8 fn_8017E954(Unk8048DFB8 *battler) {
@@ -603,6 +595,66 @@ u32 fn_8017FB0C(Unk8048DFA8 *trainer, Unk8017CE00 *member, u32 ability) {
     }
     return fn_8017F9F0(trainer, member) == ability;
 }
+
+// The messages that show an ability, with that ability
+/* 0x80421000 */ Unk80421000 lbl_80421000[56] = {
+    {                           BATTLE_STRING_POKEMONS_ABILITY_MADE_IT_RAIN,       ABILITY_DRIZZLE},
+    {                        BATTLE_STRING_POKEMONS_ABILITY_RAISED_ITS_STAT,   ABILITY_SPEED_BOOST},
+    {                     BATTLE_STRING_POKEMONS_ABILITY_PREVENTS_PARALYSIS,        ABILITY_LIMBER},
+    {                      BATTLE_STRING_POKEMONS_ABILITY_PARALYZED_POKEMON,        ABILITY_STATIC},
+    {                   BATTLE_STRING_POKEMON_RESTORED_HP_USING_ITS_ABILITY,   ABILITY_VOLT_ABSORB},
+    {                       BATTLE_STRING_POKEMONS_ABILITY_PREVENTS_ROMANCE,     ABILITY_OBLIVIOUS},
+    {             BATTLE_STRING_POKEMON_STAYED_AWAKE_BECAUSE_OF_ITS_ABILITY,      ABILITY_INSOMNIA},
+    {                           BATTLE_STRING_POKEMONS_ABILITY_MADE_IT_TYPE,  ABILITY_COLOR_CHANGE},
+    {                     BATTLE_STRING_POKEMONS_ABILITY_PREVENTS_POISONING,      ABILITY_IMMUNITY},
+    {BATTLE_STRING_POKEMONS_ABILITY_RAISED_THE_POWER_OF_ITS_FIRE_TYPE_MOVES,    ABILITY_FLASH_FIRE},
+    {                     BATTLE_STRING_POKEMONS_ABILITY_PREVENTS_CONFUSION,     ABILITY_OWN_TEMPO},
+    {                     BATTLE_STRING_POKEMONS_ABILITY_CUTS_POKEMONS_STAT,    ABILITY_INTIMIDATE},
+    {                           BATTLE_STRING_POKEMONS_ABILITY_HURT_POKEMON,    ABILITY_ROUGH_SKIN},
+    {               BATTLE_STRING_POKEMONS_ABILITY_MADE_POKEMON_FALL_ASLEEP,  ABILITY_EFFECT_SPORE},
+    {                       BATTLE_STRING_POKEMONS_ABILITY_POISONED_POKEMON,   ABILITY_SYNCHRONIZE},
+    {                      BATTLE_STRING_POKEMONS_ABILITY_PARALYZED_POKEMON,   ABILITY_SYNCHRONIZE},
+    {                         BATTLE_STRING_POKEMONS_ABILITY_BURNED_POKEMON,   ABILITY_SYNCHRONIZE},
+    {                         BATTLE_STRING_POKEMON_TRACED_POKEMONS_ABILITY,         ABILITY_TRACE},
+    {                       BATTLE_STRING_POKEMONS_ABILITY_POISONED_POKEMON,  ABILITY_POISON_POINT},
+    {                         BATTLE_STRING_POKEMONS_ABILITY_PREVENTS_BURNS,    ABILITY_WATER_VEIL},
+    {                            BATTLE_STRING_POKEMONS_ABILITY_BLOCKS_MOVE,    ABILITY_SOUNDPROOF},
+    {                 BATTLE_STRING_POKEMONS_ABILITY_WHIPPED_UP_A_SANDSTORM,   ABILITY_SAND_STREAM},
+    {                         BATTLE_STRING_POKEMON_IS_EXERTING_ITS_ABILITY,      ABILITY_PRESSURE},
+    {                         BATTLE_STRING_POKEMONS_ABILITY_BURNED_POKEMON,    ABILITY_FLAME_BODY},
+    {                     BATTLE_STRING_POKEMONS_ABILITY_INFATUATED_POKEMON,    ABILITY_CUTE_CHARM},
+    {                                     BATTLE_STRING_POKEMON_TRANSFORMED,      ABILITY_FORECAST},
+    {                       BATTLE_STRING_POKEMONS_ABILITY_CURED_ITS_STATUS,     ABILITY_SHED_SKIN},
+    {              BATTLE_STRING_POKEMONS_ABILITY_INTENSIFIED_THE_SUNS_RAYS,       ABILITY_DROUGHT},
+    {             BATTLE_STRING_POKEMON_STAYED_AWAKE_BECAUSE_OF_ITS_ABILITY,  ABILITY_VITAL_SPIRIT},
+    {                        BATTLE_STRING_POKEMONS_ABILITY_RAISED_ITS_STAT,   ABILITY_MOTOR_DRIVE},
+    {                          BATTLE_STRING_POKEMON_IS_HURT_BY_ITS_ABILITY,      ABILITY_DRY_SKIN},
+    {                                     BATTLE_STRING_POKEMON_WAS_ABILITY,  ABILITY_MOLD_BREAKER},
+    {                    BATTLE_STRING_POKEMON_WAS_HURT_BY_POKEMONS_ABILITY,     ABILITY_AFTERMATH},
+    {                        BATTLE_STRING_POKEMONS_ABILITY_MADE_IT_SHUDDER,  ABILITY_ANTICIPATION},
+    {                     BATTLE_STRING_POKEMONS_ABILITY_ALERTED_IT_TO_MOVE,      ABILITY_FOREWARN},
+    {        BATTLE_STRING_POKEMON_CANT_GET_IT_GOING_BECAUSE_OF_ITS_ABILITY,    ABILITY_SLOW_START},
+    {              BATTLE_STRING_POKEMON_FRISKED_ITS_FOE_AND_FOUND_ONE_ITEM,         ABILITY_FRISK},
+    {                 BATTLE_STRING_POKEMONS_ABILITY_WHIPPED_UP_A_HAILSTORM,  ABILITY_SNOW_WARNING},
+    {                   BATTLE_STRING_POKEMON_RESTORED_HP_USING_ITS_ABILITY,  ABILITY_WATER_ABSORB},
+    {                                BATTLE_STRING_IT_DOESNT_AFFECT_POKEMON,      ABILITY_LEVITATE},
+    {        BATTLE_STRING_POKEMON_MAKES_GROUND_MOVES_MISS_BY_USING_ABILITY,      ABILITY_LEVITATE},
+    {                        BATTLE_STRING_POKEMONS_ABILITY_TOOK_THE_ATTACK,   ABILITY_STORM_DRAIN},
+    {                        BATTLE_STRING_POKEMONS_ABILITY_TOOK_THE_ATTACK, ABILITY_LIGHTNING_ROD},
+    {       BATTLE_STRING_POKEMONS_ABILITY_PREVENTS_POKEMON_FROM_USING_MOVE,          ABILITY_DAMP},
+    {                       BATTLE_STRING_POKEMONS_ABILITY_CURED_ITS_STATUS,     ABILITY_HYDRATION},
+    {              BATTLE_STRING_POKEMONS_ABILITY_PREVENTS_BUFFER_STAT_LOSS,  ABILITY_HYPER_CUTTER},
+    {                     BATTLE_STRING_POKEMONS_ABILITY_PREVENTS_POISONING,    ABILITY_LEAF_GUARD},
+    {             BATTLE_STRING_POKEMON_STAYED_AWAKE_BECAUSE_OF_ITS_ABILITY,    ABILITY_LEAF_GUARD},
+    {                         BATTLE_STRING_POKEMONS_ABILITY_PREVENTS_BURNS,    ABILITY_LEAF_GUARD},
+    {                     BATTLE_STRING_POKEMONS_ABILITY_PREVENTS_PARALYSIS,    ABILITY_LEAF_GUARD},
+    {                    BATTLE_STRING_POKEMONS_ABILITY_MADE_IT_INEFFECTIVE,    ABILITY_LEAF_GUARD},
+    {                     BATTLE_STRING_POKEMONS_ABILITY_PREVENTS_POISONING,    ABILITY_LEAF_GUARD},
+    {              BATTLE_STRING_POKEMONS_ABILITY_PREVENTS_BUFFER_STAT_LOSS,      ABILITY_KEEN_EYE},
+    {                        BATTLE_STRING_POKEMONS_ABILITY_RAISED_ITS_STAT,     ABILITY_STEADFAST},
+    {                        BATTLE_STRING_POKEMON_WAS_PROTECTED_BY_ABILITY,        ABILITY_STURDY},
+    {                            BATTLE_STRING_IT_SUCKED_UP_THE_LIQUID_OOZE,   ABILITY_LIQUID_OOZE},
+};
 
 // TODO Notes that the ability of a battler has been seen, from the message that shows it.
 void fn_8017FB58(int arg0, u8 battlerId) {
@@ -1561,7 +1613,7 @@ Unk8048DFB8 **fn_80181BE4(Unk8048DFA8 *trainer, Unk8048DFB8 **battlers, u16 *cou
 }
 
 int fn_80181D94(u32 arg0) {
-    u16 values[4] = {lbl_80641688, lbl_8064168A, lbl_8064168C, lbl_8064168E};
+    u16 values[4] = {MOVE_SKILL_SWAP, MOVE_SELFDESTRUCT, MOVE_EXPLOSION, MOVE_ACUPRESSURE};
     for (u8 i = 0; i < 4; i++) {
         if (arg0 == values[i]) {
             return 1;
@@ -1620,8 +1672,8 @@ void fn_80181DF4(Unk8048DFA8 *trainer, u32 arg1) {
                     accuracy += entry->_18[j];
                 }
             }
-            if (battlerCount == lbl_8063F266) {
-                accuracy = accuracy / lbl_8063F266;
+            if (battlerCount == lbl_8063F266._0) {
+                accuracy = accuracy / lbl_8063F266._0;
             }
             if (fn_803C93C4(fn_803AC828(), fn_8017E954(entry->battlers[0]), 0) == 0xff &&
                 fn_803C93C4(fn_803AC828(), fn_8017E954(entry->battlers[1]), 0) == 0xff && entry->_24[0] == 3 &&
@@ -1670,8 +1722,8 @@ void fn_80181DF4(Unk8048DFA8 *trainer, u32 arg1) {
                     fallbackAccuracy += entry->_18[j];
                 }
             }
-            if (battlerCount == lbl_8063F266) {
-                fallbackAccuracy = fallbackAccuracy / lbl_8063F266;
+            if (battlerCount == lbl_8063F266._0) {
+                fallbackAccuracy = fallbackAccuracy / lbl_8063F266._0;
             }
             if (fn_803C93C4(fn_803AC828(), fn_8017E954(entry->battlers[0]), 0) == 0xff &&
                 fn_803C93C4(fn_803AC828(), fn_8017E954(entry->battlers[1]), 0) == 0xff &&
@@ -1914,7 +1966,7 @@ void fn_80182A74(Unk80182A74 *arg0) {
 
 // TODO Clears all pairs of moves.
 void fn_80182AF4(void) {
-    lbl_8063F266 = 0;
+    lbl_8063F266._0 = 0;
     for (u32 i = 0; i < 64; i++) {
         fn_80182A74(&lbl_8048DFE0[(u8)i]);
     }
@@ -2250,7 +2302,7 @@ void fn_80183720(Unk8048DFA8 *trainer, Unk8048DFB8 **battlers, u8 count) {
             }
         }
     }
-    lbl_8063F266 = count;
+    lbl_8063F266._0 = count;
     for (i = 0; i < 4; i++) {
         for (k = 0; k < 2; k++) {
             for (j = 0; j < 4; j++) {
@@ -2711,7 +2763,6 @@ inline s32 addScore(s32 score, s32 delta) {
 }
 
 // TODO Scores a target: what its moves do to the attacker and its side, its speed, level and HP.
-// TODO Does not match yet: ownCount, curHP, the speeds, the levels and the counts are in other registers
 s16 fn_801848F4(
     Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, Unk8048DFB8 *defender, s32 arg3, BOOL arg4, s8 arg5, s8 arg6) {
     Unk8017CE00 *ownMembers[24];
@@ -2719,16 +2770,15 @@ s16 fn_801848F4(
     Unk8048DFB8 *ownBattlers[8];
     Unk8048DFB8 *otherBattlers[8];
     u16 move;
-    Unk8048DFB8 **own = ownBattlers; // The original keeps this address for the loop over the levels
     u8 i;
     s16 score = 0;
+    Unk8017DB9C *attackerMon;
     u8 maxLevel = 0;
     u16 trainerCount = fn_801C083C(NULL) & 0xff;
     u16 partySize = fn_801C0860(NULL);
     u8 battlerCount = fn_801C087C(NULL);
     Unk8017CE00 *attackerMember;
     Unk8017CE00 *defenderMember;
-    Unk8017DB9C *attackerMon;
     Unk8017DB9C *defenderMon;
     u8 defenderLevel;
     Unk8017CDD8 *side;
@@ -2758,7 +2808,7 @@ s16 fn_801848F4(
     fn_801C03A0(lbl_8063F248, trainer, otherBattlers, FALSE, TRUE);
     fn_801C05F0(NULL, trainer, ownMembers, TRUE, TRUE);
     fn_801C05F0(NULL, trainer, otherMembers, FALSE, TRUE);
-    curHP = fn_8017FE7C(fn_801C3AA4(fn_8017F05C(defender)));
+    curHP = fn_80180A9C(trainer, defender);
     for (i = 0; i < 4; i++) {
         move = fn_8017F7B0(attackerMon, i);
         if (move == UNK_8019BEC4_NO_MOVE || move == MOVE_NONE || move == MAX_MOVES) {
@@ -2779,8 +2829,8 @@ s16 fn_801848F4(
         arg3 = fn_801BF4C0(NULL, 0);
     }
     for (i = 0; i < ownCount; i++) {
-        if (maxLevel < fn_8018505C(fn_801C3AC8(own[i]))) {
-            maxLevel = fn_8018505C(fn_801C3AC8(own[i]));
+        if (maxLevel < fn_8018505C(fn_801C3AC8(ownBattlers[i]))) {
+            maxLevel = fn_8018505C(fn_801C3AC8(ownBattlers[i]));
         }
     }
     fn_801C09BC(side, trainerCount, partySize, battlerCount);

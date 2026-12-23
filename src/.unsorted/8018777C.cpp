@@ -16,7 +16,6 @@
 #include "ds/constants/types.hpp"
 #include "ds/pokemon.hpp"
 
-extern u8 lbl_8063F266;
 extern Unk8063F248 *lbl_8063F248;
 extern Unk8063F24C *lbl_8063F24C;
 
@@ -267,7 +266,7 @@ u32 fn_80187F5C(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -348,7 +347,7 @@ u32 fn_80188330(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -430,7 +429,7 @@ u32 fn_80188730(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -508,7 +507,7 @@ u32 fn_80188AE0(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -587,7 +586,7 @@ u32 fn_80188EB8(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -668,7 +667,7 @@ u32 fn_80189294(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -746,7 +745,7 @@ u32 fn_80189648(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -814,7 +813,7 @@ u32 fn_80189978(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -886,7 +885,7 @@ u32 fn_80189CD4(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -952,7 +951,7 @@ u32 fn_80189EAC(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -979,7 +978,7 @@ u32 fn_80189EAC(Unk8048DFA8 *trainer,
     for (j = 0; j < pairCount; j++) {
         pair = &pairs[j];
         score = fn_801864F8(pair, chance, trainer, battlers, opponents, -1);
-        for (slot = 0; slot < lbl_8063F266; slot++) {
+        for (slot = 0; slot < lbl_8063F266._0; slot++) {
             if (pair->targets[slot] != pair->targets[fn_80187F34(slot)] && pair->_16[slot] != 2 &&
                 pair->_16[fn_80187F34(slot)] != 2) {
                 score = 0;
@@ -1040,7 +1039,7 @@ u32 fn_8018A1C8(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -1060,7 +1059,7 @@ u32 fn_8018A1C8(Unk8048DFA8 *trainer,
     best = 0;
     for (j = 0; j < pairCount; j++) {
         score = fn_801864F8(&pairs[j], chance, trainer, battlers, opponents, -1);
-        for (slot = 0; slot < lbl_8063F266; slot++) {
+        for (slot = 0; slot < lbl_8063F266._0; slot++) {
             if (pairs[j].moves[slot] == MOVE_ENDURE) {
                 for (i = 0; i < ARRAY_LENGTH(lbl_806416B0); i++) {
                     if (fn_80182848(trainer, pairs[j].battlers[slot], lbl_806416B0[i]) == 2) {
@@ -1190,7 +1189,7 @@ u32 fn_8018A8F0(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -1202,7 +1201,7 @@ u32 fn_8018A8F0(Unk8048DFA8 *trainer,
     }
     chance = fn_80187060(battlers, count, opponents, opponentCount);
     for (i = 0; i < pairCount; i++) {
-        for (k = 0; k < lbl_8063F266; k++) {
+        for (k = 0; k < lbl_8063F266._0; k++) {
             if (pairs[i].moves[k] == MOVE_HELPING_HAND &&
                 fn_801BF6F0(NULL, pairs[i].battlers[k], pairs[i].targets[k], TRUE) == TRUE &&
                 fn_801BF6F0(NULL, pairs[i].battlers[fn_80187F34(k)], pairs[i].targets[k], TRUE) == FALSE) {
@@ -1213,7 +1212,7 @@ u32 fn_8018A8F0(Unk8048DFA8 *trainer,
     best = 0;
     for (j = 0; j < pairCount; j++) {
         score = fn_801864F8(&pairs[j], chance, trainer, battlers, opponents, -1);
-        for (slot = 0; slot < lbl_8063F266; slot++) {
+        for (slot = 0; slot < lbl_8063F266._0; slot++) {
             if (pairs[j].moves[slot] != MOVE_HELPING_HAND) {
                 curHP = fn_8017FE7C(fn_8017D118(fn_8017F05C(pairs[j].targets[slot])));
                 damage = fn_8019C308(trainer, pairs[j].battlers[slot], pairs[j].moves[slot], pairs[j].targets[slot], 0);
@@ -1270,7 +1269,7 @@ u32 fn_8018AC84(Unk8048DFA8 *trainer,
     for (j = 0; j < 64; j++) {
         fn_80182A74(&pairs[j]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -1293,7 +1292,7 @@ u32 fn_8018AC84(Unk8048DFA8 *trainer,
         if (pairs[j]._24[1] == 3) {
             score += 150;
         }
-        for (slot = 0; slot < lbl_8063F266; slot++) {
+        for (slot = 0; slot < lbl_8063F266._0; slot++) {
             if (pairs[j].moves[slot] == MOVE_PROTECT && fn_8018A8D8(pairs[j].battlers[slot]) == MOVE_PROTECT) {
                 score = 0;
             }
@@ -1397,13 +1396,13 @@ u32 fn_8018B230(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
         return FALSE;
     }
-    for (i = 0; i < lbl_8063F266; i++) {
+    for (i = 0; i < lbl_8063F266._0; i++) {
         if (battlers[i] != NULL) {
             if (battlers[i] == NULL) {
                 attackStage = 0;
@@ -1424,13 +1423,13 @@ u32 fn_8018B230(Unk8048DFA8 *trainer,
     best = 0;
     for (j = 0; j < pairCount; j++) {
         pair = &pairs[j];
-        for (k = 0; k < lbl_8063F266; k++) {
+        for (k = 0; k < lbl_8063F266._0; k++) {
             if (pair->moves[k] == MOVE_PSYCH_UP) {
                 pair->targets[k] = pair->battlers[fn_80187F34(k)];
             }
         }
         score = fn_801864F8(pair, chance, trainer, battlers, opponents, -1);
-        for (slot = 0; slot < lbl_8063F266; slot++) {
+        for (slot = 0; slot < lbl_8063F266._0; slot++) {
             if (pair->moves[slot] == MOVE_PSYCH_UP) {
                 function = fn_801C67D8(pair->moves[slot]);
                 if (function(trainer, pair->battlers[slot], pair->moves[slot], pair->targets[slot]) == 0) {
@@ -1488,7 +1487,7 @@ u32 fn_8018B584(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -1527,7 +1526,7 @@ u32 fn_8018B584(Unk8048DFA8 *trainer,
     for (j = 0; j < pairCount; j++) {
         pair = &pairs[j];
         score = fn_801864F8(pair, chance, trainer, battlers, opponents, -1);
-        for (slot = 0; slot < lbl_8063F266; slot++) {
+        for (slot = 0; slot < lbl_8063F266._0; slot++) {
             if (fn_801BF6F0(NULL, pair->battlers[slot], pair->battlers[fn_80187F34(slot)], FALSE) == FALSE &&
                 fn_801807FC(trainer, pair->battlers[slot], TYPE_GHOST) == FALSE &&
                 fn_801807FC(trainer, pair->battlers[slot], TYPE_ROCK) == FALSE &&
@@ -1590,7 +1589,7 @@ u32 fn_8018B994(Unk8048DFA8 *trainer,
         fn_80182A74(&pairs[m]);
     }
     memberCount = fn_801C121C(trainer, members);
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -1647,7 +1646,7 @@ u32 fn_8018B994(Unk8048DFA8 *trainer,
     for (i = 0; i < pairCount; i++) {
         pair = &pairs[i];
         score = fn_801864F8(pair, chance, trainer, battlers, opponents, -1);
-        for (slot = 0; slot < lbl_8063F266; slot++) {
+        for (slot = 0; slot < lbl_8063F266._0; slot++) {
             if (pair->moves[slot] == MOVE_TEETER_DANCE) {
                 other = fn_80187F34(slot);
                 if (fn_80182848(trainer, pair->battlers[fn_80187F34(slot)], ABILITY_OWN_TEMPO) == 2) {
@@ -1731,7 +1730,7 @@ u32 fn_8018BF30(Unk8048DFA8 *trainer,
         fn_80182A74(&pairs[m]);
     }
     memberCount = fn_801C121C(trainer, members);
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -1787,7 +1786,7 @@ u32 fn_8018BF30(Unk8048DFA8 *trainer,
     for (i = 0; i < pairCount; i++) {
         pair = &pairs[i];
         score = fn_801864F8(pair, chance, trainer, battlers, opponents, -1);
-        for (slot = 0; slot < lbl_8063F266; slot++) {
+        for (slot = 0; slot < lbl_8063F266._0; slot++) {
             if (pair->moves[slot] == MOVE_EARTHQUAKE || pair->moves[slot] == MOVE_MAGNITUDE) {
                 other = fn_80187F34(slot);
                 if (fn_80182848(trainer, pair->battlers[fn_80187F34(slot)], ABILITY_LEVITATE) == 2) {
@@ -1901,7 +1900,7 @@ u32 fn_8018C510(Unk8048DFA8 *trainer,
     for (m = 0; m < 64; m++) {
         fn_80182A74(&pairs[m]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -1968,7 +1967,7 @@ u32 fn_8018C510(Unk8048DFA8 *trainer,
     for (i = 0; i < pairCount; i++) {
         pair = &pairs[i];
         score = fn_801864F8(pair, chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pair->moves[j] == MOVE_EXPLOSION || pair->moves[j] == MOVE_SELFDESTRUCT) {
                 other = fn_80187F34(j);
                 if (fn_801807FC(trainer, pair->battlers[fn_80187F34(j)], TYPE_GHOST) == TRUE) {
@@ -2131,7 +2130,7 @@ u32 fn_8018CEB8(Unk8048DFA8 *trainer,
         fn_80182A74(&pairs[i]);
     }
     side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, trainer);
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -2185,7 +2184,7 @@ u32 fn_8018D0E8(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -2216,7 +2215,7 @@ u32 fn_8018D0E8(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_TEETER_DANCE &&
                 fn_80182848(trainer, pairs[i].battlers[fn_80187F34(j)], ABILITY_OWN_TEMPO) != 2 &&
                 fn_801804B8(trainer, pairs[i].battlers[fn_80187F34(j)]) != HOLD_EFFECT_CONFUSE_RESTORE) {
@@ -2343,7 +2342,7 @@ u32 fn_8018D880(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -2359,7 +2358,7 @@ u32 fn_8018D880(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].targets[j] != pairs[i].targets[fn_80187F34(j)] && pairs[i]._16[j] != 2 &&
                 pairs[i]._16[fn_80187F34(j)] != 2) {
                 score = 0;
@@ -2469,7 +2468,7 @@ u32 fn_8018DDD8(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -2531,11 +2530,11 @@ u32 fn_8018DDD8(Unk8048DFA8 *trainer,
     }
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             pairs[i].targets[j] = pairs[i].battlers[j];
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             Unk801C67D8 canUse = fn_801C67D8(pairs[i].moves[j]);
             if (canUse(trainer, pairs[i].battlers[j], pairs[i].moves[j], pairs[i].targets[j]) == 0) {
                 score = 0;
@@ -2599,7 +2598,7 @@ u32 fn_8018E3A0(Unk8048DFA8 *trainer,
         fn_80182A74(&pairs[m]);
     }
     memberCount = fn_801C121C(trainer, members);
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -2683,7 +2682,7 @@ u32 fn_8018E3A0(Unk8048DFA8 *trainer,
     for (i = 0; i < pairCount; i++) {
         pair = &pairs[i];
         score = fn_801864F8(pair, chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pair->moves[j] == MOVE_SUNNY_DAY) {
                 other = fn_80187F34(j);
                 if (fn_80182848(trainer, pair->battlers[fn_80187F34(j)], ABILITY_CHLOROPHYLL) == 0) {
@@ -2767,7 +2766,7 @@ u32 fn_8018EAC0(Unk8048DFA8 *trainer,
         fn_80182A74(&pairs[m]);
     }
     memberCount = fn_801C121C(trainer, members);
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -2848,7 +2847,7 @@ u32 fn_8018EAC0(Unk8048DFA8 *trainer,
     for (i = 0; i < pairCount; i++) {
         pair = &pairs[i];
         score = fn_801864F8(pair, chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pair->moves[j] == MOVE_RAIN_DANCE) {
                 other = fn_80187F34(j);
                 if (fn_80182848(trainer, pair->battlers[fn_80187F34(j)], ABILITY_SWIFT_SWIM) == 0) {
@@ -2932,7 +2931,7 @@ u32 fn_8018F1B4(Unk8048DFA8 *trainer,
         fn_80182A74(&pairs[m]);
     }
     memberCount = fn_801C121C(trainer, members);
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -3003,7 +3002,7 @@ u32 fn_8018F1B4(Unk8048DFA8 *trainer,
     for (i = 0; i < pairCount; i++) {
         pair = &pairs[i];
         score = fn_801864F8(pair, chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pair->moves[j] == MOVE_SANDSTORM) {
                 other = fn_80187F34(j);
                 if (fn_80182848(trainer, pair->battlers[fn_80187F34(j)], ABILITY_SAND_VEIL) == 0) {
@@ -3076,7 +3075,7 @@ u32 fn_8018F824(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -3089,13 +3088,13 @@ u32 fn_8018F824(Unk8048DFA8 *trainer,
     chance = fn_80187060(battlers, count, opponents, opponentCount);
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (l = 0; l < lbl_8063F266; l++) {
+        for (l = 0; l < lbl_8063F266._0; l++) {
             if (pairs[i].moves[l] == MOVE_SKILL_SWAP) {
                 pairs[i].targets[l] = pairs[i].battlers[fn_80187F34(l)];
             }
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] != MOVE_SKILL_SWAP) {
                 if (fn_80182848(trainer, pairs[i].battlers[j], ABILITY_TRUANT) != 2 &&
                     fn_80182848(trainer, pairs[i].battlers[j], ABILITY_SLOW_START) != 2) {
@@ -3221,7 +3220,7 @@ u32 fn_8018FE38(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -3235,7 +3234,7 @@ u32 fn_8018FE38(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             for (l = 0; l < 16; l++) {
                 if (lbl_804217A4[l].move == pairs[i].moves[j] && fn_801818F8(trainer, pairs[i].battlers[j]) == TRUE) {
                     score = 0;
@@ -3278,7 +3277,7 @@ u32 fn_801900C4(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -3334,7 +3333,7 @@ u32 fn_8019024C(Unk8048DFA8 *trainer,
         fn_80182A74(&pairs[m]);
     }
     memberCount = fn_801C121C(trainer, members);
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -3382,7 +3381,7 @@ u32 fn_8019024C(Unk8048DFA8 *trainer,
     for (i = 0; i < pairCount; i++) {
         pair = &pairs[i];
         score = fn_801864F8(pair, chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pair->moves[j] == MOVE_PERISH_SONG) {
                 other = fn_80187F34(j);
                 if (hasMagnetPull == TRUE && fn_801807FC(trainer, pair->battlers[fn_80187F34(j)], TYPE_STEEL) == TRUE) {
@@ -3451,7 +3450,7 @@ u32 fn_80190748(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -3467,13 +3466,13 @@ u32 fn_80190748(Unk8048DFA8 *trainer,
     chance = fn_80187060(battlers, count, opponents, opponentCount);
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_FACADE) {
                 pairs[i].targets[fn_80187F34(j)] = pairs[i].battlers[j];
             }
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_FACADE) {
                 if (fn_80182848(trainer, pairs[i].battlers[j], ABILITY_GUTS) == 2 ||
                     fn_80182848(trainer, pairs[i].battlers[j], ABILITY_MARVEL_SCALE) == 2 ||
@@ -3546,7 +3545,7 @@ u32 fn_80190B28(Unk8048DFA8 *trainer,
         fn_80182A74(&pairs[m]);
     }
     memberCount = fn_801C121C(trainer, members);
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -3589,7 +3588,7 @@ u32 fn_80190B28(Unk8048DFA8 *trainer,
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
         hasDamagingMove = FALSE;
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (fn_8017F464(trainer, pairs[i].moves[j], pairs[i].battlers[j]) == TYPE_FIRE) {
                 other = fn_80187F34(j);
                 if (fn_801C65B4(pairs[i].moves[j], 1) == 1) {
@@ -3680,7 +3679,7 @@ u32 fn_80191088(Unk8048DFA8 *trainer,
         fn_80182A74(&pairs[m]);
     }
     memberCount = fn_801C121C(trainer, members);
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -3722,7 +3721,7 @@ u32 fn_80191088(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_PERISH_SONG) {
                 other = fn_80187F34(j);
                 if (hasMagnetPull == TRUE &&
@@ -3802,7 +3801,7 @@ u32 fn_8019153C(Unk8048DFA8 *trainer,
         fn_80182A74(&pairs[m]);
     }
     memberCount = fn_801C121C(trainer, members);
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -3844,14 +3843,14 @@ u32 fn_8019153C(Unk8048DFA8 *trainer,
     chance = fn_80187060(battlers, count, opponents, opponentCount);
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (k = 0; k < lbl_8063F266; k++) {
+        for (k = 0; k < lbl_8063F266._0; k++) {
             if (pairs[i].moves[k] == MOVE_SWAGGER) {
                 other = fn_80187F34(k);
                 pairs[i].targets[k] = pairs[i].battlers[fn_80187F34(k)];
             }
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_SWAGGER) {
                 Unk801C67D8 canUse = fn_801C67D8(pairs[i].moves[j]);
                 if (canUse(trainer, pairs[i].battlers[j], pairs[i].moves[j], pairs[i].targets[j]) == 0) {
@@ -3934,7 +3933,7 @@ u32 fn_80191B00(Unk8048DFA8 *trainer,
         fn_80182A74(&pairs[i]);
     }
     memberCount = fn_801C121C(trainer, members);
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -3967,13 +3966,13 @@ u32 fn_80191B00(Unk8048DFA8 *trainer,
     }
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_ROAR || pairs[i].moves[j] == MOVE_WHIRLWIND) {
                 pairs[i].targets[j] = pairs[i].battlers[fn_80187F34(j)];
             }
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_ROAR || pairs[i].moves[j] == MOVE_WHIRLWIND) {
                 Unk801C67D8 canUse = fn_801C67D8(pairs[i].moves[j]);
                 if (canUse(trainer, pairs[i].battlers[j], pairs[i].moves[j], pairs[i].targets[j]) == 0) {
@@ -4024,7 +4023,7 @@ u32 fn_80191F40(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -4050,7 +4049,7 @@ u32 fn_80191F40(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_PERISH_SONG) {
                 if (fn_801807FC(trainer, pairs[i].battlers[j], TYPE_GHOST) == FALSE &&
                     fn_801807FC(trainer, pairs[i].battlers[j], TYPE_ROCK) == FALSE &&
@@ -4349,7 +4348,7 @@ u32 fn_801927B0(Unk8048DFA8 *trainer,
         for (p = 0; p < 64; p++) {
             fn_80182A74(&pairs[p]);
         }
-        if (lbl_8063F266 < 2) {
+        if (lbl_8063F266._0 < 2) {
             return FALSE;
         }
         if (count < 2) {
@@ -4362,7 +4361,7 @@ u32 fn_801927B0(Unk8048DFA8 *trainer,
         chance = fn_80187060(battlers, count, opponents, opponentCount);
         best = 0;
         for (p = 0; p < pairCount; p++) {
-            for (n = 0; n < lbl_8063F266; n++) {
+            for (n = 0; n < lbl_8063F266._0; n++) {
                 if (pairs[p].moves[n] == MOVE_FAKE_OUT) {
                     if (target != NULL) {
                         pairs[p].targets[n] = target;
@@ -4378,7 +4377,7 @@ u32 fn_801927B0(Unk8048DFA8 *trainer,
                 }
             }
             score = fn_801864F8(&pairs[p], chance, trainer, battlers, opponents, -1);
-            for (n = 0; n < lbl_8063F266; n++) {
+            for (n = 0; n < lbl_8063F266._0; n++) {
                 if (pairs[p].moves[n] == MOVE_SWORDS_DANCE &&
                     fn_80182350(trainer, pairs[p].battlers[n], MOVE_BATON_PASS) != 2) {
                     score = 0;
@@ -4544,7 +4543,7 @@ u32 fn_8019306C(Unk8048DFA8 *trainer,
         for (p = 0; p < 64; p++) {
             fn_80182A74(&pairs[p]);
         }
-        if (lbl_8063F266 < 2) {
+        if (lbl_8063F266._0 < 2) {
             return FALSE;
         }
         if (count < 2) {
@@ -4557,7 +4556,7 @@ u32 fn_8019306C(Unk8048DFA8 *trainer,
         chance = fn_80187060(battlers, count, opponents, opponentCount);
         best = 0;
         for (p = 0; p < pairCount; p++) {
-            for (n = 0; n < lbl_8063F266; n++) {
+            for (n = 0; n < lbl_8063F266._0; n++) {
                 if (pairs[p].moves[n] == MOVE_FAKE_OUT) {
                     if (target != NULL) {
                         pairs[p].targets[n] = target;
@@ -4573,7 +4572,7 @@ u32 fn_8019306C(Unk8048DFA8 *trainer,
                 }
             }
             score = fn_801864F8(&pairs[p], chance, trainer, battlers, opponents, -1);
-            for (n = 0; n < lbl_8063F266; n++) {
+            for (n = 0; n < lbl_8063F266._0; n++) {
                 if (pairs[p].moves[n] == MOVE_SWORDS_DANCE &&
                     fn_80182350(trainer, pairs[p].battlers[n], MOVE_BATON_PASS) != 2) {
                     score = 0;
@@ -4629,7 +4628,7 @@ u32 fn_801938AC(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -4657,7 +4656,7 @@ u32 fn_801938AC(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_TOXIC && fn_8017EBC8(pairs[i].targets[j]) != 0) {
                 score = 0;
             }
@@ -4719,7 +4718,7 @@ u32 fn_80193C20(Unk8048DFA8 *trainer,
         fn_80182A74(&pairs[m]);
     }
     memberCount = fn_801C121C(trainer, members);
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -4762,7 +4761,7 @@ u32 fn_80193C20(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_SURF) {
                 other = fn_80187F34(j);
                 if (fn_80182848(trainer, pairs[i].battlers[fn_80187F34(j)], ABILITY_WATER_ABSORB) == 2) {
@@ -4849,7 +4848,7 @@ u32 fn_80194164(Unk8048DFA8 *trainer,
         fn_80182A74(&pairs[m]);
     }
     memberCount = fn_801C121C(trainer, members);
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -4893,7 +4892,7 @@ u32 fn_80194164(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_DISCHARGE) {
                 other = fn_80187F34(j);
                 if (fn_80182848(trainer, pairs[i].battlers[fn_80187F34(j)], ABILITY_MOTOR_DRIVE) == 2) {
@@ -4984,7 +4983,7 @@ u32 fn_80194704(Unk8048DFA8 *trainer,
         fn_80182A74(&pairs[m]);
     }
     memberCount = fn_801C121C(trainer, members);
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -5026,7 +5025,7 @@ u32 fn_80194704(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_LAVA_PLUME) {
                 other = fn_80187F34(j);
                 if (fn_80182848(trainer, pairs[i].battlers[fn_80187F34(j)], ABILITY_FLASH_FIRE) == 2) {
@@ -5109,7 +5108,7 @@ u32 fn_80194BE8(Unk8048DFA8 *trainer,
         fn_80182A74(&pairs[m]);
     }
     memberCount = fn_801C121C(trainer, members);
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -5152,7 +5151,7 @@ u32 fn_80194BE8(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_SKILL_SWAP) {
                 other = fn_80187F34(j);
                 if (fn_80182848(trainer, pairs[i].battlers[fn_80187F34(j)], ABILITY_SNOW_CLOAK) == 2) {
@@ -5229,7 +5228,7 @@ u32 fn_8019512C(Unk8048DFA8 *trainer,
     for (i = 0; i < 64; i++) {
         fn_80182A74(&pairs[i]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -5251,7 +5250,7 @@ u32 fn_8019512C(Unk8048DFA8 *trainer,
         if (pairs[i]._24[1] == 3) {
             score += 150;
         }
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_PROTECT && fn_8018A8D8(pairs[i].battlers[j]) == MOVE_PROTECT) {
                 score = 0;
             }
@@ -5378,7 +5377,7 @@ u32 fn_8019591C(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -5393,7 +5392,7 @@ u32 fn_8019591C(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_MAGNET_RISE) {
                 magnetRiseTurns =
                     pairs[i].battlers[j] == NULL ? 0 : pairs[i].battlers[j]->moveEffectsData->magnetRiseTurns;
@@ -5452,7 +5451,7 @@ u32 fn_80195BE8(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -5466,13 +5465,13 @@ u32 fn_80195BE8(Unk8048DFA8 *trainer,
     chance = fn_80187060(battlers, count, opponents, opponentCount);
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (m = 0; m < lbl_8063F266; m++) {
+        for (m = 0; m < lbl_8063F266._0; m++) {
             if (pairs[i].moves[m] == MOVE_PSYCH_UP) {
                 pairs[i].targets[m] = pairs[i].battlers[fn_80187F34(m)];
             }
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_PSYCH_UP) {
                 Unk801C67D8 canUse = fn_801C67D8(pairs[i].moves[j]);
                 if (canUse(trainer, pairs[i].battlers[j], pairs[i].moves[j], pairs[i].targets[j]) == FALSE) {
@@ -5525,7 +5524,7 @@ u32 fn_80195ED0(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -5551,7 +5550,7 @@ u32 fn_80195ED0(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].targets[j] != pairs[i].targets[fn_80187F34(j)] && pairs[i]._16[j] != 2 &&
                 pairs[i]._16[fn_80187F34(j)] != 2) {
                 score = 0;
@@ -5600,7 +5599,7 @@ u32 fn_801961EC(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -5616,7 +5615,7 @@ u32 fn_801961EC(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].targets[j] != pairs[i].targets[fn_80187F34(j)]) {
                 score = 0;
             }
@@ -5665,7 +5664,7 @@ u32 fn_80196468(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -5678,13 +5677,13 @@ u32 fn_80196468(Unk8048DFA8 *trainer,
     chance = fn_80187060(battlers, count, opponents, opponentCount);
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (m = 0; m < lbl_8063F266; m++) {
+        for (m = 0; m < lbl_8063F266._0; m++) {
             if (pairs[i].moves[m] == MOVE_PSYCH_UP) {
                 pairs[i].targets[m] = pairs[i].battlers[fn_80187F34(m)];
             }
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_PSYCH_UP) {
                 Unk801C67D8 canUse = fn_801C67D8(pairs[i].moves[j]);
                 if (canUse(trainer, pairs[i].battlers[j], pairs[i].moves[j], pairs[i].targets[j]) == FALSE) {
@@ -5746,7 +5745,7 @@ u32 fn_80196790(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -5763,7 +5762,7 @@ u32 fn_80196790(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_PROTECT && fn_8018A8D8(pairs[i].battlers[j]) == MOVE_PROTECT) {
                 score = 0;
             }
@@ -5814,7 +5813,7 @@ u32 fn_80196A10(Unk8048DFA8 *trainer,
         fn_80182A74(&pairs[k]);
     }
     side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OWN_SIDE, trainer);
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -5831,13 +5830,13 @@ u32 fn_80196A10(Unk8048DFA8 *trainer,
     chance = fn_80187060(battlers, count, opponents, opponentCount);
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (m = 0; m < lbl_8063F266; m++) {
+        for (m = 0; m < lbl_8063F266._0; m++) {
             if (pairs[i].moves[m] == MOVE_SWAGGER) {
                 pairs[i].targets[m] = pairs[i].battlers[fn_80187F34(m)];
             }
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_SWAGGER) {
                 Unk801C67D8 canUse = fn_801C67D8(pairs[i].moves[j]);
                 if (canUse(trainer, pairs[i].battlers[j], pairs[i].moves[j], pairs[i].targets[j]) == FALSE) {
@@ -5889,7 +5888,7 @@ u32 fn_80196D1C(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -5902,13 +5901,13 @@ u32 fn_80196D1C(Unk8048DFA8 *trainer,
     chance = fn_80187060(battlers, count, opponents, opponentCount);
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (m = 0; m < lbl_8063F266; m++) {
+        for (m = 0; m < lbl_8063F266._0; m++) {
             if (pairs[i].moves[m] == MOVE_PSYCH_UP) {
                 pairs[i].targets[m] = pairs[i].battlers[fn_80187F34(m)];
             }
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_PSYCH_UP) {
                 Unk801C67D8 canUse = fn_801C67D8(pairs[i].moves[j]);
                 if (canUse(trainer, pairs[i].battlers[j], pairs[i].moves[j], pairs[i].targets[j]) == FALSE) {
@@ -5966,7 +5965,7 @@ u32 fn_8019702C(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -5982,13 +5981,13 @@ u32 fn_8019702C(Unk8048DFA8 *trainer,
     chance = fn_80187060(battlers, count, opponents, opponentCount);
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (m = 0; m < lbl_8063F266; m++) {
+        for (m = 0; m < lbl_8063F266._0; m++) {
             if (pairs[i].moves[m] == MOVE_FLING) {
                 pairs[i].targets[fn_80187F34(m)] = pairs[i].battlers[m];
             }
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_FACADE) {
                 Unk801C67D8 canUse = fn_801C67D8(pairs[i].moves[fn_80187F34(j)]);
                 if (canUse(trainer,
@@ -6049,7 +6048,7 @@ u32 fn_801973F4(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -6062,13 +6061,13 @@ u32 fn_801973F4(Unk8048DFA8 *trainer,
     chance = fn_80187060(battlers, count, opponents, opponentCount);
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (m = 0; m < lbl_8063F266; m++) {
+        for (m = 0; m < lbl_8063F266._0; m++) {
             if (pairs[i].moves[m] == MOVE_SKILL_SWAP) {
                 pairs[i].targets[m] = pairs[i].battlers[fn_80187F34(m)];
             }
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_SKILL_SWAP) {
                 Unk801C67D8 canUse = fn_801C67D8(pairs[i].moves[j]);
                 if (canUse(trainer, pairs[i].battlers[j], pairs[i].moves[j], pairs[i].targets[j]) == FALSE) {
@@ -6126,7 +6125,7 @@ u32 fn_80197714(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -6155,13 +6154,13 @@ u32 fn_80197714(Unk8048DFA8 *trainer,
     chance = fn_80187060(battlers, count, opponents, opponentCount);
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (m = 0; m < lbl_8063F266; m++) {
+        for (m = 0; m < lbl_8063F266._0; m++) {
             if (pairs[i].moves[m] == MOVE_SKILL_SWAP) {
                 pairs[i].targets[m] = pairs[i].battlers[fn_80187F34(m)];
             }
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_SKILL_SWAP) {
                 Unk801C67D8 canUse = fn_801C67D8(pairs[i].moves[j]);
                 if (canUse(trainer, pairs[i].battlers[j], pairs[i].moves[j], pairs[i].targets[j]) == FALSE) {
@@ -6241,7 +6240,7 @@ u32 fn_80197CC4(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -6254,13 +6253,13 @@ u32 fn_80197CC4(Unk8048DFA8 *trainer,
     chance = fn_80187060(battlers, count, opponents, opponentCount);
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (m = 0; m < lbl_8063F266; m++) {
+        for (m = 0; m < lbl_8063F266._0; m++) {
             if (pairs[i].moves[m] == MOVE_GASTRO_ACID) {
                 pairs[i].targets[m] = pairs[i].battlers[fn_80187F34(m)];
             }
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_GASTRO_ACID) {
                 Unk801C67D8 canUse = fn_801C67D8(pairs[i].moves[j]);
                 if (canUse(trainer, pairs[i].battlers[j], pairs[i].moves[j], pairs[i].targets[j]) == FALSE) {
@@ -6316,7 +6315,7 @@ u32 fn_80197FF0(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -6329,13 +6328,13 @@ u32 fn_80197FF0(Unk8048DFA8 *trainer,
     chance = fn_80187060(battlers, count, opponents, opponentCount);
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (m = 0; m < lbl_8063F266; m++) {
+        for (m = 0; m < lbl_8063F266._0; m++) {
             if (pairs[i].moves[m] == MOVE_WORRY_SEED) {
                 pairs[i].targets[m] = pairs[i].battlers[fn_80187F34(m)];
             }
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_WORRY_SEED) {
                 Unk801C67D8 canUse = fn_801C67D8(pairs[i].moves[j]);
                 if (canUse(trainer, pairs[i].battlers[j], pairs[i].moves[j], pairs[i].targets[j]) == FALSE) {
@@ -6389,7 +6388,7 @@ u32 fn_801982F0(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -6404,7 +6403,7 @@ u32 fn_801982F0(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_LAVA_PLUME &&
                 fn_80182848(trainer, pairs[i].battlers[fn_80187F34(j)], ABILITY_FLASH_FIRE) != 2) {
                 score = 0;
@@ -6454,7 +6453,7 @@ u32 fn_80198584(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -6468,13 +6467,13 @@ u32 fn_80198584(Unk8048DFA8 *trainer,
     chance = fn_80187060(battlers, count, opponents, opponentCount);
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (m = 0; m < lbl_8063F266; m++) {
+        for (m = 0; m < lbl_8063F266._0; m++) {
             if (pairs[i].moves[m] == MOVE_ACUPRESSURE) {
                 pairs[i].targets[m] = pairs[i].battlers[fn_80187F34(m)];
             }
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_ACUPRESSURE) {
                 Unk801C67D8 canUse = fn_801C67D8(pairs[i].moves[j]);
                 if (canUse(trainer, pairs[i].battlers[j], pairs[i].moves[j], pairs[i].targets[j]) == FALSE) {
@@ -6527,7 +6526,7 @@ u32 fn_8019889C(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -6585,7 +6584,7 @@ u32 fn_80198AB0(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -6602,7 +6601,7 @@ u32 fn_80198AB0(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             for (m = 0; m < ARRAY_LENGTH(lbl_804217A4); m++) {
                 if ((lbl_804217A4[m].move == pairs[i].moves[j] || pairs[i].moves[j] == MOVE_ACUPRESSURE) &&
                     fn_801818F8(trainer, pairs[i].battlers[j]) == TRUE) {
@@ -6652,7 +6651,7 @@ u32 fn_80198D84(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -6714,7 +6713,7 @@ u32 fn_80198FB0(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -6727,13 +6726,13 @@ u32 fn_80198FB0(Unk8048DFA8 *trainer,
     chance = fn_80187060(battlers, count, opponents, opponentCount);
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (m = 0; m < lbl_8063F266; m++) {
+        for (m = 0; m < lbl_8063F266._0; m++) {
             if (pairs[i].moves[m] == MOVE_SWAGGER) {
                 pairs[i].targets[m] = pairs[i].battlers[fn_80187F34(m)];
             }
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_SWAGGER) {
                 if (fn_80180618(trainer, pairs[i].battlers[fn_80187F34(j)], ABILITY_OWN_TEMPO) == FALSE &&
                     fn_801804B8(trainer, pairs[i].battlers[fn_80187F34(j)]) != HOLD_EFFECT_CONFUSE_RESTORE &&
@@ -6790,7 +6789,7 @@ u32 fn_80199338(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -6804,7 +6803,7 @@ u32 fn_80199338(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_FLING) {
                 if (fn_801C4260(pairs[i].battlers[j]) != ITEM_LANSAT_BERRY &&
                     fn_801C4260(pairs[i].battlers[j]) != ITEM_STARF_BERRY &&
@@ -6862,7 +6861,7 @@ u32 fn_80199634(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -6880,7 +6879,7 @@ u32 fn_80199634(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_SAFEGUARD &&
                 fn_801800D0(NULL, pairs[i].battlers[j]) > fn_80180190(NULL, pairs[i].battlers[j])) {
                 score = 0;
@@ -6934,7 +6933,7 @@ u32 fn_80199920(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -6947,13 +6946,13 @@ u32 fn_80199920(Unk8048DFA8 *trainer,
     chance = fn_80187060(battlers, count, opponents, opponentCount);
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (m = 0; m < lbl_8063F266; m++) {
+        for (m = 0; m < lbl_8063F266._0; m++) {
             if (pairs[i].moves[m] == MOVE_FLATTER) {
                 pairs[i].targets[m] = pairs[i].battlers[fn_80187F34(m)];
             }
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_FLATTER) {
                 pairs[i].targets[j] = pairs[i].battlers[fn_80187F34(j)];
                 if (fn_80180618(trainer, pairs[i].battlers[fn_80187F34(j)], ABILITY_OWN_TEMPO) == FALSE &&
@@ -7011,7 +7010,7 @@ u32 fn_80199CC8(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -7072,7 +7071,7 @@ u32 fn_80199F08(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -7086,7 +7085,7 @@ u32 fn_80199F08(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_SWAGGER) {
                 pairs[i].targets[j] = pairs[i].battlers[fn_80187F34(j)];
                 if (fn_80180618(trainer, pairs[i].battlers[fn_80187F34(j)], ABILITY_OWN_TEMPO) == FALSE &&
@@ -7145,7 +7144,7 @@ u32 fn_8019A214(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -7159,7 +7158,7 @@ u32 fn_8019A214(Unk8048DFA8 *trainer,
     best = 0;
     for (i = 0; i < pairCount; i++) {
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_FEINT) {
                 if (fn_801A854C(pairs[i].battlers[j]) !=
                     BattleContext_Get(battleSys, battleCtx, BATTLECTX_TOTAL_TURNS, fn_8017E954(pairs[i].battlers[j]))) {
@@ -7218,7 +7217,7 @@ u32 fn_8019A554(Unk8048DFA8 *trainer,
     for (k = 0; k < 64; k++) {
         fn_80182A74(&pairs[k]);
     }
-    if (lbl_8063F266 < 2) {
+    if (lbl_8063F266._0 < 2) {
         return FALSE;
     }
     if (count < 2) {
@@ -7231,13 +7230,13 @@ u32 fn_8019A554(Unk8048DFA8 *trainer,
     chance = fn_80187060(battlers, count, opponents, opponentCount);
     best = 0;
     for (i = 0; i < pairCount; i++) {
-        for (m = 0; m < lbl_8063F266; m++) {
+        for (m = 0; m < lbl_8063F266._0; m++) {
             if (pairs[i].moves[m] == MOVE_TRANSFORM) {
                 pairs[i].targets[m] = pairs[i].battlers[fn_80187F34(m)];
             }
         }
         score = fn_801864F8(&pairs[i], chance, trainer, battlers, opponents, -1);
-        for (j = 0; j < lbl_8063F266; j++) {
+        for (j = 0; j < lbl_8063F266._0; j++) {
             if (pairs[i].moves[j] == MOVE_TRANSFORM) {
                 if (fn_8017FB0C(trainer, fn_8017F05C(pairs[i].battlers[fn_80187F34(j)]), ABILITY_TRUANT) == FALSE &&
                     fn_8017FB0C(trainer, fn_8017F05C(pairs[i].battlers[fn_80187F34(j)]), ABILITY_SLOW_START) == FALSE) {
