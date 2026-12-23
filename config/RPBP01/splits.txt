@@ -2124,6 +2124,8 @@ libs/RVL_SDK/src/nwc24/NWC24Manage.c:
 
 libs/RVL_SDK/src/nwc24/NWC24MBoxCtrl.c:
 	.text       start:0x803033AC end:0x80303714
+	.data       start:0x80446480 end:0x804464C0
+	.sdata      start:0x8063DF68 end:0x8063DF70
 	.sbss       start:0x80640268 end:0x80640270
 
 libs/RVL_SDK/src/nwc24/NWC24Mime.c:

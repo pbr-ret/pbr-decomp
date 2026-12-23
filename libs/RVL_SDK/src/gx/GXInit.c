@@ -1,4 +1,5 @@
 // Imported from koopthekoopa/wii-ipl (CC0), libs/RVL_SDK/src/gx/GXInit.c
+// The declarations of the .sbss variables are from SMGCommunity/Petari (CC0), src/RVL_SDK/gx/GXInit.c
 #include <private/gx.h>
 #include <revolution/gx.h>
 
@@ -18,16 +19,10 @@ static GXFifoObj FifoObj;
 static GXData gxData;
 GXData* const __GXData = &gxData;
 
-// these are supposed to be in-function static, but it messed up sbss order
-static u32 shutdownFuncRegistered;
-static u32 calledOnce;
-static OSTime time;
-static u32 peCount;
-
-void* __memReg;
-void* __peReg;
-void* __cpReg;
-void* __piReg;
+void* __piReg = NULL;
+void* __cpReg = NULL;
+void* __peReg = NULL;
+void* __memReg = NULL;
 
 static u16 DefaultTexData[] ALIGN32 = {
     0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
@@ -113,6 +108,10 @@ static GXTlutRegion* __GXDefaultTlutRegionCallback(u32 idx) {
 }
 
 static BOOL __GXShutdown(BOOL final, u32 event) {
+    static u32 peCount;
+    static OSTime time;
+    static u32 calledOnce = 0;
+
     u32 reg;
     u32 peCountNew;
     OSTime timeNew;
@@ -171,14 +170,12 @@ void __GXInitRevisionBits() {
     u32 i;
 
     for (i = 0; i < 8; i++) {
-        s32 regAddr;
         GX_SET_REG_FIELD(__GXData->vatA[i], 1, 30, 1);
         GX_SET_REG_FIELD(__GXData->vatB[i], 1, 31, 1);
 
         GX_WRITE_U8(0x8);
         GX_WRITE_U8(i | 0x80);
         GX_WRITE_U32(__GXData->vatB[i]);
-        regAddr = i - 12;
     }
 
     {
@@ -212,6 +209,7 @@ GXFifoObj* GXInit(void* base, u32 size) {
     u32 i;
     u32 reg;
     u32 freqBase;
+    static u32 shutdownFuncRegistered = 0;
 
     OSRegisterVersion(GetVersion(GX));
 
