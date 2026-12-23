@@ -2,7 +2,4 @@
 
 #include "common.hpp"
 
-extern "C" {
-
-void fn_80089C20(void) {}
-}
+void fn_80089C20() {}

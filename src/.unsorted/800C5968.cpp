@@ -5,6 +5,7 @@
 #include ".unsorted/8005A588.hpp"
 #include ".unsorted/8005B4A4.hpp"
 #include ".unsorted/800B9E10.hpp"
+#include ".unsorted/800E4234.hpp"
 #include ".unsorted/8011C954.hpp"
 #include ".unsorted/8011C974.hpp"
 #include ".unsorted/80158E50.hpp"
@@ -189,7 +190,6 @@ struct HiBits {
 };
 extern HiBits lbl_8047CE18[];
 int fn_800BA7EC(int);
-void *fn_800E5DEC(u8, u8);
 int fn_80056BD4(void *);
 int fn_80056E2C(void *);
 
@@ -586,14 +586,8 @@ void fn_800D6F90(s16 a, Unk802540F8 *b) {
 extern "C" {
 
 extern f32 lbl_8064105C;
-u8 fn_800E5224(int, u8);
 void fn_802501AC(const u16 *, int, int, int, s16, s16, u32);
 u16 *fn_800E5630(int, int, u8);
-struct Obj5E8 {
-    u8 pad[0x5e8];
-    void *x5e8;
-};
-Obj5E8 *fn_800E5AD0(u8);
 
 void fn_800D6550(s16 a, Unk802540F8 *b) {
     int k = 0;
@@ -700,7 +694,7 @@ void fn_800D6550(s16 a, Unk802540F8 *b) {
         }
         case 8:
             fn_80253EDC(a, b, 6, &r);
-            fn_8015C308(0x17, fn_800E5AD0(id)->x5e8);
+            fn_8015C308(0x17, reinterpret_cast<const void *>(fn_800E5AD0(id)->_548._a0));
             fn_80250134(0x2d42, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->_0c._5);
             break;
         case 10:
@@ -721,12 +715,6 @@ void fn_800D6550(s16 a, Unk802540F8 *b) {
 
 extern "C" {
 
-struct Obj1D0 {
-    u8 pad[0x1c];
-    u16 x1c;
-    u8 pad1e[0x1d0 - 0x1e];
-    u8 name[1];
-};
 extern f32 lbl_8064106C;
 extern f32 lbl_80641080;
 
@@ -839,9 +827,9 @@ void fn_800D2508(s16 a, Unk8025402C *b) {
             fn_80253E8C(a, b, 5, &tmp);
             o = tmp;
             o->p = lbl_8047D1D8 + (slot + 8) * 0x20;
-            Obj1D0 *q = (Obj1D0 *)fn_800E5AD0(lbl_8047CE18[idx].hi);
+            Unk80058EA0 *q = fn_800E5AD0(lbl_8047CE18[idx].hi);
             void *pk = fn_800E5DEC(0, lbl_8047CE18[idx].hi);
-            switch (q->x1c) {
+            switch (q->_000._01c) {
                 case 0x2b42:
                 case 0x2b7e:
                 case 0x2bba:
@@ -853,10 +841,10 @@ void fn_800D2508(s16 a, Unk8025402C *b) {
                                     BoxPokemon_GetValue((BoxPokemon *)pk, MON_DATA_SPECIES, NULL))));
                     break;
             }
-            if (q->x1c != 0xffff) {
-                fn_802503D8(q->x1c, o->p);
+            if (q->_000._01c != 0xffff) {
+                fn_802503D8(q->_000._01c, o->p);
             } else {
-                fn_802503D8(reinterpret_cast<u32>(q->name), o->p);
+                fn_802503D8(reinterpret_cast<u32>(q->_000._1d0), o->p);
             }
             if (lbl_8047CE18[idx].lo) {
                 o->x6 = 0x80;
@@ -878,37 +866,32 @@ void fn_800D2508(s16 a, Unk8025402C *b) {
 
 extern "C" {
 
-struct PkmFlag {
-    u8 pad[0x8a];
-    u8 flag : 1;
-    u8 rest : 7;
-};
 extern u16 lbl_8063EEEE;
 
-static inline void fn_800D1E50_sub(s16 a, Unk8025402C *b, int type, PkmFlag *p) {
+static inline void fn_800D1E50_sub(s16 a, Unk8025402C *b, int type, Unk80058EA0_1FC *p) {
     switch (type) {
         case 0x13:
             fn_80253EB4(a,
                         b,
                         1,
-                        BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_CHECKSUM_FAILED, NULL) ?
+                        BoxPokemon_GetValue(p->boxMon(), MON_DATA_CHECKSUM_FAILED, NULL) ?
                             0 :
-                            (u32)fn_8005A9F8(lbl_8041BFE0[fn_80056F68((BoxPokemon *)p, 0)]));
+                            (u32)fn_8005A9F8(lbl_8041BFE0[fn_80056F68(p->boxMon(), 0)]));
             break;
         case 0x14: {
-            if (fn_80056F68((BoxPokemon *)p, 0) != fn_80056F68((BoxPokemon *)p, 1)) {
+            if (fn_80056F68(p->boxMon(), 0) != fn_80056F68(p->boxMon(), 1)) {
                 fn_80253EB4(a,
                             b,
                             1,
-                            BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_CHECKSUM_FAILED, NULL) ?
+                            BoxPokemon_GetValue(p->boxMon(), MON_DATA_CHECKSUM_FAILED, NULL) ?
                                 0 :
-                                (u32)fn_8005A9F8(lbl_8041BFE0[fn_80056F68((BoxPokemon *)p, 1)]));
+                                (u32)fn_8005A9F8(lbl_8041BFE0[fn_80056F68(p->boxMon(), 1)]));
             }
             break;
         }
         case 0x15: break;
         case 0x16:
-            switch (fn_80056A5C((BoxPokemon *)p)) {
+            switch (fn_80056A5C(p->boxMon())) {
                 case 0: fn_80253EB4(a, b, 2, 0xe8d); break;
                 case 1: fn_80253EB4(a, b, 2, 0xe90); break;
             }
@@ -920,8 +903,8 @@ void fn_800D1E50(s16 a, Unk8025402C *b) {
     int type;
     int sel;
     int idx;
-    PkmFlag *p;
-    PkmFlag *q;
+    Unk80058EA0_1FC *p;
+    Unk80058EA0_1FC *q;
     fn_80253E8C(a, b, 3, &type);
     switch (type) {
         case 0x18:
@@ -1007,7 +990,7 @@ void fn_800D1E50(s16 a, Unk8025402C *b) {
                     case 3: sel++;
                     case 2: sel++;
                     case 1:
-                        if (((PkmFlag *)fn_800E5DEC(sel, lbl_8047CE18[idx - 1].hi))->flag) {
+                        if (fn_800E5DEC(sel, lbl_8047CE18[idx - 1].hi)->_8a_7) {
                             return;
                         }
                 }
@@ -1055,8 +1038,8 @@ void fn_800D1E50(s16 a, Unk8025402C *b) {
         case 3: sel++;
         case 2: sel++;
         case 1:
-            q = (PkmFlag *)fn_800E5DEC(sel, lbl_8047CE18[idx - 1].hi);
-            if (!q->flag) {
+            q = fn_800E5DEC(sel, lbl_8047CE18[idx - 1].hi);
+            if (!q->_8a_7) {
                 return;
             }
             break;
@@ -1082,7 +1065,7 @@ void fn_800D7704(void) {
     u8 lv[6];
     Unk8011C974 *r;
     int ok;
-    PkmFlag *p;
+    Unk80058EA0_1FC *p;
     u8 i;
     u8 minLv;
     u8 maxLv;
@@ -1099,12 +1082,12 @@ void fn_800D7704(void) {
         need = 0;
         count = 0;
         for (i = 0; i < 6; i++) {
-            p = (PkmFlag *)fn_800E5DEC(i, lbl_8047CE18[t].hi);
+            p = fn_800E5DEC(i, lbl_8047CE18[t].hi);
             species[i] = 0;
             item[i] = 0;
             lv[i] = 0;
-            if (p->flag && fn_80056BD4(p) && !fn_80056E2C(p)) {
-                u8 l = BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_LEVEL, NULL);
+            if (p->_8a_7 && fn_80056BD4(p) && !fn_80056E2C(p)) {
+                u8 l = BoxPokemon_GetValue(p->boxMon(), MON_DATA_LEVEL, NULL);
                 lv[i] = l;
                 if (l > maxLv) {
                     maxLv = l;
@@ -1114,11 +1097,11 @@ void fn_800D7704(void) {
                 }
                 need += l;
                 count++;
-                if (!lbl_8063CE34._04.fn_80390988(BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_SPECIES, NULL))) {
+                if (!lbl_8063CE34._04.fn_80390988(BoxPokemon_GetValue(p->boxMon(), MON_DATA_SPECIES, NULL))) {
                     ok = 0;
                 }
-                species[i] = BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_SPECIES, NULL);
-                item[i] = BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_HELD_ITEM, NULL);
+                species[i] = BoxPokemon_GetValue(p->boxMon(), MON_DATA_SPECIES, NULL);
+                item[i] = BoxPokemon_GetValue(p->boxMon(), MON_DATA_HELD_ITEM, NULL);
             }
         }
         if (r->_000c == 0) {
@@ -1199,12 +1182,12 @@ void fn_800D7704(void) {
             int dupSpecies = flags & 0x800;
             int dupItem = flags & 0x1000;
             for (i = 0; i < 6; i++) {
-                p = (PkmFlag *)fn_800E5DEC(i, lbl_8047CE18[t].hi);
-                if (p->flag && fn_80056BD4(p) && !fn_80056E2C(p)) {
+                p = fn_800E5DEC(i, lbl_8047CE18[t].hi);
+                if (p->_8a_7 && fn_80056BD4(p) && !fn_80056E2C(p)) {
                     u8 j;
                     if (dupSpecies) {
                         for (j = 0; j < 6; j++) {
-                            if (j != i && species[j] == BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_SPECIES, NULL)) {
+                            if (j != i && species[j] == BoxPokemon_GetValue(p->boxMon(), MON_DATA_SPECIES, NULL)) {
                                 lbl_8047CE18[t].lo = 1;
                                 break;
                             }
@@ -1214,7 +1197,7 @@ void fn_800D7704(void) {
                         for (j = 0; j < 6; j++) {
                             if (j != i) {
                                 u16 it = item[j];
-                                if (it != 0 && it == BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_HELD_ITEM, NULL)) {
+                                if (it != 0 && it == BoxPokemon_GetValue(p->boxMon(), MON_DATA_HELD_ITEM, NULL)) {
                                     lbl_8047CE18[t].lo = 1;
                                     break;
                                 }
@@ -1269,7 +1252,7 @@ u8 fn_800E63E4(int);
 
 void fn_800D2BF4(s16 a, Unk802540F8 *b) {
     int sel;
-    PkmFlag *p;
+    Unk80058EA0_1FC *p;
     int k;
     int hl = 0;
     int ok = 1;
@@ -1291,7 +1274,7 @@ void fn_800D2BF4(s16 a, Unk802540F8 *b) {
                 } else {
                     u8 i;
                     for (i = 0; i < 6; i++) {
-                        if (((PkmFlag *)fn_800E5DEC(i, lbl_8047CE18[idx].hi))->flag) {
+                        if (fn_800E5DEC(i, lbl_8047CE18[idx].hi)->_8a_7) {
                             ok = 0;
                             break;
                         }
@@ -1587,8 +1570,8 @@ void fn_800D2BF4(s16 a, Unk802540F8 *b) {
             case 3: n++;
             case 2: n++;
             case 1:
-                p = (PkmFlag *)fn_800E5DEC(n, lbl_8047CE18[k - 1].hi);
-                if (!p->flag) {
+                p = fn_800E5DEC(n, lbl_8047CE18[k - 1].hi);
+                if (!p->_8a_7) {
                     return;
                 }
                 break;
@@ -1600,15 +1583,14 @@ void fn_800D2BF4(s16 a, Unk802540F8 *b) {
     }
     switch (t.type) {
         case 0x15:
-            fn_8015C308(0x54, fn_8005697C((BoxPokemon *)p));
+            fn_8015C308(0x54, fn_8005697C(p->boxMon()));
             fn_80253EDC(a, b, 6, &t.r);
             DRAW(0x2db0, hl ? (0x00EEFF00 | b->_0c._5) : WHITE);
             break;
         case 0x16: break;
         case 0x17:
             fn_80253EDC(a, b, 6, &t.r);
-            fn_8015C308(0x1b,
-                        reinterpret_cast<const void *>(BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_LEVEL, NULL)));
+            fn_8015C308(0x1b, reinterpret_cast<const void *>(BoxPokemon_GetValue(p->boxMon(), MON_DATA_LEVEL, NULL)));
             DRAW(0xea0, hl ? (0x00EEFF00 | b->_0c._5) : WHITE);
             break;
     }

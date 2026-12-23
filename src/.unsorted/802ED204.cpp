@@ -2641,7 +2641,7 @@ void *NHTTPi_CommThreadProc(void *arg) {
     return NULL;
 }
 
-static inline Unk802F8AF8 *findHeaderBlock(NHTTPResponse *response, s32 position, s32 *offset) {
+static inline Unk802F8AF8 *findHeaderBlock(const NHTTPResponse *response, s32 position, s32 *offset) {
     if (position < (s32)sizeof(response->mHeader)) {
         *offset = position;
         return NULL;
@@ -2656,7 +2656,7 @@ static inline Unk802F8AF8 *findHeaderBlock(NHTTPResponse *response, s32 position
 }
 
 // Reads one character. *block is NULL while the position is in mHeader.
-static inline char readHeaderCharacter(NHTTPResponse *response, Unk802F8AF8 **block, s32 *offset) {
+static inline char readHeaderCharacter(const NHTTPResponse *response, Unk802F8AF8 **block, s32 *offset) {
     if (*block == NULL) {
         if (*offset < (s32)sizeof(response->mHeader)) {
             s32 c = response->mHeader[(*offset)++];
@@ -2673,7 +2673,7 @@ static inline char readHeaderCharacter(NHTTPResponse *response, Unk802F8AF8 **bl
 
 // Position of the line after start, 0 when the header ends there, -1 without a line end.
 // *colon receives the position of the first colon of the line, or -1.
-s32 NHTTPi_findNextLineHdrRecvBuf(NHTTPResponse *response, s32 start, s32 end, s32 *colon, s32 *lineEndSize) {
+s32 NHTTPi_findNextLineHdrRecvBuf(const NHTTPResponse *response, s32 start, s32 end, s32 *colon, s32 *lineEndSize) {
     if (colon != NULL) {
         *colon = -1;
     }
@@ -2716,7 +2716,7 @@ s32 NHTTPi_findNextLineHdrRecvBuf(NHTTPResponse *response, s32 start, s32 end, s
     return -1;
 }
 
-s32 NHTTPi_skipSpaceHdrRecvBuf(NHTTPResponse *response, s32 start, s32 end) {
+s32 NHTTPi_skipSpaceHdrRecvBuf(const NHTTPResponse *response, s32 start, s32 end) {
     s32 offset;
     if (start < end) {
         Unk802F8AF8 *block = findHeaderBlock(response, start, &offset);
@@ -2730,7 +2730,7 @@ s32 NHTTPi_skipSpaceHdrRecvBuf(NHTTPResponse *response, s32 start, s32 end) {
 }
 
 // Copies a part of the header, which mHeader and the chain of blocks hold.
-BOOL NHTTPi_loadFromHdrRecvBuf(NHTTPResponse *response, char *dest, s32 position, s32 size) {
+BOOL NHTTPi_loadFromHdrRecvBuf(const NHTTPResponse *response, char *dest, s32 position, s32 size) {
     s32 copySize;
     Unk802F8AF8 *block;
     if (position + size <= response->mHeaderSize) {
@@ -3121,6 +3121,40 @@ void NHTTP_DestroyResponse(Unk802FFEEC *lock, NHTTPResponse *response) {
     NHTTPi_free(response);
 }
 
+// TODO: finds a field of the header. Returns the size of its value and gives its position, -1 without the field.
+// Returns 0 without writing *position when the colon is the last character of the header.
+s32 fn_802F974C(const NHTTPResponse *response, const char *name, s32 *position) {
+    s32 colon;
+    s32 lineEndSize = 0;
+    s32 start = NHTTPi_findNextLineHdrRecvBuf(response, UNK802F974C_START, response->mHeaderSize, &colon, &lineEndSize);
+    while (start > 0) {
+        s32 next = NHTTPi_findNextLineHdrRecvBuf(response, start, response->mHeaderSize, &colon, &lineEndSize);
+        if (colon > 0 && fn_802F8908(response, start, colon, name, '\0') == 0) {
+            if (colon + 1 < response->mHeaderSize) {
+                s32 end;
+                s32 result =
+                    NHTTPi_findNextLineHdrRecvBuf(response, colon + 1, response->mHeaderSize, NULL, &lineEndSize);
+                if (result <= 0) {
+                    end = response->mHeaderSize;
+                } else if (result < lineEndSize) {
+                    return -1;
+                } else {
+                    end = result - lineEndSize;
+                }
+                s32 value = NHTTPi_skipSpaceHdrRecvBuf(response, colon + 1, end);
+                if (value < 0) {
+                    value = end;
+                }
+                *position = value;
+                return end - value;
+            }
+            return 0;
+        }
+        start = next;
+    }
+    return -1;
+}
+
 s32 NHTTPi_SocOpen(NHTTPRequest *request) {
     s32 socket = fn_802F61FC(SO_PF_INET, SO_SOCK_STREAM, 0);
     int receiveBufferSize = 0;
@@ -3259,6 +3293,30 @@ s32 fn_802F9B80(s32 socket, char *dest, s32 size, s32 flags) {
     return total;
 }
 
+// TODO: receives data, through SSL when mSslId is set. The three errors UNK802F9D24 return 0.
+s32 fn_802F9D24(const NHTTPRequest *request, s32 socket, char *dest, s32 size, s32 flags) {
+    s32 received;
+    if (request->mSslId > 0) {
+        received = fn_803001CC(request->mSslId, dest, size);
+    } else {
+        received = fn_802F9B80(socket, dest, size, flags);
+    }
+    if (received < 0) {
+        if (request->mIsCanceled) {
+            return UNK802F9978_CANCELED;
+        }
+        if (request->mSslId > 0) {
+            if (received == UNK802F9D24_SSL_7 || received == UNK802F9D24_SSL_6) {
+                return 0;
+            }
+        } else if (received == UNK802F9D24_SOCKET_56) {
+            return 0;
+        }
+        return UNK802F9978_FAILED;
+    }
+    return received;
+}
+
 // Sends data. The parts that are not aligned to 32 bytes go through an aligned buffer.
 s32 NHTTPi_SocSend_sub(s32 socket, const char *data, s32 size, s32 flags) {
     char buffer[DEFAULT_ALIGN] ALIGN32;
@@ -3319,6 +3377,30 @@ s32 NHTTPi_SocSend_sub(s32 socket, const char *data, s32 size, s32 flags) {
         }
     }
     return total;
+}
+
+// Sends data, through SSL when mSslId is set. The three errors UNK802F9D24 return 0.
+s32 NHTTPi_SocSend(const NHTTPRequest *request, s32 socket, const char *data, s32 size, s32 flags) {
+    s32 sent;
+    if (request->mSslId > 0) {
+        sent = fn_8030048C(request->mSslId, data, size);
+    } else {
+        sent = NHTTPi_SocSend_sub(socket, data, size, flags);
+    }
+    if (sent < 0) {
+        if (request->mIsCanceled) {
+            return UNK802F9978_CANCELED;
+        }
+        if (request->mSslId > 0) {
+            if (sent == UNK802F9D24_SSL_7 || sent == UNK802F9D24_SSL_6) {
+                return 0;
+            }
+        } else if (sent == UNK802F9D24_SOCKET_56) {
+            return 0;
+        }
+        return UNK802F9978_FAILED;
+    }
+    return sent;
 }
 
 void NHTTPi_SocCancel(Unk802FFEEC *lock, NHTTPRequest *, s32 socket) {

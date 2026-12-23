@@ -23,16 +23,12 @@ void fn_8016E2DC();
 void fn_8016E70C(Unk806405F4 *params);
 void fn_8016ECC0(Unk806405F4 *params);
 void fn_8016EEC8(Unk806405F4 *params);
-void *fn_8016F0F4(void *archive, u32 narcId, u32 memberIndex, u32 *size);
-void fn_8016FA4C(u32 command, Unk8048CDE8 *args);
 BOOL fn_803AB534(ApplicationManager *appMan, s32 *state);
 
 extern ItemData *gItemTable;
 extern u32 gLCRNGState;
 // TODO Counts the calls to LCRNG_Next; nothing decompiled reads it yet.
 extern u32 lbl_806405E4;
-extern Unk8048CE28 lbl_8048CE28;
-extern Unk8048CDE8 lbl_8048CDE8;
 }
 
 /* lbl_80405B38 */ static const u16 sMailItemIDs[NUM_MAIL_ITEMS] = {
@@ -309,7 +305,7 @@ void fn_803D989C(BOOL cond, const char *fmt, ...) {
 // Returns TRUE when the member could not be read.
 BOOL NARC_ReadWholeMemberByIndexPair(void *dest, u32 narcId, u32 memberIndex) {
     u32 size;
-    void *src = fn_8016F0F4(lbl_8063F1D8, narcId, memberIndex, &size);
+    void *src = lbl_8063F1D8->fn_8016F0F4(narcId, memberIndex, &size);
     if (src == NULL) {
         return TRUE;
     }
@@ -319,7 +315,7 @@ BOOL NARC_ReadWholeMemberByIndexPair(void *dest, u32 narcId, u32 memberIndex) {
 
 void NARC_ReadFromMemberByIndexPair(void *dest, u32 narcId, u32 memberIndex, u32 offset, u32 bytesToRead) {
     u32 size;
-    u8 *src = (u8 *)fn_8016F0F4(lbl_8063F1D8, narcId, memberIndex, &size);
+    u8 *src = (u8 *)lbl_8063F1D8->fn_8016F0F4(narcId, memberIndex, &size);
     if (src != NULL) {
         memcpy(dest, src + offset, bytesToRead);
     }
@@ -328,7 +324,7 @@ void NARC_ReadFromMemberByIndexPair(void *dest, u32 narcId, u32 memberIndex, u32
 void *NARC_AllocAndReadFromMemberByIndexPair(u32 narcId, u32 memberIndex, u32 heapId, u32 offset, u32 bytesToRead) {
     void *dest = fn_8016DF70(heapId, bytesToRead);
     u32 size;
-    u8 *src = (u8 *)fn_8016F0F4(lbl_8063F1D8, narcId, memberIndex, &size);
+    u8 *src = (u8 *)lbl_8063F1D8->fn_8016F0F4(narcId, memberIndex, &size);
     if (src != NULL) {
         memcpy(dest, src + offset, bytesToRead);
     }
