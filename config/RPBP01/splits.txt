@@ -2138,6 +2138,10 @@ libs/RVL_SDK/src/arc/arc.c:
 
 src/.unsorted/802ED204.cpp:
 	.text       start:0x802ED204 end:0x80300FE4
+	.data       start:0x80445AA8 end:0x80445BB0
+	.bss        start:0x80579060 end:0x805790C0
+	.sdata      start:0x8063DEA8 end:0x8063DEB0
+	.sbss       start:0x806401F0 end:0x806401F8
 
 libs/RVL_SDK/src/nwc24/NWC24StdApi.c:
 	.text       start:0x80300FE4 end:0x80301B48
