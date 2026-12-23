@@ -53,6 +53,10 @@ src/.unsorted/8000A7C4.cpp:
 src/.unsorted/8000AAC4.cpp:
 	.text       start:0x8000AAC4 end:0x8000ADC0
 	.ctors      start:0x803E1E78 end:0x803E1E7C
+	.data       start:0x80405F38 end:0x80405FC0
+	.bss        start:0x80474F00 end:0x80474F28
+	.sdata      start:0x8063D2F8 end:0x8063D318
+	.sbss       start:0x8063E948 end:0x8063E950
 
 src/.unsorted/8000ADC0.cpp:
 	.text       start:0x8000ADC0 end:0x80024914

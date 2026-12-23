@@ -35,9 +35,15 @@ void fn_80227558(Unk80227558 *flags) {
 
 void fn_8022756C(void) {}
 void fn_80227570(void) {}
-void fn_802275F8(void) {
-    fn_80227574();
 }
+
+// TODO Name: only calls fn_80227574
+GSthreadHandle *
+fn_802275F8(void *(*func)(void *), void *userParam, u32 stackSize, OSPriority priority, u16 attributes) {
+    return fn_80227574(func, userParam, stackSize, priority, attributes);
+}
+
+extern "C" {
 
 void fn_80227620(gsapi::FloorManager *obj) {
     Unk80226364_00 *elem = &obj->_04->_00[obj->_04->_04];
