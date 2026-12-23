@@ -42,5 +42,9 @@ struct Unk80169268 {
 
 const u32 UNK_80169268_MAGIC = 'PBRC';
 
+s32 fn_80169268(void *message, u32 size);
+void fn_801693B0(void *arg0, void *arg1);
 void fn_801694A0();
+u32 fn_8016950C(Unk8016950C *arg0);
+void fn_80169560(Unk8016950C *arg0, Unk8016950C *arg1);
 s32 fn_801696B8(u32 arg0, Unk8016950C *arg1, s32 arg2);

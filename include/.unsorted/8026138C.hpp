@@ -21,7 +21,7 @@ public:
     virtual s32 fn_80264504();
     virtual s32 fn_80264570();
     virtual s32 fn_802645C4();
-    virtual s32 fn_802672E0();
+    virtual s32 fn_802672E0(s32 idx, u8 *address);
     virtual s32 fn_80264614();
     virtual char *fn_80263DB8(u32 runState);
     virtual s32 fn_80266CE0();
@@ -41,6 +41,7 @@ public:
 
     void fn_802615A0(u32 arg0);
     s32 fn_80261800(s32 arg0);
+    void fn_80261ADC();
     void fn_80262548(u32 arg0);
     s32 fn_80262550(u32 arg0, void *arg1);
 

@@ -12,6 +12,7 @@
 #include ".unsorted/80164E3C.hpp"
 #include ".unsorted/80164FA0.hpp"
 #include ".unsorted/80168798.hpp"
+#include ".unsorted/80176EB4.hpp"
 #include ".unsorted/80249D38.hpp"
 #include ".unsorted/80250F18.hpp"
 #include ".unsorted/80253FEC.hpp"
@@ -44,7 +45,6 @@ static inline u16 *fn_8014DCF4Inline(void) {
 // TODO Replace with proper imports
 extern "C" {
 void fn_80253E4C(s16, int, void *);
-void fn_8017714C(void *, void *, int);
 void fn_80166D6C(void *, int, int, int, int, int);
 int fn_8005A9F8(int);
 void fn_80059A3C(int, void *);
@@ -66,7 +66,6 @@ int fn_80166ED0(int);
 u8 fn_800E5410(int);
 u32 fn_801502A0(void *, int, int);
 void fn_800599C8(int, int, int, int, int, int);
-int fn_80165354();
 void fn_80168100(int, void *);
 int fn_80168148(int, void *);
 void fn_8015CC78(int, int, int, int);
@@ -2406,7 +2405,7 @@ void fn_8014F270() {
 
 // TODO Copies the 0x1C text of the entry into a local buffer.
 void fn_8014F2CC(u32 a, Unk8014F2CC *b) {
-    u8 buf[0x80];
+    char buf[0x80];
     fn_8017714C(buf, b->_1c, 0x80);
 }
 

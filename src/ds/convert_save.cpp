@@ -4,11 +4,6 @@
 #include "ds/DSbridge.hpp"
 #include "ds/trainer_info.hpp"
 
-// TODO Replace with proper imports
-extern "C" {
-void fn_8017714C(u16 *dst, u16 *src, u32 size);
-}
-
 static u16 Swap16(u16 value);
 static u32 Swap32(u32 value);
 
@@ -62,7 +57,7 @@ void PCStorage_FromDS(DSPCStorage *src, PCStorage *dst) {
     s32 box;
     s32 i;
     u16 nickname[32];
-    u16 unused[32];
+    char unused[0x40];
     for (box = 0; box < MAX_PC_BOXES; box++) {
         for (i = 0; i < MAX_MONS_PER_BOX; i++) {
             DSBoxPokemon *srcMon = &src->boxes[box][i];
@@ -76,7 +71,7 @@ void PCStorage_FromDS(DSPCStorage *src, PCStorage *dst) {
                 fn_80177080(nickname,
                             BoxPokemon_GetDataBlock(dstMon, dstMon->personality, DATA_BLOCK_C),
                             MON_NAME_LEN + 1);
-                fn_8017714C(unused, nickname, 0x40);
+                fn_8017714C(unused, nickname, sizeof(unused));
             }
         }
         for (i = 0; i < PC_BOX_NAME_LEN; i++) {

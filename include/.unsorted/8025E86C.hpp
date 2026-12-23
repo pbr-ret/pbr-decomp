@@ -82,7 +82,7 @@ public:
     /* 0x20 */ virtual s32 fn_80264504() = 0;
     /* 0x24 */ virtual s32 fn_80264570() = 0;
     /* 0x28 */ virtual s32 fn_802645C4() = 0;
-    /* 0x2C */ virtual s32 fn_802672E0() = 0;
+    /* 0x2C */ virtual s32 fn_802672E0(s32 idx, u8 *address) = 0;
     /* 0x30 */ virtual s32 fn_80264614() = 0;
     /* 0x34 */ virtual char *fn_80263DB8(u32 runState) = 0;
     /* 0x38 */ virtual s32 fn_80266CE0() = 0;
@@ -131,9 +131,16 @@ public:
     void fn_8025F49C(Unk8025EBA4 *packet, u8 idx);
     void fn_8025F4E0();
     s32 fn_8025F934(s32 arg0);
+    s32 fn_8025FDCC(u16 arg0);
 
     // TODO Defined in unit 8025FFF8.
     void fn_8025FFF8(Unk8025EBA4 *packet, u8 idx);
+    s32 fn_80260678(u16 idx, const char *name);
+    s32 fn_802606FC(u16 arg0, void *data, s32 size);
+    s32 fn_802607F8(u16 arg0);
+    BOOL fn_802608CC(u16 arg0);
+    s32 fn_80260950(u16 arg0);
+    s32 fn_802609BC(u16 arg0);
 
     /* 0x004 */ u16 _004[0x10];
     /* 0x024 */ Unk8026419C _024[32];
