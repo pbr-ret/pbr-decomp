@@ -100,8 +100,9 @@ void fn_8025CEF8(Unk8025CEF8 *obj) {
     obj->_6054 = 0;
     obj->_6058 = 0;
 }
-
-s32 fn_8025D390(Unk8025CEF8 *obj) {
-    return obj->_6030.Dispose();
 }
+
+// TODO Name: drops the oldest received packet
+s32 Unk8025CEF8::fn_8025D390() {
+    return _6030.Dispose();
 }
