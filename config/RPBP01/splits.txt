@@ -429,6 +429,8 @@ src/.unsorted/801682D0.cpp:
 src/.unsorted/80168798.cpp:
 	.text       start:0x80168798 end:0x80168C1C
 	.ctors      start:0x803E1FF4 end:0x803E1FF8
+	.bss        start:0x8048CB28 end:0x8048CB48
+	.sbss       start:0x8063F100 end:0x8063F120
 
 src/.unsorted/80168C1C.cpp:
 	.text       start:0x80168C1C end:0x80169268
@@ -1507,6 +1509,11 @@ src/.unsorted/80262E90.cpp:
 src/.unsorted/80263CBC.cpp:
 	.text       start:0x80263CBC end:0x802674CC
 	.ctors      start:0x803E223C end:0x803E2240
+	.data       start:0x80425E60 end:0x804265A4
+	.bss        start:0x80503BF8 end:0x80503C78
+	.sdata      start:0x8063DA18 end:0x8063DA40
+	.sbss       start:0x8063FA08 end:0x8063FA1C
+	.sdata2     start:0x80642608 end:0x80642614
 
 src/.unsorted/802674CC.cpp:
 	.text       start:0x802674CC end:0x80268228
@@ -1939,18 +1946,23 @@ libs/RVL_SDK/src/cx/CXUncompression.c:
 
 libs/RVL_SDK/src/ipc/ipcMain.c:
 	.text       start:0x802A2880 end:0x802A2904
+	.sbss       start:0x806400A8 end:0x806400C0
 
 src/.unsorted/802A2904.cpp:
 	.text       start:0x802A2904 end:0x802A4004
 
 libs/RVL_SDK/src/ipc/memory.c:
 	.text       start:0x802A4004 end:0x802A4528
+	.bss        start:0x80536BB0 end:0x80536C30
 
 libs/RVL_SDK/src/ipc/ipcProfile.c:
 	.text       start:0x802A4528 end:0x802A46EC
+	.bss        start:0x80536C30 end:0x80536D40
+	.sbss       start:0x806400D0 end:0x806400D8
 
 libs/RVL_SDK/src/ipc/fs.c:
 	.text       start:0x802A46EC end:0x802A5B28
+	.data       start:0x8043BF90 end:0x8043BFB8
 	.sdata      start:0x8063DC50 end:0x8063DC60
 	.sbss       start:0x806400D8 end:0x806400EC
 
@@ -2504,6 +2516,9 @@ src/ds/battle/battle_main.cpp:
 
 src/ds/battle/battle_system.cpp:
 	.text       start:0x803AC820 end:0x803AF444
+	.rodata     start:0x80405168 end:0x80405178
+	.data       start:0x804730E8 end:0x80473330
+	.sbss       start:0x806405C8 end:0x806405D0
 
 src/ds/battle/battle_controller.cpp:
 	.text       start:0x803AF444 end:0x803B2AF8

@@ -1,6 +1,7 @@
 #include ".unsorted/800C5968.hpp"
 
 #include ".unsorted/800B9E10.hpp"
+#include ".unsorted/80162784.hpp"
 #include "ds/pokemon.hpp"
 
 #include "common.hpp"
@@ -91,7 +92,6 @@ struct Flags7 {
     u32 flag : 1;
 };
 Flags7 *fn_8011C974(void);
-u32 fn_80162A90(int);
 void fn_80059A6C(void *, void *, int, int);
 
 #pragma optimize_for_size on

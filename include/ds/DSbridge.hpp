@@ -321,8 +321,8 @@ void NARC_ReadFromMemberByIndexPair(void *dest, u32 narcId, u32 memberIndex, u32
 void *NARC_AllocAndReadFromMemberByIndexPair(u32 narcId, u32 memberIndex, u32 heapId, u32 offset, u32 bytesToRead);
 u8 fn_803D9A44(Strbuf *str, void *param);
 const u16 *fn_803D9AEC(BattleMessage *battleMsg, u32 *size);
-void *fn_803D9BAC();
-void fn_803D9BB4(void *data);
+s32 fn_803D9BAC();
+void fn_803D9BB4(s32 mode);
 void fn_803D9BBC();
 Unk806405F4 *fn_803D9C18();
 u32 fn_803D9D1C();

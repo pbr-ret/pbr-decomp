@@ -115,13 +115,22 @@ public:
     s32 fn_8025EBA4(u16 type, u16 packetSize, u16 idx, const void *data, u32 size);
 
     // TODO Defined in unit 8025EC68.
+    void fn_8025EC68(void *data, u16 size, u8 idx, BOOL arg3);
+    s32 fn_8025ECF8(void *data, u32 size, BOOL arg2, u16 idx);
+    void fn_8025EDC8(void *data);
+    void fn_8025EE18();
     Unk8025EBA4 *fn_8025EE6C(u8 *idx);
     s32 fn_8025EF04();
+    s32 fn_8025EF54();
+    void *fn_8025EFA4(u16 *size, u16 *idx);
+    s32 fn_8025F00C();
 
     // TODO Defined in unit 8025F07C.
     void fn_8025F134(Unk8025EBA4 *packet, u8 idx);
     void fn_8025F2E0(Unk8025EBA4 *packet, u8 idx);
     void fn_8025F49C(Unk8025EBA4 *packet, u8 idx);
+    void fn_8025F4E0();
+    s32 fn_8025F934(s32 arg0);
 
     // TODO Defined in unit 8025FFF8.
     void fn_8025FFF8(Unk8025EBA4 *packet, u8 idx);

@@ -1,8 +1,11 @@
 #pragma once
 
 #include ".unsorted/8025E86C.hpp"
+#include ".unsorted/8031C124.hpp"
 
 #include <revolution/types.h>
+
+struct DSPokemon;
 
 namespace gsapi {
 
@@ -29,14 +32,14 @@ enum WiFiNetworkRunState {
 
 // size: 0xB8
 struct Unk80264F20 {
-    /* 0x00 */ s64 _00;
-    /* 0x08 */ u8 unk08[0x4];
+    /* 0x00 */ u64 _00;
+    /* 0x08 */ u8 _unk08[0x4];
     /* 0x0C */ u8 _0C[0x20];
     /* 0x2C */ s32 _2C;
     /* 0x30 */ s32 _30;
     /* 0x34 */ u16 _34;
     /* 0x36 */ u16 _36;
-    /* 0x38 */ u8 unk38[0x80];
+    /* 0x38 */ u8 _unk38[0x80];
 };
 
 // size: 0x8
@@ -66,6 +69,13 @@ struct Unk80263D28 {
 struct Unk80266274 {
     /* 0x0 */ u8 _0;
     /* 0x4 */ s32 _4;
+};
+
+// size: 0xD28
+struct Unk802674CC {
+    /* 0x000 */ Unk80333578 _000;
+    /* 0x040 */ Unk803331D0 _040[30];
+    /* 0x1A8 */ u8 _unk1A8[0xB80];
 };
 
 // Name known from RTTI.
@@ -115,9 +125,9 @@ public:
     void fn_80264790();
     void fn_802648B4();
     s32 fn_802648FC();
-    s32 fn_80264938(void *key);
+    s32 fn_80264938(const u16 *name);
     void fn_802649C8();
-    void fn_802649E0(void *key);
+    void fn_802649E0(const u16 *name);
     void fn_80264A70();
     void fn_80264DC8();
     void fn_80265074(s32 idx);
@@ -127,13 +137,13 @@ public:
     void fn_80265714();
     void fn_80265784();
     void fn_802657D8();
-    void fn_80265978(u32 a, char *b, s32 c);
-    s32 fn_80265A80(u8 a, char *str, s32 c, u8 d);
-    s32 fn_80265BB0(u8 a);
+    void fn_80265978(s32 reg, s32 win, s32 dis);
+    s32 fn_80265A80(u8 arg0, const char *filter, s32 arg2, u8 arg3);
+    s32 fn_80265BB0(u8 arg0);
     s32 fn_80265C1C(s32 idx);
     s32 fn_80265D2C();
     s32 fn_80265DEC();
-    s32 fn_80265E2C(u16 *key, s32 length);
+    s32 fn_80265E2C(const u16 *name, s32 length);
     void fn_80266068();
     void fn_80266118();
     void fn_80266274();
@@ -146,7 +156,7 @@ public:
     void fn_80266B80();
     void fn_80266BDC();
     void fn_80266BEC();
-    void fn_80266F3C(u32 v);
+    void fn_80266F3C(s32 code);
     s32 fn_80266F7C();
     void fn_80266FBC();
     void fn_80266FC8();
@@ -155,23 +165,28 @@ public:
     void fn_80267324();
     void fn_80267378();
     void fn_802673B8();
-    s32 fn_802673BC(s32 a, s32 b);
+    s32 fn_802673BC(const DSPokemon *pokemon, s32 count);
     s32 fn_8026745C(s32 *out);
 
-    // TODO Defined in unit 802674CC.
-    void *fn_802674DC();
-    void *fn_802674E4(s32 idx);
+    // Unit 802674CC.
+    Unk802674CC *fn_802674CC();
+    s32 fn_802674D4();
+    Unk80333578 *fn_802674DC();
+    Unk803331D0 *fn_802674E4(s32 idx);
     s32 fn_80267504();
+    s32 fn_8026750C();
     void fn_80267534();
+    s32 fn_80267688();
     void fn_80267690();
-    void fn_802676B4(s32 v);
-    void *fn_802677F8();
-    void fn_8026806C(s32 idx, s64 a, void *b, s32 c, s32 d);
+    void fn_802676A8();
+    void fn_802676B4(s32 arg0);
+    u64 fn_802677F8();
+    s32 fn_8026806C(s32 idx, u64 arg1, const void *arg2, s32 arg3, s32 arg4);
 
-    /* 0x0F00 */ u8 _0F00[0xD28];
+    /* 0x0F00 */ Unk802674CC _0F00;
     /* 0x1C28 */ u32 _1C28;
     /* 0x1C2C */ s32 _1C2C;
-    /* 0x1C30 */ u8 unk1C30[0x1C];
+    /* 0x1C30 */ u8 _unk1C30[0x1C];
     /* 0x1C4C */ s32 _1C4C;
     /* 0x1C50 */ Unk80264F20 _1C50;
     /* 0x1D08 */ Unk80264F20 _1D08[30];
@@ -206,8 +221,8 @@ public:
     /* 0x3C70 */ s32 _3C70;
     /* 0x3C74 */ s32 _3C74;
     /* 0x3C78 */ s32 _3C78;
-    /* 0x3C7C */ s32 _3C7C;
-    /* 0x3C80 */ s32 _3C80;
+    /* 0x3C7C */ u32 _3C7C;
+    /* 0x3C80 */ u32 _3C80;
     /* 0x3C84 */ s32 _3C84;
     /* 0x3C88 */ u8 _3C88;
     /* 0x3C89 */ u8 _3C89;
@@ -216,15 +231,15 @@ public:
     /* 0x3D10 */ s32 _3D10;
     /* 0x3D14 */ s32 _3D14;
     /* 0x3D18 */ s32 _3D18;
-    /* 0x3D1C */ u32 _3D1C[2];
-    /* 0x3D24 */ u8 unk3D24[0x7F8];
+    /* 0x3D1C */ void *_3D1C[2];
+    /* 0x3D24 */ u8 _unk3D24[0x7F8];
     /* 0x451C */ u8 _451C[2][0x1000];
     /* 0x651C */ s32 _651C;
     /* 0x6520 */ Unk80263D28 _6520[2];
     /* 0x6540 */ Unk80266274 _6540[4];
     /* 0x6560 */ Unk80266274 _6560[4];
     /* 0x6580 */ s32 _6580[2];
-    /* 0x6588 */ u8 unk6588[0x118];
+    /* 0x6588 */ u8 _unk6588[0x118];
     /* 0x66A0 */ s32 _66A0;
     /* 0x66A4 */ s32 _66A4;
 };
