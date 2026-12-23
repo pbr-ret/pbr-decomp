@@ -181,7 +181,7 @@ u8 fn_8016E72C(Unk806405F4 *params) {
     u16 name[0xC];
     fn_80035D9C();
     Unk8063EAB8 *field = fn_80045590();
-    Unk8000AAC4 *place = fn_8000AB3C();
+    PBRFloor *place = fn_8000AB3C();
     Unk8011C974 *info = fn_8011C974();
     u32 weather = 0;
     if (info->_0010 == 0x3EF) {
@@ -189,7 +189,7 @@ u8 fn_8016E72C(Unk806405F4 *params) {
             weather = OVERWORLD_WEATHER_FOG;
         }
     }
-    u32 terrain = fn_8000AB30(place);
+    u32 terrain = place->fn_8000AB30();
     params->dto = FieldBattleDTO_New(0, params->battleType, weather, fn_8016EF50(&info->_008a), terrain);
     s32 battlerCount = info->_0008 == 4 ? 4 : 2;
     if (!info->_044c[0]._545_4) {
