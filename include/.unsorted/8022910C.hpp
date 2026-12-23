@@ -2,11 +2,16 @@
 
 #include <revolution/types.h>
 
+struct GSvec;
+struct Unk80036F88;
+
 // Types of a script value, which Unk8022898C::_00 holds.
 enum {
     SCRIPT_VALUE_INT      = 1,
     SCRIPT_VALUE_FLOAT    = 2,
     SCRIPT_VALUE_STRING   = 3,
+    SCRIPT_VALUE_VECTOR   = 4,
+    SCRIPT_VALUE_80036F88 = 0x21, // pointer to an Unk80036F88
     SCRIPT_VALUE_80044B64 = 0x2A, // index of an Unk80044B64
     SCRIPT_VALUE_80044A04 = 0x2B  // index of an Unk80044A04
 };
@@ -27,8 +32,11 @@ struct Unk8022898C {
         s32 asInt;
         f32 asFloat;
         const char *asString;
+        GSvec *asVector;
+        Unk80036F88 *as80036F88;
     };
 
+    GSvec *fn_800282E0();                  // makes a vector of the other types
     s32 fn_8022DD34();                     // converts a string
     f32 fn_8022DD78();                     // converts a string
     const char *fn_800283B0(char *buffer); // writes the value to the buffer
@@ -51,6 +59,13 @@ struct Unk8022898C {
             return asFloat;
         }
         return fn_8022DD78();
+    }
+
+    GSvec *toVector() {
+        if (_00 == SCRIPT_VALUE_VECTOR) {
+            return asVector;
+        }
+        return fn_800282E0();
     }
 
     const char *toString(char *buffer) {

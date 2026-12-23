@@ -50,11 +50,12 @@ void fn_8002A35C(Vec *dst, const Vec *src) {
     *dst = *src;
 }
 
-u32 fn_8002A3D8(Unk8022898C *value) {
-    if (value->_00 == 4) {
-        return value->_04;
+// TODO Copy of Unk8022898C::toVector that is not inlined
+GSvec *fn_8002A3D8(Unk8022898C *value) {
+    if (value->_00 == SCRIPT_VALUE_VECTOR) {
+        return value->asVector;
     }
-    return fn_800282E0(value);
+    return value->fn_800282E0();
 }
 
 void fn_8002A484(Unk800284B0 *obj, f32 v) {
