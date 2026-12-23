@@ -64,7 +64,6 @@ int fn_80393918(void *, int);
 void fn_802565C0(void *, int, int, int, int, int);
 void fn_80256850(void *, int, int, int);
 int fn_80254A30(void *, int, int, int);
-u32 fn_803C9158();
 u32 fn_802568BC(void *);
 f32 fn_80393468(void *, u8);
 int fn_803934D0(void *, u8);

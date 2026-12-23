@@ -22,7 +22,6 @@ struct Fraction {
 #define FOLLOW_ME_MON(side) (battleCtx->battleMons[battleCtx->sideConditions[side].followMeUser])
 #define CURRENT_MOVE_DATA (battleCtx->aiContext.moveTable[battleCtx->moveCur])
 #define MOVE_DATA(move) (battleCtx->aiContext.moveTable[move])
-#define ITEM_DATA(item, param) (Item_Get(ItemTable_Index(battleCtx->aiContext.itemTable, (item)), (param)))
 
 #define LOAD_SUBSEQ(script) (BattleSystem_LoadScript(battleCtx, NARC_BATTLE_SUB_SEQ, script))
 
