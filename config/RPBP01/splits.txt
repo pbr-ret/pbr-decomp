@@ -532,6 +532,9 @@ src/.unsorted/801A5A54.cpp:
 
 src/.unsorted/801BF200.cpp:
 	.text       start:0x801BF200 end:0x801C6B64
+	.rodata     start:0x803FC6B0 end:0x803FC6C0
+	.data       start:0x80421858 end:0x804218D8
+	.sdata2     start:0x806416F0 end:0x806416F8
 
 src/.unsorted/801C6B64.cpp:
 	extab       start:0x800064E0 end:0x80006520
