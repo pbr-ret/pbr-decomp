@@ -1595,7 +1595,7 @@ u16 WiFiNetwork::fn_802670F8() {
 }
 
 // TODO Sends data to player idx; returns the size sent or an error.
-s32 WiFiNetwork::fn_80267100(void *data, u32 size, u16 idx) {
+s32 WiFiNetwork::fn_80267100(void *data, u16 size, u16 idx) {
     if (fn_802645C4() == 0) {
         return -1;
     }
@@ -1606,10 +1606,7 @@ s32 WiFiNetwork::fn_80267100(void *data, u32 size, u16 idx) {
         return -1;
     }
     s32 r = fn_8025ECF8(data, size, TRUE, idx);
-    if (r < 0) {
-        size = r;
-    }
-    return size;
+    return r < 0 ? r : size;
 }
 
 // TODO Closes the connection with player idx.

@@ -94,7 +94,7 @@ public:
     /* 0x50 */ virtual u16 fn_8026703C() = 0;
     /* 0x54 */ virtual u16 fn_802670F8() = 0;
     /* 0x58 */ virtual s32 fn_8026725C(s32 idx) = 0;
-    /* 0x5C */ virtual s32 fn_80267100(void *data, u32 size, u16 idx) = 0;
+    /* 0x5C */ virtual s32 fn_80267100(void *data, u16 size, u16 idx) = 0;
     /* 0x60 */ virtual s32 fn_802671E4(u32 idx) = 0;
     /* 0x64 */ virtual s32 fn_80263D18() = 0;
     /* 0x68 */ virtual s32 fn_80263D20() = 0;
@@ -116,7 +116,7 @@ public:
 
     // TODO Defined in unit 8025EC68.
     void fn_8025EC68(void *data, u16 size, u8 idx, BOOL arg3);
-    s32 fn_8025ECF8(void *data, u32 size, BOOL arg2, u16 idx);
+    s32 fn_8025ECF8(void *data, u16 size, BOOL arg2, u16 idx);
     void fn_8025EDC8(void *data);
     void fn_8025EE18();
     Unk8025EBA4 *fn_8025EE6C(u8 *idx);
