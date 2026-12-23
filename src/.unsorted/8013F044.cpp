@@ -2,7 +2,10 @@
 
 #include ".unsorted/8000ADC0.hpp"
 #include ".unsorted/800559D4.hpp"
+#include ".unsorted/8005A588.hpp"
+#include ".unsorted/8011E1FC.hpp"
 #include ".unsorted/80164E3C.hpp"
+#include ".unsorted/80164FA0.hpp"
 #include "gs/GScache.hpp"
 #include "gs/GSfsys.hpp"
 #include "gs/GSrender.hpp"
@@ -77,14 +80,10 @@ void fn_80168B04(int);
 int fn_80165354();
 void fn_80168100(int, void *);
 int fn_80168148(int, void *);
-void fn_8005B294(s16, int, int);
 void fn_8015CC78(int, int, int, int);
 u32 fn_801670E4(int);
 u32 *fn_8016722C(int);
 void fn_80253F04(s16, int, int, int);
-void fn_8012D530(int, void *, u8);
-void fn_8012D640(int, void *, u8, int);
-void fn_8005B328(s16, Unk8014FC0C *, int, int);
 int fn_8005AC60(int, int);
 Unk8015F6E0 *fn_8015F6E0();
 Unk8015F690 *fn_8015F690();
@@ -111,8 +110,8 @@ extern const f32 lbl_80641454;
 extern u64 lbl_8041D468[];
 extern u16 lbl_8041D438[];
 extern u16 lbl_8041D450[];
-extern u8 lbl_80486D28[];
-extern const u8 lbl_80641478[];
+extern Unk80486D28 lbl_80486D28[];
+extern const u8 lbl_80641478[8];
 extern const f32 lbl_80641440;
 extern const f32 lbl_80641460;
 extern const f32 lbl_80641464;
@@ -143,7 +142,7 @@ void fn_8013F044() {
     lbl_8063D578->_d41 = 0;
     lbl_8063D578->_d42 = 0;
     for (i = 0; i < 6; i++) {
-        lbl_8063D578->_ebc[i] = lbl_80486D28 + i * 0xdc;
+        lbl_8063D578->_ebc[i] = &lbl_80486D28[i]._00;
     }
     for (i = 0; i < 0x1e; i++) {
         memset(&lbl_8063D578->_470[i], 0, 0x44);
@@ -532,6 +531,56 @@ void fn_80149944(s16 a, int b) {
 void fn_80149970(s16 a, int b) {
     u8 buf[8];
     fn_80253E8C(a, b, 3, buf);
+}
+
+// TODO Second element callback of layout 6; draws the message of the network error code at 0xD74.
+// The code only proves that the ranges left to the default text exist: it does not show the starts
+// 31000, 54000 and 80000, nor the end 80999.
+void fn_8014999C(s16 arg0, Unk8014FC0C *arg1) {
+    int v;
+    f32 buf[8];
+    fn_80253EDC(arg0, (int)arg1, 3, &v);
+    fn_80253EDC(arg0, (int)arg1, 6, buf);
+    u32 color;
+    int x = buf[0];
+    int y = buf[4];
+    s16 w = buf[1] - buf[0];
+    s16 h = buf[6] - buf[4];
+    color = arg1->_11 | 0xFFFFFF00;
+    switch (v) {
+        case 2: break;
+        case 3: {
+            int connected = fn_801650AC() != 0;
+            int id;
+            switch (lbl_8063D578->_d74) {
+                case 20100:           id = 0x5199; break;
+                case 20102 ... 20107:
+                case 20109:
+                case 20111 ... 20999: id = 0x5191; break;
+                case 20101:
+                case 23000 ... 23999: id = 0x5192; break;
+                case 20108:           id = 0x5193; break;
+                case 20110:           id = 0x5194; break;
+                case 50100 ... 50499:
+                case 51000 ... 51099:
+                case 51300 ... 51499:
+                case 52000 ... 52299: id = 0x5199; break;
+                case 80430:           id = 0x519a; break;
+                case 24000 ... 25999:
+                case 31000 ... 31999:
+                case 54000 ... 54099:
+                case 80000 ... 80429:
+                case 80431 ... 80999:
+                default:              id = connected ? 0x519c : 0x519b; break;
+            }
+            fn_80250134((u16)id, x, y - 9, w, h, color);
+            if (!connected && lbl_8063D578->_d74 != 0) {
+                fn_8015C308(0x17, lbl_8063D578->_d74);
+                fn_80250134(0x519d, x, y + 0x8c, w, h, color);
+            }
+            break;
+        }
+    }
 }
 
 // TODO First element callback of layout 7; sets the texts of its elements or dims them.
@@ -936,6 +985,97 @@ void fn_8014AC84(s16 a, u8 *b) {
     }
 }
 
+// TODO Second element callback of layout 12; draws the texts of the entry selected at 0xD48.
+void fn_8014AE08(s16 arg0, Unk8014FC0C *arg1) {
+    u32 v;
+    f32 buf[8];
+    fn_80253EDC(arg0, (int)arg1, 3, &v);
+    fn_80253EDC(arg0, (int)arg1, 6, buf);
+    u32 color;
+    int x = buf[0];
+    int y = buf[4];
+    s16 w = buf[1] - buf[0];
+    s16 h = buf[6] - buf[4];
+    color = arg1->_11 | 0xFFFFFF00;
+    switch (v) {
+        case 0: break;
+        case 9:
+            arg1->_48 -= 15.0f;
+            arg1->_4c -= 15.0f;
+            arg1->_50 -= 15.0f;
+            arg1->_54 -= 15.0f;
+            break;
+        case 1: fn_80059A3C(1, buf); break;
+        case 2: fn_80059A3C(2, buf); break;
+        case 3: fn_80059A3C(3, buf); break;
+        case 11:
+            fn_8015CC78(lbl_8063D578->_d48 + 1, 2, 0xe, 1);
+            fn_80250134(0x5102, x, y, w, h, color);
+            break;
+        case 13:
+            if (lbl_8063D578->_104[lbl_8063D578->_d48] == 0) {
+                fn_80250134(0x50f0, x, y, w, h, color);
+            } else {
+                fn_8015C308(0xe, lbl_8063D578->_17c[lbl_8063D578->_d48]);
+                fn_80250134(0x5103, x, y, w, h, color);
+            }
+            break;
+        case 15:
+            if (lbl_8063D578->_104[lbl_8063D578->_d48] == 0) {
+                fn_80250134(0x50f4, x, y, w, h, color);
+            } else if (lbl_8063D578->_360[lbl_8063D578->_d48] == 0) {
+                fn_80250134(0x50f4, x, y, w, h, color);
+            } else {
+                OSCalendarTime time;
+                OSTicksToCalendarTime(OS_TIMER_CLOCK * (OSTime)(u32)lbl_8063D578->_360[lbl_8063D578->_d48], &time);
+                fn_8015C308(8, time.mday);
+                fn_80250134(0x3ed, x, y, w, h, color);
+                x += fn_80250398(0x3ed, 1, 0);
+                x += fn_80058BFC(x, y, color);
+                fn_80250134(fn_80058BCC((u16)(time.mon + 1)), x, y, w, h, color);
+            }
+            break;
+        case 17:
+            if (lbl_8063D578->_104[lbl_8063D578->_d48] == 0) {
+                fn_80250134(0x50f2, x, y, w, h, color);
+            } else if (lbl_8063D578->_1f4[lbl_8063D578->_d48] == 0) {
+                fn_80250134(0x50f3, x, y, w, h, color);
+            } else {
+                fn_8015C308(0x18, lbl_8063D578->_1f4[lbl_8063D578->_d48]);
+                fn_80250134(0x50f1, x, y, w, h, color);
+            }
+            break;
+        case 19:
+            if (lbl_8063D578->_104[lbl_8063D578->_d48] != 0) {
+                if (lbl_8063D578->_3d8[lbl_8063D578->_d48] != 0) {
+                    fn_80250134(0x5107, x, y, w, h, color);
+                } else {
+                    fn_80250134(0x5106, x, y, w, h, color);
+                }
+            }
+            break;
+        case 21: {
+            u16 digits[17];
+            u16 arr[17];
+            for (u16 i = 0; i < 12; i++) {
+                digits[i] = lbl_8063D578->_270[lbl_8063D578->_d48] % lbl_8041D468[i] / lbl_8041D468[i + 1] + 0x30;
+            }
+            digits[12] = 0;
+            for (int i = 0; i < 4; i++) {
+                arr[i] = digits[i];
+                arr[i + 5] = digits[i + 4];
+                arr[i + 10] = digits[i + 8];
+            }
+            arr[4] = 0xff0d;
+            arr[9] = 0xff0d;
+            arr[14] = 0;
+            fn_8015C308(0xe, (int)arr);
+            fn_80250134(0x5108, x, y, w, h, color);
+            break;
+        }
+    }
+}
+
 // TODO First element callback of layout 13; sets the texts of its elements or dims them.
 void fn_8014B41C(s16 a, u8 *b) {
     int v;
@@ -993,8 +1133,13 @@ void fn_8014B41C(s16 a, u8 *b) {
 }
 
 // TODO Second element callback of layout 13; draws the texts and icons of its elements.
-// TODO Does not match yet (same size; the rectangle values get other registers).
+// TODO Does not match yet: in the last three blocks, the color and the rectangle get other registers.
 void fn_8014B634(s16 a, Unk8014FC0C *b) {
+    u32 color;
+    int x;
+    int y;
+    s16 w;
+    s16 h;
     u16 idxA = 0xffff;
     u16 idxB = idxA;
     u16 idxC = idxA;
@@ -1003,11 +1148,6 @@ void fn_8014B634(s16 a, Unk8014FC0C *b) {
     fn_80253EDC(a, (int)b, 3, &v);
     switch (v) {
         case 2: {
-            u32 color;
-            int x;
-            int y;
-            s16 w;
-            s16 h;
             fn_80253EDC(a, (int)b, 6, buf);
             x = buf[0];
             y = buf[4];
@@ -1070,11 +1210,6 @@ void fn_8014B634(s16 a, Unk8014FC0C *b) {
         case 32: idxC = lbl_8063D578->_0f8 + 5; break;
     }
     if (idxA < (lbl_8063D578->_0fc)) {
-        u32 color;
-        int x;
-        int y;
-        s16 w;
-        s16 h;
         color = b->_11 | 0xFFFFFF00;
         if (lbl_8063D578->_104[idxA] == 0) {
             color = b->_11 | 0xffcf5f00;
@@ -1089,39 +1224,30 @@ void fn_8014B634(s16 a, Unk8014FC0C *b) {
         fn_80250134(0x50ed, x + 0x26, y, w, h, color);
     }
     if (idxB < (lbl_8063D578->_0fc)) {
-        int x;
-        int y;
-        s16 w;
-        s16 h;
         fn_80253EDC(a, (int)b, 6, buf);
+        u32 alpha = b->_11;
         x = buf[0];
         y = buf[4];
         w = buf[1] - buf[0];
         h = buf[6] - buf[4];
-        u8 c = b->_11;
         if (lbl_8063D578->_104[idxB] == 0) {
-            fn_80250134(0x50f0, x, y, w, h, c | 0xffcf5f00);
+            fn_80250134(0x50f0, x, y, w, h, alpha | 0xffcf5f00);
         } else {
             fn_8015C308(0xe, lbl_8063D578->_17c[idxB]);
-            fn_80250134(0x50ee, x, y, w, h, c | 0xFFFFFF00);
+            fn_80250134(0x50ee, x, y, w, h, alpha | 0xFFFFFF00);
         }
     }
     if (idxC < (lbl_8063D578->_0fc)) {
-        u32 color;
-        int x;
-        int y;
-        s16 w;
-        s16 h;
         fn_80253EDC(a, (int)b, 6, buf);
+        u32 alpha = b->_11;
         x = buf[0];
         y = buf[4];
         w = buf[1] - buf[0];
         h = buf[6] - buf[4];
-        u8 c = b->_11;
         if (lbl_8063D578->_104[idxC] == 0) {
-            fn_80250134(0x50f8, x, y, w, h, c | 0xffcf5f00);
+            fn_80250134(0x50f8, x, y, w, h, alpha | 0xffcf5f00);
         } else {
-            color = c | 0xFFFFFF00;
+            color = alpha | 0xFFFFFF00;
             if (lbl_8063D578->_1f4[idxC] == 0) {
                 fn_80250134(0x50f9, x, y, w, h, color);
             } else {
@@ -1236,6 +1362,39 @@ void fn_8014BEE4(s16 a, Unk8014FC0C *b) {
 // TODO First element callback of layout 18; does nothing.
 void fn_8014C074() {}
 
+// TODO Second element callback of layout 18; draws the two texts of its buttons centred.
+void fn_8014C078(s16 arg0, Unk8014FC0C *arg1) {
+    int v;
+    f32 buf[8];
+    fn_80253EDC(arg0, (int)arg1, 3, &v);
+    switch (v) {
+        case 1:
+            fn_80253EDC(arg0, (int)arg1, 6, buf);
+            fn_80059A3C(1, buf);
+            break;
+        case 0:
+            fn_80253EDC(arg0, (int)arg1, 6, buf);
+            fn_80059A3C(2, buf);
+            break;
+        case 3: {
+            fn_80253EDC(arg0, (int)arg1, 6, buf);
+            int textWidth = fn_80250398(0x2a3b, 1, 0);
+            s16 w = buf[1] - buf[0];
+            s16 h = buf[6] - buf[4];
+            fn_80250134(0x2a3b, buf[0] + (w - (s16)textWidth) / 2, buf[4], w, h, arg1->_11 | 0xFFFFFF00);
+            break;
+        }
+        case 5: {
+            fn_80253EDC(arg0, (int)arg1, 6, buf);
+            int textWidth = fn_80250398(0x2a3c, 1, 0);
+            s16 w = buf[1] - buf[0];
+            s16 h = buf[6] - buf[4];
+            fn_80250134(0x2a3c, buf[0] + (w - (s16)textWidth) / 2, buf[4], w, h, arg1->_11 | 0xFFFFFF00);
+            break;
+        }
+    }
+}
+
 // TODO First element callback of layout 19; sets the texts of its elements or dims them.
 void fn_8014C2B8(s16 a, int b) {
     int v;
@@ -1327,44 +1486,44 @@ void fn_8014C598(s16 a) {
 #pragma dont_inline reset
 
 // TODO First element callback of layout 23; sets the names and the order numbers of the selected entries.
-void fn_8014C6A0(s16 a, int b) {
+void fn_8014C6A0(s16 a, u8 *b) {
     u32 v;
-    fn_80253E8C(a, b, 3, &v);
+    fn_80253E8C(a, (int)b, 3, &v);
     switch (v) {
-        case 2: fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[0]]); break;
-        case 3: fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[1]]); break;
-        case 4: fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[2]]); break;
-        case 5: fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[3]]); break;
-        case 6: fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[4]]); break;
-        case 7: fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[5]]); break;
+        case 2: fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[0]]); break;
+        case 3: fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[1]]); break;
+        case 4: fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[2]]); break;
+        case 5: fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[3]]); break;
+        case 6: fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[4]]); break;
+        case 7: fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[5]]); break;
         case 45:
             if (lbl_8063D578->_df1[0] == 0 || lbl_8063D578->_df1[0] == 7) {
-                fn_80253EB4(a, b, 1, 0);
+                fn_80253EB4(a, (int)b, 1, 0);
             }
             break;
         case 46:
             if (lbl_8063D578->_df1[1] == 0 || lbl_8063D578->_df1[1] == 7) {
-                fn_80253EB4(a, b, 1, 0);
+                fn_80253EB4(a, (int)b, 1, 0);
             }
             break;
         case 47:
             if (lbl_8063D578->_df1[2] == 0 || lbl_8063D578->_df1[2] == 7) {
-                fn_80253EB4(a, b, 1, 0);
+                fn_80253EB4(a, (int)b, 1, 0);
             }
             break;
         case 48:
             if (lbl_8063D578->_df1[3] == 0 || lbl_8063D578->_df1[3] == 7) {
-                fn_80253EB4(a, b, 1, 0);
+                fn_80253EB4(a, (int)b, 1, 0);
             }
             break;
         case 49:
             if (lbl_8063D578->_df1[4] == 0 || lbl_8063D578->_df1[4] == 7) {
-                fn_80253EB4(a, b, 1, 0);
+                fn_80253EB4(a, (int)b, 1, 0);
             }
             break;
         case 50:
             if (lbl_8063D578->_df1[5] == 0 || lbl_8063D578->_df1[5] == 7) {
-                fn_80253EB4(a, b, 1, 0);
+                fn_80253EB4(a, (int)b, 1, 0);
             }
             break;
         case 57: {
@@ -1379,7 +1538,7 @@ void fn_8014C6A0(s16 a, int b) {
                     }
                     break;
             }
-            fn_80253EB4(a, b, 2, id);
+            fn_80253EB4(a, (int)b, 2, id);
             break;
         }
         case 58:
@@ -1387,66 +1546,66 @@ void fn_8014C6A0(s16 a, int b) {
                 case 0:
                 case 1:
                     switch (lbl_8063D578->_efa) {
-                        case 0: fn_80253EB4(a, b, 1, fn_8005A9F8(0x3d)); break;
-                        case 1: fn_80253EB4(a, b, 1, fn_8005A9F8(0x3e)); break;
-                        case 2: fn_80253EB4(a, b, 1, fn_8005A9F8(0x3c)); break;
+                        case 0: fn_80253EB4(a, (int)b, 1, fn_8005A9F8(0x3d)); break;
+                        case 1: fn_80253EB4(a, (int)b, 1, fn_8005A9F8(0x3e)); break;
+                        case 2: fn_80253EB4(a, (int)b, 1, fn_8005A9F8(0x3c)); break;
                     }
                     break;
             }
             break;
         case 59:
             if (lbl_8063D578->_df1[6] == 1) {
-                fn_80253EB4(a, b, 2, 0x2a6b);
+                fn_80253EB4(a, (int)b, 2, 0x2a6b);
             }
             break;
         case 60:
             if (lbl_8063D578->_df1[6] == 1) {
                 switch (lbl_8063D578->_efa) {
-                    case 0:  fn_80253EB4(a, b, 1, fn_8005A9F8(0x3e)); break;
-                    case 1:  fn_80253EB4(a, b, 1, fn_8005A9F8(0x3d)); break;
-                    default: fn_80253EB4(a, b, 1, fn_8005A9F8(0x3b)); break;
+                    case 0:  fn_80253EB4(a, (int)b, 1, fn_8005A9F8(0x3e)); break;
+                    case 1:  fn_80253EB4(a, (int)b, 1, fn_8005A9F8(0x3d)); break;
+                    default: fn_80253EB4(a, (int)b, 1, fn_8005A9F8(0x3b)); break;
                 }
             }
             break;
         case 12: {
             u8 c = lbl_8063D578->_df1[0];
             if (c != 0 && c != 7) {
-                fn_80253EB4(a, b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
+                fn_80253EB4(a, (int)b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
             }
             break;
         }
         case 18: {
             u8 c = lbl_8063D578->_df1[1];
             if (c != 0 && c != 7) {
-                fn_80253EB4(a, b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
+                fn_80253EB4(a, (int)b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
             }
             break;
         }
         case 24: {
             u8 c = lbl_8063D578->_df1[2];
             if (c != 0 && c != 7) {
-                fn_80253EB4(a, b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
+                fn_80253EB4(a, (int)b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
             }
             break;
         }
         case 30: {
             u8 c = lbl_8063D578->_df1[3];
             if (c != 0 && c != 7) {
-                fn_80253EB4(a, b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
+                fn_80253EB4(a, (int)b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
             }
             break;
         }
         case 36: {
             u8 c = lbl_8063D578->_df1[4];
             if (c != 0 && c != 7) {
-                fn_80253EB4(a, b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
+                fn_80253EB4(a, (int)b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
             }
             break;
         }
         case 42: {
             u8 c = lbl_8063D578->_df1[5];
             if (c != 0 && c != 7) {
-                fn_80253EB4(a, b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
+                fn_80253EB4(a, (int)b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
             }
             break;
         }
@@ -1512,7 +1671,7 @@ void fn_8014CD2C(s16 a, Unk8014FC0C *b) {
             b->_44 += lbl_8064146C;
             break;
         case 8:
-            fn_8015C308(0xf, (int)lbl_8063D578->_ebc[6]);
+            fn_8015C308(0xf, (int)lbl_8063D578->_ed4[0]);
             fn_80250134(0x3f9, x, y, w, h, color);
             break;
         case 10: fn_8012D530(lbl_8063D578->_e8c[0], buf, c); break;
@@ -1544,30 +1703,129 @@ void fn_8014CD2C(s16 a, Unk8014FC0C *b) {
 #pragma dont_inline reset
 
 // TODO First element callback of layout 24; sets the texts of its elements or dims them.
-void fn_8014D148(s16 a, int b) {
+void fn_8014D148(s16 a, u8 *b) {
     int v;
-    fn_80253E8C(a, b, 3, &v);
+    fn_80253E8C(a, (int)b, 3, &v);
     switch (v) {
-        case 2:  fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[0]]); break;
-        case 3:  fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[1]]); break;
-        case 4:  fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[2]]); break;
-        case 5:  fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[3]]); break;
-        case 6:  fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[4]]); break;
-        case 7:  fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[5]]); break;
+        case 2:  fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[0]]); break;
+        case 3:  fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[1]]); break;
+        case 4:  fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[2]]); break;
+        case 5:  fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[3]]); break;
+        case 6:  fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[4]]); break;
+        case 7:  fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[5]]); break;
         case 45:
         case 46:
         case 47:
         case 48:
         case 49:
-        case 50: fn_80253EB4(a, b, 1, 0); break;
-        case 57: fn_80253EB4(a, b, 2, 0); break;
-        case 61: fn_80253EB4(a, b, 2, 0); break;
+        case 50: fn_80253EB4(a, (int)b, 1, 0); break;
+        case 57: fn_80253EB4(a, (int)b, 2, 0); break;
+        case 61: fn_80253EB4(a, (int)b, 2, 0); break;
         case 14: fn_8005B294(a, b, lbl_8063D578->_e8c[6]); break;
         case 20: fn_8005B294(a, b, lbl_8063D578->_e8c[7]); break;
         case 26: fn_8005B294(a, b, lbl_8063D578->_e8c[8]); break;
         case 32: fn_8005B294(a, b, lbl_8063D578->_e8c[9]); break;
         case 38: fn_8005B294(a, b, lbl_8063D578->_e8c[10]); break;
         case 44: fn_8005B294(a, b, lbl_8063D578->_e8c[11]); break;
+    }
+}
+
+// TODO Second element callback of layout 24; moves and draws the entries of the other side, their
+// icons and the seconds left.
+// TODO Does not match yet: in the two centred texts, the text id and the int to float constant are
+// loaded in another order.
+void fn_8014D370(s16 arg0, Unk8014FC0C *arg1) {
+    u8 c;
+    u32 color;
+    int x;
+    int y;
+    s16 w;
+    s16 h;
+    int v;
+    f32 buf[8];
+    fn_80253EDC(arg0, (int)arg1, 3, &v);
+    switch (v) {
+        case 14:
+        case 20:
+        case 26:
+        case 32:
+        case 38:
+        case 44:
+            arg1->_38 -= 2.0f;
+            arg1->_44 -= 2.0f;
+            arg1->_3c -= 5.0f;
+            arg1->_40 -= 5.0f;
+            arg1->_48 += 4.0f;
+            arg1->_4c += 4.0f;
+            break;
+    }
+    fn_80253EDC(arg0, (int)arg1, 6, buf);
+    x = buf[0];
+    y = buf[4];
+    w = buf[1] - buf[0];
+    h = buf[6] - buf[4];
+    c = arg1->_11;
+    color = c | 0xFFFFFF00;
+    switch (v) {
+        case 8:
+            fn_8015C308(0xf, (int)lbl_8063D578->_ed4[1]);
+            fn_80250134(0x3f9, x, y, w, h, color);
+            break;
+        case 10: fn_8012D530(lbl_8063D578->_ebc[0], buf, c); break;
+        case 16: fn_8012D530(lbl_8063D578->_ebc[1], buf, c); break;
+        case 22: fn_8012D530(lbl_8063D578->_ebc[2], buf, c); break;
+        case 28: fn_8012D530(lbl_8063D578->_ebc[3], buf, c); break;
+        case 34: fn_8012D530(lbl_8063D578->_ebc[4], buf, c); break;
+        case 40: fn_8012D530(lbl_8063D578->_ebc[5], buf, c); break;
+        case 11: fn_8012D640(lbl_8063D578->_e8c[6], buf, c, 0); break;
+        case 17: fn_8012D640(lbl_8063D578->_e8c[7], buf, c, 0); break;
+        case 23: fn_8012D640(lbl_8063D578->_e8c[8], buf, c, 0); break;
+        case 29: fn_8012D640(lbl_8063D578->_e8c[9], buf, c, 0); break;
+        case 35: fn_8012D640(lbl_8063D578->_e8c[10], buf, c, 0); break;
+        case 41: fn_8012D640(lbl_8063D578->_e8c[11], buf, c, 0); break;
+        case 13: fn_8005B328(arg0, arg1, lbl_8063D578->_e8c[6], 0); break;
+        case 19: fn_8005B328(arg0, arg1, lbl_8063D578->_e8c[7], 0); break;
+        case 25: fn_8005B328(arg0, arg1, lbl_8063D578->_e8c[8], 0); break;
+        case 31: fn_8005B328(arg0, arg1, lbl_8063D578->_e8c[9], 0); break;
+        case 37: fn_8005B328(arg0, arg1, lbl_8063D578->_e8c[10], 0); break;
+        case 43:
+            fn_8005B328(arg0, arg1, lbl_8063D578->_e8c[11], 0);
+            if (fn_80162A90(0x268) == 0) {
+                f32 left;
+                u16 seconds;
+                color = arg1->_11 | 0xFFFFFF00;
+                if (fn_8015F7A0() - lbl_8063D578->_d38 >= 60.0) {
+                    left = 0.0f;
+                } else {
+                    left = 60.0 - (fn_8015F7A0() - lbl_8063D578->_d38);
+                }
+                fn_8015C308(8, (u32)left);
+                fn_80250134(0x3ed, 0x23a, 0x40, 0, 0, color);
+                seconds = left;
+                if (seconds <= 5 && lbl_8063D578->_ef8 != seconds && seconds != 0) {
+                    lbl_8063D578->_ef8 = seconds;
+                    fn_8000B170(0x234, 0, 1.0f);
+                }
+            }
+            break;
+        case 61:
+            fn_80253EDC(arg0, (int)arg1, 6, buf);
+            if (lbl_8063D578->_dfd[6] == 3) {
+                int textWidth = fn_80250398(0x5239, 1, 0);
+                w = buf[1] - buf[0];
+                x = buf[0] + (w - (s16)textWidth) / 2;
+                y = buf[4];
+                h = buf[6] - buf[4];
+                fn_80250134(0x5239, x, y, w, h, -1);
+            } else {
+                int textWidth = fn_80250398(0x5238, 1, 0);
+                w = buf[1] - buf[0];
+                x = buf[0] + (w - (s16)textWidth) / 2;
+                y = buf[4];
+                h = buf[6] - buf[4];
+                fn_80250134(0x5238, x, y, w, h, -1);
+            }
+            break;
     }
 }
 
@@ -2338,17 +2596,20 @@ void fn_8014F748(int x) {
 }
 
 // TODO Selects or unselects entry slot and renumbers the others; returns 1 when it changed.
-// TODO Does not match yet (0x348 bytes instead of 0x344).
+// TODO Does not match yet: the original counts the selected entries from lbl_8063D578 instead of
+// order.
 int fn_8014F8BC(int slot, int b) {
+    u8 cur;
+    u8 *order;
     int ret = 0;
-    u8 cur = *(lbl_8063D578->_df1 + slot);
+    order = lbl_8063D578->_df1;
+    cur = order[slot];
     if (cur != 0 && cur != 7) {
-        *(lbl_8063D578->_df1 + slot) = 0;
+        order[slot] = 0;
         ret = 1;
         for (u8 i = 0; i < 6; i++) {
-            u8 c = lbl_8063D578->_df1[i];
-            if (c != 0 && c != 7 && c >= cur) {
-                lbl_8063D578->_df1[i] = c - 1;
+            if (lbl_8063D578->_df1[i] != 0 && lbl_8063D578->_df1[i] != 7 && lbl_8063D578->_df1[i] >= cur) {
+                lbl_8063D578->_df1[i]--;
             }
         }
         if (b) {
@@ -2357,12 +2618,12 @@ int fn_8014F8BC(int slot, int b) {
     } else if (cur == 0) {
         u8 n = 1;
         for (int k = 0; k < 6; k++) {
-            u8 c = lbl_8063D578->_df1[k];
+            u8 c = order[k];
             if (c != 0 && c != 7) {
                 n++;
             }
         }
-        *(lbl_8063D578->_df1 + slot) = n;
+        order[slot] = n;
         ret = 1;
         if (b) {
             fn_8000B170(0x21f, 0, lbl_80641414);
@@ -2396,15 +2657,17 @@ void fn_8014FC00(Unk80058EA0 *p) {
 }
 
 // TODO Draws text c centred in the rectangle of element b.
-// TODO Does not match yet (0xEC bytes instead of 0xF0).
+// TODO Does not match yet: the text id and the int to float constant are loaded in another order.
 void fn_8014FC0C(int a, Unk8014FC0C *b, int c) {
     u32 color = b->_11 | 0xFFFFFF00;
     f32 buf[8];
     fn_80253EDC(a, (int)b, 6, buf);
-    s16 w = fn_80250398(c, 1, 0);
-    s16 width = buf[1] - buf[0];
-    s16 height = buf[6] - buf[4];
-    fn_80250134(c, buf[0] + (width - w) / 2, buf[4], width, height, color);
+    int textWidth = fn_80250398(c, 1, 0);
+    s16 w = buf[1] - buf[0];
+    int x = buf[0] + (w - (s16)textWidth) / 2;
+    int y = buf[4];
+    s16 h = buf[6] - buf[4];
+    fn_80250134(c, x, y, w, h, color);
 }
 
 // TODO Sets the links between six buttons through fn_800599C8.
