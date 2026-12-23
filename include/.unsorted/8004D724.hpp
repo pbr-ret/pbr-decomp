@@ -1,25 +1,43 @@
 #pragma once
 
+#include ".unsorted/800478C0.hpp"
+#include ".unsorted/80048728.hpp"
+#include ".unsorted/8004DE88.hpp"
 #include ".unsorted/8004E9F0.hpp"
 
 #include <revolution/types.h>
 
-struct Unk8004DF4C;
-
 // Owner of the effect sequences, particles and decals.
 // size: 0x3694
-struct Unk8063EAF0 {
-    /* 0x0000 */ u8 _unk0000[0x34C0];
+class Unk8063EAF0 {
+public:
+    /* 0x0000 */ Unk80048728 _0000[48];
+    /* 0x1D40 */ Unk800478E4 _1d40[48];
+    /* 0x27C0 */ Unk8004DE88 _27c0[32];
     /* 0x34C0 */ Unk8004E9F0 _34c0;
-    /* 0x3510 */ u8 _unk3510[0x184];
+    /* 0x3510 */ Unk8004F0BC _3510;
+
+    Unk8063EAF0();
+
+    void fn_8004D904();
+    void fn_8004D96C();
+    void fn_8004D9D8(f32 deltaTime);
+    void fn_8004DA84();
+    Unk80048728 *fn_8004DA88(char *name);
+    void fn_8004DB54(u32 fsysId, u32 fileId);
+    void fn_8004DBBC(u32 fsysId, u32 fileId);
+    Unk80048728 *fn_8004DBE8(u32 fsysId, u32 fileId);
+    Unk80048728 *fn_8004DC28();
+    Unk8004DE88 *fn_8004DC50();
+    void fn_8004DCAC(Unk8004DE88 *particle);
+    void fn_8004DCCC();
+    void fn_8004DD24();
+    Unk800478E4 *fn_8004DD98();
+    void fn_8004DDCC(Unk800478E4 *sequence);
+    Unk8004DE88 *fn_8004DE28(u32 handle);
 };
 
+void fn_8004D724();
 Unk8063EAF0 *fn_8004D80C();
-// TODO Name; takes a free entry for the effect sequence of a file, unless the file has one
-void fn_8004DB54(Unk8063EAF0 *pool, u32 fsysId, u32 fileId);
-// TODO Name; frees the entry of the effect sequence of a file
-void fn_8004DBBC(Unk8063EAF0 *pool, u32 fsysId, u32 fileId);
-// TODO Name; takes a free entry of the particle pool, or returns NULL
-Unk8004DF4C *fn_8004DC50(Unk8063EAF0 *pool);
-// TODO Name; gives an entry back to the particle pool
-void fn_8004DCAC(Unk8063EAF0 *pool, Unk8004DF4C *entry);
+void fn_8004D814();
+void fn_8004D848();

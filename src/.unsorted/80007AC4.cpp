@@ -142,7 +142,7 @@ void *fn_80007D18(u32 fsysId, u32 fileId) {
 bool fn_80007E50(void *buffer, u32 fsysId, u32 fileId) {
     Unk8063EAF0 *pool = fn_8004D80C();
     if (pool != NULL) {
-        fn_8004DBBC(pool, fsysId, fileId);
+        pool->fn_8004DBBC(fsysId, fileId);
     }
     return true;
 }
@@ -157,7 +157,7 @@ void *fn_80007F14(u32 fsysId, u32 fileId) {
     Unk8063EAF0 *pool = fn_8004D80C();
     void *file = finishEntry(fsysId, fileId);
     if (file != NULL && pool != NULL) {
-        fn_8004DB54(pool, fsysId, fileId);
+        pool->fn_8004DB54(fsysId, fileId);
     }
     return file;
 }

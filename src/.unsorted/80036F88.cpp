@@ -405,11 +405,11 @@ BOOL fn_8003712C(Unk800370F4 *arg0, u32 fileId) {
     }
     for (s32 i = 0; i < 6; i++) {
         if (arg0->_14[i]) {
-            fn_8004DCAC(pool, arg0->_14[i]);
+            pool->fn_8004DCAC(arg0->_14[i]);
             arg0->_14[i] = NULL;
         }
-        arg0->_14[i] = fn_8004DC50(pool);
-        fn_8004E234(arg0->_14[i], 0xc, fileId, FALSE);
+        arg0->_14[i] = pool->fn_8004DC50();
+        arg0->_14[i]->fn_8004E234(0xc, fileId, FALSE);
     }
     arg0->_00 = 0;
     return TRUE;
@@ -424,7 +424,7 @@ void fn_800371D4(Unk800370F4 *arg0) {
                 if (arg0->_14[i]->_40) {
                     stopParticle(arg0->_14[i]->_40, 0.f);
                 }
-                fn_8004DCAC(pool, arg0->_14[i]);
+                pool->fn_8004DCAC(arg0->_14[i]);
                 arg0->_14[i] = NULL;
             }
         }
@@ -2563,9 +2563,9 @@ void fn_8003DB40(Unk80036F88 *object, f32 deltaTime) {
                 GSvec position = object->_C04->getNode(i)->getTransform()->getTrans();
                 if (position.y <= object->_D04._04 && position.y > 0.01f) {
                     position.y = 0.f;
-                    fn_8004E354(object->_D04._14[object->_D04._10], fn_800396D4(object), 1.f);
+                    object->_D04._14[object->_D04._10]->fn_8004E354(fn_800396D4(object), 1.f);
                     GSvec angles = fn_80038A94(object);
-                    Unk8004DF4C *entry = object->_D04._14[object->_D04._10];
+                    Unk8004DE88 *entry = object->_D04._14[object->_D04._10];
                     if (entry->_40) {
                         GSquat rotation;
                         GSmath::eulerToQuat(&rotation, &angles);
@@ -2574,7 +2574,7 @@ void fn_8003DB40(Unk80036F88 *object, f32 deltaTime) {
                     if (object->_D04._14[object->_D04._10]->_40) {
                         setLocalTranslation(object->_D04._14[object->_D04._10]->_40, position);
                     }
-                    fn_8004E7C8(object->_D04._14[object->_D04._10], 0.f);
+                    object->_D04._14[object->_D04._10]->fn_8004E7C8(0.f);
                     if (++object->_D04._10 >= 6) {
                         object->_D04._10 = 0;
                     }
@@ -2602,7 +2602,7 @@ void fn_8003DDA4(Unk80036F88 *object, BOOL arg1) {
     object->_D04._0C = 0.f;
     if (arg1) {
         for (s32 i = 0; i < 6; i++) {
-            Unk8004DF4C *entry = object->_D04._14[i];
+            Unk8004DE88 *entry = object->_D04._14[i];
             if (entry && entry->_40) {
                 stopParticle(entry->_40, 0.f);
             }
@@ -2626,7 +2626,7 @@ void fn_8003DE90(Unk80036F88 *object, BOOL arg1, BOOL arg2) {
     if (object->_D04._00 || object->_C04) {
         for (s32 i = 0; i < 6; i++) {
             if (object->_D04._14[i]) {
-                fn_8004E678(object->_D04._14[i], arg1, arg2);
+                object->_D04._14[i]->fn_8004E678(arg1, arg2);
             }
         }
     }

@@ -26,3 +26,27 @@ public:
     void fn_8004ECD8();
     void fn_8004ECE0(f32 deltaTime);
 };
+
+// size: 0x8
+class Unk8004ED4C {
+public:
+    /* 0x0 */ u8 _unk0[0x8];
+
+    Unk8004ED4C();
+    ~Unk8004ED4C();
+};
+
+// Owner of the decals.
+// size: 0x184
+class Unk8004F0BC {
+public:
+    /* 0x000 */ Unk8004ED4C _000[32];
+    /* 0x100 */ u8 _unk100[0x80];
+    /* 0x180 */ f32 _180;
+
+    Unk8004F0BC();
+
+    void fn_8004F12C();
+    void fn_8004F2A4(f32 deltaTime);
+    void fn_8004F300();
+};
