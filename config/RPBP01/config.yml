@@ -6,6 +6,9 @@ splits: config/RPBP01/splits.txt
 mw_comment_version: 14 # 3.0a3+
 
 block_relocations:
+  # fn_800F97C0: the constant 0x8000F000, not a reference into fn_8000EEF4
+  - source: .text:0x800FC1F8
+  - source: .text:0x800FC200
   # OSInit: the constant 0x80004000, not a reference to memcpy
   - source: .text:0x80268F24
   - source: .text:0x80268F9C
@@ -19,4 +22,49 @@ block_relocations:
 extract:
   - symbol: DSPInitCode
     header: revolution/os/DSPInitCode.inc
+    header_type: raw
+  - symbol: lbl_803E22E8
+    header: .unsorted/lbl_803E22E8.inc
+    header_type: raw
+  - symbol: lbl_803E3328
+    header: .unsorted/lbl_803E3328.inc
+    header_type: raw
+  - symbol: lbl_803E40E4
+    header: .unsorted/lbl_803E40E4.inc
+    header_type: raw
+  - symbol: lbl_803E5098
+    header: .unsorted/lbl_803E5098.inc
+    header_type: raw
+  - symbol: lbl_803E5C68
+    header: .unsorted/lbl_803E5C68.inc
+    header_type: raw
+  - symbol: lbl_803E6838
+    header: .unsorted/lbl_803E6838.inc
+    header_type: raw
+  - symbol: lbl_803E8128
+    header: .unsorted/lbl_803E8128.inc
+    header_type: raw
+  - symbol: lbl_803E9980
+    header: .unsorted/lbl_803E9980.inc
+    header_type: raw
+  - symbol: lbl_803EB64C
+    header: .unsorted/lbl_803EB64C.inc
+    header_type: raw
+  - symbol: lbl_803ED538
+    header: .unsorted/lbl_803ED538.inc
+    header_type: raw
+  - symbol: lbl_803EEF80
+    header: .unsorted/lbl_803EEF80.inc
+    header_type: raw
+  - symbol: lbl_803F1848
+    header: .unsorted/lbl_803F1848.inc
+    header_type: raw
+  - symbol: lbl_803F3DF8
+    header: .unsorted/lbl_803F3DF8.inc
+    header_type: raw
+  - symbol: lbl_803F6B94
+    header: .unsorted/lbl_803F6B94.inc
+    header_type: raw
+  - symbol: lbl_803F9170
+    header: .unsorted/lbl_803F9170.inc
     header_type: raw

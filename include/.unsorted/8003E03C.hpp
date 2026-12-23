@@ -14,6 +14,8 @@ struct Unk8063EA80 {
 
 void fn_8003E158();
 Unk8063EA80 *fn_8003E15C();
+// TODO Name; creates a model in a free entry of _10, or returns NULL
+Unk80036F88 *fn_8003E1BC(Unk8063EA80 *arg0);
 // TODO Name; frees the object if it is one of the 32 at _10
 void fn_8003E238(Unk8063EA80 *arg0, Unk80036F88 *object);
 Unk80032E60 *fn_8003E42C(Unk8063EA80 *arg0);

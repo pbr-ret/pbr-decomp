@@ -416,15 +416,12 @@ void fn_8025006C(u32 *file) {
     fn_8024AE58(&lbl_80497FEC, file);
 }
 
-extern "C" {
-
-void fn_8025007C(u32 a) {
-    fn_8024AB50(&lbl_80497FEC, a);
+void fn_8025007C(void *file) {
+    fn_8024AB50(&lbl_80497FEC, file);
 }
 
-void fn_8025008C(u32 a) {
-    fn_8024AFA4(&lbl_80497FEC, a);
-}
+void fn_8025008C(void *file) {
+    fn_8024AFA4(&lbl_80497FEC, file);
 }
 
 // TODO role: fn_8024BC58 on the global instance

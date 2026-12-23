@@ -1,7 +1,9 @@
 #include ".unsorted/800C5968.hpp"
 
 #include ".unsorted/800559D4.hpp"
+#include ".unsorted/800598F8.hpp"
 #include ".unsorted/8005A588.hpp"
+#include ".unsorted/8005B4A4.hpp"
 #include ".unsorted/800B9E10.hpp"
 #include ".unsorted/8011C954.hpp"
 #include ".unsorted/8011C974.hpp"
@@ -96,10 +98,8 @@ void fn_800D13FC(void) {
 
 extern "C" {
 
-void fn_80059A6C(void *, void *, int, int);
-
 #pragma optimize_for_size on
-void fn_800D7BF8(void *a, void *b) {
+void fn_800D7BF8(u32 a, int b) {
     Unk8011C974 *f = fn_8011C974();
     int r = 0;
     if (fn_80162A90(0x261) == 2 && f->_0000_24 && fn_80162A90(0x265) != 0) {
@@ -142,8 +142,6 @@ void fn_800D642C(Obj1638 *o, int a, int b, int c) {
     o->p->x64 |= 4;
     o->p->x0 |= 0x40;
 }
-
-void fn_80059A3C(int, void *);
 
 struct Rect6 {
     f32 v[11];
@@ -224,37 +222,31 @@ void *fn_800D75FC(void *self, u32 *idx, int dir) {
 
 extern Float8 lbl_80416B58;
 extern f32 lbl_806410C4;
-void *fn_8005CB24(void *, int, void *);
-struct Buf28 {
-    u8 b[0x24];
-};
 struct Rect8 {
     f32 v[8];
 };
 
 #pragma dont_inline on
 void fn_800D740C(s16 a, Unk802540F8 *b) {
-    Buf28 buf;
-    struct {
-        int type;
-        Rect8 rect;
-    } t;
-    fn_80253EDC(a, b, 3, &t.type);
-    fn_80253EDC(a, b, 6, &t.rect);
-    switch (t.type) {
+    Unk8005AF78 texCoords;
+    Rect8 rect;
+    int type;
+    fn_80253EDC(a, b, 3, &type);
+    fn_80253EDC(a, b, 6, &rect);
+    switch (type) {
         case 0:
-            fn_800D650C(&lbl_80416B58, (Float8 *)&t.rect);
-            if (lbl_806410C4 == t.rect.v[0] && lbl_806410C4 == t.rect.v[4]) {
+            fn_800D650C(&lbl_80416B58, (Float8 *)&rect);
+            if (lbl_806410C4 == rect.v[0] && lbl_806410C4 == rect.v[4]) {
                 fn_80253F04(a, b, 2, 0);
             } else {
                 u8 x = lbl_8047CE18[fn_800BA7EC(0xb)].hi;
-                void *r = fn_800E5DEC(fn_800BA7EC(0xc), x);
-                fn_80253F04(a, b, 2, fn_8005CB24(r, 0, &buf));
-                fn_80253F04(a, b, 1, &buf);
+                BoxPokemon *r = (BoxPokemon *)fn_800E5DEC(fn_800BA7EC(0xc), x);
+                fn_80253F04(a, b, 2, fn_8005CB24(r, 0, &texCoords));
+                fn_80253F04(a, b, 1, &texCoords);
             }
             break;
         case 1:
-            if (t.rect.v[0] <= lbl_806410C4 && t.rect.v[4] <= lbl_806410C4) {
+            if (rect.v[0] <= lbl_806410C4 && rect.v[4] <= lbl_806410C4) {
                 fn_80253F04(a, b, 2, 0);
             }
             break;
@@ -450,7 +442,6 @@ extern f32 lbl_80641038;
 extern f32 lbl_8064107C;
 extern Rect8 lbl_8047D5D8;
 s16 fn_800BA98C(int);
-void fn_80059A54(int, Rect8 *);
 double cos(double);
 
 void fn_800D1BB4(s16 a) {
@@ -893,7 +884,6 @@ struct PkmFlag {
     u8 rest : 7;
 };
 extern u16 lbl_8063EEEE;
-u32 fn_8005A9F8(u32);
 
 static inline void fn_800D1E50_sub(s16 a, Unk8025402C *b, int type, PkmFlag *p) {
     switch (type) {
@@ -903,7 +893,7 @@ static inline void fn_800D1E50_sub(s16 a, Unk8025402C *b, int type, PkmFlag *p) 
                         1,
                         BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_CHECKSUM_FAILED, NULL) ?
                             0 :
-                            fn_8005A9F8(lbl_8041BFE0[fn_80056F68((BoxPokemon *)p, 0)]));
+                            (u32)fn_8005A9F8(lbl_8041BFE0[fn_80056F68((BoxPokemon *)p, 0)]));
             break;
         case 0x14: {
             if (fn_80056F68((BoxPokemon *)p, 0) != fn_80056F68((BoxPokemon *)p, 1)) {
@@ -912,7 +902,7 @@ static inline void fn_800D1E50_sub(s16 a, Unk8025402C *b, int type, PkmFlag *p) 
                             1,
                             BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_CHECKSUM_FAILED, NULL) ?
                                 0 :
-                                fn_8005A9F8(lbl_8041BFE0[fn_80056F68((BoxPokemon *)p, 1)]));
+                                (u32)fn_8005A9F8(lbl_8041BFE0[fn_80056F68((BoxPokemon *)p, 1)]));
             }
             break;
         }
