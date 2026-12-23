@@ -1,9 +1,11 @@
 #include "ds/battle/battle_lib.hpp"
 
 #include ".unsorted/8017E954.hpp"
-#include ".unsorted/8038F424.hpp"
+#include ".unsorted/8038F1CC.hpp"
+#include ".unsorted/8039A068.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_common.hpp"
+#include "ds/battle/battle_controller.hpp"
 #include "ds/battle/battle_display.hpp"
 #include "ds/charcode_util.hpp"
 #include "ds/constants/abilities.hpp"
@@ -19,7 +21,6 @@
 
 #include <cstring>
 
-extern Unk8063CE34 lbl_8063CE34;
 extern void *lbl_8048DFA8[];
 extern void *lbl_8048DFB8[];
 
@@ -96,7 +97,7 @@ void BattleSystem_InitBattleMon(BattleSystem *battleSys, BattleContext *battleCt
     battleCtx->battleMons[battler].OTGender = Pokemon_GetValue(mon, MON_DATA_OT_GENDER, NULL);
     battleCtx->battleMons[battler].capturedBall = Pokemon_GetValue(mon, MON_DATA_POKEBALL, NULL);
     battleCtx->battleMons[battler].weight =
-        fn_80391DEC(&lbl_8063CE34.speciesData, Pokemon_GetValue(mon, MON_DATA_SPECIES, NULL));
+        lbl_8063CE34.speciesData.fn_80391DEC(Pokemon_GetValue(mon, MON_DATA_SPECIES, NULL));
 
     Pokemon_GetValue(mon, MON_DATA_NICKNAME, battleCtx->battleMons[battler].nickname);
     Pokemon_GetValue(mon, MON_DATA_OT_NAME, battleCtx->battleMons[battler].OTName);

@@ -1,5 +1,6 @@
 #include "ds/pokemon.hpp"
 
+#include ".unsorted/8038F1CC.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_system.hpp"
 #include "ds/charcode.hpp"
@@ -14,45 +15,8 @@
 
 // TODO Replace with proper imports
 extern "C" {
-extern Unk8063CE34 lbl_8063CE34;
 void *fn_8016DF70(u32 heapId, u32 size);
 void fn_8016E0A0(void *ptr);
-u8 fn_8039188C(u8 **file, s32 species);
-u8 fn_803918C0(u8 **file, s32 species);
-u8 fn_803918F4(u8 **file, s32 species);
-u8 fn_80391928(u8 **file, s32 species);
-u8 fn_8039195C(u8 **file, s32 species);
-u8 fn_80391990(u8 **file, s32 species);
-u8 fn_803919C4(u8 **file, s32 species);
-u8 fn_803919F8(u8 **file, s32 species);
-u8 fn_80391A2C(u8 **file, s32 species);
-u8 fn_80391A60(u8 **file, s32 species);
-u32 fn_80391A94(u8 **file, s32 species);
-u32 fn_80391ACC(u8 **file, s32 species);
-u32 fn_80391B04(u8 **file, s32 species);
-u32 fn_80391B3C(u8 **file, s32 species);
-u32 fn_80391B74(u8 **file, s32 species);
-u32 fn_80391BAC(u8 **file, s32 species);
-u16 fn_80391BE4(u8 **file, s32 species);
-u16 fn_80391C18(u8 **file, s32 species);
-u8 fn_80391C4C(u8 **file, s32 species);
-u8 fn_80391C80(u8 **file, s32 species);
-u8 fn_80391CB4(u8 **file, s32 species);
-u8 fn_80391CE8(u8 **file, s32 species);
-u8 fn_80391D1C(u8 **file, s32 species);
-u8 fn_80391D50(u8 **file, s32 species);
-u8 fn_80391D84(u8 **file, s32 species);
-u8 fn_80391DB8(u8 **file, s32 species);
-u8 fn_80391E20(u8 **file, s32 species);
-u32 fn_80391E54(u8 **file, s32 species);
-u32 fn_80391E8C(u8 **file, s32 species);
-u32 fn_80391EC4(u8 **file, s32 species);
-u32 fn_80391EF8(u8 **file, s32 species);
-u32 fn_80391F2C(u8 **file, s32 species);
-u32 fn_80391F60(u8 **file, s32 species);
-u32 fn_80392560(u8 **file, s32 expRate, u32 level);
-u8 fn_80392820(u8 **file, s32 index, u32 slot);
-u16 fn_80392878(u8 **file, s32 index, u32 slot);
 
 extern const u8 gGameVersion;
 extern const u8 gGameLanguage;
@@ -1300,8 +1264,8 @@ u8 Pokemon_GetArceusTypeOf(u16 holdEffect) {
 // TODO Loads the level-up moves of a form index from the data file.
 void fn_803DCD20(s32 index, u16 *moves) {
     for (u8 i = 0; i < 20; i++) {
-        u8 level = fn_80392820(&lbl_8063CE34.levelUpMoveData, index, i);
-        u16 move = fn_80392878(&lbl_8063CE34.levelUpMoveData, index, i);
+        u8 level = lbl_8063CE34.levelUpMoveData.fn_80392820(index, i);
+        u16 move = lbl_8063CE34.levelUpMoveData.fn_80392878(index, i);
         if (move != MOVE_NONE) {
             moves[i] = move | (level << 9);
         } else {
@@ -1343,39 +1307,39 @@ BOOL CanPokemonFormLearnTM(u16 species, u32 form, u8 tm) {
 
 // Unlike the DS version, the data is read field by field from the species data file.
 void SpeciesData_LoadSpecies(s32 species, SpeciesData *speciesData) {
-    speciesData->baseHP = fn_8039188C(&lbl_8063CE34.speciesData, species);
-    speciesData->baseAttack = fn_803918C0(&lbl_8063CE34.speciesData, species);
-    speciesData->baseDefense = fn_803918F4(&lbl_8063CE34.speciesData, species);
-    speciesData->baseSpeed = fn_80391928(&lbl_8063CE34.speciesData, species);
-    speciesData->baseSpAttack = fn_8039195C(&lbl_8063CE34.speciesData, species);
-    speciesData->baseSpDefense = fn_80391990(&lbl_8063CE34.speciesData, species);
-    speciesData->types[0] = fn_803919C4(&lbl_8063CE34.speciesData, species);
-    speciesData->types[1] = fn_803919F8(&lbl_8063CE34.speciesData, species);
-    speciesData->catchRate = fn_80391A2C(&lbl_8063CE34.speciesData, species);
-    speciesData->baseExpReward = fn_80391A60(&lbl_8063CE34.speciesData, species);
-    speciesData->hpYield = fn_80391A94(&lbl_8063CE34.speciesData, species);
-    speciesData->attackYield = fn_80391ACC(&lbl_8063CE34.speciesData, species);
-    speciesData->defenseYield = fn_80391B04(&lbl_8063CE34.speciesData, species);
-    speciesData->speedYield = fn_80391B3C(&lbl_8063CE34.speciesData, species);
-    speciesData->spAttackYield = fn_80391B74(&lbl_8063CE34.speciesData, species);
-    speciesData->spDefenseYield = fn_80391BAC(&lbl_8063CE34.speciesData, species);
-    speciesData->wildHeldItems[0] = fn_80391BE4(&lbl_8063CE34.speciesData, species);
-    speciesData->wildHeldItems[1] = fn_80391C18(&lbl_8063CE34.speciesData, species);
-    speciesData->genderRatio = fn_80391C4C(&lbl_8063CE34.speciesData, species);
-    speciesData->hatchCycles = fn_80391C80(&lbl_8063CE34.speciesData, species);
-    speciesData->baseFriendship = fn_80391CB4(&lbl_8063CE34.speciesData, species);
-    speciesData->expRate = fn_80391CE8(&lbl_8063CE34.speciesData, species);
-    speciesData->eggGroups[0] = fn_80391D1C(&lbl_8063CE34.speciesData, species);
-    speciesData->eggGroups[1] = fn_80391D50(&lbl_8063CE34.speciesData, species);
-    speciesData->abilities[0] = fn_80391D84(&lbl_8063CE34.speciesData, species);
-    speciesData->abilities[1] = fn_80391DB8(&lbl_8063CE34.speciesData, species);
-    speciesData->greatMarshFleeRate = fn_80391E20(&lbl_8063CE34.speciesData, species);
-    speciesData->bodyColor = fn_80391E54(&lbl_8063CE34.speciesData, species);
-    speciesData->flipSprite = fn_80391E8C(&lbl_8063CE34.speciesData, species);
-    speciesData->tmLearnsetMasks[0] = fn_80391EC4(&lbl_8063CE34.speciesData, species);
-    speciesData->tmLearnsetMasks[1] = fn_80391EF8(&lbl_8063CE34.speciesData, species);
-    speciesData->tmLearnsetMasks[2] = fn_80391F2C(&lbl_8063CE34.speciesData, species);
-    speciesData->tmLearnsetMasks[3] = fn_80391F60(&lbl_8063CE34.speciesData, species);
+    speciesData->baseHP = lbl_8063CE34.speciesData.fn_8039188C(species);
+    speciesData->baseAttack = lbl_8063CE34.speciesData.fn_803918C0(species);
+    speciesData->baseDefense = lbl_8063CE34.speciesData.fn_803918F4(species);
+    speciesData->baseSpeed = lbl_8063CE34.speciesData.fn_80391928(species);
+    speciesData->baseSpAttack = lbl_8063CE34.speciesData.fn_8039195C(species);
+    speciesData->baseSpDefense = lbl_8063CE34.speciesData.fn_80391990(species);
+    speciesData->types[0] = lbl_8063CE34.speciesData.fn_803919C4(species);
+    speciesData->types[1] = lbl_8063CE34.speciesData.fn_803919F8(species);
+    speciesData->catchRate = lbl_8063CE34.speciesData.fn_80391A2C(species);
+    speciesData->baseExpReward = lbl_8063CE34.speciesData.fn_80391A60(species);
+    speciesData->hpYield = lbl_8063CE34.speciesData.fn_80391A94(species);
+    speciesData->attackYield = lbl_8063CE34.speciesData.fn_80391ACC(species);
+    speciesData->defenseYield = lbl_8063CE34.speciesData.fn_80391B04(species);
+    speciesData->speedYield = lbl_8063CE34.speciesData.fn_80391B3C(species);
+    speciesData->spAttackYield = lbl_8063CE34.speciesData.fn_80391B74(species);
+    speciesData->spDefenseYield = lbl_8063CE34.speciesData.fn_80391BAC(species);
+    speciesData->wildHeldItems[0] = lbl_8063CE34.speciesData.fn_80391BE4(species);
+    speciesData->wildHeldItems[1] = lbl_8063CE34.speciesData.fn_80391C18(species);
+    speciesData->genderRatio = lbl_8063CE34.speciesData.fn_80391C4C(species);
+    speciesData->hatchCycles = lbl_8063CE34.speciesData.fn_80391C80(species);
+    speciesData->baseFriendship = lbl_8063CE34.speciesData.fn_80391CB4(species);
+    speciesData->expRate = lbl_8063CE34.speciesData.fn_80391CE8(species);
+    speciesData->eggGroups[0] = lbl_8063CE34.speciesData.fn_80391D1C(species);
+    speciesData->eggGroups[1] = lbl_8063CE34.speciesData.fn_80391D50(species);
+    speciesData->abilities[0] = lbl_8063CE34.speciesData.fn_80391D84(species);
+    speciesData->abilities[1] = lbl_8063CE34.speciesData.fn_80391DB8(species);
+    speciesData->greatMarshFleeRate = lbl_8063CE34.speciesData.fn_80391E20(species);
+    speciesData->bodyColor = lbl_8063CE34.speciesData.fn_80391E54(species);
+    speciesData->flipSprite = lbl_8063CE34.speciesData.fn_80391E8C(species);
+    speciesData->tmLearnsetMasks[0] = lbl_8063CE34.speciesData.fn_80391EC4(species);
+    speciesData->tmLearnsetMasks[1] = lbl_8063CE34.speciesData.fn_80391EF8(species);
+    speciesData->tmLearnsetMasks[2] = lbl_8063CE34.speciesData.fn_80391F2C(species);
+    speciesData->tmLearnsetMasks[3] = lbl_8063CE34.speciesData.fn_80391F60(species);
 }
 
 u16 Pokemon_GetDataChecksum(void *data, u32 bytes) {
@@ -2237,7 +2201,7 @@ void BoxPokemon_IncreaseDataInternal(BoxPokemon *boxMon, u32 param, s32 value) {
 void Pokemon_LoadExperienceTableOf(s32 expRate, u32 *expTable) {
     fn_803D989C(expRate < 8, "PokeGrowDataGet:TableIndexOver!");
     for (s32 i = 0; i < MAX_POKEMON_LEVEL + 1; i++) {
-        expTable[i] = fn_80392560(&lbl_8063CE34.expData, expRate, i);
+        expTable[i] = lbl_8063CE34.expData.fn_80392560(expRate, i);
     }
 }
 
