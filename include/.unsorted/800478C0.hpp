@@ -8,6 +8,7 @@ namespace eftseq {
 class EftSeqNode;
 }
 struct Unk80036F88;
+class GScamera;
 
 // Playing effect sequence.
 // size: 0x38
@@ -34,6 +35,8 @@ public:
     // The node with this index, or NULL
     eftseq::EftSeqNode *fn_80047A48(u16 index);
     void fn_80047AA8();
+    // The camera of the viewport
+    GScamera *fn_800481A0();
     // Stops the sequence
     void fn_800482AC();
     void fn_80048350(f32 deltaTime);
