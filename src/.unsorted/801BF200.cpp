@@ -83,6 +83,12 @@ inline u16 randomNumber() {
     return *seed >> 16;
 }
 
+inline void setMoveSlot(s16 *moveSlots, u8 idx, s16 moveSlot) {
+    if (moveSlots != NULL) {
+        moveSlots[idx] = moveSlot;
+    }
+}
+
 inline void setEntry(u16 *entries, u8 idx, u16 value) {
     if (entries != NULL) {
         entries[idx] = value;
@@ -166,7 +172,7 @@ inline Unk8017CE00 *Unk8048DFB8_Get004(Unk8048DFB8 *battler) {
     return battler->_004;
 }
 
-inline u8 Unk8048DFB8_GetQuickClaw(Unk8048DFB8 *battler) {
+inline u32 Unk8048DFB8_GetQuickClaw(Unk8048DFB8 *battler) {
     if (battler == NULL) {
         return 0;
     }
@@ -470,21 +476,22 @@ s16 fn_801BF228(Unk8048DFB8 **battlers, Unk8048DFB8 *battler) {
 }
 
 // TODO Lists the battlers that stand in a given relation (enum Unk801BF2F0) to one of them, and returns their number.
-// TODO Does not match yet: register allocation
 u16 fn_801BF2F0(Unk8063F248 *field, Unk8048DFB8 **battlers, u32 onlyActive, u32 relation, Unk8048DFB8 *battler) {
-    Unk8017CDD8 *ownSide;
     Unk8017CDD8 *side;
+    Unk8017CDD8 *ownSide;
+    u32 j;
+    u32 k;
+    u32 i;
+    u8 trainerCount;
+    u8 battlerCount;
+    u16 count;
     Unk8048DFA8 *trainer;
     Unk8048DFB8 *other;
-    u16 count;
-    u32 trainerCount;
-    u32 battlerCount;
-    u32 i, j, k;
 
     fn_801BF200(battlers);
     count = 0;
-    trainerCount = (u8)fn_801C083C(field);
-    battlerCount = (u8)fn_801C087C(field);
+    trainerCount = fn_801C083C(field);
+    battlerCount = fn_801C087C(field);
     if (relation != UNK_801BF2F0_ALL) {
         if (!fn_801C37C4(battler)) {
             return 0;
@@ -505,12 +512,12 @@ u16 fn_801BF2F0(Unk8063F248 *field, Unk8048DFB8 **battlers, u32 onlyActive, u32 
         } else if (relation == UNK_801BF2F0_OTHER_SIDE && ownSide == side) {
             continue;
         }
-        for (j = 0; (u16)j < trainerCount; j++) {
+        for (j = 0; (u16)j < (u32)trainerCount; j++) {
             trainer = fn_801C0978(side, j);
             if (trainer == NULL) {
                 continue;
             }
-            for (k = 0; (u16)k < battlerCount; k++) {
+            for (k = 0; (u16)k < (u32)battlerCount; k++) {
                 other = fn_801C0F7C(trainer, k);
                 if (other == NULL) {
                     continue;
@@ -569,17 +576,21 @@ u8 fn_801BF4C0(Unk8063F248 *field, u32 checkAbilities) {
 }
 
 // TODO Returns the trainer whose party holds a member.
-// TODO Does not match yet: register allocation
 Unk8048DFA8 *fn_801BF5D8(Unk8063F248 *field, Unk8017CE00 *member) {
-    u32 i, j, k;
+    Unk8017CE00 *other;
+    Unk8017CDD8 *side;
+    u32 j;
+    u32 k;
+    u32 i;
+    Unk8048DFA8 *trainer;
     for (i = 0; i < 2; i++) {
-        Unk8017CDD8 *side = fn_801C08C8(field, i);
+        side = fn_801C08C8(field, i);
         if (side != NULL) {
             for (j = 0; j < 2; j++) {
-                Unk8048DFA8 *trainer = fn_801C0A7C(side, j);
+                trainer = fn_801C0A7C(side, j);
                 if (trainer != NULL) {
                     for (k = 0; k < MAX_PARTY_SIZE; k++) {
-                        Unk8017CE00 *other = fn_801C1BC0(trainer, k);
+                        other = fn_801C1BC0(trainer, k);
                         if (other != NULL && member == other) {
                             return trainer;
                         }
@@ -611,7 +622,6 @@ Unk8048DFA8 *fn_801BF694(Unk8063F248 *field, Unk8048DFB8 *battler) {
 
 // TODO Whether the first of two battlers acts before the second: by the priority of their moves if useMoves is set,
 // then by speed, then at random.
-// TODO Does not match yet: register allocation
 u32 fn_801BF6F0(Unk8063F248 *field, Unk8048DFB8 *battler1, Unk8048DFB8 *battler2, BOOL useMoves) {
     u8 weather;
     u32 speed1, speed2;
@@ -651,19 +661,19 @@ u32 fn_801BF6F0(Unk8063F248 *field, Unk8048DFB8 *battler1, Unk8048DFB8 *battler2
 }
 
 // TODO Sorts battlers by the order in which they act; NULL entries go to the end.
-// TODO Does not match yet: the priorities
 void fn_801BF868(Unk8063F248 *field, Unk8048DFB8 **battlers, u16 count, BOOL arg3) {
-    s32 priority1;
-    s32 priority2;
-    u16 j;
     u16 i;
+    u16 j;
+    s8 priority1;
+    Unk8048DFB8 *battler;
+    s8 priority2;
     for (i = 0; i < count - 1; i++) {
         for (j = i + 1; j < count; j++) {
             if (battlers[i] == NULL && battlers[j] == NULL) {
                 continue;
             }
             if (battlers[i] == NULL) {
-                Unk8048DFB8 *battler = battlers[i];
+                battler = battlers[i];
                 battlers[i] = battlers[j];
                 battlers[j] = battler;
                 continue;
@@ -671,9 +681,7 @@ void fn_801BF868(Unk8063F248 *field, Unk8048DFB8 **battlers, u16 count, BOOL arg
             if (battlers[j] == NULL) {
                 continue;
             }
-            // Both are always 0 in this game, whatever arg3 is
-            priority1 = 0;
-            priority2 = 0;
+            // Not set without arg3. The compiler gives them 0 in both cases.
             if (arg3) {
                 priority1 = 0;
                 priority2 = 0;
@@ -682,19 +690,19 @@ void fn_801BF868(Unk8063F248 *field, Unk8048DFB8 **battlers, u16 count, BOOL arg
                 continue;
             }
             if (priority1 > priority2) {
-                Unk8048DFB8 *battler = battlers[i];
+                battler = battlers[i];
                 battlers[i] = battlers[j];
                 battlers[j] = battler;
                 continue;
             }
             if ((priority1 == 2 && priority2 == 2) || (priority1 == 3 && priority2 == 3)) {
                 if (fn_801BF9AC(battlers[i], battlers[j])) {
-                    Unk8048DFB8 *battler = battlers[i];
+                    battler = battlers[i];
                     battlers[i] = battlers[j];
                     battlers[j] = battler;
                 }
             } else if (fn_801BF6F0(field, battlers[i], battlers[j], arg3) == 0) {
-                Unk8048DFB8 *battler = battlers[i];
+                battler = battlers[i];
                 battlers[i] = battlers[j];
                 battlers[j] = battler;
             }
@@ -702,20 +710,22 @@ void fn_801BF868(Unk8063F248 *field, Unk8048DFB8 **battlers, u16 count, BOOL arg
     }
 }
 
-// TODO Whether arg1 comes after arg0 in the order in which the battlers of the two sides alternate.
-// TODO Does not match yet: register allocation
+// TODO Whether arg0 comes after arg1 in the order in which the battlers of the two sides alternate.
 BOOL fn_801BF9AC(Unk8048DFB8 *arg0, Unk8048DFB8 *arg1) {
+    u32 kind;
+    Unk8048DFA8 *trainer;
+    u32 i;
+    u32 order0;
+    u32 order1;
     u8 kinds[4] = {
         UNK_801C0AAC_OWN_SIDE_FIRST_BATTLER,
         UNK_801C0AAC_OTHER_SIDE_FIRST_BATTLER,
         UNK_801C0AAC_OWN_SIDE_SECOND_BATTLER,
         UNK_801C0AAC_OTHER_SIDE_SECOND_BATTLER,
     };
-    Unk8048DFA8 *trainer = (Unk8048DFA8 *)fn_801C0AAC(UNK_801C0AAC_FIRST_TRAINER, NULL);
-    u32 order0, order1;
-    u32 i;
+    trainer = (Unk8048DFA8 *)fn_801C0AAC(UNK_801C0AAC_FIRST_TRAINER, NULL);
     for (i = 0; i < 4; i++) {
-        u32 kind = kinds[(u8)i];
+        kind = kinds[(u8)i];
         if (arg0 == fn_801C0AAC(kind, trainer)) {
             order0 = i;
         }
@@ -723,7 +733,7 @@ BOOL fn_801BF9AC(Unk8048DFB8 *arg0, Unk8048DFB8 *arg1) {
             order1 = i;
         }
     }
-    return (u8)order1 < (u8)order0;
+    return (u8)order0 > (u8)order1;
 }
 
 // TODO Returns a battler from its place.
@@ -746,39 +756,46 @@ Unk8048DFB8 *fn_801BFA6C(Unk8063F248 *field, u16 side, u16 trainer, u16 battler)
 }
 
 // TODO Calls a function for each battler until it returns FALSE, and returns whether it never did.
-// TODO Does not match yet: register allocation
 BOOL fn_801BFAE0(Unk8063F248 *field, Unk801BFAE0 callback, void *arg, u32 onlyActive) {
-    BOOL result = TRUE;
-    u32 battleType = Unk8063F24C_GetBattleType(lbl_8063F24C);
-    u32 trainerCount = (u8)fn_801C083C(field);
-    u32 battlerCount = (u8)fn_801C087C(field);
+    u32 battleType;
+    u32 j;
+    u32 i;
+    u32 k;
+    u8 trainerCount;
     Unk8048DFB8 *battler;
-    u32 i, j, k;
+    u8 battlerCount;
+    u32 slot;
+    BOOL result = TRUE;
+    battleType = Unk8063F24C_GetBattleType(lbl_8063F24C);
+    trainerCount = fn_801C083C(field);
+    battlerCount = fn_801C087C(field);
 
     if (onlyActive == TRUE) {
-        for (i = 0; i < 4; i++) {
-            battler = lbl_8048DFB8[(u16)i];
+        for (slot = 0; slot < 4; slot++) {
+            battler = lbl_8048DFB8[(u16)slot];
             if (battler != NULL && fn_801C37C4(battler) && !callback(battler, battleType, arg)) {
                 result = FALSE;
                 break;
             }
         }
     } else {
-        for (i = 0; (u16)i < battlerCount; i++) {
-            for (j = 0; (u16)j < trainerCount; j++) {
+        for (i = 0; (u16)i < (u32)battlerCount; i++) {
+            for (j = 0; (u16)j < (u32)trainerCount; j++) {
                 for (k = 0; k < 2; k++) {
                     battler = fn_801BFA6C(field, k, j, i);
                     if (battler != NULL && !callback(battler, battleType, arg)) {
-                        return FALSE;
+                        result = FALSE;
+                        goto end; // Leaves the three loops
                     }
                 }
             }
         }
     }
+end:
     return result;
 }
 
-BOOL fn_801BFC40(Unk8048DFB8 *battler, u32 battleType, void *arg) {
+BOOL fn_801BFC40(void *object, u32 battleType, void *arg) {
     return TRUE;
 }
 
@@ -796,8 +813,8 @@ u16 fn_801BFC48(Unk8063F248 *field, u32 ability, u32 relation, Unk8048DFB8 *refe
 }
 
 // TODO Callback of fn_801BFDDC.
-// TODO Does not match yet: register allocation
-BOOL fn_801BFC94(Unk8048DFB8 *battler, u32 battleType, void *arg) {
+BOOL fn_801BFC94(void *object, u32 battleType, void *arg) {
+    Unk8048DFB8 *battler = (Unk8048DFB8 *)object;
     Unk801BFC94 *search = (Unk801BFC94 *)arg;
     Unk8048DFB8 *reference = search->reference;
     Unk8017CDD8 *wantedSide;
@@ -850,8 +867,8 @@ Unk8048DFB8 *fn_801BFDDC(Unk8063F248 *field, u32 ability, BOOL onlyActive, u32 r
 }
 
 // TODO Callback of fn_801BFF68.
-// TODO Does not match yet: register allocation
-BOOL fn_801BFE24(Unk8048DFB8 *battler, u32 battleType, void *arg) {
+BOOL fn_801BFE24(void *object, u32 battleType, void *arg) {
+    Unk8048DFB8 *battler = (Unk8048DFB8 *)object;
     Unk801BFE24 *search = (Unk801BFE24 *)arg;
     u32 onlyActive = search->onlyActive != 0;
     Unk8048DFB8 *reference = search->reference;
@@ -949,16 +966,18 @@ u8 fn_801BFFB4(Unk8063F248 *field, Unk8048DFB8 *battler, Unk8048DFB8 **arg2) {
 }
 
 // TODO Callback of fn_801C0228.
-// TODO Does not match yet: register allocation
-BOOL fn_801C0168(Unk8048DFB8 *battler, u32 battleType, void *arg) {
+BOOL fn_801C0168(void *object, u32 battleType, void *arg) {
+    Unk8048DFB8 *battler = (Unk8048DFB8 *)object;
+    Unk8048DFB8 *reference;
+    u16 move;
     Unk801C0168 *search = (Unk801C0168 *)arg;
-    u16 move = search->move;
-    Unk8048DFB8 *reference = search->battler;
+    move = search->move;
+    reference = search->battler;
     if (!fn_801C38C0(battler)) {
         return TRUE;
     }
     if (!fn_801C4510(battler, reference) && fn_80181700(battler) & MOVE_EFFECT_IMPRISON &&
-        (s8)fn_801C5BFC(fn_801C3AC8(battler), move) >= 0) {
+        fn_801C5BFC(fn_801C3AC8(battler), move) >= 0) {
         search->found = TRUE;
         return FALSE;
     }
@@ -981,8 +1000,8 @@ u16 fn_801C0278(Unk8063F248 *field, u32 onlyActive, u32 relation, Unk8048DFB8 *b
 }
 
 // TODO Callback of fn_801C03A0.
-// TODO Does not match yet: register allocation
-BOOL fn_801C02D8(Unk8048DFB8 *battler, u32 battleType, void *arg) {
+BOOL fn_801C02D8(void *object, u32 battleType, void *arg) {
+    Unk8048DFB8 *battler = (Unk8048DFB8 *)object;
     Unk801C02D8 *search = (Unk801C02D8 *)arg;
     Unk8048DFA8 *trainer = search->trainer;
     Unk8048DFB8 **battlers = search->battlers;
@@ -1017,16 +1036,18 @@ u16 fn_801C03A0(Unk8063F248 *field, Unk8048DFA8 *trainer, Unk8048DFB8 **battlers
 }
 
 // TODO Calls a function for each trainer.
-// TODO Does not match yet: register allocation
-void fn_801C0420(Unk8063F248 *field, Unk801C0420 callback, void *arg, u32 arg3) {
+void fn_801C0420(Unk8063F248 *field, Unk801BFAE0 callback, void *arg, u32 arg3) {
+    Unk8017CDD8 *side;
     u32 battleType = Unk8063F24C_GetBattleType(lbl_8063F24C);
-    u32 trainerCount = (u8)fn_801C083C(NULL);
-    u32 i, j;
+    u8 trainerCount = fn_801C083C(NULL);
+    u32 j;
+    Unk8048DFA8 *trainer;
+    u32 i;
     for (i = 0; i < 2; i++) {
-        Unk8017CDD8 *side = fn_801BF47C(field, i);
+        side = fn_801BF47C(field, i);
         if (side != NULL) {
-            for (j = 0; (u16)j < trainerCount; j++) {
-                Unk8048DFA8 *trainer = fn_801C0978(side, j);
+            for (j = 0; (u16)j < (u32)trainerCount; j++) {
+                trainer = fn_801C0978(side, j);
                 if (trainer != NULL) {
                     callback(trainer, battleType, arg);
                 }
@@ -1036,13 +1057,15 @@ void fn_801C0420(Unk8063F248 *field, Unk801C0420 callback, void *arg, u32 arg3) 
 }
 
 // TODO Callback of fn_801C05F0.
-// TODO Does not match yet: register allocation
-BOOL fn_801C04E4(Unk8048DFA8 *trainer, u32 battleType, void *arg) {
+BOOL fn_801C04E4(void *object, u32 battleType, void *arg) {
+    Unk8048DFA8 *trainer = (Unk8048DFA8 *)object;
     Unk801C04E4 *search = (Unk801C04E4 *)arg;
     Unk8048DFA8 *reference = search->trainer;
-    Unk8017CE00 **members = search->members;
-    u16 partySize;
+    Unk8017CE00 **members;
+    Unk8017CE00 *member;
     u32 i;
+    u16 partySize;
+    members = search->members;
     if (!fn_801C0E2C(trainer)) {
         return TRUE;
     }
@@ -1057,7 +1080,7 @@ BOOL fn_801C04E4(Unk8048DFA8 *trainer, u32 battleType, void *arg) {
     }
     partySize = search->partySize;
     for (i = 0; (u16)i < partySize; i++) {
-        Unk8017CE00 *member = fn_801C0F38(trainer, i);
+        member = fn_801C0F38(trainer, i);
         if (member != NULL && (search->onlyAlive != TRUE || fn_801C384C(member))) {
             members[search->count] = member;
             search->count++;
@@ -1217,51 +1240,52 @@ Unk8048DFA8 *fn_801C0A7C(Unk8017CDD8 *side, u16 trainer) {
 
 // TODO Returns a side, a trainer or a battler from its relation (enum Unk801C0AAC) to an object, which is a trainer, a
 // battler or a member of a party.
-// TODO Does not match yet: the search of the slots should stay a loop
 void *fn_801C0AAC(u32 kind, void *object) {
+    u32 battler;
     Unk8048DFA8 *trainer = NULL;
     Unk8017CDD8 *ownSide = NULL;
     Unk8017CDD8 *otherSide = NULL;
-    u8 battler = 0;
-    u32 i, j;
-
+    u32 i;
+    u8 partySlot;
+    u8 slot;
+    u8 sideIdx;
+    battler = 0;
     for (i = 0; i < 4; i++) {
-        if (object == lbl_8048DFA8[(u8)i]) {
-            trainer = (Unk8048DFA8 *)object;
+        Unk8048DFA8 *asTrainer = (Unk8048DFA8 *)object;
+        if (asTrainer == lbl_8048DFA8[(u8)i]) {
+            trainer = asTrainer;
             battler = i;
         }
-        if (object == Unk8048DFA8_GetBattler(lbl_8048DFA8[(u8)i], 0)) {
-            battler = i & 3;
-            trainer = lbl_8048DFA8[(u8)i];
+        for (slot = 0; slot < 2; slot++) {
+            if (object == Unk8048DFA8_GetBattler(lbl_8048DFA8[(u8)i], slot)) {
+                battler = (i + slot * 2) & 3;
+                trainer = lbl_8048DFA8[(u8)i];
+            }
         }
-        if (object == Unk8048DFA8_GetBattler(lbl_8048DFA8[(u8)i], 1)) {
-            trainer = lbl_8048DFA8[(u8)i];
-            battler = (i + 2) & 3;
-        }
-        for (j = 0; j < MAX_PARTY_SIZE; j++) {
-            if (object == Unk8048DFA8_GetMember(lbl_8048DFA8[(u8)i], j)) {
+        for (partySlot = 0; partySlot < MAX_PARTY_SIZE; partySlot++) {
+            if (object == Unk8048DFA8_GetMember(lbl_8048DFA8[(u8)i], partySlot)) {
                 battler = i;
                 trainer = lbl_8048DFA8[(u8)i];
             }
         }
     }
-    for (i = 0; i < 2; i++) {
-        Unk8017CDD8 *side = Unk8063F248_GetSide(lbl_8063F248, i);
+    for (sideIdx = 0; sideIdx < 2; sideIdx++) {
+        Unk8017CDD8 *side = Unk8063F248_GetSide(lbl_8063F248, sideIdx);
         if (Unk8017CDD8_GetTrainer(side, 0) == trainer || Unk8017CDD8_GetTrainer(side, 1) == trainer) {
             ownSide = side;
-            otherSide = Unk8063F248_GetSide(lbl_8063F248, i ^ 1);
+            otherSide = Unk8063F248_GetSide(lbl_8063F248, sideIdx ^ 1);
             break;
         }
     }
     switch (kind) {
         case UNK_801C0AAC_OWN_TRAINER:               return trainer;
-        case UNK_801C0AAC_PARTNER_TRAINER:           return lbl_8048DFA8[battler ^ 2];
+        case UNK_801C0AAC_PARTNER_TRAINER:           return lbl_8048DFA8[(u8)battler ^ 2];
         case UNK_801C0AAC_FIRST_TRAINER:             return lbl_8048DFA8[0];
-        case UNK_801C0AAC_OWN_SIDE_FIRST_BATTLER:    return lbl_8048DFB8[battler & 1];
-        case UNK_801C0AAC_OWN_SIDE_SECOND_BATTLER:   return lbl_8048DFB8[battler | 2];
-        case UNK_801C0AAC_PARTNER_BATTLER:           return lbl_8048DFB8[battler ^ 2];
-        case UNK_801C0AAC_OTHER_SIDE_FIRST_BATTLER:  return lbl_8048DFB8[(battler ^ 1) & 1];
-        case UNK_801C0AAC_OTHER_SIDE_SECOND_BATTLER: return lbl_8048DFB8[(battler ^ 1) | 2];
+        case UNK_801C0AAC_OWN_SIDE_FIRST_BATTLER:    return lbl_8048DFB8[(u8)battler & 1];
+        case UNK_801C0AAC_OWN_SIDE_SECOND_BATTLER:   return lbl_8048DFB8[(u8)battler | 2];
+        case UNK_801C0AAC_PARTNER_BATTLER:           return lbl_8048DFB8[(u8)battler ^ 2];
+        case UNK_801C0AAC_OTHER_SIDE_FIRST_BATTLER:  return lbl_8048DFB8[((u8)battler ^ 1) & 1];
+        case UNK_801C0AAC_OTHER_SIDE_SECOND_BATTLER: return lbl_8048DFB8[((u8)battler ^ 1) | 2];
         case UNK_801C0AAC_OWN_SIDE:                  return ownSide;
         case UNK_801C0AAC_OTHER_SIDE:                return otherSide;
         case UNK_801C0AAC_FIRST_SIDE:                return Unk8063F248_GetSide(lbl_8063F248, 0);
@@ -1390,17 +1414,15 @@ Unk8017CE00 *fn_801C116C(Unk8048DFA8 *trainer, u16 *partySlot) {
 }
 
 // TODO Lists the members of a party that can be sent out, and returns their number.
-// TODO Does not match yet: the zero should not be shared
 u16 fn_801C121C(Unk8048DFA8 *trainer, Unk8017CE00 **members) {
-    u16 count = 0;
+    u16 count;
     u16 partySlot;
-    members[0] = NULL;
-    members[1] = NULL;
-    members[2] = NULL;
-    members[3] = NULL;
-    members[4] = NULL;
-    members[5] = NULL;
+    u32 i;
+    for (i = 0; i < MAX_PARTY_SIZE; i++) {
+        members[i] = NULL;
+    }
     partySlot = 0;
+    count = 0;
     for (;;) {
         Unk8017CE00 *member = fn_801C116C(trainer, &partySlot);
         if (member == NULL) {
@@ -1431,25 +1453,23 @@ Unk8048DFB8 *fn_801C12B0(Unk8048DFA8 *trainer, u16 battler) {
 
 // TODO Whether an object belongs to the side of a trainer. The object is a trainer, a battler, a member of a party or
 // its Pokemon.
-// TODO Does not match yet: the loops over the slots should not be unrolled
 u32 fn_801C133C(Unk8048DFA8 *trainer, void *object, u32 battleType) {
-    Unk8048DFA8 *partner;
-    u8 partnerIdx;
-    u32 i;
+    u32 partnerIdx;
+    u8 i;
     if (trainer == NULL) {
         return FALSE;
     }
     if (object == NULL) {
         return FALSE;
     }
-    if (fn_801C0AAC(UNK_801C0AAC_OWN_SIDE, trainer) == fn_801C0AAC(UNK_801C0AAC_OWN_SIDE, object)) {
+    void *side = fn_801C0AAC(UNK_801C0AAC_OWN_SIDE, trainer);
+    if (side == fn_801C0AAC(UNK_801C0AAC_OWN_SIDE, object)) {
         return TRUE;
     }
     partnerIdx = fn_8017EA58(fn_8017E9A0(trainer));
     if (trainer == object) {
         return TRUE;
     }
-    partner = lbl_8048DFA8[partnerIdx];
     for (i = 0; i < MAX_PARTY_SIZE; i++) {
         if (Unk8048DFA8_GetMon(trainer, i) == object) {
             return TRUE;
@@ -1457,19 +1477,19 @@ u32 fn_801C133C(Unk8048DFA8 *trainer, void *object, u32 battleType) {
         if (Unk8048DFA8_GetMember(trainer, i) == object) {
             return TRUE;
         }
-        if (Unk8048DFA8_GetMon(partner, i) == object) {
+        if (Unk8048DFA8_GetMon(lbl_8048DFA8[(u8)partnerIdx], i) == object) {
             return TRUE;
         }
-        if (Unk8048DFA8_GetMember(partner, i) == object) {
+        if (Unk8048DFA8_GetMember(lbl_8048DFA8[(u8)partnerIdx], i) == object) {
             return TRUE;
         }
     }
-    partner = lbl_8048DFA8[partnerIdx];
-    for (i = 0; i < 2; i++) {
+    // Reads past the two battlers of a trainer
+    for (i = 0; i < 4; i++) {
         if (Unk8048DFA8_GetBattler(trainer, i) == object) {
             return TRUE;
         }
-        if (Unk8048DFA8_GetBattler(partner, i) == object) {
+        if (Unk8048DFA8_GetBattler(lbl_8048DFA8[(u8)partnerIdx], i) == object) {
             return TRUE;
         }
     }
@@ -1903,12 +1923,13 @@ u8 fn_801C20F0() {
 // TODO Returns the target of a move from its range. chooser picks it when the move takes one opponent; without it, the
 // target is random. Lightning Rod and Storm Drain draw the move to them if checkAbilities is set. range replaces the
 // range of the move, unless it is negative. As fn_801BFC48 counts nothing, no ability draws a move.
-// TODO Does not match yet: moveRange is narrowed again before the switch
 Unk8048DFB8 *fn_801C2120(
     Unk8048DFB8 *attacker, u32 move, u32 battleType, Unk801C2120 chooser, u32 arg4, u32 checkAbilities, s8 range) {
-    Unk8048DFB8 *target = NULL;
-    u32 moveRange = range < 0 ? fn_801C66AC(move) : (u8)range;
+    Unk8048DFB8 *target;
     u32 moveType;
+    u32 moveRange;
+    target = NULL;
+    moveRange = range < 0 ? fn_801C66AC(move) : (u8)range;
     u16 opponentCount, lightningRodCount, stormDrainCount;
 
     if (move == MOVE_CURSE && !fn_801C2F70(attacker, TYPE_GHOST)) {
@@ -2121,11 +2142,11 @@ s8 fn_801C2994(u32 arg0) {
 }
 
 // TODO Lists the types of the moves of a battler that it does not have itself, and returns their number.
-// TODO Does not match yet: one selection should have no branch
 u32 fn_801C29EC(Unk8048DFB8 *battler, s32 *types) {
-    Unk8017DB9C *mon = fn_801C3AC8(battler);
-    u32 count = 0;
     u32 i;
+    u32 count;
+    Unk8017DB9C *mon = fn_801C3AC8(battler);
+    count = 0;
     types[0] = -1;
     types[1] = -1;
     types[2] = -1;
@@ -2136,7 +2157,11 @@ u32 fn_801C29EC(Unk8048DFB8 *battler, s32 *types) {
             if (move != MOVE_STRUGGLE) {
                 u8 moveType = fn_801C6664(move);
                 if (moveType == TYPE_MYSTERY) {
-                    moveType = fn_801C2F70(battler, TYPE_GHOST) == TRUE ? TYPE_NORMAL : TYPE_GHOST;
+                    if (fn_801C2F70(battler, TYPE_GHOST) == TRUE) {
+                        moveType = TYPE_GHOST;
+                    } else {
+                        moveType = TYPE_NORMAL;
+                    }
                 }
                 if (!fn_801C2F70(battler, moveType)) {
                     types[(u8)count] = (u8)moveType;
@@ -2383,7 +2408,6 @@ void fn_801C3218(Unk8048DFB8 *battler) {
 }
 
 // TODO Clears a battler.
-// TODO Does not match yet: _7FA is an array of s16
 void fn_801C32EC(Unk8048DFB8 *battler) {
     u8 i;
     if (battler != NULL) {
@@ -2490,28 +2514,26 @@ BOOL fn_801C3620(Unk8017CE00 *member) {
 }
 
 // TODO Makes a battler of a member of a party.
-// TODO Does not match yet: one branch and the order of two moves
 void fn_801C36D4(Unk8048DFB8 *battler, Unk8017CE00 *member) {
     Unk8017DB9C *mon;
     u16 species;
     u8 type;
-    if (battler == NULL || member == NULL) {
-        return;
+    if (battler != NULL && member != NULL) {
+        mon = fn_801C3AA4(member);
+        fn_801C32EC(battler);
+        if (battler != NULL) {
+            battler->_004 = member;
+        }
+        if (battler != NULL) {
+            battler->_008 = member;
+        }
+        species = fn_8017EB80(mon);
+        type = lbl_8063CE34.speciesData.fn_803919C4(species);
+        fn_801C2F5C(battler, 0, type);
+        type = lbl_8063CE34.speciesData.fn_803919F8(species);
+        fn_801C2F5C(battler, 1, type);
+        fn_801C2F30(battler, fn_801C59C4(mon));
     }
-    mon = fn_801C3AA4(member);
-    fn_801C32EC(battler);
-    if (battler != NULL) {
-        battler->_004 = member;
-    }
-    if (battler != NULL) {
-        battler->_008 = member;
-    }
-    species = fn_8017EB80(mon);
-    type = lbl_8063CE34.speciesData.fn_803919C4(species);
-    fn_801C2F5C(battler, 0, type);
-    type = lbl_8063CE34.speciesData.fn_803919F8(species);
-    fn_801C2F5C(battler, 1, type);
-    fn_801C2F30(battler, fn_801C59C4(mon));
 }
 
 // TODO Whether a battler has a Pokemon and the battle is not won.
@@ -2594,15 +2616,12 @@ Unk8017DB9C *fn_801C3AA4(Unk8017CE00 *member) {
     return Unk8017CE00_Get004(member);
 }
 
-// TODO Does not match yet: the shape of the end
 Unk8017DB9C *fn_801C3AC8(Unk8048DFB8 *battler) {
     if (battler == NULL) {
         return NULL;
     }
     return fn_801C3AA4(fn_8017F05C(battler));
 }
-
-void fn_801C3AEC() {}
 
 int fn_801C3AF0(Unk8048DFB8 *battler) {
     Unk8017CE00 *member;
@@ -2929,8 +2948,9 @@ s32 fn_801C4618(Unk8048DFB8 *battler) {
 }
 
 // TODO Lists the moves of the _89C entries of a battler, and returns their number.
-// TODO Does not match yet: the stores of the first loop
 u32 fn_801C46C0(Unk8048DFB8 *battler, u16 *moves) {
+    Unk801C46C0 *entry;
+    u16 move;
     Unk801C46C0 *entries;
     u32 count;
     u32 i;
@@ -2938,15 +2958,14 @@ u32 fn_801C46C0(Unk8048DFB8 *battler, u16 *moves) {
         return 0;
     }
     entries = Unk8048DFB8_Get89C(battler);
-    setEntry(moves, 0, 0);
-    setEntry(moves, 1, 0);
-    setEntry(moves, 2, 0);
-    setEntry(moves, 3, 0);
+    for (i = 0; i < 4; i++) {
+        setEntry(moves, i, 0);
+    }
     count = 0;
     for (i = 0; i < 4; i++) {
-        Unk801C46C0 *entry = &entries[(u8)i];
+        entry = &entries[(u8)i];
         if (fn_801C54C8(entry)) {
-            u16 move = entry->move;
+            move = entry->move;
             if (move != 0 && move != UNK_8019BEC4_NO_MOVE) {
                 setEntry(moves, count, move);
                 count++;
@@ -3000,7 +3019,8 @@ u8 fn_801C4858(Unk8048DFB8 *battler, u16 moveSlot, u32 arg2, u16 *arg3) {
     if (disabledMove != MOVE_NONE && disabledMove == move && disabledMove != UNK_8019BEC4_NO_MOVE) {
         reason = 1;
     }
-    if (fn_8017EBB0(battler) & VOLATILE_CONDITION_TORMENT && move == movePrev && move != MOVE_STRUGGLE) {
+    if ((Unk8048DFB8_GetVolatileStatus(battler) & VOLATILE_CONDITION_TORMENT) && move == movePrev &&
+        move != MOVE_STRUGGLE) {
         reason = 2;
     }
     if (fn_801B8C44(battler) != 0 && power == 0) {
@@ -3040,23 +3060,23 @@ u8 fn_801C4858(Unk8048DFB8 *battler, u16 moveSlot, u32 arg2, u16 *arg3) {
 }
 
 // TODO Lists the slots of the moves that a battler can use, and returns their number.
-// TODO Does not match yet: the stores of the first loop
-u32 fn_801C4B2C(Unk8048DFB8 *battler, u16 *moveSlots) {
+u32 fn_801C4B2C(Unk8048DFB8 *battler, s16 *moveSlots) {
     u32 count;
     u32 i;
     if (battler == NULL) {
         return 0;
     }
-    setEntry(moveSlots, 0, -1);
-    setEntry(moveSlots, 1, -1);
-    setEntry(moveSlots, 2, -1);
-    setEntry(moveSlots, 3, -1);
+    for (i = 0; i < LEARNED_MOVES_MAX; i++) {
+        setMoveSlot(moveSlots, i, -1);
+    }
     count = 0;
     for (i = 0; i < LEARNED_MOVES_MAX; i++) {
         if (fn_801C5B50(fn_801C3AC8(battler), (u8)i)) {
             u16 move = Unk8017DB9C_GetMove(fn_801C3AC8(battler), (u8)i);
-            if (move != 0 && move != UNK_8019BEC4_NO_MOVE && fn_801C4858(battler, (u8)i, 0, NULL) == 0) {
-                setEntry(moveSlots, count, (u8)i);
+            if (move != 0 && move != UNK_8019BEC4_NO_MOVE &&
+                // The original tests it twice
+                move != UNK_8019BEC4_NO_MOVE && fn_801C4858(battler, (u8)i, 0, NULL) == 0) {
+                setMoveSlot(moveSlots, count, (u8)i);
                 count++;
             }
         }
@@ -3115,7 +3135,6 @@ void fn_801C4E9C(Unk8017DB9C *dest, const Unk8017DB9C *src) {
 }
 
 // TODO Copies a battler.
-// TODO Does not match yet: the first field of Unk801C46C0 is a u32
 void fn_801C5048(Unk8048DFB8 *dest, const Unk8048DFB8 *src) {
     if (dest != NULL && src != NULL) {
         *dest = *src;
@@ -3163,7 +3182,6 @@ void fn_801C5608(Unk8017DB9C *mon) {
 }
 
 // TODO Clears the data of a Pokemon.
-// TODO Does not match yet: the bit after isEgg is a field of its own
 void fn_801C562C(Unk8017DB9C *mon) {
     if (mon != NULL) {
         mon->_60 = 0;
@@ -3224,15 +3242,12 @@ BOOL fn_801C5A60(Unk8017DB9C *mon) {
 }
 
 // TODO Returns the maximum PP of a move of a Pokemon.
-// TODO Does not match yet: the shape of the end
 u8 fn_801C5AC0(Unk8017DB9C *mon, u16 moveSlot) {
     if (mon == NULL) {
         return 0;
     }
     return fn_801C655C(Unk8017DB9C_GetMove(mon, moveSlot), Unk8017DB9C_GetPpUps(mon, moveSlot));
 }
-
-void fn_801C5B4C() {}
 
 // TODO Whether a move slot of a Pokemon holds a move.
 u32 fn_801C5B50(Unk8017DB9C *mon, u16 moveSlot) {
@@ -3249,7 +3264,6 @@ u32 fn_801C5B50(Unk8017DB9C *mon, u16 moveSlot) {
 }
 
 // TODO Returns the slot of a move of a Pokemon, or -1 if it does not know the move.
-// TODO Does not match yet: register allocation
 s8 fn_801C5BFC(Unk8017DB9C *mon, u32 move) {
     s8 i;
     if (mon == NULL) {
@@ -3309,15 +3323,12 @@ u8 fn_801C5E08(Unk8017DB9C *mon, u32 personality) {
     return gender;
 }
 
-// TODO Does not match yet: the shape of the end
 u8 fn_801C5E98(Unk8017DB9C *mon) {
     if (mon == NULL) {
         return GENDER_NONE;
     }
     return fn_801C5E08(mon, fn_8017EB68(mon));
 }
-
-void fn_801C5EBC() {}
 
 // TODO Gives an item to a Pokemon, or takes its item away, and returns the item.
 u16 fn_801C5EC0(Unk8017DB9C *mon, u16 item, BOOL give) {

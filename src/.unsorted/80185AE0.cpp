@@ -187,10 +187,11 @@ inline void Unk8048DFB8_Set84E(Unk8048DFB8 *battler, u8 arg1) {
 }
 
 // TODO Callback of fn_80185B6C. Stops at a battler in an uproar, unless the given one has Soundproof.
-BOOL fn_80185AE0(Unk8048DFB8 *battler, u32 battleType, void *arg) {
+BOOL fn_80185AE0(void *object, u32 battleType, void *arg) {
     Unk80185AE0 *context = (Unk80185AE0 *)arg;
     Unk8048DFA8 *trainer = context->trainer;
     Unk8048DFB8 *target = context->battler;
+    Unk8048DFB8 *battler = (Unk8048DFB8 *)object;
     if (fn_801C38C0(battler) == 0) {
         return TRUE;
     }
@@ -210,8 +211,9 @@ u32 fn_80185B6C(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
 }
 
 // TODO Callback of fn_80185C18
-BOOL fn_80185BB4(Unk8048DFB8 *battler, u32 battleType, void *arg) {
+BOOL fn_80185BB4(void *object, u32 battleType, void *arg) {
     Unk8048DFA8 *trainer = ((Unk80185BB4 *)arg)->trainer;
+    Unk8048DFB8 *battler = (Unk8048DFB8 *)object;
     if (fn_801C38C0(battler) == 0) {
         return TRUE;
     }
@@ -335,19 +337,18 @@ BOOL fn_80185FB4(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
 }
 
 // TODO Callback of fn_801860C4
-BOOL fn_80186010(Unk8048DFB8 *battler, u32 battleType, void *arg) {
+BOOL fn_80186010(void *object, u32 battleType, void *arg) {
+    Unk8048DFB8 *battler = (Unk8048DFB8 *)object;
     Unk80186010 *context = (Unk80186010 *)arg;
-    // The cast makes a copy of the pointer that the registers need. The type of the parameter may be another one.
-    Unk8048DFB8 *target = (Unk8048DFB8 *)battler;
     Unk8048DFA8 *trainer = context->trainer;
-    if (fn_801C38C0(target) == 0) {
+    if (fn_801C38C0(battler) == 0) {
         return TRUE;
     }
-    if (fn_801C133C(trainer, target, battleType) == TRUE) {
+    if (fn_801C133C(trainer, battler, battleType) == TRUE) {
         return TRUE;
     }
-    if (!(Unk8048DFB8_GetMoveEffectsMask(target) & MOVE_EFFECT_PERISH_SONG) &&
-        fn_80180618(trainer, target, ABILITY_SOUNDPROOF) != TRUE) {
+    if (!(Unk8048DFB8_GetMoveEffectsMask(battler) & MOVE_EFFECT_PERISH_SONG) &&
+        fn_80180618(trainer, battler, ABILITY_SOUNDPROOF) != TRUE) {
         context->count++;
     }
     return TRUE;

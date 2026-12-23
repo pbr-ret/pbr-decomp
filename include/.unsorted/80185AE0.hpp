@@ -20,16 +20,16 @@ enum Unk80186514 {
     UNK_80186514_BURN      = 5,
 };
 
-BOOL fn_80185AE0(Unk8048DFB8 *battler, u32 battleType, void *arg);
+BOOL fn_80185AE0(void *object, u32 battleType, void *arg);
 u32 fn_80185B6C(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
-BOOL fn_80185BB4(Unk8048DFB8 *battler, u32 battleType, void *arg);
+BOOL fn_80185BB4(void *object, u32 battleType, void *arg);
 u32 fn_80185C18(Unk8048DFA8 *trainer);
 u16 fn_80185C5C(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
 u32 fn_80185D20(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 move);
 u32 fn_80185D28(
     Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, Unk8048DFB8 *defender, u32 move, u32 arg4, u32 stat, u32 flags);
 BOOL fn_80185FB4(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
-BOOL fn_80186010(Unk8048DFB8 *battler, u32 battleType, void *arg);
+BOOL fn_80186010(void *object, u32 battleType, void *arg);
 u16 fn_801860C4(Unk8048DFA8 *trainer);
 u32 fn_8018610C(Unk8048DFA8 *trainer, u32 moveEffectsMask, u32 move);
 BOOL fn_801861E0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 battleType);
