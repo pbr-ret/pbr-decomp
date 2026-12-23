@@ -586,7 +586,6 @@ void fn_800D6F90(s16 a, Unk802540F8 *b) {
 extern "C" {
 
 extern f32 lbl_8064105C;
-u8 fn_800E5224(int, u8);
 void fn_802501AC(const u16 *, int, int, int, s16, s16, u32);
 u16 *fn_800E5630(int, int, u8);
 
