@@ -68,6 +68,20 @@ public:
 
     void fn_80044908(f32 deltaTime);
     void fn_80044990();
+
+    Unk80044B64 *get_000(s32 index) {
+        if (index < 0 || index >= 8) {
+            return NULL;
+        }
+        return &_000[index];
+    }
+
+    Unk80044A04 *get_780(s32 index) {
+        if (index < 0 || index >= 8) {
+            return NULL;
+        }
+        return &_780[index];
+    }
 };
 
 void fn_800447E4();
