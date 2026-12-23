@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cwchar>
 #include <private/ios/types.h>
 #include <revolution/nhttp.h>
 #include <revolution/os.h>
@@ -106,6 +107,39 @@ struct Unk802F361C {
     /* 0x20 */ u8 _unk20[0x20];
 };
 
+// Configuration for sending a DS program, kept by fn_802F4650.
+// size: 0x184
+struct Unk802F4650 {
+    /* 0x00 */ void *(*_00)(u32 size);
+    /* 0x04 */ void (*_04)(void *block);
+    /* 0x08 */ s32 _08;
+    /* 0x0C */ u32 _0C;
+    /* 0x10 */ s32 _10;
+    /* 0x14 */ u32 _14;
+    /* 0x18 */ u8 _18;
+    /* 0x1C */ const wchar_t *_1C;
+    /* 0x20 */ const wchar_t *_20;
+    /* 0x24 */ const wchar_t *_24;
+    /* 0x28 */ s32 _28;
+    /* 0x2C */ void *_2C; // program
+    /* 0x30 */ void *_30;
+    /* 0x34 */ void *_34;
+    /* 0x38 */ s32 _38;
+    /* 0x3C */ s32 _3C;
+    /* 0x40 */ u8 _unk40[0x144];
+};
+
+// Station that receives the program.
+// size: 0x28
+struct Unk802F4B30 {
+    /* 0x00 */ u32 _00;
+    /* 0x04 */ u32 _04;
+    /* 0x08 */ u16 _08;
+    /* 0x0A */ u16 _0A[10];
+    /* 0x1E */ u8 _1E[6]; // address
+    /* 0x24 */ u32 _24;
+};
+
 typedef void (*Unk802F0588Callback)(s32 type, Unk802F361C *event);
 typedef void (*Unk802F13A0Callback)(s32 result, Unk802F13A0 *message);
 
@@ -116,6 +150,14 @@ s32 NCDiGetWirelessMacAddress(u8 *macAddress);
 void fn_802EE638(u8 *table, u32 polynomial);
 void fn_802EE6D8(u32 *table, u32 polynomial);
 u32 fn_802EE848(const u32 *table, const u8 *data, u32 size);
+s32 fn_802F1CD4();
+s32 fn_802F4650(Unk802F4650 *config);
+s32 fn_802F4910();
+u32 fn_802F49BC();
+BOOL fn_802F4B30(s32 station, Unk802F4B30 *info);
+u32 fn_802F4C20();
+u32 fn_802F4CF8();
+void fn_802F4D00(s32 arg0, s32 arg1);
 s32 fn_802F4D18();
 s32 fn_802F4FE8(s32 arg0, s32 arg1);
 void fn_802F5198(void *arg0);
