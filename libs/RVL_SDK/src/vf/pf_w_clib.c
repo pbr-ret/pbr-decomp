@@ -9,19 +9,15 @@ u32 VFipf_w_strlen(const u16 *s) {
         t++;
     }
 
-    return ((s32)t - (s32)s) >> 1;
+    return ((s8 *)t - (s8 *)s) >> 1;
 }
 
 u16 *VFipf_w_strcpy(u16 *dst, const u16 *src) {
-    u16 *d; // Present in DWARF but unused here.
+    u16 *d;
 
-    goto jump;
-    while (*src != L'\0') {
-        src++;
-        dst++;
-jump:
-        *dst = *src;
-    }
+    for (d = dst; (*d = *src) != L'\0'; src++, d++) {}
+
+    return dst;
 }
 
 s32 VFipf_w_strncmp(const u16 *s1, const u16 *s2, u32 length) {

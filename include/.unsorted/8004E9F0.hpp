@@ -1,1 +1,28 @@
 #pragma once
+
+#include ".unsorted/80050324.hpp"
+#include "gs/GScolor.hpp"
+
+#include <revolution.h>
+
+struct Unk801FB80C;
+
+// Color of an entry of 801E0810, fixed or animated; one belongs to 8004D724.
+// size: 0x50
+class Unk8004E9F0 {
+public:
+    /* 0x00 */ Unk801FB80C *_00;
+    /* 0x04 */ GScolor<f32> _04;
+    /* 0x14 */ eftseq::AnimNode<GScolor<f32> > _14; // moves _04
+
+    Unk8004E9F0();
+    ~Unk8004E9F0();
+
+    void fn_8004EA94();
+    void fn_8004EAD8(const GXColor *in, GScolor<f32> *out);
+    void fn_8004EB44(const GScolor<f32> *in, GXColor *out);
+    void fn_8004EBA0(GXColor *color);
+    void fn_8004EC0C(GXColor *color, u32 easing, f32 duration);
+    void fn_8004ECD8();
+    void fn_8004ECE0(f32 deltaTime);
+};

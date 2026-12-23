@@ -93,7 +93,7 @@ public:
     virtual s32 fn_80264504();
     virtual s32 fn_80264570();
     virtual s32 fn_802645C4();
-    virtual s32 fn_802672E0();
+    virtual s32 fn_802672E0(s32 idx, u8 *address);
     virtual s32 fn_80264614();
     virtual char *fn_80263DB8(u32 runState);
     virtual s32 fn_80266CE0();
@@ -104,9 +104,9 @@ public:
     virtual s32 fn_80267034();
     virtual u16 fn_8026703C();
     virtual u16 fn_802670F8();
-    virtual s32 fn_8026725C(s32 idx);
-    virtual s32 fn_80267100(void *data, u32 size, u16 idx);
-    virtual s32 fn_802671E4(u32 idx);
+    virtual s32 fn_8026725C(u16 idx);
+    virtual s32 fn_80267100(void *data, u16 size, u16 idx);
+    virtual s32 fn_802671E4(u16 idx);
     virtual s32 fn_80263D18();
     virtual s32 fn_80263D20();
     virtual s32 fn_80263D28();
@@ -137,7 +137,7 @@ public:
     void fn_80265714();
     void fn_80265784();
     void fn_802657D8();
-    void fn_80265978(s32 reg, s32 win, s32 dis);
+    s32 fn_80265978(s32 reg, s32 win, s32 dis);
     s32 fn_80265A80(u8 arg0, const char *filter, s32 arg2, u8 arg3);
     s32 fn_80265BB0(u8 arg0);
     s32 fn_80265C1C(s32 idx);

@@ -156,6 +156,7 @@ private:
     volatile s16 mTrackVariable[VARIABLE_NUM]; // at 0x98
     SeqPlayer* mPlayer;                        // at 0xB8
     Channel* mChannelList;                     // at 0xBC
+    OSMutex mMutex;                            // at 0xC0
 };
 
 } // namespace detail

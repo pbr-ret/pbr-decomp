@@ -14,9 +14,14 @@ BOOL fn_800728C4(void) {
 BOOL fn_80072908(void) {
     return lbl_8063D4D0->_04 == 2;
 }
-BOOL fn_80072944(void) {
+}
+
+// TODO Name: fn_8016A7E0 calls fn_80072920 and waits until it returns TRUE
+BOOL fn_80072944() {
     return lbl_8063D4D0->_14 == 2;
 }
+
+extern "C" {
 BOOL fn_80072CD8(void) {
     return lbl_8063D4D0->_08 == 2;
 }

@@ -1,6 +1,8 @@
 #include "ds/battle/battle_display.hpp"
 
+#include ".unsorted/8016A25C.hpp"
 #include ".unsorted/8016E2B8.hpp"
+#include ".unsorted/8017C980.hpp"
 #include ".unsorted/803D9EB4.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_common.hpp"
@@ -162,15 +164,6 @@ struct GiveUpMoveData {
     /* 0x0 */ u16 move;
 };
 
-// TODO What the target selection request sends to the Wii controls (see fn_8016E330).
-// size: 0x10
-struct Unk803AA178 {
-    /* 0x0 */ u8 battlerTypes[MAX_BATTLERS];
-    /* 0x4 */ u8 partySlots[MAX_BATTLERS];
-    /* 0x8 */ u8 targetingLayout;
-    /* 0x9 */ u8 unk9[0x7];
-};
-
 // pokeplatinum TargetSelectData, local to the target selection.
 // size: 0x22
 struct TargetSelectData {
@@ -194,24 +187,6 @@ struct TargetSelectMenuData {
     /* 0x32 */ u8 shouldHidePanel;
     /* 0x33 */ u8 unk33;
     /* 0x34 */ Unk803AA178 request;
-};
-
-// Only the fields used so far (pokeplatinum BattlePartyContext; the player party task sends it to the Wii controls).
-// size: 0x28
-struct BattlePartyContext {
-    /* 0x0 */ Party *party;
-    /* 0x4 */ BattleSystem *battleSys;
-    /* 0x8 */ u8 unk8;
-    /* 0x9 */ u8 doubleBattleFirstSelectedPartySlot;
-    /* 0xA */ u8 playerPokemonPartySlot;
-    /* 0xB */ u8 partnerPokemonPartySlot;
-    /* 0xC */ u8 selectedPartyIndex;
-    /* 0xD */ u8 unkD[0xB];
-    /* 0x18 */ u16 selectedBattleBagItem;
-    /* 0x1A */ u16 moveToLearn;
-    /* 0x1C */ u32 battler;
-    /* 0x20 */ u8 pokemonPartySlots[MAX_PARTY_SIZE];
-    /* 0x26 */ u8 unk26[0x2];
 };
 
 // Only the fields used so far (pokeplatinum PartyMenuData).
@@ -417,13 +392,9 @@ struct Unk8063D080 {
 
 // TODO Replace with proper imports
 extern "C" {
-void *fn_8016DF70(u32 heapId, u32 size);
-void fn_8016E0A0(void *ptr);
 void fn_8016E394(u8 battler, BattleMessage *battleMsg, const u16 *text, u32 size);
 void fn_8016E330(int request, u8 battler, int defaultChoice, void *data);
 u32 fn_8016E478(u8 battler);
-void fn_8017C9E0(BattleSystem *battleSys, int battler);
-u8 fn_8017CB14(BattleSystem *battleSys, int battler);
 }
 
 static void Task_SetEncounter(Unk8063D230 *task, void *data);

@@ -2,11 +2,14 @@
 
 #include ".unsorted/800097D8.hpp"
 #include ".unsorted/80024914.hpp"
+#include ".unsorted/80044F28.hpp"
 #include ".unsorted/8007F8C4.hpp"
 #include ".unsorted/8011C974.hpp"
 #include ".unsorted/80162784.hpp"
+#include ".unsorted/8016EFCC.hpp"
 #include ".unsorted/80254460.hpp"
-#include ".unsorted/8038F424.hpp"
+#include ".unsorted/8038F1CC.hpp"
+#include "ds/battle/battle_lib.hpp"
 #include "ds/battle/battle_system.hpp"
 #include "gs/GSmath.hpp"
 #include "gs/GSthread.hpp"
@@ -31,7 +34,6 @@ int fn_802553B8(void *, int, int);
 void fn_80255350(void *, int, int);
 void fn_8025643C(void *, int, int, void *, int);
 int fn_802552AC(void *, int, int);
-Unk80045590 *fn_80045590();
 void fn_80024924();
 void fn_80024A34();
 void fn_80024BCC();
@@ -66,15 +68,14 @@ void fn_80255DF0(void *, int, f32, f32, f32, f32, f32, f32);
 void fn_80255F74(void *, int, f32, f32, f32, f32, f32);
 void fn_80256264(void *, int, f32, f32, f32);
 void fn_802560F0(void *, int, f32, f32, f32);
-u8 *fn_8016F3FC(int *);
 }
 
 extern f32 lbl_8063D318;
 extern f32 lbl_8063D31C;
 extern f32 lbl_8063D324;
 extern u8 lbl_8063D328;
-extern u8 **lbl_8063E958;
-extern u8 **lbl_8063E954;
+extern Unk8039325C *lbl_8063E958;
+extern Unk80392E10 *lbl_8063E954;
 extern f32 lbl_8063D320;
 extern void *lbl_8063E95C;
 extern void *lbl_8063E960;
@@ -85,7 +86,6 @@ extern char lbl_80408D3C[];
 extern char lbl_80408D7D[];
 extern char lbl_80408DBE[];
 extern char lbl_80409170[];
-extern void *lbl_8063EA68;
 extern f32 lbl_80640698;
 extern char lbl_80407AE4[];
 extern char lbl_804088F0[];
@@ -113,10 +113,10 @@ extern char lbl_8063D335[3];
 extern char lbl_8063D330[5];
 extern char lbl_804092D6[];
 extern Unk8000ADC0 lbl_803FB738;
-extern u8 **lbl_8063E950;
-extern DataHdr lbl_8044E9B8;
-extern DataHdr lbl_8044EA30;
-extern DataHdr lbl_80458D98;
+extern Unk803930B8 *lbl_8063E950;
+extern DataTableHeader lbl_8044E9B8;
+extern DataTableHeader lbl_8044EA30;
+extern DataTableHeader lbl_80458D98;
 extern char lbl_80407C3D[];
 extern char lbl_804066A5[];
 extern const f32 lbl_80640690;
@@ -132,9 +132,8 @@ extern char lbl_80408B2E[];
 extern char lbl_80408C47[];
 extern char lbl_80408C90[];
 extern char lbl_80408CC2[];
-extern Unk8063CE34 lbl_8063CE34;
-extern u8 **lbl_8063E988;
-extern u8 **lbl_8063E9A0;
+extern Unk80393740 *lbl_8063E988;
+extern Unk80394ADC *lbl_8063E9A0;
 extern char lbl_80407304[];
 extern char lbl_80408AB9[];
 extern char lbl_80406534[];
@@ -170,23 +169,10 @@ extern char lbl_80408A51[];
 // TODO Initialises the sound archive a with heap b and creates the three sound tables.
 void fn_8000ADC0(char *a, MEMHeapHandle b) {
     Unk8000ADC0 buf = lbl_803FB738;
-    void *m;
     fn_80254460(a, b, 3, &buf, 0);
-    m = operator new(4);
-    if (m) {
-        m = fn_803930B8((DataHdr **)m, &lbl_8044E9B8);
-    }
-    lbl_8063E950 = (u8 **)m;
-    m = operator new(4);
-    if (m) {
-        m = fn_80392E10((DataHdr **)m, &lbl_8044EA30);
-    }
-    lbl_8063E954 = (u8 **)m;
-    m = operator new(4);
-    if (m) {
-        m = fn_8039325C((DataHdr **)m, &lbl_80458D98);
-    }
-    lbl_8063E958 = (u8 **)m;
+    lbl_8063E950 = new Unk803930B8(&lbl_8044E9B8);
+    lbl_8063E954 = new Unk80392E10(&lbl_8044EA30);
+    lbl_8063E958 = new Unk8039325C(&lbl_80458D98);
     fn_8000B914(1, 0);
     fn_8000B914(2, 0);
     fn_8000B914(4, 0);
@@ -220,7 +206,7 @@ void fn_8000AEB0(u8 k) {
 // TODO Returns 0 when sound x has category 0x14 and lbl_8063D328 is clear, 1 otherwise.
 int fn_8000AFE0(int x) {
     if (lbl_8063D328 == 0) {
-        switch (fn_80393084(lbl_8063E954, x)) {
+        switch (lbl_8063E954->fn_80393084(x)) {
             case 0x14: return 0;
         }
     }
@@ -233,14 +219,14 @@ void fn_8000B030(int h, int a, int b, f32 f) {
     u8 c;
     int idx;
     f32 v;
-    idx = fn_80393050(lbl_8063E954, a);
-    v = fn_80393468(lbl_8063E958, idx);
+    idx = lbl_8063E954->fn_80393050(a);
+    v = lbl_8063E958->fn_80393468(idx);
     if ((f32)__fabs(v - lbl_80640678) > lbl_8064067C) {
         fn_80255684(fn_802544D0(), h, v);
     }
-    c = fn_803934D0(lbl_8063E958, idx);
-    d = fn_80393434(lbl_8063E958, idx);
-    v = fn_8039349C(lbl_8063E958, idx);
+    c = lbl_8063E958->fn_803934D0(idx);
+    d = lbl_8063E958->fn_80393434(idx);
+    v = lbl_8063E958->fn_8039349C(idx);
     if (c && d != 0xff && v > lbl_8064067C) {
         int o = fn_8000BBB4(idx);
         fn_8025565C(fn_802544D0(), h, o, v);
@@ -257,7 +243,7 @@ int fn_8000B170(int a, int b, f32 f) {
     if (!fn_8000AFE0(a)) {
         return 0;
     }
-    v = fn_80392FE8(lbl_8063E954, a);
+    v = lbl_8063E954->fn_80392FE8(a);
     r = fn_80254E70(fn_802544D0(), v, b, 0, 0);
     if (r < 0) {
         return 0;
@@ -273,9 +259,9 @@ int fn_8000B210(int a, int b, f32 f) {
     if (!fn_8000AFE0(a)) {
         return 0;
     }
-    v = fn_80392FE8(lbl_8063E954, a);
-    fn_80393050(lbl_8063E954, a);
-    fn_80393084(lbl_8063E954, a);
+    v = lbl_8063E954->fn_80392FE8(a);
+    lbl_8063E954->fn_80393050(a);
+    lbl_8063E954->fn_80393084(a);
     r = fn_802550F8(fn_802544D0(), v, b, 0, 0);
     if (r < 0) {
         return 0;
@@ -291,13 +277,13 @@ u8 fn_8000B2C8() {
 
 // TODO Returns whether fn_802553B8 accepts sound x.
 int fn_8000B2D0(int x) {
-    int v = fn_80392FE8(lbl_8063E954, x);
+    int v = lbl_8063E954->fn_80392FE8(x);
     return fn_802553B8(fn_802544D0(), v, 0) >= 0;
 }
 
 // TODO Starts sound x through fn_802553B8 and waits up to 120 frames for it; returns 1 when it is ready.
 int fn_8000B31C(int x) {
-    int v = fn_80392FE8(lbl_8063E954, x);
+    int v = lbl_8063E954->fn_80392FE8(x);
     int r = fn_802553B8(fn_802544D0(), v, 0);
     int i;
     if (r < 0) {
@@ -314,7 +300,7 @@ int fn_8000B31C(int x) {
 
 // TODO Starts sound x through fn_802552AC with value y; returns 1 on success.
 int fn_8000B3B4(int x, int y) {
-    int v = fn_80392FE8(lbl_8063E954, x);
+    int v = lbl_8063E954->fn_80392FE8(x);
     int r = fn_802552AC(fn_802544D0(), v, y);
     if (r < 0) {
         return 0;
@@ -325,19 +311,19 @@ int fn_8000B3B4(int x, int y) {
 
 // TODO Returns the fn_80255738 state of sound x.
 u32 fn_8000B42C(int x) {
-    int v = fn_80392FE8(lbl_8063E954, x);
+    int v = lbl_8063E954->fn_80392FE8(x);
     return fn_80255738(fn_802544D0(), v);
 }
 
 // TODO Calls fn_80255350 on sound x with value y.
 void fn_8000B46C(int x, int y) {
-    int v = fn_80392FE8(lbl_8063E954, x);
+    int v = lbl_8063E954->fn_80392FE8(x);
     fn_80255350(fn_802544D0(), v, y);
 }
 
 // TODO Calls fn_80255710 on sound x and returns its result.
 int fn_8000B4C0(int x) {
-    int v = fn_80392FE8(lbl_8063E954, x);
+    int v = lbl_8063E954->fn_80392FE8(x);
     return fn_80255710(fn_802544D0(), v);
 }
 
@@ -455,7 +441,7 @@ void fn_8000B8C4() {
 
 // TODO Applies effect idx, from settings when given or from the table otherwise.
 void fn_8000B914(int idx, void *settings) {
-    u8 type = fn_803934D0(lbl_8063E958, idx);
+    u8 type = lbl_8063E958->fn_803934D0(idx);
     int output;
     f32 a, b, c, d, e;
     f32 common;
@@ -468,40 +454,40 @@ void fn_8000B914(int idx, void *settings) {
         fn_802563D8(fn_802544D0(), output, settings, 0);
         return;
     }
-    common = fn_80393504(lbl_8063E958, idx);
+    common = lbl_8063E958->fn_80393504(idx);
     switch (type) {
         case 8:
-            a = fn_80393538(lbl_8063E958, idx);
-            b = fn_8039356C(lbl_8063E958, idx);
-            c = fn_803935A0(lbl_8063E958, idx);
-            d = fn_803935D4(lbl_8063E958, idx);
-            e = fn_80393608(lbl_8063E958, idx);
+            a = lbl_8063E958->fn_80393538(idx);
+            b = lbl_8063E958->fn_8039356C(idx);
+            c = lbl_8063E958->fn_803935A0(idx);
+            d = lbl_8063E958->fn_803935D4(idx);
+            e = lbl_8063E958->fn_80393608(idx);
             fn_80255C6C(fn_802544D0(), output, a, b, c, d, e, common);
             break;
         case 9:
-            a = fn_80393538(lbl_8063E958, idx);
-            b = fn_8039356C(lbl_8063E958, idx);
-            c = fn_803935A0(lbl_8063E958, idx);
-            d = fn_803935D4(lbl_8063E958, idx);
-            e = fn_80393608(lbl_8063E958, idx);
+            a = lbl_8063E958->fn_80393538(idx);
+            b = lbl_8063E958->fn_8039356C(idx);
+            c = lbl_8063E958->fn_803935A0(idx);
+            d = lbl_8063E958->fn_803935D4(idx);
+            e = lbl_8063E958->fn_80393608(idx);
             fn_80255DF0(fn_802544D0(), output, a, b, c, d, e, common);
             break;
         case 10:
-            a = fn_80393538(lbl_8063E958, idx);
-            b = fn_8039356C(lbl_8063E958, idx);
-            c = fn_803935A0(lbl_8063E958, idx);
-            d = fn_803935D4(lbl_8063E958, idx);
+            a = lbl_8063E958->fn_80393538(idx);
+            b = lbl_8063E958->fn_8039356C(idx);
+            c = lbl_8063E958->fn_803935A0(idx);
+            d = lbl_8063E958->fn_803935D4(idx);
             fn_80255F74(fn_802544D0(), output, a, b, c, d, common);
             break;
         case 11:
-            y = fn_8039363C(lbl_8063E958, idx);
-            z = fn_80393670(lbl_8063E958, idx);
+            y = lbl_8063E958->fn_8039363C(idx);
+            z = lbl_8063E958->fn_80393670(idx);
             fn_80256264(fn_802544D0(), output, y, z, common);
             break;
         case 12:
-            x = fn_803936A4(lbl_8063E958, idx);
-            y = fn_803936D8(lbl_8063E958, idx);
-            z = fn_8039370C(lbl_8063E958, idx);
+            x = lbl_8063E958->fn_803936A4(idx);
+            y = lbl_8063E958->fn_803936D8(idx);
+            z = lbl_8063E958->fn_8039370C(idx);
             fn_802560F0(fn_802544D0(), output, x, y, z);
             break;
     }
@@ -509,7 +495,7 @@ void fn_8000B914(int idx, void *settings) {
 
 // TODO Returns the output index (0 to 2) of table entry x.
 int fn_8000BBB4(int x) {
-    switch (fn_80393434(lbl_8063E958, x)) {
+    switch (lbl_8063E958->fn_80393434(x)) {
         case 0xf:  return 0;
         case 0x10: return 1;
         case 0x11: return 2;
@@ -519,7 +505,7 @@ int fn_8000BBB4(int x) {
 
 // TODO Returns the table volume of entry x.
 f32 fn_8000BC20(int x) {
-    return fn_8039349C(lbl_8063E958, x);
+    return lbl_8063E958->fn_8039349C(x);
 }
 
 // TODO Returns the fn_80255890 value of the sound system.
@@ -534,17 +520,17 @@ int fn_8000BC50() {
 
 // TODO Returns the table index of sound x.
 int fn_8000BC78(int x) {
-    return fn_80392FE8(lbl_8063E954, x);
+    return lbl_8063E954->fn_80392FE8(x);
 }
 
 // TODO Returns the fn_8039301C value of sound x.
 s16 fn_8000BCA4(int x) {
-    return fn_8039301C(lbl_8063E954, x);
+    return lbl_8063E954->fn_8039301C(x);
 }
 
 // TODO Returns 1 when the 0x51C value of table entry idx is 4, 5, 6 or 8.
 int fn_8000BCB0(int idx) {
-    Unk8000BCB0 *s = fn_80045590()[idx]._10;
+    Unk8000BCB0 *s = fn_80045590()->_00C[idx]._04;
     switch (s->_51c) {
         case 1:
         case 2:
@@ -975,13 +961,13 @@ void fn_8000CD70(Unk8063E970 *arg0) {
                 u8 client = arg0->_11d8[arg0->_2669];
                 if (fn_80035EA8(current) == 0x1001) {
                     if (arg0->_1174[arg0->_2669] >= 0xe0 && arg0->_1174[arg0->_2669] <= 0x1b6) {
-                        s16 number = fn_8039394C(lbl_8063E988, arg0->_1174[arg0->_2669]);
-                        s8 kind = fn_80393918(lbl_8063E988, arg0->_1174[arg0->_2669]);
+                        s16 number = lbl_8063E988->fn_8039394C(arg0->_1174[arg0->_2669]);
+                        s8 kind = lbl_8063E988->fn_80393918(arg0->_1174[arg0->_2669]);
                         fn_8000C52C(str + 0xbc, arg0->_2669, kind, number, arg0->_1174[arg0->_2669]);
                         arg0->_2669++;
                     } else {
-                        s16 number = fn_8039394C(lbl_8063E988, arg0->_1174[arg0->_2669]);
-                        s8 kind = fn_80393918(lbl_8063E988, arg0->_1174[arg0->_2669]);
+                        s16 number = lbl_8063E988->fn_8039394C(arg0->_1174[arg0->_2669]);
+                        s8 kind = lbl_8063E988->fn_80393918(arg0->_1174[arg0->_2669]);
                         fn_8000C52C(str + 0x113, arg0->_2669, kind, number, arg0->_1174[arg0->_2669]);
                         if (fn_80009838() == 1) {
                             fn_8000C52C(str + 0x141);
@@ -995,8 +981,8 @@ void fn_8000CD70(Unk8063E970 *arg0) {
                         }
                     }
                 } else if (actClient == client || client == 0xff) {
-                    s16 number = fn_8039394C(lbl_8063E988, arg0->_1174[arg0->_2669]);
-                    s8 kind = fn_80393918(lbl_8063E988, arg0->_1174[arg0->_2669]);
+                    s16 number = lbl_8063E988->fn_8039394C(arg0->_1174[arg0->_2669]);
+                    s8 kind = lbl_8063E988->fn_80393918(arg0->_1174[arg0->_2669]);
                     fn_8000C52C(str + 0x113, arg0->_2669, kind, number, arg0->_1174[arg0->_2669]);
                     if (fn_80009838() == 1) {
                         fn_8000C52C(str + 0x141);
@@ -1009,14 +995,14 @@ void fn_8000CD70(Unk8063E970 *arg0) {
                         }
                     }
                 } else {
-                    s16 number = fn_8039394C(lbl_8063E988, arg0->_1174[arg0->_2669]);
-                    s8 kind = fn_80393918(lbl_8063E988, arg0->_1174[arg0->_2669]);
+                    s16 number = lbl_8063E988->fn_8039394C(arg0->_1174[arg0->_2669]);
+                    s8 kind = lbl_8063E988->fn_80393918(arg0->_1174[arg0->_2669]);
                     fn_8000C52C(str + 0x175, arg0->_2669, kind, number, arg0->_1174[arg0->_2669]);
                     arg0->_2669++;
                 }
             } else if (arg0->_1174[arg0->_2669] < 0x1bb || arg0->_1174[arg0->_2669] > 0x1d4) {
-                s16 number = fn_8039394C(lbl_8063E988, arg0->_1174[arg0->_2669]);
-                s8 kind = fn_80393918(lbl_8063E988, arg0->_1174[arg0->_2669]);
+                s16 number = lbl_8063E988->fn_8039394C(arg0->_1174[arg0->_2669]);
+                s8 kind = lbl_8063E988->fn_80393918(arg0->_1174[arg0->_2669]);
                 fn_8000C52C(str + 0x1b3, arg0->_2669, kind, number, arg0->_1174[arg0->_2669]);
                 arg0->_2669++;
             }
@@ -1258,8 +1244,8 @@ void fn_8000D8AC(Unk8063E970 *arg0) {
                     int side = arg0->_000c[i]._8 & 1;
                     int value = (u32)arg0->_000c[i]._8 >> 16;
                     if (arg0->_1170 > 0 && (u32)fn_800241D4(arg0, id) == 1) {
-                        s16 number = fn_8039394C(lbl_8063E988, id);
-                        fn_8000C52C(str + 0x2fe, (s8)fn_80393918(lbl_8063E988, id), number, id);
+                        s16 number = lbl_8063E988->fn_8039394C(id);
+                        fn_8000C52C(str + 0x2fe, (s8)lbl_8063E988->fn_80393918(id), number, id);
                     } else {
                         fn_800153A8(arg0, id, -1, side, value);
                         if (fn_80009838() == 1) {
@@ -1278,8 +1264,8 @@ void fn_8000D8AC(Unk8063E970 *arg0) {
                         }
                     }
                 } else {
-                    s16 number = fn_8039394C(lbl_8063E988, arg0->_000c[i]._4);
-                    s8 kind = fn_80393918(lbl_8063E988, arg0->_000c[i]._4);
+                    s16 number = lbl_8063E988->fn_8039394C(arg0->_000c[i]._4);
+                    s8 kind = lbl_8063E988->fn_80393918(arg0->_000c[i]._4);
                     fn_8000C52C(str + 0x415, kind, number, arg0->_000c[i]._4);
                 }
                 arg0->_000c[i]._0 = 0;
@@ -1535,8 +1521,8 @@ void fn_8000E2C8(Unk8063E970 *p) {
                 p->_9db6 = 0;
                 if (p->_1170 > 0 && p->_2669 < p->_1170 && fn_80256E24(&p->_1268[p->_2669]) == 1) {
                     p->_9db6 = 1;
-                    s16 a = fn_8039394C(lbl_8063E988, p->_1174[p->_2669]);
-                    s8 b = fn_80393918(lbl_8063E988, p->_1174[p->_2669]);
+                    s16 a = lbl_8063E988->fn_8039394C(p->_1174[p->_2669]);
+                    s8 b = lbl_8063E988->fn_80393918(p->_1174[p->_2669]);
                     fn_8000C52C(str + 0x5d1, p->_2669, b, a, p->_1174[p->_2669]);
                 }
                 fn_80020D44(p);
@@ -2415,10 +2401,10 @@ void fn_800137EC(Unk8063E970 *p, Unk800137EC *out) {
             BattleContext_Get(battleSys, BattleSystem_GetBattleContext(battleSys), BATTLECTX_SELECTED_PARTY_SLOT, i),
             0x9f,
             0);
-        u16 idx = fn_80391FFC(&lbl_8063CE34.speciesData, v);
-        o->_4 = fn_80391200(&lbl_8063CE34._0, idx);
-        o->_5 = fn_803919C4(&lbl_8063CE34.speciesData, v);
-        o->_6 = fn_803919F8(&lbl_8063CE34.speciesData, v);
+        u16 idx = lbl_8063CE34.speciesData.fn_80391FFC(v);
+        o->_4 = lbl_8063CE34._00.fn_80391200(idx);
+        o->_5 = lbl_8063CE34.speciesData.fn_803919C4(v);
+        o->_6 = lbl_8063CE34.speciesData.fn_803919F8(v);
     }
 }
 
@@ -2953,7 +2939,7 @@ void fn_800138FC(Unk8063E970 *arg0) {
 
         if (id == 0) {
             if (arg0->_281c != 0) {
-                switch (fn_80392BD4(&lbl_8063CE34.moveData, arg0->_281c)) {
+                switch (lbl_8063CE34.moveData.fn_80392BD4(arg0->_281c)) {
                     case 10: id = 0x47; break;
                     case 13: id = 0x48; break;
                     case 17: id = 0x49; break;
@@ -3305,8 +3291,8 @@ void fn_8001585C(Unk8063E970 *p, int n, int *a, int *b, u32 *cnt, u32 max) {
     if (!fn_80023E28(p, n)) {
         return;
     }
-    s16 v = fn_8039394C(lbl_8063E988, n);
-    fn_8000C52C(lbl_80407304, (s8)fn_80393918(lbl_8063E988, n), v);
+    s16 v = lbl_8063E988->fn_8039394C(n);
+    fn_8000C52C(lbl_80407304, (s8)lbl_8063E988->fn_80393918(n), v);
     c = fn_80024AEC(n);
     if (*cnt + c > max) {
         return;
@@ -4505,8 +4491,8 @@ void fn_80020BF8(Unk8063E970 *p) {
         }
     }
     if (p->_2669 < p->_1170) {
-        s16 a = fn_8039394C(lbl_8063E988, p->_1174[p->_2669]);
-        s8 b = fn_80393918(lbl_8063E988, p->_1174[p->_2669]);
+        s16 a = lbl_8063E988->fn_8039394C(p->_1174[p->_2669]);
+        s8 b = lbl_8063E988->fn_80393918(p->_1174[p->_2669]);
         fn_8000C52C(lbl_8040844A, p->_2669, b, a, p->_1174[p->_2669]);
     }
     for (i = 0; i < 0x14; i++) {
@@ -4642,8 +4628,8 @@ u32 fn_800210FC(Unk8063E970 *m, int id, u8 a, u8 b, u16 w, s16 v, u8 e, u32 flag
                         for (i = 0; i < c - 1; i++) {
                             if (id == m->_1174[i]) {
                                 if (id != 0x73) {
-                                    s16 s1 = fn_8039394C(lbl_8063E988, id);
-                                    fn_8000C52C(lbl_80408508, (s8)fn_80393918(lbl_8063E988, id), s1, id);
+                                    s16 s1 = lbl_8063E988->fn_8039394C(id);
+                                    fn_8000C52C(lbl_80408508, (s8)lbl_8063E988->fn_80393918(id), s1, id);
                                 }
                                 return 0;
                             }
@@ -4678,7 +4664,7 @@ u32 fn_800210FC(Unk8063E970 *m, int id, u8 a, u8 b, u16 w, s16 v, u8 e, u32 flag
     m->_11d8[m->_1170] = b;
     m->_11ec[m->_1170] = w;
     m->_1214[m->_1170] = v;
-    m->_123c[m->_1170] = fn_803939B4(lbl_8063E988, id);
+    m->_123c[m->_1170] = lbl_8063E988->fn_803939B4(id);
     m->_1250[m->_1170] = e;
     m->_1170++;
     if (a < 4) {
@@ -4750,8 +4736,8 @@ void fn_800213D0(void *arg0, int arg1, int arg2, int *arg3, int *arg4) {
             }
             break;
         case 0x4a4d:
-            *arg3 = fn_80394CB4(lbl_8063E9A0, arg2, lbl_8063E980);
-            *arg4 = fn_80394D08(lbl_8063E9A0, arg2, lbl_8063E980);
+            *arg3 = lbl_8063E9A0->fn_80394CB4(arg2, lbl_8063E980);
+            *arg4 = lbl_8063E9A0->fn_80394D08(arg2, lbl_8063E980);
             break;
         case 0x4a57:
             id = (s16)(arg2 == 0 ? fn_80024960(0x54) : fn_80024960(0x55));
@@ -4879,7 +4865,7 @@ void fn_80021A0C(Unk8063E970 *arg0) {
 
 // TODO Copies the incoming packet and queues the requests it carries.
 void fn_80021BA8(Unk8063E970 *bp, int x) {
-    int len;
+    u32 len;
     OSMutex *l;
     u8 *data;
     int off;
@@ -5051,8 +5037,7 @@ void fn_800220F0(Unk8063E970 *p, u32 m) {
                     if (!x) {
                         return;
                     }
-                    // TODO The cast passes a as a u32, while fn_80036E6C is declared with a u8.
-                    r = ((u8 (*)(Unk80035CB0 *, u32, u32))fn_80036E6C)(x, a, 0);
+                    r = fn_80036E6C(x, a, 0);
                     if (r <= 5) {
                         if (p->_2860[b][r] & 0xF8) {
                             flag = 1;
@@ -5774,7 +5759,7 @@ u32 fn_80023E28(Unk8063E970 *p, int id) {
     if (id <= 0 || id >= 0x26a) {
         return 0;
     }
-    t = fn_80393980(lbl_8063E988, id);
+    t = lbl_8063E988->fn_80393980(id);
     r = 0;
     switch (t) {
         case 0: r = 1; break;

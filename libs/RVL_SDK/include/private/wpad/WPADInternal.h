@@ -172,8 +172,8 @@ typedef struct WPADExtConfig {
 typedef struct WPADCB {
     WPADGameInfo gameInfo;  // 0x00
     s32 unk_0x38[2];
-    u8 rxBufMain[RX_BUFFER_SIZE];       // 0x40
-    u8 rxBufs[2][RX_BUFFER_SIZE];       // 0xA0
+    u8 rxBufMain[RX_BUFFER_SIZE] ALIGN32;  // 0x40
+    u8 rxBufs[2][RX_BUFFER_SIZE] ALIGN32;  // 0xA0
     WPADCommandQueue stdCmdQueue;       // 0x160
     WPADCommand stdCmdQueueList[24];    // 0x16C
     WPADCommandQueue extCmdQueue;       // 0x5EC
@@ -271,6 +271,10 @@ void WPADiClearQueue(WPADCommandQueue* pQueue);
 BOOL WPADiPushCommand(WPADCommandQueue* pQueue, WPADCommand command);
 BOOL WPADiGetCommand(const WPADCommandQueue* pQueue, WPADCommand* pCommand);
 BOOL WPADiPopCommand(WPADCommandQueue* pQueue);
+
+void WPADiCreateKey(s32 chan);
+void WPADiCreateKeyFor3rd(s32 chan);
+void WPADiDecode(s32 chan, u8* data, u16 length, u16 offset);
 
 u16 _WPADGetStackBufferStatus(s32 chan);
 u16 _WPADGetModuleBufferStatus(s32 chan);

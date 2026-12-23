@@ -1,16 +1,17 @@
 #include ".unsorted/8025FFF8.hpp"
 
+#include ".unsorted/8025E86C.hpp"
+
 #include "common.hpp"
 
-extern "C" {
+using namespace gsapi;
 
-void fn_8025FDCC();
-void fn_8025FF0C();
+// TODO Cancels the reception id.
+s32 WiFi::fn_802604F8(u16 id) {
+    return fn_8025FF0C(id);
+}
 
-void fn_802604F8(void) {
-    fn_8025FF0C();
-}
-void fn_802609BC(void) {
-    fn_8025FDCC();
-}
+// TODO Cancels the sending id.
+s32 WiFi::fn_802609BC(u16 id) {
+    return fn_8025FDCC(id);
 }

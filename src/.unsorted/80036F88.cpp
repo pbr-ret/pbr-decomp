@@ -3,6 +3,8 @@
 #include ".unsorted/80032E60.hpp"
 #include ".unsorted/8003E03C.hpp"
 #include ".unsorted/800400E8.hpp"
+#include ".unsorted/8004D724.hpp"
+#include ".unsorted/8038F1CC.hpp"
 #include "gs/GShierarchyModule.hpp"
 #include "gs/GSsceneData.hpp"
 
@@ -80,7 +82,6 @@ extern "C" {
 
 extern const f32 lbl_80640820;
 
-void *fn_8004D80C(void);
 void fn_8004DCAC(void *h, void *e);
 void *fn_8004DC50(void *h);
 void fn_8004E234(void *e, u32 a, u32 b, u32 c);
@@ -116,6 +117,52 @@ void fn_80038518(void *p, const char *s) {
         strncpy((char *)p + 0xd94, s, 0x1f);
     }
 }
+}
+
+GSvec fn_800387E0(Unk80036F88 *p) {
+    if (OBJ(p)) {
+        return GSvec(F32(p, 0xcb4), F32(p, 0xcb8), F32(p, 0xcbc));
+    }
+    return GSvec(lbl_80640820, lbl_80640820, lbl_80640820);
+}
+
+extern "C" {
+
+GSvec fn_80038914(void *p) {
+    if (OBJ(p)) {
+        return GSvec(F32(p, 0xccc), F32(p, 0xcd0), F32(p, 0xcd4));
+    }
+    return GSvec(lbl_80640820, lbl_80640820, lbl_80640820);
+}
+}
+
+GSvec fn_80038A94(Unk80036F88 *p) {
+    if (OBJ(p)) {
+        return GSvec(F32(p, 0xcc0), F32(p, 0xcc4), F32(p, 0xcc8));
+    }
+    return GSvec(lbl_80640820, lbl_80640820, lbl_80640820);
+}
+
+extern "C" {
+
+Unk80032E60 *fn_80039640(void *p) {
+    Unk80032E60 *r = (Unk80032E60 *)GScache::getCachedFile(U32(p, 0xc50), U32(p, 0xc54));
+    if (r == NULL) {
+        r = fn_8003E42C(fn_8003E15C());
+    }
+    return r;
+}
+}
+
+s32 fn_800396D4(Unk80036F88 *p) {
+    void *r = fn_8003E15C();
+    if (r) {
+        return fn_8003E610(r, U16(p, 0x510));
+    }
+    return 0;
+}
+
+extern "C" {
 
 f32 fn_80039F44(void *p) {
     GSobject *o = OBJ(p);
@@ -126,11 +173,39 @@ f32 fn_80039F44(void *p) {
     }
 }
 
+f32 fn_8003A230(void *p, u32 a, u32 b, u32 c) {
+    return fn_80039F60(p, a, b, c).y;
+}
+
+#pragma dont_inline on
+GSvec fn_8003B890(void *p) {
+    GSvec v = fn_800387E0((Unk80036F88 *)p);
+    v.y = fn_8003B7FC(p);
+    return v;
+}
+#pragma dont_inline reset
+
 void fn_8003C83C(void *p, int a) {
     GSobject *o = OBJ(p);
     if (o) {
         o->fn_801F6158(a == 0);
     }
+}
+
+void fn_8003CB4C(void *p, f32 a, f32 b, f32 c) {
+    if (a <= lbl_80640820) {
+        U8(p, 0xd44) = 0;
+        return;
+    }
+    F32(p, 0xd34) = a;
+    if (a < b) {
+        b = a;
+    }
+    if (a < c) {
+        c = a;
+    }
+    F32(p, 0xd3c) = b;
+    F32(p, 0xd38) = c;
 }
 
 void fn_8003DF1C(void *p, int a) {
@@ -215,71 +290,6 @@ void fn_8003DE58(void *p) {
     fn_8003DDA4(p, 1);
     fn_800371D4((u8 *)p + 0xd04);
 }
-
-GSvec fn_800387E0(void *p) {
-    if (OBJ(p)) {
-        return GSvec(F32(p, 0xcb4), F32(p, 0xcb8), F32(p, 0xcbc));
-    }
-    return GSvec(lbl_80640820, lbl_80640820, lbl_80640820);
-}
-
-GSvec fn_80038914(void *p) {
-    if (OBJ(p)) {
-        return GSvec(F32(p, 0xccc), F32(p, 0xcd0), F32(p, 0xcd4));
-    }
-    return GSvec(lbl_80640820, lbl_80640820, lbl_80640820);
-}
-
-GSvec fn_80038A94(void *p) {
-    if (OBJ(p)) {
-        return GSvec(F32(p, 0xcc0), F32(p, 0xcc4), F32(p, 0xcc8));
-    }
-    return GSvec(lbl_80640820, lbl_80640820, lbl_80640820);
-}
-
-Unk80032E60 *fn_80039640(void *p) {
-    Unk80032E60 *r = (Unk80032E60 *)GScache::getCachedFile(U32(p, 0xc50), U32(p, 0xc54));
-    if (r == NULL) {
-        r = fn_8003E42C(fn_8003E15C());
-    }
-    return r;
-}
-
-f32 fn_8003A230(void *p, u32 a, u32 b, u32 c) {
-    return fn_80039F60(p, a, b, c).y;
-}
-
-u32 fn_800396D4(void *p) {
-    void *r = fn_8003E15C();
-    if (r) {
-        return fn_8003E610(r, U16(p, 0x510));
-    }
-    return 0;
-}
-
-#pragma dont_inline on
-GSvec fn_8003B890(void *p) {
-    GSvec v = fn_800387E0(p);
-    v.y = fn_8003B7FC(p);
-    return v;
-}
-#pragma dont_inline reset
-
-void fn_8003CB4C(void *p, f32 a, f32 b, f32 c) {
-    if (a <= lbl_80640820) {
-        U8(p, 0xd44) = 0;
-        return;
-    }
-    F32(p, 0xd34) = a;
-    if (a < b) {
-        b = a;
-    }
-    if (a < c) {
-        c = a;
-    }
-    F32(p, 0xd3c) = b;
-    F32(p, 0xd38) = c;
-}
 }
 
 extern "C" {
@@ -288,7 +298,6 @@ void fn_8003E238(void *r, void *a);
 void fn_80038020(void *p);
 void fn_8003881C(void *p, GSvec *v);
 u32 fn_80039838(void *p, u32 a);
-GSvec fn_8003B674(void *p, int i);
 
 void fn_8003CB04(void *p) {
     if (OBJ(p)) {
@@ -358,6 +367,30 @@ f32 fn_8003A1E4(void *p, u32 a, u32 b, u32 c) {
     v.y = lbl_80640820;
     return PSVECMag(&v);
 }
+}
+
+f32 fn_8003A5EC(Unk80036F88 *p, s32 k) {
+    f32 r = lbl_80640820;
+    u16 id;
+    if (OBJ(p) == NULL) {
+        return r;
+    }
+    if (k == 0) {
+        id = 0x15;
+    } else if (k == 1) {
+        id = 0x17;
+    } else {
+        return r;
+    }
+    GSnull *n = (GSnull *)objGetNode(OBJ(p), fn_80039838(p, id));
+    if (n) {
+        void *d = PTR(n, 0x1c);
+        r = d ? F32(d, 0x1c) : lbl_80640820;
+    }
+    return r;
+}
+
+extern "C" {
 
 #pragma dont_inline on
 void fn_800388C4(void *p, GSvec *v) {
@@ -367,10 +400,13 @@ void fn_800388C4(void *p, GSvec *v) {
         OBJ(p)->fn_801F5A9C();
     }
 }
+}
 
-GSvec fn_8003989C(void *p, u32 b) {
+GSvec fn_8003989C(Unk80036F88 *p, u32 b) {
     return fn_8003B674(p, fn_80039838(p, b));
 }
+
+extern "C" {
 #pragma dont_inline reset
 
 GSvec fn_8003B6F4(void *p) {
@@ -398,10 +434,8 @@ extern const f32 lbl_80640878;
 extern const f32 lbl_80640848;
 extern const f32 lbl_80640838;
 extern const f32 lbl_806408AC;
-extern u8 lbl_8063CE34[];
 
 void fn_8003ADC8(void *p, u32 a, f32 x, f32 y);
-u32 fn_80395E00(void *a, u16 b);
 void fn_8003F6F4(void *a, GSobject *o, u32 b);
 u32 fn_8003E7C4(void *r, u16 a, u32 b, u8 c, u8 d);
 u32 fn_8003E750(void *r, u16 a, u32 b, u8 c, u8 d);
@@ -440,7 +474,7 @@ void fn_8003C91C(void *p) {
 }
 
 void fn_8003D434(void *p) {
-    if (fn_80395E00(lbl_8063CE34 + 0x28, U16(p, 0x51c))) {
+    if (lbl_8063CE34._28.fn_80395E00(U16(p, 0x51c))) {
         fn_8003F6F4((u8 *)p + 0x524, OBJ(p), (U32(p, 0) >> 11) & 1);
     }
 }
@@ -480,7 +514,6 @@ extern const f32 lbl_80640830;
 u32 fn_800399C8(void *p, int a, f32 x, f32 y);
 void fn_8003E94C(void *p, s32 a);
 u32 fn_8003E544(void *r, u16 a, u8 b, u32 c);
-f32 fn_803913B4(void *a, u32 b);
 
 void fn_80036F88(u32 a, u32 b) {
     if (GScache::getCachedFile(a, b) == NULL) {
@@ -527,11 +560,11 @@ f32 fn_8003D2A0(void *p) {
     } else {
         return lbl_80640820;
     }
-    return fn_803913B4(lbl_8063CE34, x);
+    return lbl_8063CE34._00.fn_803913B4(x);
 }
 
 f32 fn_8003B794(void *p) {
-    GSvec v = fn_800387E0(p);
+    GSvec v = fn_800387E0((Unk80036F88 *)p);
     GSobject *o = OBJ(p);
     GSboundingBox *bb = o ? (GSboundingBox *)((u8 *)o + 0x120) : NULL;
     if (bb == NULL) {
@@ -562,7 +595,7 @@ u32 fn_8003F604(void *a, u32 b);
 
 u32 fn_8003D3B8(void *p, u32 a) {
     u32 r = 0;
-    if (fn_80395E00(lbl_8063CE34 + 0x28, U16(p, 0x51c))) {
+    if (lbl_8063CE34._28.fn_80395E00(U16(p, 0x51c))) {
         r = fn_8003F604((u8 *)p + 0x524, a);
         U32(p, 0) |= 0x200;
     }
@@ -581,7 +614,7 @@ void fn_80039200(void *p, u8 a, f32 f) {
 }
 
 f32 fn_800397BC(void *p) {
-    switch (fn_800396D4(p)) {
+    switch (fn_800396D4((Unk80036F88 *)p)) {
         case 0:  return lbl_80640830;
         case 1:  return lbl_80640888;
         case 2:  return lbl_8064088C;
@@ -604,8 +637,9 @@ void *fn_800398EC(void *p, u32 b) {
     }
     return NULL;
 }
+}
 
-GSvec fn_8003B674(void *p, int i) {
+GSvec fn_8003B674(Unk80036F88 *p, s32 i) {
     GSobject *o = OBJ(p);
     if (o && i >= 0 && i < U16(o, 0xde)) {
         _UnkObjectStruct_3 *n = (_UnkObjectStruct_3 *)objGetNode(o, i);
@@ -613,6 +647,8 @@ GSvec fn_8003B674(void *p, int i) {
     }
     return GSvec(lbl_80640820, lbl_80640820, lbl_80640820);
 }
+
+extern "C" {
 
 #pragma dont_inline on
 void fn_8003B14C(void *p) {
@@ -762,7 +798,7 @@ u32 fn_800399C8(void *p, int a, f32 x, f32 y) {
 
 u32 fn_8003D32C(void *p, u32 a, u32 b) {
     u32 r = 0;
-    if (fn_80395E00(lbl_8063CE34 + 0x28, U16(p, 0x51c))) {
+    if (lbl_8063CE34._28.fn_80395E00(U16(p, 0x51c))) {
         r = fn_8003F528((u8 *)p + 0x524, a, b);
         U32(p, 0) |= 0x200;
     }
@@ -805,7 +841,7 @@ u32 fn_8003B388(void *p) {
 }
 
 f32 fn_8003B7FC(void *p) {
-    GSvec pos = fn_800387E0(p);
+    GSvec pos = fn_800387E0((Unk80036F88 *)p);
     BoxPair *q = (BoxPair *)((u8 *)p + 0xc0c);
     f32 h;
     if (q == NULL) {
@@ -930,7 +966,7 @@ void fn_800371D4(void *p) {
 void fn_8003B2D0(void *p, u32 b, f32 x, f32 y, f32 z, f32 f) {
     Unk80036F88 *s = (Unk80036F88 *)p;
     if (PTR(p, 0xd70)) {
-        GSvec pos = fn_800387E0(p);
+        GSvec pos = fn_800387E0((Unk80036F88 *)p);
         s->_004[12].fn_8005033C(s->_D64, z, &s->_D64, b, f);
         s->_004[13].fn_8005033C(s->_D68, x, &s->_D68, b, f);
         s->_004[14].fn_8005033C(s->_D6C, y, &s->_D6C, b, f);
@@ -1176,27 +1212,6 @@ void fn_8003AF50(Unk80036F88 *p, f32 *v, u32 a, u32 b, f32 x, f32 y) {
 
 extern "C" {
 
-f32 fn_8003A5EC(void *p, int k) {
-    f32 r = lbl_80640820;
-    u16 id;
-    if (OBJ(p) == NULL) {
-        return r;
-    }
-    if (k == 0) {
-        id = 0x15;
-    } else if (k == 1) {
-        id = 0x17;
-    } else {
-        return r;
-    }
-    GSnull *n = (GSnull *)objGetNode(OBJ(p), fn_80039838(p, id));
-    if (n) {
-        void *d = PTR(n, 0x1c);
-        r = d ? F32(d, 0x1c) : lbl_80640820;
-    }
-    return r;
-}
-
 void fn_8003B044(void *p, void *a, u32 b, u32 flags) {
     if (!(flags & 0x80000000)) {
         if (flags & 8) {
@@ -1277,13 +1292,13 @@ u32 fn_8003D9FC(void *p, GStexture *a, GScamera *b, GSscene *c, const GXColor &d
         return 0;
     }
     h->fn_80200C54(OBJ(p));
-    if (U16(p, 0x50c) == 2 && fn_80395E00(lbl_8063CE34 + 0x28, U16(p, 0x51c))) {
+    if (U16(p, 0x50c) == 2 && lbl_8063CE34._28.fn_80395E00(U16(p, 0x51c))) {
         fn_8003FD78((u8 *)p + 0x524, h, 1);
     }
     GSthreadManager::sInstance->sleepCurrentThread();
     GSthreadManager::sInstance->sleepCurrentThread();
     h->fn_80200D08(OBJ(p));
-    if (U16(p, 0x50c) == 2 && fn_80395E00(lbl_8063CE34 + 0x28, U16(p, 0x51c))) {
+    if (U16(p, 0x50c) == 2 && lbl_8063CE34._28.fn_80395E00(U16(p, 0x51c))) {
         fn_8003FD78((u8 *)p + 0x524, h, 0);
     }
     h->fn_80200D78();
@@ -1321,9 +1336,9 @@ inline f32 myAtan2(f32 y, f32 x) {
 }
 void fn_80038D08(void *p, void *q, u32 b, f32 f) {
     if (U16(p, 0x51c) >= 9 || U8(p, 0x520) == 0) {
-        GSvec d = fn_8003B674(q, 10) - fn_8003B674(p, 14);
+        GSvec d = fn_8003B674((Unk80036F88 *)q, 10) - fn_8003B674((Unk80036F88 *)p, 14);
         f32 yaw = myAtan2(d.x, d.z);
-        yaw -= fn_8003AA74(p, fn_80038A94(p).y, yaw);
+        yaw -= fn_8003AA74(p, fn_80038A94((Unk80036F88 *)p).y, yaw);
         f32 pitch = safeAsin(d.y / PSVECMag(&d));
         fn_8003A6C8(p, GSvec(-pitch, yaw, lbl_80640820), 14, b, f);
     }
@@ -1333,9 +1348,9 @@ void fn_80038E58(void *p, void *q) {
     if (U16(p, 0x51c) >= 9 || U8(p, 0x520) == 0) {
         f32 yaw;
         f32 lim = lbl_80640884;
-        GSvec d = fn_8003B674(q, 10) - fn_8003B674(p, 14);
+        GSvec d = fn_8003B674((Unk80036F88 *)q, 10) - fn_8003B674((Unk80036F88 *)p, 14);
         yaw = myAtan2(d.x, d.z);
-        yaw -= fn_8003AA74(p, fn_80038A94(p).y, yaw);
+        yaw -= fn_8003AA74(p, fn_80038A94((Unk80036F88 *)p).y, yaw);
         if (yaw > lim) {
             yaw = lim;
         }
@@ -1637,8 +1652,7 @@ void fn_800375A4(void *p) {
     int i;
     Unk80040274 *m = fn_800401F4();
     if (m) {
-        // The camera code handles objects as u32 ids.
-        fn_800401FC(m, (u32)p);
+        fn_800401FC(m, (Unk80036F88 *)p);
     }
     arr = (GSnull **)p;
     for (i = 0; i < 4; i++) {
@@ -1713,7 +1727,7 @@ void fn_80039A54(void *p, int flag, f32 f) {
             } else {
                 F32(p, 0xd80) = lbl_80640820;
                 fn_80039200(p, 8, lbl_80640820);
-                GSvec v = fn_800387E0(p);
+                GSvec v = fn_800387E0((Unk80036F88 *)p);
                 v.y = F32(p, 0xd7c);
                 fn_8003881C(p, &v);
             }
@@ -1787,27 +1801,21 @@ GSvec fn_8003A270(void *p, u32 a, u32 b, f32 t) {
 
 extern "C" {
 
-u32 fn_80395DE4(void *a);
-u32 fn_80395ED8(void *a, u16 id);
-u32 fn_80395F0C(void *a, u16 id);
-u32 fn_80395E70(void *a, u16 id);
-u32 fn_80395EA4(void *a, u16 id);
-u16 fn_80395E38(void *a, u16 id);
 void fn_8003F29C(void *a, u16 id, u32 b, s8 c, u16 *d, u32 e);
 void fn_8003E9A0(void *a);
 
 u32 fn_8003D0C0(void *p, u16 id, u32 b, s8 c, u16 *d) {
     u32 fs;
     u32 fi;
-    if (id >= fn_80395DE4(lbl_8063CE34 + 0x28)) {
+    if (id >= lbl_8063CE34._28.fn_80395DE4()) {
         return 0;
     }
     if (b) {
-        fs = fn_80395ED8(lbl_8063CE34 + 0x28, id);
-        fi = fn_80395F0C(lbl_8063CE34 + 0x28, id);
+        fs = lbl_8063CE34._28.fn_80395ED8(id);
+        fi = lbl_8063CE34._28.fn_80395F0C(id);
     } else {
-        fs = fn_80395E70(lbl_8063CE34 + 0x28, id);
-        fi = fn_80395EA4(lbl_8063CE34 + 0x28, id);
+        fs = lbl_8063CE34._28.fn_80395E70(id);
+        fi = lbl_8063CE34._28.fn_80395EA4(id);
     }
     if (fs == 0 || fi == 0) {
         return 0;
@@ -1823,8 +1831,8 @@ u32 fn_8003D0C0(void *p, u16 id, u32 b, s8 c, u16 *d) {
     if (c >= 0) {
         U8(p, 0x521) = c;
     }
-    if (fn_80395E00(lbl_8063CE34 + 0x28, id)) {
-        U16(p, 0x51e) = fn_80395E38(lbl_8063CE34 + 0x28, id);
+    if (lbl_8063CE34._28.fn_80395E00(id)) {
+        U16(p, 0x51e) = lbl_8063CE34._28.fn_80395E38(id);
         fn_8003F29C((u8 *)p + 0x524, id, b, c, d, 1);
     } else {
         U16(p, 0x51e) = -1;

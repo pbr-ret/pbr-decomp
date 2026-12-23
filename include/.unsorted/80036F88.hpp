@@ -10,7 +10,9 @@ struct Unk80036F88 {
     /* 0x000 */ u32 _00;
     /* 0x004 */ eftseq::AnimNode<f32> _004[15];
     /* 0x220 */ eftseq::AnimNodeSpring _220[3];
-    /* 0x460 */ u8 _unk460[0x796];
+    /* 0x460 */ u8 _unk460[0xB0];
+    /* 0x510 */ u16 _510;
+    /* 0x512 */ u8 _unk512[0x6E4];
     /* 0xBF6 */ u8 _BF6;
     /* 0xBF7 */ u8 _unkBF7;
     /* 0xBF8 */ u16 _BF8;
@@ -31,7 +33,18 @@ struct Unk80036F88 {
     /* 0xD6C */ f32 _D6C;
 };
 
+// TODO Name; _CB4, a position, or zero without an object at 0xC04
+GSvec fn_800387E0(Unk80036F88 *arg0);
+// TODO Name; _CC0, whose y unit 800400E8 uses as a yaw, or zero without an object at 0xC04
+GSvec fn_80038A94(Unk80036F88 *arg0);
 BOOL fn_80039090(Unk80036F88 *arg0, s32 arg1, f32 arg2);
+s32 fn_800396D4(Unk80036F88 *arg0);
+// TODO Name; fn_8003B674 for the node that fn_80039838 gives for kind
+GSvec fn_8003989C(Unk80036F88 *arg0, u32 kind);
+// TODO Name; a length read from the node 0x15 or 0x17, for arg1 0 or 1
+f32 fn_8003A5EC(Unk80036F88 *arg0, s32 arg1);
+// TODO Name; position of a node, or zero
+GSvec fn_8003B674(Unk80036F88 *arg0, s32 index);
 GScamera *fn_8003CE88(Unk80036F88 *arg0, s32 arg1);
 
 extern "C" {

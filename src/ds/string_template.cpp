@@ -1,18 +1,12 @@
 #include "ds/string_template.hpp"
 
+#include ".unsorted/8016A25C.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/charcode.hpp"
 #include "ds/message.hpp"
 #include "ds/pokemon.hpp"
 #include "ds/strbuf.hpp"
 #include "ds/trainer_data.hpp"
-
-// TODO Replace with proper imports
-extern "C" {
-void *fn_8016DF70(u32 heapId, u32 size);
-void fn_8016E0A0(void *ptr);
-void *fn_8016E008(u32 heapId, u32 size);
-}
 
 StringTemplate *StringTemplate_Default(u32 heapId) {
     return StringTemplate_New(8, 32, heapId);

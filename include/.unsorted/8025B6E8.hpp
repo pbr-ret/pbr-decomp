@@ -1,5 +1,7 @@
 #pragma once
 
+#include ".unsorted/8025D7CC.hpp"
+
 #include <revolution/types.h>
 
 struct DSPokemon;
@@ -28,6 +30,7 @@ struct Unk80425110 {
     // size: 0x34
 };
 
+// Outgoing and incoming packet queues.
 // size: 0x605C
 class Unk8025CEF8 {
 public:
@@ -35,8 +38,18 @@ public:
 
     void fn_8025CF0C(void *buffer, u32 size);
     void fn_8025CF50();
+    void fn_8025CF9C();
+    s32 fn_8025D000(const void *data, u16 size, u8 arg2, BOOL encrypted);
+    s32 fn_8025D0D0(void *data, u16 size, BOOL encrypt, u16 tag);
+    void *fn_8025D218(u16 *size, u16 *tag);
+    s32 fn_8025D2CC();
+    s32 fn_8025D2E8();
+    void fn_8025D304(void *ptr);
+    void *fn_8025D31C(u16 *size, u8 *arg1);
+    s32 fn_8025D390();
 
-    /* 0x0000 */ u8 _unk0[0x6050];
+    /* 0x0000 */ u8 _unk0[0x6030];
+    /* 0x6030 */ Unk8025D7CC _6030;
     /* 0x6050 */ void *_6050;
     /* 0x6054 */ u32 _6054;
     /* 0x6058 */ BOOL _6058;

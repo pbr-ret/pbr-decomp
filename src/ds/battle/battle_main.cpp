@@ -1,6 +1,9 @@
 // 803AB534-803AC820 (part of battle_main.c): creation and teardown of the battle.
 
-#include ".unsorted/8038F424.hpp"
+#include "ds/battle/battle_main.hpp"
+
+#include ".unsorted/8016A25C.hpp"
+#include ".unsorted/8039A068.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_common.hpp"
 #include "ds/battle/battle_constants.hpp"
@@ -559,10 +562,11 @@ BOOL fn_803AB534(ApplicationManager *appMan, s32 *state) {
 
     return FALSE;
 }
+}
 
 // TODO probably BattleMain_CopyBattleSysToDTOAndFree (pret); the battle results are mostly not copied back in this
 // game.
-void fn_803AC5F0(void) {
+void fn_803AC5F0() {
     ApplicationManager *appMan = fn_803D9E48();
     BattleSystem *battleSys = (BattleSystem *)ApplicationManager_Data(appMan);
     FieldBattleDTO *dto = (FieldBattleDTO *)ApplicationManager_Args(appMan);
@@ -609,6 +613,8 @@ void fn_803AC5F0(void) {
         fn_803D9854(1);
     }
 }
+
+extern "C" {
 
 // TODO Counts the battlers up to the first one of a single controller in a double battle
 int fn_803AC78C(void) {

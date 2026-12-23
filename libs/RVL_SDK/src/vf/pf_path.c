@@ -4,6 +4,12 @@
 extern PF_VOLUME_SET VFipf_vol_set;
 extern const u8 VFipf_valid_fn_char[];
 
+#define VALID_PATH_CHAR(x, b) ((u8)(x) >= 0x80 || ((u8)(x) >= ' ' && (VFipf_valid_fn_char[(u8)(x) - ' '] & (b))))
+#define VALID_PATH_WCHAR(x, b)                                                                                         \
+    ((x) >= 0x80 ||                                                                                                    \
+     ((u8)(x) >= ' ' && ((u8)(x) & 0xFF00) == 0 && (VFipf_valid_fn_char[(u8)(((x) & 0xFF) - ' ')] & (b))))
+#define C_TO_WC(p) ((u16)(((u8)(p)[0] << 8) + (u8)(p)[1]))
+
 s32 VFiPFPATH_DoSplitPath(struct PF_STR *p_path, struct PF_STR *p_dir_path, struct PF_STR *p_filename, u32 wildcard) {
     s8 *p;
     s8 *p_tail_prev;
@@ -30,14 +36,15 @@ s32 VFiPFPATH_DoSplitPath(struct PF_STR *p_path, struct PF_STR *p_dir_path, stru
     }
 
     p = (s8 *)p_path->p_head;
-    VFiPFPATH_InitTokenOfPath(&token, (s8 *)p_path->p_head, code_mode);
+    p_tail_prev = p;
+    VFiPFPATH_InitTokenOfPath(&token, p, code_mode);
     err = VFiPFPATH_GetNextTokenOfPath(&token, wildcard);
 
     if (err != 0) {
         return err;
     }
 
-    if (token.p_head == NULL || (u16)VFiPFSTR_StrLen(&token) == 0) {
+    if (token.p_head == NULL || VFiPFSTR_StrLen(&token) == 0) {
         return 2;
     }
 
@@ -48,8 +55,8 @@ s32 VFiPFPATH_DoSplitPath(struct PF_STR *p_path, struct PF_STR *p_dir_path, stru
     token_prev = token;
 
     while (1) {
-        if (VFiPFSTR_StrNCmp(&token, (const s8 *)"\\", 2, 0, 1) == 0) {
-            p = (s8 *)token_prev.p_tail;
+        if (VFiPFSTR_StrNCmp(&token, (const s8 *)"\0", 2, 0, 1) == 0) {
+            p_tail_prev = (s8 *)token_prev.p_tail;
             break;
         }
 
@@ -58,7 +65,7 @@ s32 VFiPFPATH_DoSplitPath(struct PF_STR *p_path, struct PF_STR *p_dir_path, stru
             return err;
         }
 
-        if ((u16)VFiPFSTR_StrLen(&token) == 0) {
+        if (VFiPFSTR_StrLen(&token) == 0) {
             return 2;
         }
 
@@ -71,12 +78,11 @@ s32 VFiPFPATH_DoSplitPath(struct PF_STR *p_path, struct PF_STR *p_dir_path, stru
         }
 
         p_tail_prev = (s8 *)token_prev.p_tail;
-        p = p_tail_prev;
         token_prev = token;
     }
 
     p_dir_path->p_head = p_path->p_head;
-    p_dir_path->p_tail = p;
+    p_dir_path->p_tail = p_tail_prev;
     if (p_filename != NULL) {
         *p_filename = token_prev;
     }
@@ -164,7 +170,7 @@ u16 VFiPFPATH_GetNextCharOfPattern(struct PF_STR *p_pattern, u32 is_long_name) {
 
         if (VFipf_vol_set.codeset.is_oem_mb_char(pattern[0], 1) != 0) {
             pattern[1] = *p_pattern->p_head++;
-            twc = ((u8)pattern[0] << 8) + (u8)pattern[1];
+            twc = C_TO_WC(pattern);
         } else {
             twc = pattern[0];
         }
@@ -370,7 +376,7 @@ s32 VFiPFPATH_cmpName(const s8 *sShort, struct PF_STR *p_pattern, u32 is_short_s
         return 1;
     }
 
-    if (VFipf_strcmp(sPattern, (const s8 *)"*.*") == 0) {
+    if (VFipf_strcmp(sPattern, (const s8 *)"*.") == 0) {
         for (; *p_tmpBuf != '\0' && *p_tmpBuf != '.'; p_tmpBuf++) {}
         if (*p_tmpBuf == '\0') {
             *p_tmpBuf = '.';
@@ -405,7 +411,7 @@ s32 VFiPFPATH_GetNextTokenOfPath(struct PF_STR *p_str, u32 wildcard) {
     p_str->p_head = p_str->p_tail;
     extsfn_len = 0;
 
-    if (VFiPFSTR_StrNCmp(p_str, (const s8 *)"\\", 1, 0, 1) == 0) {
+    if (VFiPFSTR_StrNCmp(p_str, (const s8 *)"\0", 1, 0, 1) == 0) {
         p_str->p_tail = 0;
         p_str->p_head = 0;
         return 0;
@@ -436,7 +442,7 @@ s32 VFiPFPATH_GetNextTokenOfPath(struct PF_STR *p_str, u32 wildcard) {
     }
 
     if (extsfn_len == 0) {
-        while (VFiPFSTR_StrNCmp(p_str, (const s8 *)"\\", 2, 0, 1) != 0) {
+        while (VFiPFSTR_StrNCmp(p_str, (const s8 *)"\0", 2, 0, 1) != 0) {
             if (code_mode == 1 && VFipf_vol_set.codeset.is_oem_mb_char(*p_str->p_tail, 1) != 0) {
                 p_str->p_tail++;
                 if (VFipf_vol_set.codeset.is_oem_mb_char(*p_str->p_tail, 2) == 0 || *p_str->p_tail == '\0') {
@@ -449,32 +455,11 @@ s32 VFiPFPATH_GetNextTokenOfPath(struct PF_STR *p_str, u32 wildcard) {
                 }
 
                 if ((VFipf_vol_set.config & 0x10000) == 0) {
-                    if (code_mode == 1 && (u8)*p_str->p_tail < 0x80 &&
-                        ((u8)*p_str->p_tail < 0x20 || (VFipf_valid_fn_char[(u8)*p_str->p_tail - 0x20] & 1) == 0)) {
-                        goto check_wildcard;
-                    } else if (code_mode == 2) {
-                        u16 bVar1 = (u64)(((u8)p_str->p_tail[0] << 8) + (u8)p_str->p_tail[1]);
-                        u32 bVar3 = 1;
-
-                        if (bVar1 < 0x80) {
-                            s32 bVar2 = 0;
-
-                            if ((u8)bVar1 >= 0x20 && ((u8)bVar1 & 0xFF00) == 0) {
-                                if ((VFipf_valid_fn_char[(u8)((u8)bVar1 - 0x20)] & 1) != 0) {
-                                    bVar2 = 1;
-                                }
-                            }
-                            if (bVar2 == 0) {
-                                bVar3 = 0;
-                            }
-                        }
-
-                        if (bVar3 == 0) {
-check_wildcard:
-                            if (wildcard == 0 || (VFiPFSTR_StrNCmp(p_str, (const s8 *)"*", 2, 0, 1) != 0 &&
-                                                  VFiPFSTR_StrNCmp(p_str, (const s8 *)"?", 2, 0, 1) != 0)) {
-                                return 2;
-                            }
+                    if ((code_mode == 1 && !VALID_PATH_CHAR(*p_str->p_tail, 1)) ||
+                        (code_mode == 2 && VALID_PATH_WCHAR(C_TO_WC(p_str->p_tail), 1) == 0)) {
+                        if (wildcard == 0 || (VFiPFSTR_StrNCmp(p_str, (const s8 *)"*", 2, 0, 1) != 0 &&
+                                              VFiPFSTR_StrNCmp(p_str, (const s8 *)"?", 2, 0, 1) != 0)) {
+                            return 2;
                         }
                     }
                 }
@@ -491,7 +476,7 @@ check_wildcard:
 }
 
 s32 VFiPFPATH_SplitPath(struct PF_STR *p_path, struct PF_STR *p_dir_path, struct PF_STR *p_filename) {
-    VFiPFPATH_DoSplitPath(p_path, p_dir_path, p_filename, 0);
+    return VFiPFPATH_DoSplitPath(p_path, p_dir_path, p_filename, 0);
 }
 
 struct PF_VOLUME *VFiPFPATH_GetVolumeFromPath(struct PF_STR *p_path) {
@@ -517,11 +502,9 @@ u32 VFiPFPATH_MatchFileNameWithPattern(const s8 *file_name, struct PF_STR *p_pat
     struct PF_FILE_NAME_ITER name;
     struct PF_STR pattern;
     u32 is_match;
-    s8 sig[2];
+    s8 sig[2] = {1, 2};
 
     is_match = 1;
-    sig[0] = *(s8 *)"~";
-    sig[1] = *(s8 *)"1";
 
     name.buf = file_name;
     name.dot_inserted = 0;
@@ -530,9 +513,9 @@ u32 VFiPFPATH_MatchFileNameWithPattern(const s8 *file_name, struct PF_STR *p_pat
 
     pattern = *p_pattern;
 
-    if ((u32)VFiPFSTR_GetCodeMode(p_pattern) == 1) {
+    if (VFiPFSTR_GetCodeMode(p_pattern) == 1) {
         if (is_long_name == 0 && (VFipf_vol_set.setting & 2) == 2 &&
-            (u32)VFiPFPATH_CheckExtShortNameSignature(&pattern) == 1 && VFipf_strncmp(file_name, sig, 2) == 0) {
+            VFiPFPATH_CheckExtShortNameSignature(&pattern) == 1 && VFipf_strncmp(file_name, sig, 2) == 0) {
             name.index += 2;
             pattern.p_head += 2;
         }
@@ -608,12 +591,12 @@ s32 VFiPFPATH_getShortName(s8 *short_name, const u8 *pDirEntry, u8 attr) {
     nLen = -1;
     for (i = 0; i < 8; i++) {
         short_name[i] = pDirEntry[i];
-        if ((s32)short_name[i] != ' ') {
+        if (short_name[i] != ' ') {
             nLen = i;
         }
     }
 
-    short_name += (nLen += 1);
+    short_name += ++nLen;
     if (nLen == 0) {
         return 10;
     }
@@ -825,49 +808,42 @@ u32 VFiPFPATH_parseShortName(s8 *pDest, struct PF_STR *p_pattern) {
                     width = VFipf_vol_set.codeset.oem_char_width(p_cur_src + src_pos);
 
                     if (width != 1) {
-                        if (src_pos < src_dot || src_dot == 0) {
-                            if ((num_base + width) > 8) {
-                                is_create_tail = 1;
-                                goto jump; // remove me!
-                            }
-                        }
-
-                        if (src_dot != 0 && src_pos > src_dot) {
-                            if ((num_ext + width) > 3) {
+                        if ((src_pos < src_dot || src_dot == 0) && (num_base + width) > 8) {
+                            is_create_tail = 1;
+                        } else {
+                            if (src_dot != 0 && src_pos > src_dot && (num_ext + width) > 3) {
                                 is_create_tail = 1;
                                 break;
                             }
-                        }
 
-                        if (p_name_cnt == &num_base) {
-                            prev_last_width = last_width;
-                            last_width = width;
-                        }
-
-                        while (width != 0) {
-                            wchar = ((((u8)p_cur_src[src_pos]) << 8)) + ((u8)p_cur_src[src_pos + 1]);
-                            if (VFiPFPATH_OEM_ConvertFWchar(p_cur_src + src_pos, &t_wchar)) {
-                                wchar = t_wchar;
-                                is_create_long = 1;
+                            if (p_name_cnt == &num_base) {
+                                prev_last_width = last_width;
+                                last_width = width;
                             }
 
-                            pDest[dst_pos] = (s8)(wchar >> 8);
-                            pDest[dst_pos + 1] = (s8)wchar;
-                            dst_pos += 2;
-                            width -= 2;
-                            src_pos += 2;
-                            *p_name_cnt += 2;
+                            while (width != 0) {
+                                wchar = C_TO_WC(p_cur_src + src_pos);
+                                if (VFiPFPATH_OEM_ConvertFWchar(p_cur_src + src_pos, &t_wchar)) {
+                                    wchar = t_wchar;
+                                    is_create_long = 1;
+                                }
+
+                                pDest[dst_pos] = (s8)(wchar >> 8);
+                                pDest[dst_pos + 1] = (s8)wchar;
+                                dst_pos += 2;
+                                width -= 2;
+                                src_pos += 2;
+                                *p_name_cnt += 2;
+                            }
+                            src_pos--;
                         }
-                        src_pos -= (u8)1;
                     } else {
                         if (p_name_cnt == &num_base) {
                             prev_last_width = last_width;
                             last_width = 1;
                         }
 
-                        if ((VFipf_vol_set.config & 0x10000) || (u8)p_cur_src[src_pos] >= 0x80 ||
-                            ((u8)p_cur_src[src_pos] >= 0x20 &&
-                             (VFipf_valid_fn_char[(u8)p_cur_src[src_pos] - 0x20] & 2))) {
+                        if ((VFipf_vol_set.config & 0x10000) || VALID_PATH_CHAR(p_cur_src[src_pos], 2)) {
                             pDest[dst_pos] = VFipf_toupper(p_cur_src[src_pos]);
                             dst_pos++;
                             (*p_name_cnt)++;
@@ -900,7 +876,6 @@ u32 VFiPFPATH_parseShortName(s8 *pDest, struct PF_STR *p_pattern) {
                     break;
                 }
             }
-jump:
             src_pos++;
         }
 
@@ -946,7 +921,7 @@ jump:
             is_create_long = 1;
         }
 
-        if ((u32)VFiPFSTR_GetCodeMode(p_pattern) == 2) {
+        if (VFiPFSTR_GetCodeMode(p_pattern) == 2) {
             is_create_long = 1;
         }
     } else {
@@ -1037,10 +1012,7 @@ s32 VFiPFPATH_parseShortNameNumeric(s8 *p_char, u32 count) {
 
 u32 VFiPFPATH_CheckExtShortNameSignature(struct PF_STR *p_str) {
     u32 result;
-    s8 sig[2];
-
-    sig[0] = *(s8 *)"~";
-    sig[1] = *(s8 *)"1";
+    s8 sig[2] = {1, 2};
 
     result = 0;
 
@@ -1058,28 +1030,29 @@ u32 VFiPFPATH_CheckExtShortName(struct PF_STR *p_str, u32 target, u32 wildcard) 
     s16 i;
     s16 num;
     u32 is_wildcard;
-    s8 sig[2];
+    s8 sig[2] = {1, 2};
     s8 *p_c;
     u16 *p_wc;
 
     result = 0;
     is_wildcard = 0;
-    sig[0] = *(s8 *)"~";
-    sig[1] = *(s8 *)"1";
 
     if (p_str == NULL) {
         return 10;
     }
 
     if (VFiPFSTR_StrNCmp(p_str, sig, target, 0, 2) == 0 ||
-        (VFiPFSTR_StrNCmp(p_str, (const s8 *)".", target, 0, 1) == 0 &&
-         (VFiPFSTR_StrNCmp(p_str, (const s8 *)".", target, 1, 1) == 0 ||
-          VFiPFSTR_StrNCmp(p_str, (const s8 *)"\\", target, 0, 1) == 0)) ||
-        VFiPFSTR_StrNCmp(p_str, (const s8 *)"\\", target, 0, 1) == 0) {
-        i = 2;
-        goto jump;
-        while (1) {
-            if ((u32)VFiPFSTR_GetCodeMode(p_str) == 1) {
+        (VFiPFSTR_StrNCmp(p_str, (const s8 *)"?", target, 0, 1) == 0 &&
+         (VFiPFSTR_StrNCmp(p_str, (const s8 *)"?", target, 1, 1) == 0 ||
+          VFiPFSTR_StrNCmp(p_str, (const s8 *)"*", target, 0, 1) == 0)) ||
+        VFiPFSTR_StrNCmp(p_str, (const s8 *)"*", target, 0, 1) == 0) {
+        for (i = 2; i < 8 &&
+                    (VFiPFSTR_StrNCmp(p_str, (const s8 *)"\\", target, i, 1) == 0 ||
+                     VFiPFSTR_StrNCmp(p_str, (const s8 *)"/", target, i, 1) == 0) == 0 &&
+                    VFiPFSTR_StrNCmp(p_str, (const s8 *)" ", target, i, 1) != 0 &&
+                    VFiPFSTR_StrNCmp(p_str, (const s8 *)"\0", target, i, 1) != 0;
+             i++) {
+            if (VFiPFSTR_GetCodeMode(p_str) == 1) {
                 p_c = (s8 *)VFiPFSTR_GetStrPos(p_str, target);
                 num = p_c[i] - '0';
             } else {
@@ -1092,34 +1065,22 @@ u32 VFiPFPATH_CheckExtShortName(struct PF_STR *p_str, u32 target, u32 wildcard) 
                     break;
                 }
 
-                if (VFiPFSTR_StrNCmp(p_str, (const s8 *)"\\", target, i, 1) == 0 ||
-                    VFiPFSTR_StrNCmp(p_str, (const s8 *)".", target, i, 1) == 0) {
-                    if (wildcard == 1 && VFiPFSTR_StrNCmp(p_str, (const s8 *)"\\", target, i, 1) == 0) {
+                if (VFiPFSTR_StrNCmp(p_str, (const s8 *)"*", target, i, 1) == 0 ||
+                    VFiPFSTR_StrNCmp(p_str, (const s8 *)"?", target, i, 1) == 0) {
+                    if (wildcard == 1 && VFiPFSTR_StrNCmp(p_str, (const s8 *)"*", target, i, 1) == 0) {
                         is_wildcard = 1;
                     }
                 } else {
                     break;
                 }
             }
-
-            i++;
-jump:;
-            if (i < 8) {
-                if ((VFiPFSTR_StrNCmp(p_str, (const s8 *)"\\", target, i, 1) == 0 ||
-                     VFiPFSTR_StrNCmp(p_str, (const s8 *)"/", target, i, 1) == 0) == 0 &&
-                    (VFiPFSTR_StrNCmp(p_str, (const s8 *)"\0", target, i, 1) != 0 &&
-                     VFiPFSTR_StrNCmp(p_str, (const s8 *)" ", target, i, 1) != 0)) {
-                    continue;
-                }
-            }
-            break;
         }
 
         if (i == 8 || is_wildcard == 1) {
-            if (((VFiPFSTR_StrNCmp(p_str, (const s8 *)"\0", target, i, 1) == 0) ||
+            if (((VFiPFSTR_StrNCmp(p_str, (const s8 *)" ", target, i, 1) == 0) ||
                  (VFiPFSTR_StrNCmp(p_str, (const s8 *)"\\", target, i, 1) == 0 ||
                   VFiPFSTR_StrNCmp(p_str, (const s8 *)"/", target, i, 1) == 0) == 0) ||
-                (VFiPFSTR_StrNCmp(p_str, (const s8 *)" ", target, i, 1) == 0)) {
+                (VFiPFSTR_StrNCmp(p_str, (const s8 *)"\0", target, i, 1) == 0)) {
                 result = i;
             }
         }
@@ -1132,13 +1093,11 @@ u32 VFiPFPATH_GetExtShortNameIndex(struct PF_STR *p_str, u32 *p_index) {
     s16 i;
     s16 num;
     u32 index;
-    s8 sig[2];
+    s8 sig[2] = {1, 2};
     s8 *p_c;
     u16 *p_wc;
 
     result = 0;
-    sig[0] = *(s8 *)"~";
-    sig[1] = *(s8 *)"1";
 
     if (p_str == NULL || p_index == NULL) {
         return 10;
@@ -1148,8 +1107,8 @@ u32 VFiPFPATH_GetExtShortNameIndex(struct PF_STR *p_str, u32 *p_index) {
         index = 0;
         i = 2;
 
-        while (i < 8 || VFiPFSTR_StrNCmp(p_str, (const s8 *)"", 1, i, 1) != 0) {
-            if ((u32)VFiPFSTR_GetCodeMode(p_str) == 1) {
+        while (i < 8 || VFiPFSTR_StrNCmp(p_str, (const s8 *)"\0", 1, i, 1) != 0) {
+            if (VFiPFSTR_GetCodeMode(p_str) == 1) {
                 p_c = (s8 *)VFiPFSTR_GetStrPos(p_str, 1);
                 num = p_c[i] - '0';
             } else {
@@ -1166,13 +1125,9 @@ u32 VFiPFPATH_GetExtShortNameIndex(struct PF_STR *p_str, u32 *p_index) {
         }
 
         if (i == 8) {
-            u32 is_valid = 0;
-            if (VFiPFSTR_StrNCmp(p_str, (const s8 *)"\\", 1, i, 1) == 0 ||
-                VFiPFSTR_StrNCmp(p_str, (const s8 *)"/", 1, i, 1) == 0) {
-                is_valid = 1;
-            }
-
-            if (is_valid == 0 || VFiPFSTR_StrNCmp(p_str, 0, 1, i, 1) == 0) {
+            if ((VFiPFSTR_StrNCmp(p_str, (const s8 *)"\\", 1, i, 1) == 0 ||
+                 VFiPFSTR_StrNCmp(p_str, (const s8 *)"/", 1, i, 1) == 0) == 0 ||
+                VFiPFSTR_StrNCmp(p_str, 0, 1, i, 1) == 0) {
                 *p_index = index;
                 result = 1;
             }
@@ -1187,33 +1142,17 @@ s32 VFiPFPATH_AdjustExtShortName(s8 *pName, u32 position) {
     u32 div1;
     u32 div2;
 
-    s8 **pName_copy;
-
-    if (pName == 0) {
+    if (pName == NULL) {
         return 10;
     }
 
-    pName += 7;
-    i = 7;
-    div1 = 10;
-    div2 = 1;
-
-    while ((i > 1) && (position != 0)) {
-        num = position / div1;
-        num = position - (num * div1);
-        pName_copy = &pName;
-
+    for (i = 7, div1 = 10, div2 = 1; i > 1 && position != 0; i--, div1 *= 10, div2 *= 10) {
+        num = position % div1;
         if (num != 0) {
-            position = position - num;
+            position -= num;
             num = num / div2;
-            // TODO: Fakematch
-            *(*pName_copy) = (s8)((*pName) + ((s8)num));
+            pName[i] += (s8)num;
         }
-
-        div1 *= 10;
-        i -= 1;
-        pName -= 1;
-        div2 *= 10;
     }
 
     return 0;

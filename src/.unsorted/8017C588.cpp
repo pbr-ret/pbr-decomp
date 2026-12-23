@@ -7,7 +7,7 @@
 #include ".unsorted/8016EFCC.hpp"
 #include ".unsorted/80176EB4.hpp"
 #include ".unsorted/80249D38.hpp"
-#include ".unsorted/8038F424.hpp"
+#include ".unsorted/8038F1CC.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_lib.hpp"
 #include "ds/party.hpp"
@@ -15,8 +15,6 @@
 #include <string.h>
 
 #include "common.hpp"
-
-extern Unk8063CE34 lbl_8063CE34;
 
 /* 0x8063F238 */ Unk8017C604 *lbl_8063F238;
 
@@ -72,7 +70,7 @@ void Unk8017C604::fn_8017C6D8(Unk8011C974 *arg0) {
     }
 
     for (s32 i = 0; i < MAX_PARTY_SIZE; i++) {
-        BoxPokemon *boxMon = &arg0->_044c[2]._1fc[i]._00;
+        BoxPokemon *boxMon = &arg0->_044c[1][0]._1fc[i]._00;
         char text[0x20];
         u16 name[0x20];
 
@@ -80,7 +78,7 @@ void Unk8017C604::fn_8017C6D8(Unk8011C974 *arg0) {
         fn_8017722C(text, _02[i], sizeof(text));
         fn_80176EB4(
             name,
-            fn_802502F4(fn_80391F94(&lbl_8063CE34.speciesData, BoxPokemon_GetValue(boxMon, MON_DATA_SPECIES, NULL))),
+            fn_802502F4(lbl_8063CE34.speciesData.fn_80391F94(BoxPokemon_GetValue(boxMon, MON_DATA_SPECIES, NULL))),
             0x10);
         BoxPokemon_SetValue(boxMon, MON_DATA_NICKNAME, name);
     }
@@ -111,7 +109,7 @@ void Unk8017C604::fn_8017C89C(s32 arg0, BattleMon *battleMon, s32 partySlot) {
 
 // TODO Name
 u16 *Unk8017C604::fn_8017C8FC(s32 species) {
-    const u16 *text = fn_802502F4(fn_80391FC8(&lbl_8063CE34.speciesData, species));
+    const u16 *text = fn_802502F4(lbl_8063CE34.speciesData.fn_80391FC8(species));
     if (text != NULL) {
         fn_80176EB4(_92, text, ARRAY_LENGTH(_92));
         return _92;

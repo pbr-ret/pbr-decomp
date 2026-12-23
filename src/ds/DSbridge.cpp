@@ -1,6 +1,10 @@
 #include "ds/DSbridge.hpp"
 
 #include ".unsorted/80035CB0.hpp"
+#include ".unsorted/8016A25C.hpp"
+#include ".unsorted/8016EFCC.hpp"
+#include ".unsorted/8017CC8C.hpp"
+#include ".unsorted/8038F1CC.hpp"
 #include ".unsorted/803DEEA4.hpp"
 #include "ds/battle/battle_system.hpp"
 #include "ds/field_battle_data_transfer.hpp"
@@ -15,41 +19,18 @@
 
 // TODO Replace with proper imports
 extern "C" {
-void *fn_8016DF70(u32 heapId, u32 size);
-void fn_8016E0A0(void *ptr);
 void fn_8016E2DC();
 void fn_8016E70C(Unk806405F4 *params);
 void fn_8016ECC0(Unk806405F4 *params);
 void fn_8016EEC8(Unk806405F4 *params);
 void *fn_8016F0F4(void *archive, u32 narcId, u32 memberIndex, u32 *size);
 void fn_8016FA4C(u32 command, Unk8048CDE8 *args);
-void fn_8017CC8C(u32 battleType);
 BOOL fn_803AB534(ApplicationManager *appMan, s32 *state);
 
-u16 fn_8038FD44(u8 **file, s32 item);
-u8 fn_8038FD78(u8 **file, s32 item);
-u8 fn_8038FDAC(u8 **file, s32 item);
-u8 fn_8038FDE0(u8 **file, s32 item);
-u8 fn_8038FE14(u8 **file, s32 item);
-u8 fn_8038FE48(u8 **file, s32 item);
-u8 fn_8038FE7C(u8 **file, s32 item);
-u32 fn_8038FEB0(u8 **file, s32 item);
-u32 fn_8038FEE8(u8 **file, s32 item);
-u32 fn_8038FF20(u8 **file, s32 item);
-u32 fn_8038FF58(u8 **file, s32 item);
-u32 fn_8038FF90(u8 **file, s32 item);
-u8 fn_8038FFC8(u8 **file, s32 item);
-u8 fn_8038FFFC(u8 **file, s32 item);
-u8 fn_80390030(u8 **file, s32 item);
-u8 fn_80390064(u8 **file, s32 item);
-u8 fn_80390098(u8 **file, s32 item, u32 index);
-
-extern void *lbl_8063F1D8;
 extern ItemData *gItemTable;
 extern u32 gLCRNGState;
 // TODO Counts the calls to LCRNG_Next; nothing decompiled reads it yet.
 extern u32 lbl_806405E4;
-extern Unk8063CE34 lbl_8063CE34;
 extern Unk8048CE28 lbl_8048CE28;
 extern Unk8048CDE8 lbl_8048CDE8;
 }
@@ -190,25 +171,25 @@ ItemData *ItemTable_Load(u32 heapId) {
 
     for (i = 0; i < NUM_ITEMS; i++) {
         itemData = &itemTable[i];
-        itemData->price = fn_8038FD44(&lbl_8063CE34.itemData, i);
-        itemData->holdEffect = fn_8038FD78(&lbl_8063CE34.itemData, i);
-        itemData->effectParam = fn_8038FDAC(&lbl_8063CE34.itemData, i);
-        itemData->pluckEffect = fn_8038FDE0(&lbl_8063CE34.itemData, i);
-        itemData->flingEffect = fn_8038FE14(&lbl_8063CE34.itemData, i);
-        itemData->flingPower = fn_8038FE48(&lbl_8063CE34.itemData, i);
-        itemData->naturalGiftPower = fn_8038FE7C(&lbl_8063CE34.itemData, i);
-        itemData->naturalGiftType = fn_8038FEB0(&lbl_8063CE34.itemData, i);
-        itemData->preventToss = fn_8038FEE8(&lbl_8063CE34.itemData, i);
-        itemData->canRegister = fn_8038FF20(&lbl_8063CE34.itemData, i);
-        itemData->fieldPocket = fn_8038FF58(&lbl_8063CE34.itemData, i);
-        itemData->battlePocket = fn_8038FF90(&lbl_8063CE34.itemData, i);
-        itemData->fieldUseFunc = fn_8038FFC8(&lbl_8063CE34.itemData, i);
-        itemData->battleUseCategory = fn_8038FFFC(&lbl_8063CE34.itemData, i);
-        itemData->partyUse = fn_80390030(&lbl_8063CE34.itemData, i);
-        itemData->padding_0D = fn_80390064(&lbl_8063CE34.itemData, i);
+        itemData->price = lbl_8063CE34.itemData.fn_8038FD44(i);
+        itemData->holdEffect = lbl_8063CE34.itemData.fn_8038FD78(i);
+        itemData->effectParam = lbl_8063CE34.itemData.fn_8038FDAC(i);
+        itemData->pluckEffect = lbl_8063CE34.itemData.fn_8038FDE0(i);
+        itemData->flingEffect = lbl_8063CE34.itemData.fn_8038FE14(i);
+        itemData->flingPower = lbl_8063CE34.itemData.fn_8038FE48(i);
+        itemData->naturalGiftPower = lbl_8063CE34.itemData.fn_8038FE7C(i);
+        itemData->naturalGiftType = lbl_8063CE34.itemData.fn_8038FEB0(i);
+        itemData->preventToss = lbl_8063CE34.itemData.fn_8038FEE8(i);
+        itemData->canRegister = lbl_8063CE34.itemData.fn_8038FF20(i);
+        itemData->fieldPocket = lbl_8063CE34.itemData.fn_8038FF58(i);
+        itemData->battlePocket = lbl_8063CE34.itemData.fn_8038FF90(i);
+        itemData->fieldUseFunc = lbl_8063CE34.itemData.fn_8038FFC8(i);
+        itemData->battleUseCategory = lbl_8063CE34.itemData.fn_8038FFFC(i);
+        itemData->partyUse = lbl_8063CE34.itemData.fn_80390030(i);
+        itemData->padding_0D = lbl_8063CE34.itemData.fn_80390064(i);
 
         for (j = 0; j < ITEM_PARTY_PARAM_SIZE; j++) {
-            itemData->partyUseParamBytes[j] = fn_80390098(&lbl_8063CE34.itemData, i, j);
+            itemData->partyUseParamBytes[j] = lbl_8063CE34.itemData.fn_80390098(i, j);
         }
     }
 

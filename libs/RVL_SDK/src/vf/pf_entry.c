@@ -29,24 +29,22 @@ static u32 VFiPFENT_compareAttr(u8 attr, u8 attr_required, u8 attr_unwanted) {
 static s32 VFiPFENT_compareEntryName(struct PF_DIR_ENT *p_ent, struct PF_STR *p_pattern, u8 attr) {
     s32 is_match;
 
-    // TODO: dumb hack to prevent inlining
-    s32 i;
-    for (i = 0; i < 0; i++) {}
-
     is_match = 1;
-    if (p_ent->num_entry_LFNs != 0 && p_ent->ordinal == 1) {
-        if (p_ent->check_sum == VFiPFENT_CalcCheckSum(p_ent)) {
-            is_match = !(VFiPFPATH_cmpNameUni((u16 *)p_ent, p_pattern) == 0);
+    if (p_ent->num_entry_LFNs != 0 && p_ent->ordinal == 1 && p_ent->check_sum == VFiPFENT_CalcCheckSum(p_ent)) {
+        if (VFiPFPATH_cmpNameUni(p_ent->long_name, p_pattern) == 0) {
+            is_match = 0;
+        } else {
+            is_match = 1;
         }
     }
 
     if (is_match == 1) {
         if ((VFipf_vol_set.setting & 2) == 2 && (attr & 8) == 0) {
-            if (VFiPFPATH_cmpName((s8 *)p_ent->short_name, p_pattern, 0) == 0) {
+            if (VFiPFPATH_cmpName(p_ent->short_name, p_pattern, 0) == 0) {
                 is_match = 0;
             }
         } else {
-            if (VFiPFPATH_cmpName((s8 *)p_ent->short_name, p_pattern, 1) == 0) {
+            if (VFiPFPATH_cmpName(p_ent->short_name, p_pattern, 1) == 0) {
                 is_match = 0;
             }
         }
@@ -63,15 +61,13 @@ static s32 VFiPFENT_getEntry(struct PF_DIR_ENT *p_ent,
                              u32 *logical_index) {
     s32 err;
     s32 is_match;
-    u32 is_valid;
     u8 attr;
     s32 lengthName;
     s8 filename[13];
 
     attr = p_iter->buf[11];
-    is_valid = attr & 0xF;
 
-    if ((s32)is_valid == 0xF) {
+    if ((attr & 0xF) == 0xF) {
         is_match = 1;
     } else {
         if (VFiPFENT_compareAttr(attr, attr_required, attr_unwanted) == 0) {
@@ -82,10 +78,7 @@ static s32 VFiPFENT_getEntry(struct PF_DIR_ENT *p_ent,
                 p_ent->long_name[0] = 0;
             }
 
-            VFiPFPATH_getShortName((s8 *)p_ent->short_name, p_iter->buf, p_iter->buf[11]);
-            if (p_ent->short_name[0] == 5) {
-                p_ent->short_name[0] = 0xE5;
-            }
+            VFiPFENT_LoadShortNameFromBuf(p_ent, p_iter->buf);
 
             is_match = VFiPFENT_compareEntryName(p_ent, p_pattern, attr);
 
@@ -96,7 +89,7 @@ static s32 VFiPFENT_getEntry(struct PF_DIR_ENT *p_ent,
     }
 
     if (is_match == 1) {
-        if ((s32)is_valid == 0xF) {
+        if ((attr & 0xF) == 0xF) {
             if (VFiPFENT_LoadLFNEntryFieldsFromBuf(p_ent, p_iter->buf) != 0) {
                 p_ent->num_entry_LFNs = 0;
                 p_ent->long_name[0] = 0;
@@ -109,35 +102,16 @@ static s32 VFiPFENT_getEntry(struct PF_DIR_ENT *p_ent,
     }
 
     if (p_ent->num_entry_LFNs == 0 && (p_iter->buf[12] & 0x18) != 0) {
-        u16 i;
-        u8 sum;
-        u8 sum_buf[16];
-
-        VFiPFPATH_getLongNameformShortName((s8 *)p_ent->short_name, filename, p_iter->buf[12]);
-        lengthName = VFiPFPATH_transformInUnicode((u16 *)p_ent->long_name, filename);
+        VFiPFPATH_getLongNameformShortName(p_ent->short_name, filename, p_iter->buf[12]);
+        lengthName = VFiPFPATH_transformInUnicode(p_ent->long_name, filename);
 
         p_ent->num_entry_LFNs = (lengthName / 13) + (lengthName % 13 != 0);
 
-        VFiPFPATH_putShortName(sum_buf, (s8 *)p_ent->short_name, 0);
-        sum = 0;
-        for (i = 0; i < 11; i++) {
-            sum = (sum >> 1) + ((sum & 1) ? 0x80 : 0) + sum_buf[i];
-        }
-        p_ent->check_sum = sum;
+        p_ent->check_sum = VFiPFENT_CalcCheckSum(p_ent);
         p_ent->ordinal = 1;
     }
 
-    p_ent->attr = p_iter->buf[11];
-    p_ent->small_letter_flag = p_iter->buf[12];
-    p_ent->create_time_ms = p_iter->buf[13];
-    p_ent->create_time = SWAP16(*(u16 *)&p_iter->buf[14]);
-    p_ent->create_date = SWAP16(*(u16 *)&p_iter->buf[16]);
-    p_ent->access_date = SWAP16(*(u16 *)&p_iter->buf[18]);
-    p_ent->modify_time = SWAP16(*(u16 *)&p_iter->buf[22]);
-    p_ent->modify_date = SWAP16(*(u16 *)&p_iter->buf[24]);
-    p_ent->file_size = SWAP32(*(u32 *)&p_iter->buf[28]);
-
-    p_ent->start_cluster = ((SWAP16(*(u16 *)&p_iter->buf[20])) << 16) | ((u16)(SWAP16(*(u16 *)&p_iter->buf[26])));
+    VFiPFENT_loadEntryNumericFieldsFromBuf(p_ent, p_iter->buf);
 
     p_ent->entry_sector = p_iter->sector;
     p_ent->entry_offset = p_iter->offset;
@@ -755,8 +729,7 @@ s32 VFiPFENT_MakeRootDir(struct PF_VOLUME *p_vol) {
         default: return 7;
     }
 
-    // VFiPFVOL_LoadVolumeLabelFromBuf((const u8*)"NO NAME    ", p_vol);
-    VFiPFVOL_LoadVolumeLabelFromBuf((const u8 *)"NO NAME    \0\0\0\0", p_vol);
+    VFiPFVOL_LoadVolumeLabelFromBuf((const u8 *)"NO NAME    ", p_vol);
     return 0;
 }
 

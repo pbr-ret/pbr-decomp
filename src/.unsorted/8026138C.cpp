@@ -1,5 +1,7 @@
 #include ".unsorted/8026138C.hpp"
 
+#include ".unsorted/8025E348.hpp"
+
 #include "common.hpp"
 
 extern "C" {
@@ -58,8 +60,6 @@ s32 fn_80262844(void) {
 
 extern "C" {
 
-void fn_8025E6C0(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7);
-
 BOOL fn_802615B0(u8 *p) {
     return *(u32 *)(p + 0xfac) != 0;
 }
@@ -70,7 +70,9 @@ void fn_80262734(u8 *p, u32 x, u32 y) {
 void fn_80262740(u8 *p) {
     *(u32 *)(p + 0xfe4) = 0x1;
 }
-void fn_80262798(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7) {
-    fn_8025E6C0(*(u32 *)(a0 + 0xfec), a1, a2, a3, a4, a5, a6, a7);
 }
+
+// TODO Name: returns the text of the last error
+char *gsapi::WiFiMP::fn_802640DC() {
+    return fn_8025E6C0(_FEC);
 }

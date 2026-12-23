@@ -1,4 +1,5 @@
 // Imported from koopthekoopa/wii-ipl (CC0), libs/RVL_SDK/src/gx/GXPixel.c
+// GXInitFogAdjTable adapted from doldecomp/ogws (CC0), src/revolution/GX/GXPixel.c
 #include <private/os.h>
 #include <revolution/os.h>
 
@@ -7,6 +8,7 @@
 
 #include <private/hollywood.h>
 
+#include <math.h>
 #include <revolution/base/PPCArch.h>
 
 void GXSetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, GXColor color) {
@@ -99,6 +101,41 @@ void GXSetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, GXColor
     GX_WRITE_RAS_REG(fogclr);
 
     __GXData->bpSentNot = GX_FALSE;
+}
+
+void GXSetFogColor(GXColor color) {
+    u32 fogclr;
+    u32 rgba;
+
+    fogclr = 0xF2000000;
+    rgba = *(u32*)&color;
+    GX_SET_REG_FIELD(fogclr, 24, 0, rgba >> 8);
+    GX_WRITE_RAS_REG(fogclr);
+
+    __GXData->bpSentNot = GX_FALSE;
+}
+
+void GXInitFogAdjTable(GXFogAdjTable* table, u16 width, const Mtx44 projmtx) {
+    f32 xi, iw, rangeVal, nearZ, sideX;
+    u32 i;
+
+    if (projmtx[3][3] == 0.0) {
+        nearZ = projmtx[2][3] / (projmtx[2][2] - 1.0f);
+        sideX = nearZ / projmtx[0][0];
+    } else {
+        sideX = 1.0f / projmtx[0][0];
+        nearZ = 1.73205f * sideX;
+    }
+
+    iw = 2.0f / width;
+
+    for (i = 0; i < 10; i++) {
+        xi = (i + 1) * 32;
+        xi *= iw;
+        xi *= sideX;
+        rangeVal = sqrtf(1.0f + (xi * xi) / (nearZ * nearZ));
+        table->r[i] = (u32)(rangeVal * 256.0f) & 0xFFF;
+    }
 }
 
 void GXSetFogRangeAdj(GXBool enable, u16 center, const GXFogAdjTable* table) {

@@ -39,15 +39,13 @@ struct Unk80249D38 {
 
 /* lbl_80497FEC */ extern Unk80249D38 lbl_80497FEC;
 
-const u16 *fn_802502F4(u32 textID);
-
 extern "C" {
 s32 fn_8024AEC0(Unk80249D38 *obj);
 void *fn_8024AFFC(Unk80249D38 *obj, u32 index);
 u32 fn_8024B084(Unk80249D38 *obj, u32 key, u8 flag, u8 c);
 u32 fn_8024B11C(Unk80249D38 *obj, void *table, u8 flag, u8 c);
 u32 fn_8024B180(Unk80249D38 *obj, Unk8015AAF0 *track, u8 a, s16 b, u8 c, u8 d, u32 e, u32 f, u32 g, u8 h);
-s16 fn_8024B364(Unk80249D38 *obj, u32 key, s16 *out);
+s16 fn_8024B364(Unk80249D38 *obj, u32 key, u16 *out);
 BOOL fn_8024BB74(Unk80249D38 *obj, u32 value);
 void fn_8024BEA4(Unk80249D38 *obj, Unk8015AAF0 *track);
 void fn_8024C42C(Unk80249D38 *obj, u32 index);
@@ -63,11 +61,10 @@ void fn_8024FF60(Unk80249D38 *obj, const u16 *src, u16 *dst);
 void fn_8025032C(Unk8015AAF0 *track);
 void *fn_8025033C(u32 size);
 void fn_80250388(Unk8015AAF0 *track);
-s16 fn_802503D8(u32 key, s16 *out);
 
 // TODO Replace with proper imports (methods of the object above, not decompiled yet)
 void fn_8024A464(Unk80249D38 *obj, u32 a);
-void fn_8024A758(Unk80249D38 *obj, u32 a);
+void fn_8024A758(Unk80249D38 *obj, void *file);
 void fn_8024AB50(Unk80249D38 *obj, u32 a);
 void fn_8024AFA4(Unk80249D38 *obj, u32 a);
 void fn_8024B9C4(Unk80249D38 *obj, u32 a, u32 b, u32 c);
@@ -76,3 +73,11 @@ void fn_8024C19C(Unk80249D38 *obj, u32 index);
 void fn_8024C504(Unk80249D38 *obj, Unk8015AAF0 *track);
 void fn_8024F8C8(Unk80249D38 *obj, u32 a);
 }
+
+void fn_8025005C(void *file);
+void fn_8025006C(u32 *file);
+void fn_80250134(u32 message, s32 x, s32 y, s16 arg3, s16 arg4, u32 color);
+BOOL fn_802502E4(u32 value);
+const u16 *fn_802502F4(u32 textID);
+u32 fn_80250398(u32 key, u8 flag, u8 arg2);
+s16 fn_802503D8(u32 key, u16 *out);

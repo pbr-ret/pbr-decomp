@@ -1,10 +1,13 @@
 #pragma once
 
 #include ".unsorted/8011C974.hpp"
+#include ".unsorted/8015D390.hpp"
 #include "ds/pokemon.hpp"
 
 #include <revolution/types.h>
 
+struct Unk8025402C;
+struct Unk802540F8;
 struct Unk80058EA0;
 
 // size: 0x44
@@ -15,37 +18,6 @@ struct Unk8014F2CC {
     /* 0x0C */ u8 _0c[0xE];
     /* 0x1A */ u16 _1a;
     /* 0x1C */ u16 _1c[20];
-};
-
-// A drawn element of a layout, passed to the layout callbacks.
-// size: unknown
-struct Unk8014FC0C {
-    /* 0x00 */ u8 unk00[0x11];
-    /* 0x11 */ u8 _11;
-    /* 0x12 */ u8 unk12[0x26];
-    /* 0x38 */ f32 _38;
-    /* 0x3C */ f32 _3c;
-    /* 0x40 */ f32 _40;
-    /* 0x44 */ f32 _44;
-    /* 0x48 */ f32 _48;
-    /* 0x4C */ f32 _4c;
-    /* 0x50 */ f32 _50;
-    /* 0x54 */ f32 _54;
-};
-
-// Object returned by fn_8015F690.
-// size: unknown
-struct Unk8015F690 {
-    /* 0x00 */ u8 unk00[0x4C];
-    /* 0x4C */ s32 _4c;
-};
-
-// Object returned by fn_8015F6E0.
-// size: unknown
-struct Unk8015F6E0 {
-    /* 0x00000 */ u8 unk00000[0x10];
-    /* 0x00010 */ u8 _00010[0x660D2];
-    /* 0x660E2 */ u8 _660e2[0x48];
 };
 
 // size: >= 0xF28
@@ -67,7 +39,7 @@ struct Unk8063D578 {
     /* 0x100 */ u16 _100;
     /* 0x102 */ u16 _102;
     /* 0x104 */ s32 _104[30];
-    /* 0x17C */ s32 _17c[30];
+    /* 0x17C */ u16 *_17c[30];
     /* 0x1F4 */ s32 _1f4[31];
     /* 0x270 */ s64 _270[30];
     /* 0x360 */ s32 _360[30];
@@ -128,7 +100,7 @@ struct Unk8063D578 {
     /* 0xEFA */ u8 _efa;
     /* 0xEFB */ u8 unkefb[0x2];
     /* 0xEFD */ u8 _efd;
-    /* 0xEFE */ u8 _efe[0x28];
+    /* 0xEFE */ u16 _efe[20];
 };
 
 // Starts with a copy of a BoxPokemon of the 0xD28 object, that fn_80140068 changes.
@@ -144,68 +116,68 @@ void fn_8013F044();
 void fn_8013F31C();
 void fn_8013FFB8();
 void fn_80149234();
-void fn_80149348(s16 a, int b);
-void fn_80149374(s16 a, int b);
-void fn_801493A0(s16 a, int b);
-void fn_80149488(s16 a, int b);
-void fn_801495A8(s16 a, int b);
-void fn_80149630(s16 a, int b);
-void fn_80149744(s16 a, int b);
-void fn_801497F0(s16 a, int b);
-void fn_801498C0(s16 a, int b);
-void fn_801498EC(s16 a, int b);
-void fn_80149918(s16 a, int b);
-void fn_80149944(s16 a, int b);
-void fn_80149970(s16 a, int b);
-void fn_8014999C(s16 arg0, Unk8014FC0C *arg1);
-void fn_80149C0C(s16 a, u8 *b);
-void fn_80149E18(s16 a, Unk8014FC0C *b);
-void fn_8014A1E8(s16 a, int b);
-void fn_8014A2C0(s16 a, Unk8014FC0C *b);
-void fn_8014A510(s16 a, u8 *b);
-void fn_8014A71C(s16 a, Unk8014FC0C *b);
-void fn_8014AAA4(s16 a, int b);
-void fn_8014AB70(int a, Unk8014FC0C *b);
-void fn_8014AC84(s16 a, u8 *b);
-void fn_8014AE08(s16 arg0, Unk8014FC0C *arg1);
-void fn_8014B41C(s16 a, u8 *b);
-void fn_8014B634(s16 a, Unk8014FC0C *b);
-void fn_8014BCA0(s16 a, int b);
-void fn_8014BCCC(s16 a, int b);
-void fn_8014BCF8(s16 a, int b);
-void fn_8014BD24(s16 a, int b);
-void fn_8014BD50(s16 a, int b);
-void fn_8014BD7C(s16 a, int b);
+void fn_80149348(s16 a, Unk8025402C *b);
+void fn_80149374(s16 a, Unk802540F8 *b);
+void fn_801493A0(s16 a, Unk8025402C *b);
+void fn_80149488(s16 a, Unk802540F8 *b);
+void fn_801495A8(s16 a, Unk8025402C *b);
+void fn_80149630(s16 a, Unk802540F8 *b);
+void fn_80149744(s16 a, Unk8025402C *b);
+void fn_801497F0(s16 a, Unk802540F8 *b);
+void fn_801498C0(s16 a, Unk8025402C *b);
+void fn_801498EC(s16 a, Unk802540F8 *b);
+void fn_80149918(s16 a, Unk8025402C *b);
+void fn_80149944(s16 a, Unk802540F8 *b);
+void fn_80149970(s16 a, Unk8025402C *b);
+void fn_8014999C(s16 arg0, Unk802540F8 *arg1);
+void fn_80149C0C(s16 a, Unk8025402C *b);
+void fn_80149E18(s16 a, Unk802540F8 *b);
+void fn_8014A1E8(s16 a, Unk8025402C *b);
+void fn_8014A2C0(s16 a, Unk802540F8 *b);
+void fn_8014A510(s16 a, Unk8025402C *b);
+void fn_8014A71C(s16 a, Unk802540F8 *b);
+void fn_8014AAA4(s16 a, Unk8025402C *b);
+void fn_8014AB70(s16 a, Unk802540F8 *b);
+void fn_8014AC84(s16 a, Unk8025402C *b);
+void fn_8014AE08(s16 arg0, Unk802540F8 *arg1);
+void fn_8014B41C(s16 a, Unk8025402C *b);
+void fn_8014B634(s16 a, Unk802540F8 *b);
+void fn_8014BCA0(s16 a, Unk8025402C *b);
+void fn_8014BCCC(s16 a, Unk802540F8 *b);
+void fn_8014BCF8(s16 a, Unk8025402C *b);
+void fn_8014BD24(s16 a, Unk802540F8 *b);
+void fn_8014BD50(s16 a, Unk8025402C *b);
+void fn_8014BD7C(s16 a, Unk802540F8 *b);
 void fn_8014BDA8(s16 a);
-void fn_8014BDB8(s16 a, u8 *b);
-void fn_8014BEE4(s16 a, Unk8014FC0C *b);
-void fn_8014C074();
-void fn_8014C078(s16 arg0, Unk8014FC0C *arg1);
-void fn_8014C2B8(s16 a, int b);
-void fn_8014C34C(s16 a, int b);
-void fn_8014C3EC(s16 a, u8 *b);
-void fn_8014C50C(s16 a, int b);
+void fn_8014BDB8(s16 a, Unk8025402C *b);
+void fn_8014BEE4(s16 a, Unk802540F8 *b);
+void fn_8014C074(s16 a, Unk8025402C *b);
+void fn_8014C078(s16 arg0, Unk802540F8 *arg1);
+void fn_8014C2B8(s16 a, Unk8025402C *b);
+void fn_8014C34C(s16 a, Unk802540F8 *b);
+void fn_8014C3EC(s16 a, Unk8025402C *b);
+void fn_8014C50C(s16 a, Unk802540F8 *b);
 void fn_8014C598(s16 a);
-void fn_8014C6A0(s16 a, u8 *b);
-void fn_8014CD2C(s16 a, Unk8014FC0C *b);
-void fn_8014D148(s16 a, u8 *b);
-void fn_8014D370(s16 arg0, Unk8014FC0C *arg1);
-void fn_8014D8EC(int a, u8 *b);
-void fn_8014D9E4(s16 a, int b);
-void fn_8014DA84(s16 a, int b);
-void fn_8014DC54(s16 a, int b);
-void fn_8014DCF4(s16 a, int b);
-void fn_8014E050();
-void fn_8014E054(s16 a, int b);
-void fn_8014E0E8(s16 a, int b);
-void fn_8014E1EC(int a, u8 *b);
-void fn_8014E2B4(s16 a, int b);
+void fn_8014C6A0(s16 a, Unk8025402C *b);
+void fn_8014CD2C(s16 a, Unk802540F8 *b);
+void fn_8014D148(s16 a, Unk8025402C *b);
+void fn_8014D370(s16 arg0, Unk802540F8 *arg1);
+void fn_8014D8EC(s16 a, Unk8025402C *b);
+void fn_8014D9E4(s16 a, Unk802540F8 *b);
+void fn_8014DA84(s16 a, Unk8025402C *b);
+void fn_8014DC54(s16 a, Unk802540F8 *b);
+void fn_8014DCF4(s16 a, Unk8025402C *b);
+void fn_8014E050(s16 a, Unk802540F8 *b);
+void fn_8014E054(s16 a, Unk8025402C *b);
+void fn_8014E0E8(s16 a, Unk802540F8 *b);
+void fn_8014E1EC(s16 a, Unk8025402C *b);
+void fn_8014E2B4(s16 a, Unk802540F8 *b);
 void fn_8014E354(s16 a);
-void fn_8014E3C4(s16 a, int b);
-void fn_8014E3F0(s16 a, Unk8014FC0C *b);
+void fn_8014E3C4(s16 a, Unk8025402C *b);
+void fn_8014E3F0(s16 a, Unk802540F8 *b);
 void fn_8014E6C0(s16 a);
-void fn_8014E730(s16 a, int b);
-void fn_8014E79C(s16 a, int b);
+void fn_8014E730(s16 a, Unk8025402C *b);
+void fn_8014E79C(s16 a, Unk802540F8 *b);
 void fn_8014E80C(int a);
 void fn_8014E8AC(int a);
 void fn_8014E94C(u16 i, int b);
@@ -225,5 +197,5 @@ void fn_8014F5A4();
 void fn_8014F748(int x);
 int fn_8014F8BC(int slot, int b);
 void fn_8014FC00(Unk80058EA0 *p);
-void fn_8014FC0C(int a, Unk8014FC0C *b, int c);
+void fn_8014FC0C(int a, Unk802540F8 *b, int c);
 void fn_8014FCFC();

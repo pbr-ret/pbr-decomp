@@ -1,16 +1,11 @@
 #include "ds/field_battle_data_transfer.hpp"
 
+#include ".unsorted/8016A25C.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/party.hpp"
 #include "ds/trainer_info.hpp"
 
 #include <cstring>
-
-// TODO Replace with proper imports
-extern "C" {
-void *fn_8016DF70(u32 heapId, u32 size);
-void fn_8016E0A0(void *ptr);
-}
 
 FieldBattleDTO *FieldBattleDTO_New(u32 heapId, u32 battleType, u32 arg2, u32 arg3, u32 arg4) {
     FieldBattleDTO *dto = (FieldBattleDTO *)fn_8016DF70(heapId, sizeof(FieldBattleDTO));

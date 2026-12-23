@@ -852,7 +852,7 @@ void WiFiNetwork::fn_802657D8() {
 }
 
 // TODO Requests a peer match. The range of "win" that fn_8025BBFC allows grows with the time already spent.
-void WiFiNetwork::fn_80265978(s32 reg, s32 win, s32 dis) {
+s32 WiFiNetwork::fn_80265978(s32 reg, s32 win, s32 dis) {
     char buf[0x80];
     s32 n;
     _6540[0]._4 = 2;
@@ -870,7 +870,7 @@ void WiFiNetwork::fn_80265978(s32 reg, s32 win, s32 dis) {
     if (dis) {
         sprintf(buf + strlen(buf), " and dis = %d", dis);
     }
-    fn_80265A80(2, buf, 0, 0);
+    return fn_80265A80(2, buf, 0, 0);
 }
 
 // TODO Requests a peer match with a DWC filter string.
@@ -1595,7 +1595,7 @@ u16 WiFiNetwork::fn_802670F8() {
 }
 
 // TODO Sends data to player idx; returns the size sent or an error.
-s32 WiFiNetwork::fn_80267100(void *data, u32 size, u16 idx) {
+s32 WiFiNetwork::fn_80267100(void *data, u16 size, u16 idx) {
     if (fn_802645C4() == 0) {
         return -1;
     }
@@ -1606,14 +1606,11 @@ s32 WiFiNetwork::fn_80267100(void *data, u32 size, u16 idx) {
         return -1;
     }
     s32 r = fn_8025ECF8(data, size, TRUE, idx);
-    if (r < 0) {
-        size = r;
-    }
-    return size;
+    return r < 0 ? r : size;
 }
 
 // TODO Closes the connection with player idx.
-s32 WiFiNetwork::fn_802671E4(u32 idx) {
+s32 WiFiNetwork::fn_802671E4(u16 idx) {
     if (fn_8026725C(idx) == 0) {
         return -1;
     }
@@ -1625,7 +1622,7 @@ s32 WiFiNetwork::fn_802671E4(u32 idx) {
 }
 
 // TODO Whether player idx is connected.
-s32 WiFiNetwork::fn_8026725C(s32 idx) {
+s32 WiFiNetwork::fn_8026725C(u16 idx) {
     if (fn_802645C4() == 0) {
         return 0;
     }
@@ -1636,7 +1633,7 @@ s32 WiFiNetwork::fn_8026725C(s32 idx) {
 }
 
 // TODO Name
-s32 WiFiNetwork::fn_802672E0() {
+s32 WiFiNetwork::fn_802672E0(s32 idx, u8 *address) {
     return -1;
 }
 
