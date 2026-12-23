@@ -11,10 +11,13 @@ extern "C" {
 void fn_8025E40C(MEMHeapHandle heap) {
     lbl_8063F9B0 = heap;
 }
-
-void fn_8025E474(u32 a) {
-    fn_8025E414(a, 0x20);
 }
+
+void *fn_8025E474(u32 size) {
+    return fn_8025E414(size, 0x20);
+}
+
+extern "C" {
 
 void fn_8025E4D0(void *block) {
     if (block != NULL) {
