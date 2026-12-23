@@ -1,6 +1,8 @@
 #include "ds/DSbridge.hpp"
 
 #include ".unsorted/80035CB0.hpp"
+#include ".unsorted/8016A25C.hpp"
+#include ".unsorted/8016EFCC.hpp"
 #include ".unsorted/8017CC8C.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include ".unsorted/803DEEA4.hpp"
@@ -17,8 +19,6 @@
 
 // TODO Replace with proper imports
 extern "C" {
-void *fn_8016DF70(u32 heapId, u32 size);
-void fn_8016E0A0(void *ptr);
 void fn_8016E2DC();
 void fn_8016E70C(Unk806405F4 *params);
 void fn_8016ECC0(Unk806405F4 *params);
@@ -27,7 +27,6 @@ void *fn_8016F0F4(void *archive, u32 narcId, u32 memberIndex, u32 *size);
 void fn_8016FA4C(u32 command, Unk8048CDE8 *args);
 BOOL fn_803AB534(ApplicationManager *appMan, s32 *state);
 
-extern void *lbl_8063F1D8;
 extern ItemData *gItemTable;
 extern u32 gLCRNGState;
 // TODO Counts the calls to LCRNG_Next; nothing decompiled reads it yet.

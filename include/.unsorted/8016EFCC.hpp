@@ -25,4 +25,25 @@ struct Unk8048D068 {
     /* 0x1C */ u16 nickname[16];
 };
 
+// TODO The archives of the DS data, opened by fn_8016EFD8.
+// size: 0xA4
+class Unk8016EFCC {
+public:
+    Unk8016EFCC();
+    s32 fn_8016EFD8(u32 narcId, const char *directory, const char *fileName);
+
+private:
+    /* 0x00 */ u8 _unk00[0xA0];
+    /* 0xA0 */ s32 _A0;
+};
+
+extern Unk8016EFCC *lbl_8063F1D8;
+
+void fn_8016F230();
+void fn_8016F314();
+void fn_8016F384();
+u8 *fn_8016F3FC(u32 *size);
 const u16 *fn_8016F628(u16 offset);
+Unk8048D068 *fn_8016F634(u8 battler);
+void fn_8016FA30();
+void fn_8016FA44(u32 arg0);

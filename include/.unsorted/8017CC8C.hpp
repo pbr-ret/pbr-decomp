@@ -232,7 +232,7 @@ struct Unk8063F24C {
 };
 
 void fn_8017CC8C(u32 battleType);
-void fn_8017CE50();
+void fn_8017CE50(BattleSystem *battleSys);
 void fn_8017CED8(BattleSystem *battleSys);
 void fn_8017D230(u32 battleType);
 void fn_8017D2A8(u32 battleType);

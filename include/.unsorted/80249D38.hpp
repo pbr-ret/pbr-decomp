@@ -39,6 +39,7 @@ struct Unk80249D38 {
 
 /* lbl_80497FEC */ extern Unk80249D38 lbl_80497FEC;
 
+BOOL fn_802502E4(u32 value);
 const u16 *fn_802502F4(u32 textID);
 
 extern "C" {

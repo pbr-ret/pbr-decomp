@@ -12,7 +12,9 @@ s32 fn_800254E4(void) {
 s32 fn_80027B44(void) {
     return 0;
 }
-u8 fn_80027ECC(void) {
-    return lbl_8063E9BF;
 }
+
+// TODO Name: fn_8016A7E0 waits until it returns FALSE when a battle ends with the result 7
+BOOL fn_80027ECC() {
+    return lbl_8063E9BF;
 }

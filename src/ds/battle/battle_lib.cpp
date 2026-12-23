@@ -7683,10 +7683,10 @@ FieldConditions *fn_803C9108(BattleContext *battleCtx) {
 }
 
 // TODO Called by fn_8016A7E0, fn_8016C178 and fn_80187348
-u8 fn_803C9110(void) {
+u32 fn_803C9110(void) {
     BattleSystem *battleSys = fn_803AC828();
 
-    return BattleContext_Get(battleSys, BattleSystem_GetBattleContext(battleSys), BATTLECTX_TOTAL_TURNS, 0);
+    return (u8)BattleContext_Get(battleSys, BattleSystem_GetBattleContext(battleSys), BATTLECTX_TOTAL_TURNS, 0);
 }
 
 // TODO Called by fn_8000E06C, fn_8017CED8 and fn_801C256C

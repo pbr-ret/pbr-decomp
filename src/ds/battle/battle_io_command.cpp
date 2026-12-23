@@ -1,5 +1,6 @@
 #include "ds/battle/battle_io_command.hpp"
 
+#include ".unsorted/8016A25C.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_constants.hpp"
 #include "ds/battle/battle_controller.hpp"
@@ -10,12 +11,6 @@
 #include "ds/pokemon.hpp"
 
 #include <string.h>
-
-// TODO Replace with proper imports
-extern "C" {
-void *fn_8016DF70(u32 heapId, u32 size);
-void fn_8016E0A0(void *ptr);
-}
 
 static void BtlIOCmd_None(BattleSystem *battleSys, BattlerData *battlerData);
 static void BtlIOCmd_SetupUI(BattleSystem *battleSys, BattlerData *battlerData);
