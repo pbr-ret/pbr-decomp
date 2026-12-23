@@ -172,7 +172,7 @@ inline Unk8017CE00 *Unk8048DFB8_Get004(Unk8048DFB8 *battler) {
     return battler->_004;
 }
 
-inline u8 Unk8048DFB8_GetQuickClaw(Unk8048DFB8 *battler) {
+inline u32 Unk8048DFB8_GetQuickClaw(Unk8048DFB8 *battler) {
     if (battler == NULL) {
         return 0;
     }
@@ -629,7 +629,6 @@ Unk8048DFA8 *fn_801BF694(Unk8063F248 *field, Unk8048DFB8 *battler) {
 
 // TODO Whether the first of two battlers acts before the second: by the priority of their moves if useMoves is set,
 // then by speed, then at random.
-// TODO Does not match yet: register allocation
 u32 fn_801BF6F0(Unk8063F248 *field, Unk8048DFB8 *battler1, Unk8048DFB8 *battler2, BOOL useMoves) {
     u8 weather;
     u32 speed1, speed2;
@@ -1250,51 +1249,52 @@ Unk8048DFA8 *fn_801C0A7C(Unk8017CDD8 *side, u16 trainer) {
 
 // TODO Returns a side, a trainer or a battler from its relation (enum Unk801C0AAC) to an object, which is a trainer, a
 // battler or a member of a party.
-// TODO Does not match yet: the search of the slots should stay a loop
 void *fn_801C0AAC(u32 kind, void *object) {
+    u32 battler;
     Unk8048DFA8 *trainer = NULL;
     Unk8017CDD8 *ownSide = NULL;
     Unk8017CDD8 *otherSide = NULL;
-    u8 battler = 0;
-    u32 i, j;
-
+    u32 i;
+    u8 partySlot;
+    u8 slot;
+    u8 sideIdx;
+    battler = 0;
     for (i = 0; i < 4; i++) {
-        if (object == lbl_8048DFA8[(u8)i]) {
-            trainer = (Unk8048DFA8 *)object;
+        Unk8048DFA8 *asTrainer = (Unk8048DFA8 *)object;
+        if (asTrainer == lbl_8048DFA8[(u8)i]) {
+            trainer = asTrainer;
             battler = i;
         }
-        if (object == Unk8048DFA8_GetBattler(lbl_8048DFA8[(u8)i], 0)) {
-            battler = i & 3;
-            trainer = lbl_8048DFA8[(u8)i];
+        for (slot = 0; slot < 2; slot++) {
+            if (object == Unk8048DFA8_GetBattler(lbl_8048DFA8[(u8)i], slot)) {
+                battler = (i + slot * 2) & 3;
+                trainer = lbl_8048DFA8[(u8)i];
+            }
         }
-        if (object == Unk8048DFA8_GetBattler(lbl_8048DFA8[(u8)i], 1)) {
-            trainer = lbl_8048DFA8[(u8)i];
-            battler = (i + 2) & 3;
-        }
-        for (j = 0; j < MAX_PARTY_SIZE; j++) {
-            if (object == Unk8048DFA8_GetMember(lbl_8048DFA8[(u8)i], j)) {
+        for (partySlot = 0; partySlot < MAX_PARTY_SIZE; partySlot++) {
+            if (object == Unk8048DFA8_GetMember(lbl_8048DFA8[(u8)i], partySlot)) {
                 battler = i;
                 trainer = lbl_8048DFA8[(u8)i];
             }
         }
     }
-    for (i = 0; i < 2; i++) {
-        Unk8017CDD8 *side = Unk8063F248_GetSide(lbl_8063F248, i);
+    for (sideIdx = 0; sideIdx < 2; sideIdx++) {
+        Unk8017CDD8 *side = Unk8063F248_GetSide(lbl_8063F248, sideIdx);
         if (Unk8017CDD8_GetTrainer(side, 0) == trainer || Unk8017CDD8_GetTrainer(side, 1) == trainer) {
             ownSide = side;
-            otherSide = Unk8063F248_GetSide(lbl_8063F248, i ^ 1);
+            otherSide = Unk8063F248_GetSide(lbl_8063F248, sideIdx ^ 1);
             break;
         }
     }
     switch (kind) {
         case UNK_801C0AAC_OWN_TRAINER:               return trainer;
-        case UNK_801C0AAC_PARTNER_TRAINER:           return lbl_8048DFA8[battler ^ 2];
+        case UNK_801C0AAC_PARTNER_TRAINER:           return lbl_8048DFA8[(u8)battler ^ 2];
         case UNK_801C0AAC_FIRST_TRAINER:             return lbl_8048DFA8[0];
-        case UNK_801C0AAC_OWN_SIDE_FIRST_BATTLER:    return lbl_8048DFB8[battler & 1];
-        case UNK_801C0AAC_OWN_SIDE_SECOND_BATTLER:   return lbl_8048DFB8[battler | 2];
-        case UNK_801C0AAC_PARTNER_BATTLER:           return lbl_8048DFB8[battler ^ 2];
-        case UNK_801C0AAC_OTHER_SIDE_FIRST_BATTLER:  return lbl_8048DFB8[(battler ^ 1) & 1];
-        case UNK_801C0AAC_OTHER_SIDE_SECOND_BATTLER: return lbl_8048DFB8[(battler ^ 1) | 2];
+        case UNK_801C0AAC_OWN_SIDE_FIRST_BATTLER:    return lbl_8048DFB8[(u8)battler & 1];
+        case UNK_801C0AAC_OWN_SIDE_SECOND_BATTLER:   return lbl_8048DFB8[(u8)battler | 2];
+        case UNK_801C0AAC_PARTNER_BATTLER:           return lbl_8048DFB8[(u8)battler ^ 2];
+        case UNK_801C0AAC_OTHER_SIDE_FIRST_BATTLER:  return lbl_8048DFB8[((u8)battler ^ 1) & 1];
+        case UNK_801C0AAC_OTHER_SIDE_SECOND_BATTLER: return lbl_8048DFB8[((u8)battler ^ 1) | 2];
         case UNK_801C0AAC_OWN_SIDE:                  return ownSide;
         case UNK_801C0AAC_OTHER_SIDE:                return otherSide;
         case UNK_801C0AAC_FIRST_SIDE:                return Unk8063F248_GetSide(lbl_8063F248, 0);
@@ -2417,7 +2417,6 @@ void fn_801C3218(Unk8048DFB8 *battler) {
 }
 
 // TODO Clears a battler.
-// TODO Does not match yet: _7FA is an array of s16
 void fn_801C32EC(Unk8048DFB8 *battler) {
     u8 i;
     if (battler != NULL) {
@@ -3029,7 +3028,8 @@ u8 fn_801C4858(Unk8048DFB8 *battler, u16 moveSlot, u32 arg2, u16 *arg3) {
     if (disabledMove != MOVE_NONE && disabledMove == move && disabledMove != UNK_8019BEC4_NO_MOVE) {
         reason = 1;
     }
-    if (fn_8017EBB0(battler) & VOLATILE_CONDITION_TORMENT && move == movePrev && move != MOVE_STRUGGLE) {
+    if ((Unk8048DFB8_GetVolatileStatus(battler) & VOLATILE_CONDITION_TORMENT) && move == movePrev &&
+        move != MOVE_STRUGGLE) {
         reason = 2;
     }
     if (fn_801B8C44(battler) != 0 && power == 0) {
@@ -3144,7 +3144,6 @@ void fn_801C4E9C(Unk8017DB9C *dest, const Unk8017DB9C *src) {
 }
 
 // TODO Copies a battler.
-// TODO Does not match yet: the first field of Unk801C46C0 is a u32
 void fn_801C5048(Unk8048DFB8 *dest, const Unk8048DFB8 *src) {
     if (dest != NULL && src != NULL) {
         *dest = *src;
@@ -3192,7 +3191,6 @@ void fn_801C5608(Unk8017DB9C *mon) {
 }
 
 // TODO Clears the data of a Pokemon.
-// TODO Does not match yet: the bit after isEgg is a field of its own
 void fn_801C562C(Unk8017DB9C *mon) {
     if (mon != NULL) {
         mon->_60 = 0;

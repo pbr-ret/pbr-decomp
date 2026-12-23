@@ -2411,17 +2411,16 @@ void fn_80184014(Unk8048DFA8 *trainer, Unk80182A74 *arg1) {
 }
 
 // TODO Adds to a list the pairs of moves that meet two conditions: a kind (1 move, 2 effect, 3 type) and a value.
-// TODO Does not match yet: register allocation
 void fn_80184108(Unk8048DFA8 *trainer, Unk80182A74 *arg1, u8 *count, u8 kind0, int value0, u8 kind1, int value1) {
     u8 kinds[2];
-    u8 count2;
+    int values[2];
     u8 count1;
-    Unk80182A74 *entry;
+    u8 count2;
     int value;
+    Unk80182A74 *entry;
     u8 i;
     u8 j;
     u8 entryCount;
-    int values[2];
     kinds[0] = kind0;
     kinds[1] = kind1;
     values[0] = value0;
@@ -2484,11 +2483,11 @@ void fn_80184108(Unk8048DFA8 *trainer, Unk80182A74 *arg1, u8 *count, u8 kind0, i
                     break;
                 }
                 case 3: {
-                    value = values[j];
-                    if (value == -1) {
+                    int type = values[j];
+                    if (type == -1) {
                         break;
                     }
-                    if (value == fn_8017F464(trainer, entry->moves[0], entry->battlers[0])) {
+                    if (type == fn_8017F464(trainer, entry->moves[0], entry->battlers[0])) {
                         if (j == 0) {
                             count1++;
                         }
@@ -2496,7 +2495,7 @@ void fn_80184108(Unk8048DFA8 *trainer, Unk80182A74 *arg1, u8 *count, u8 kind0, i
                             count2++;
                         }
                     }
-                    if (value == fn_8017F464(trainer, entry->moves[1], entry->battlers[1])) {
+                    if (type == fn_8017F464(trainer, entry->moves[1], entry->battlers[1])) {
                         if (j == 0) {
                             count2++;
                         }
