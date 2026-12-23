@@ -1,5 +1,7 @@
 #include ".unsorted/80050324.hpp"
 
+#include "gs/GSmath.hpp"
+
 #include "common.hpp"
 
 template <>
@@ -7,16 +9,20 @@ void eftseq::AnimNode<f32>::fn_80050388() {
     _00 = 0;
 }
 
+template <>
+void eftseq::AnimNode<GSvec>::fn_80050388() {
+    _00 = 0;
+}
+
+template <>
+void eftseq::AnimNode<GScolor<f32> >::fn_80050388() {
+    _00 = 0;
+}
+
 extern "C" {
 
 extern u8 lbl_8040AEA4[];
 
-void fn_800505C0(u8 *p) {
-    *(u32 *)(p + 0x0) = 0x0;
-}
-void fn_80050BE0(u8 *p) {
-    *(u32 *)(p + 0x0) = 0x0;
-}
 void fn_80052060(u8 *p) {
     *(u8 **)(p + 0x0) = lbl_8040AEA4;
 }
