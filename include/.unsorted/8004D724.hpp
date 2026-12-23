@@ -15,6 +15,7 @@ struct Unk8063EAF0 {
 };
 
 Unk8063EAF0 *fn_8004D80C();
+void fn_8004D96C(Unk8063EAF0 *manager);
 // TODO Name; takes a free entry for the effect sequence of a file, unless the file has one
 void fn_8004DB54(Unk8063EAF0 *pool, u32 fsysId, u32 fileId);
 // TODO Name; frees the entry of the effect sequence of a file
