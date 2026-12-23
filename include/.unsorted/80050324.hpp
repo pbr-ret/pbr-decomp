@@ -76,7 +76,3 @@ public:
 };
 
 } // namespace eftseq
-
-extern "C" {
-void fn_80050BE0(u8 *p);
-}

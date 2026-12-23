@@ -68,9 +68,10 @@ void PCStorage_FromDS(DSPCStorage *src, PCStorage *dst) {
             BoxPokemon_FromDS(srcMon, dstMon);
             if (!checksumValid) {
                 dstMon->checksumFailed = TRUE;
-                fn_80177080(nickname,
-                            BoxPokemon_GetDataBlock(dstMon, dstMon->personality, DATA_BLOCK_C),
-                            MON_NAME_LEN + 1);
+                fn_80177080(
+                    nickname,
+                    ((PokemonDataBlockC *)BoxPokemon_GetDataBlock(dstMon, dstMon->personality, DATA_BLOCK_C))->nickname,
+                    MON_NAME_LEN + 1);
                 fn_8017714C(unused, nickname, sizeof(unused));
             }
         }
