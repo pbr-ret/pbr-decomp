@@ -283,7 +283,7 @@ int fn_8000B2D0(int x) {
 }
 
 // TODO Starts sound x through fn_802553B8 and waits up to 120 frames for it; returns 1 when it is ready.
-int fn_8000B31C(int x) {
+u32 fn_8000B31C(int x) {
     int v = lbl_8063E954->fn_80392FE8(x);
     int r = fn_802553B8(fn_802544D0(), v, 0);
     int i;
@@ -1255,7 +1255,7 @@ void fn_8000D8AC(Unk8063E970 *arg0) {
                     int id = arg0->_000c[i]._4;
                     int side = arg0->_000c[i]._8 & 1;
                     int value = (u32)arg0->_000c[i]._8 >> 16;
-                    if (arg0->_1170 > 0 && (u32)fn_800241D4(arg0, id) == 1) {
+                    if (arg0->_1170 > 0 && fn_800241D4(arg0, id) == 1) {
                         s16 number = lbl_8063E988->fn_8039394C(id);
                         fn_8000C52C(str + 0x2fe, (s8)lbl_8063E988->fn_80393918(id), number, id);
                     } else {
@@ -5830,8 +5830,6 @@ void fn_80019310(Unk80019380 *p) {
 }
 
 // TODO Fills out from the entries of block q and updates the 0x28C0 flags.
-// TODO Does not match yet: the target keeps the loaded values in r4, r5 and r7 instead of r0, r4 and r8, and reads
-// e->_00 before it increments out->_06.
 void fn_80019380(Unk80019380 *out, int k, Unk80035CB0 *q) {
     u32 f = lbl_8063E970->_28c0;
     u8 i;
@@ -5845,8 +5843,8 @@ void fn_80019380(Unk80019380 *out, int k, Unk80035CB0 *q) {
         Unk8000EC58 *e = &q->_96c[i];
         switch (e->_04) {
             case 0x64:
-                out->_06++;
                 out->_07 |= 1 << e->_00;
+                out->_06++;
                 break;
             case 2:
                 if (e->_14 > e->_16 && e->_00 <= 3) {
@@ -6222,7 +6220,7 @@ u32 fn_8001A544(Unk8000CC84 *p) {
 // and some loop counters differ too. The stores at the entry are in another order. In the first loop that adds the
 // values of _0e, r0 and r4 are swapped and the additions are in another order; in the second one clients, lost0 and the
 // address of lbl_8063CE34 are in other registers. The target reads _2c again on each turn of the loop on its bits 4
-// to 7.
+// to 7 (0x2C70 bytes instead of 0x2C74).
 u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
     u16 lost0;
     u16 lost1;
@@ -7045,8 +7043,6 @@ u32 fn_8001D1E0(Unk8000CC84 *p, int n) {
 #pragma pop
 
 // TODO Name: queues commentary messages 0x17B to 0x1A0 through fn_800210FC for the move of entry arg1
-// TODO Does not match yet: the target compares arg0->_1070._00 with 0 before the last call and ignores the result
-// (0x338 bytes instead of 0x340).
 u32 fn_8001D204(Unk8063E970 *arg0, u8 arg1) {
     u16 move;
     u8 slot;
@@ -7109,7 +7105,15 @@ u32 fn_8001D204(Unk8063E970 *arg0, u8 arg1) {
             return 1;
         }
     } else if (((entry->_28 >> 22) & 1) == 1) {
-        if (fn_800210FC(arg0, 0x19B, arg1, slot, move, entry->_32[slot], 0xFF, 1) == 1) {
+        int id;
+        // Both cases give the same message. The original tests _1070._00 and something else here, as for 0x19F and
+        // 0x1A0; only the first test is left in its code, so the second one is a guess.
+        if (arg0->_1070._00 != 0 && entry->_24 != 0) {
+            id = 0x19B;
+        } else {
+            id = 0x19B;
+        }
+        if (fn_800210FC(arg0, id, arg1, slot, move, entry->_32[slot], 0xFF, 1) == 1) {
             fn_800210CC(arg0, 0);
             return 1;
         }
@@ -7331,7 +7335,7 @@ u32 fn_8001D544(Unk8063E970 *arg0, u8 arg1, int arg2) {
 // TODO Name: queues the commentary messages of the move of entry arg1 when it failed (0x100, 0x102, 0x151 to 0x170,
 // 0x1B5 and 0x1B6) through fn_800210FC; returns whether the move was handled
 // TODO Does not match yet: in the 0xF case the target reads arg0->_9bb8[target] again before it compares the move with
-// 0xC5.
+// 0xC5 (0xC80 bytes instead of 0xC88).
 u32 fn_8001DF6C(Unk8063E970 *arg0, u8 arg1, int arg2) {
     u8 count;
     u16 move;
@@ -7836,8 +7840,7 @@ u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
                     s16 species = entry->_32[record->_00];
                     if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
                         id = fn_8000FECC(100) < 50 ? 0x189 : 0x18a;
-                        if (id == 0x189 && arg0->_1170 > 0 &&
-                            (u32)fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
+                        if (id == 0x189 && arg0->_1170 > 0 && fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
                             id = 0x18a;
                         }
                     } else {
@@ -7856,8 +7859,7 @@ u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
                     s16 species = entry->_32[record->_00];
                     if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
                         id = fn_8000FECC(100) < 50 ? 0x18b : 0x18c;
-                        if (id == 0x18b && arg0->_1170 > 0 &&
-                            (u32)fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
+                        if (id == 0x18b && arg0->_1170 > 0 && fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
                             id = 0x18c;
                         }
                     } else {
@@ -7876,8 +7878,7 @@ u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
                     s16 species = entry->_32[record->_00];
                     if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
                         id = fn_8000FECC(100) < 50 ? 0x18d : 0x18e;
-                        if (id == 0x18d && arg0->_1170 > 0 &&
-                            (u32)fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
+                        if (id == 0x18d && arg0->_1170 > 0 && fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
                             id = 0x18e;
                         }
                     } else {
@@ -7896,8 +7897,7 @@ u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
                     s16 species = entry->_32[record->_00];
                     if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
                         id = fn_8000FECC(100) < 50 ? 0x18f : 0x190;
-                        if (id == 0x18f && arg0->_1170 > 0 &&
-                            (u32)fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
+                        if (id == 0x18f && arg0->_1170 > 0 && fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
                             id = 0x190;
                         }
                     } else {
@@ -7916,8 +7916,7 @@ u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
                     s16 species = entry->_32[record->_00];
                     if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
                         id = fn_8000FECC(100) < 50 ? 0x191 : 0x192;
-                        if (id == 0x191 && arg0->_1170 > 0 &&
-                            (u32)fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
+                        if (id == 0x191 && arg0->_1170 > 0 && fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
                             id = 0x192;
                         }
                     } else {
@@ -7936,8 +7935,7 @@ u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
                     s16 species = entry->_32[record->_00];
                     if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
                         id = fn_8000FECC(100) < 50 ? 0x193 : 0x194;
-                        if (id == 0x193 && arg0->_1170 > 0 &&
-                            (u32)fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
+                        if (id == 0x193 && arg0->_1170 > 0 && fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
                             id = 0x194;
                         }
                     } else {
@@ -7956,8 +7954,7 @@ u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
                     s16 species = entry->_32[record->_00];
                     if (species >= 1 && species <= 0x1ed) {
                         id = fn_8000FECC(100) < 50 ? 0x195 : 0x197;
-                        if (id == 0x195 && arg0->_1170 > 0 &&
-                            (u32)fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
+                        if (id == 0x195 && arg0->_1170 > 0 && fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
                             id = 0x197;
                         }
                     } else {
@@ -8332,7 +8329,6 @@ void fn_8001FCAC(Unk8063E970 *arg0) {
 
 // TODO Name: queues the message (0x9D to 0xB4) of a Pokemon that faints at the end of the turn ("Turn End FightInfo");
 // called by fn_8001FC94
-// TODO Does not match yet: the address of record and the record table swap registers r5 and r6.
 void fn_8002062C(Unk8063E970 *arg0) {
     char *str = lbl_80405FC0;
     Unk8000EC58 *previous, *cause;
@@ -8350,9 +8346,10 @@ void fn_8002062C(Unk8063E970 *arg0) {
     u8 client = 0xff;
     u8 index = 0xff;
     for (i = count - 1; i > 0; i--) {
+        Unk8000EC58 *records = turnEnd->_96c;
         index = i;
-        Unk8000EC58 *record = &turnEnd->_96c[i];
-        client = record->_00;
+        client = records[i]._00;
+        Unk8000EC58 *record = &records[i];
         if (client > 3) {
             continue;
         }
@@ -8362,7 +8359,7 @@ void fn_8002062C(Unk8063E970 *arg0) {
         switch (record->_04) {
             case 0x64:
                 if (id == 0) {
-                    previous = &turnEnd->_96c[i - 1];
+                    previous = &records[i - 1];
                     if (client == previous->_00) {
                         switch (previous->_04) {
                             case 2:
@@ -8586,8 +8583,8 @@ void fn_80020E34(Unk8063E970 *p) {
 }
 
 // TODO Plays queued message k.
-// TODO Does not match yet: the target computes the addresses indexed by k again at each use (0x214 bytes instead of
-// 0x1FC).
+// TODO Does not match yet: the target computes the addresses indexed by k again at each use (0x1FC bytes instead of
+// 0x214).
 void fn_80020EB8(Unk8063E970 *p, int k) {
     int buf1[4];
     int buf2[4];
@@ -8657,7 +8654,7 @@ u32 fn_800210FC(Unk8063E970 *m, int id, u8 a, u8 b, u16 w, s16 v, u8 e, u32 flag
     if (m->_1170 >= 20) {
         return 0;
     }
-    if (m->_1070._00 && (u32)fn_800241D4(m, id) == 1) {
+    if (m->_1070._00 && fn_800241D4(m, id) == 1) {
         return 0;
     }
     if (flag == 1) {
@@ -9098,9 +9095,8 @@ void fn_800220F0(Unk8063E970 *p, u32 m) {
 
 // TODO Name: marks the queued commentary messages that follow the move of the current client; the "Miss" print and
 // the TPC_MENU_SHOW_FIGHTINFO_MES string (lbl_80405FC0 + 0x2B29) cover the miss case
-// TODO Does not match yet: arg0, arg1, the three loop indices and the entry address take other registers (the target
-// reuses the register of arg1 for the second and third indices).
 void fn_800222A0(Unk8063E970 *arg0, int arg1) {
+    u8 found;
     char *str = lbl_80405FC0;
     Unk80035CB0Sub *sub;
     Unk80035CB0 *current = fn_80035D9C();
@@ -9115,7 +9111,6 @@ void fn_800222A0(Unk8063E970 *arg0, int arg1) {
         case 0:
             for (s8 i = arg0->_2668 + 1; i < arg0->_1170; i++) {
                 if (arg0->_123c[i] == 0x39 && sub->_0A == arg1) {
-                    u8 found;
                     switch (sub->_10) {
                         case 0xd3:
                         case 0xd6:
@@ -9901,7 +9896,7 @@ void fn_800241A8(Unk8063E970 *p, int bit, int idx) {
 }
 
 // TODO Returns whether one of the sounds of x is 0x145D to 0x1461.
-int fn_800241D4(void *p, int x) {
+u32 fn_800241D4(void *p, int x) {
     u32 i;
     u8 n = fn_80024AEC(x);
     for (i = 0; i < n; i++) {
@@ -10076,7 +10071,7 @@ int fn_80024700() {
             int n = fn_80036554(x, k, 0, 0);
             if (n >= 1 && n <= 0x1ed) {
                 lbl_8063E978 = n + 0x2f;
-                if ((u32)fn_8000B31C(n + 0x2f) == 1) {
+                if (fn_8000B31C(n + 0x2f) == 1) {
                     return 1;
                 }
             }
