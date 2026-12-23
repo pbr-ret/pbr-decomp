@@ -5,16 +5,19 @@
 struct Unk80058EA0_1FC;
 struct Unk8011C974;
 
+/* 0x8047A9B0 */ extern u8 lbl_8047A9B0[14]; // whether each button of the menu can be chosen
 /* 0x8047AA60 */ extern s16 lbl_8047AA60[7];
 /* 0x8047AA70 */ extern s16 lbl_8047AA70[12];
 /* 0x8047AA88 */ extern s16 lbl_8047AA88[20];
 /* 0x8047AAC8 */ extern s32 lbl_8047AAC8[12]; // rank of each Pokemon in the order in which the player chose them
 /* 0x8047AAF8 */ extern u8 lbl_8047AAF8[12];  // whether the player chose each Pokemon
+/* 0x8047B060 */ extern u16 lbl_8047B060[32]; // name of the Pokemon that fn_8008B3FC heals
 /* 0x8047B100 */ extern Unk80058EA0_1FC lbl_8047B100[12];
 /* 0x8063ECE2 */ extern u16 lbl_8063ECE2; // state of scene 0x898
 /* 0x8063ECE4 */ extern u16 lbl_8063ECE4;
 /* 0x8063ECE8 */ extern u32 lbl_8063ECE8; // result of fn_80059A6C
 /* 0x8063ECEC */ extern s32 lbl_8063ECEC; // the button in lbl_8063ECE8
+/* 0x8063ECFC */ extern u8 lbl_8063ECFC;
 /* 0x8063ED04 */ extern s32 lbl_8063ED04; // frames left in the state
 /* 0x8063ED0C */ extern u8 lbl_8063ED0C;
 /* 0x8063ED10 */ extern u8 lbl_8063ED10;
@@ -26,6 +29,7 @@ struct Unk8011C974;
 /* 0x8063ED2C */ extern s32 lbl_8063ED2C;
 /* 0x8063ED31 */ extern u8 lbl_8063ED31;
 /* 0x8063ED38 */ extern s32 lbl_8063ED38; // Unk8015F690::_4c
+/* 0x8063ED40 */ extern u32 lbl_8063ED40; // Pokemon of the player in the battle
 /* 0x8063ED48 */ extern u32 lbl_8063ED48; // Pokemon to choose
 /* 0x8063ED4C */ extern u32 lbl_8063ED4C;
 /* 0x8063ED90 */ extern Unk8011C974 *lbl_8063ED90;
@@ -39,6 +43,8 @@ struct Unk8011C974;
 /* 0x8063EDF0 */ extern s32 lbl_8063EDF0;
 /* 0x8063EDF4 */ extern s32 lbl_8063EDF4;
 /* 0x8063EDF8 */ extern s32 lbl_8063EDF8;
+/* 0x8063EE30 */ extern s16 lbl_8063EE30;
+/* 0x8063EE32 */ extern u16 lbl_8063EE32; // message of the reward of fn_8008B3FC
 
 u8 fn_80082CA0(u8 arg0);
 u8 fn_80083184(u8 arg0);

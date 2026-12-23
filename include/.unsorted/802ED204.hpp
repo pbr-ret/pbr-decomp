@@ -79,6 +79,36 @@ struct SOSetSockOptRequest {
     /* 0x10 */ u8 mValue[20];
 };
 
+// Message queued by the MP library.
+// size: 0x38
+struct Unk802F13A0 {
+    /* 0x00 */ void *_00;
+    /* 0x04 */ u8 _unk04[0x34];
+};
+
+// Event of the MP library.
+// size: 0x40
+struct Unk802F361C {
+    /* 0x00 */ s32 _00;
+    /* 0x04 */ s32 _04; // type of the event
+    /* 0x08 */ u32 _08; // index of the callback
+    /* 0x0C */ u8 _unk0C[0x4];
+    /* 0x10 */ s32 _10; // station
+    /* 0x14 */ union {
+        void *data; // type 3
+        s32 reason; // type 5
+    } _14;
+    // For type 4, fn_802F36FC also copies 0x20 bytes to 0x1E, right after the address.
+    /* 0x18 */ union {
+        u32 size;      // type 3
+        u8 address[6]; // types 4 and 5
+    } _18;
+    /* 0x20 */ u8 _unk20[0x20];
+};
+
+typedef void (*Unk802F0588Callback)(s32 type, Unk802F361C *event);
+typedef void (*Unk802F13A0Callback)(s32 result, Unk802F13A0 *message);
+
 // The libraries are C code.
 extern "C" {
 s32 NCDSetNwc24Permission(BOOL permission);
