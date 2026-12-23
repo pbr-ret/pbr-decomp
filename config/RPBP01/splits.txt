@@ -390,6 +390,10 @@ src/.unsorted/8016340C.cpp:
 src/.unsorted/80163674.cpp:
 	.text       start:0x80163674 end:0x80164CE8
 	.ctors      start:0x803E1FC8 end:0x803E1FCC
+	.data       start:0x8041F1A8 end:0x8041F218
+	.bss        start:0x804895E0 end:0x8048BE28
+	.sdata      start:0x8063D5E8 end:0x8063D5F8
+	.sbss       start:0x8063F078 end:0x8063F090
 
 src/.unsorted/80164CE8.cpp:
 	.text       start:0x80164CE8 end:0x80164E3C
