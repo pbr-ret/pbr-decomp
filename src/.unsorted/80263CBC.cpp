@@ -1030,7 +1030,7 @@ s32 WiFiNetwork::fn_80265E2C(const u16 *name, s32 length) {
 
 // TODO Callback for a completed send to player idx; frees the packet.
 void fn_80265EF0(s32, u8 idx) {
-    WiFiNetwork *self = fn_8025E31C(fn_8025DFD0());
+    WiFiNetwork *self = Unk8025DF80::fn_8025DFD0()->fn_8025E31C();
     void *v = self->_3D1C[idx];
     s32 n = 0;
     if (v != NULL) {
@@ -1049,7 +1049,7 @@ void fn_80265EF0(s32, u8 idx) {
 
 // TODO Callback for data received from player idx.
 void fn_80265F6C(u8 idx, void *data, s32 size) {
-    WiFiNetwork *self = fn_8025E31C(fn_8025DFD0());
+    WiFiNetwork *self = Unk8025DF80::fn_8025DFD0()->fn_8025E31C();
     if (idx < 2) {
         Unk80263D28 *entry = &self->_6520[idx];
         entry->_C = fn_8025E370();
@@ -1072,7 +1072,7 @@ void fn_80265FF8(u32 idx, void *data, s32 size) {
 
 // TODO Callback storing a value reported for player idx, with the time.
 void fn_80266000(s32 latency, u8 idx) {
-    WiFiNetwork *self = fn_8025E31C(fn_8025DFD0());
+    WiFiNetwork *self = Unk8025DF80::fn_8025DFD0()->fn_8025E31C();
     if (idx < 2) {
         Unk80263D28 *entry = &self->_6520[idx];
         entry->_8 = latency;
@@ -1156,7 +1156,7 @@ void fn_80266224(s32 idx, void *) {
 
 // TODO Matchmaking callback of the local connection library.
 void fn_80266234(s32 result) {
-    WiFiNetwork *self = fn_8025E31C(fn_8025DFD0());
+    WiFiNetwork *self = Unk8025DF80::fn_8025DFD0()->fn_8025E31C();
     if (result == 0) {
         self->_33A0 = 1;
     }
@@ -1568,10 +1568,10 @@ s32 WiFiNetwork::fn_80267034() {
 }
 
 // TODO Own connection index.
-u32 WiFiNetwork::fn_8026703C() {
+u16 WiFiNetwork::fn_8026703C() {
     if (_66A0) {
         if (fn_802645C4()) {
-            return (u16)fn_8031E08C();
+            return fn_8031E08C();
         }
         return 0;
     }

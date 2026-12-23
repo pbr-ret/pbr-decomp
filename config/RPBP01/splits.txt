@@ -375,6 +375,10 @@ src/.unsorted/80162784.cpp:
 src/.unsorted/80162B70.cpp:
 	.text       start:0x80162B70 end:0x8016340C
 	.ctors      start:0x803E1FC0 end:0x803E1FC4
+	.data       start:0x8041F100 end:0x8041F1A8
+	.sdata      start:0x8063D5B8 end:0x8063D5E8
+	.sbss       start:0x8063F040 end:0x8063F060
+	.sdata2     start:0x80641628 end:0x80641630
 
 src/.unsorted/8016340C.cpp:
 	.text       start:0x8016340C end:0x80163674
