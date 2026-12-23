@@ -14,6 +14,9 @@ struct Unk8025DF80 {
 
 /* lbl_8063F998 */ extern Unk8025DF80 *lbl_8063F998;
 
+void *fn_8025DFC0(Unk8025DF80 *arg0, u32 arg1);
+void fn_8025DFC8(Unk8025DF80 *arg0, void *block);
+
 extern "C" {
 Unk8025DF80 *fn_8025DFD0(void);
 u8 *fn_8025E31C(Unk8025DF80 *obj);

@@ -102,12 +102,25 @@ struct Unk800570E8 {
     /* 0xC */ u16 _c[1];
 };
 
-// size: unknown
+// An element of Unk80058EA0::_1fc.
+// size: 0x8C
+struct Unk80058EA0_1FC {
+    /* 0x00 */ BoxPokemon _00;
+    /* 0x88 */ u8 _unk88[0x2];
+    /* 0x8A */ u8 _8a_7 : 1;
+    /* 0x8A */ u8 _8a_6_0 : 7;
+    /* 0x8B */ u8 _unk8B[0x1];
+};
+
+// size: 0x6EC
 struct Unk80058EA0 {
     /* 0x000 */ u8 unk000[0x4];
     /* 0x004 */ u16 _004[12];
-    /* 0x01C */ u8 unk01c[0x6C9];
+    /* 0x01C */ u8 unk01c[0x1E0];
+    /* 0x1FC */ Unk80058EA0_1FC _1fc[MAX_PARTY_SIZE];
+    /* 0x544 */ u8 _unk544[0x1A1];
     /* 0x6E5 */ u8 _6e5;
+    /* 0x6E6 */ u8 _unk6E6[0x6];
 };
 
 // size: 0x20

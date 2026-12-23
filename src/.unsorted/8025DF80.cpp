@@ -4,6 +4,16 @@
 
 #include "common.hpp"
 
+// TODO Name: allocates arg1 bytes, set to zero, from the heap lbl_8063F9B0
+void *fn_8025DFC0(Unk8025DF80 *arg0, u32 arg1) {
+    return fn_8025E474(arg1);
+}
+
+// TODO Name: frees a block of fn_8025DFC0
+void fn_8025DFC8(Unk8025DF80 *arg0, void *block) {
+    fn_8025E4D0(block);
+}
+
 extern "C" {
 
 Unk8025DF80 *fn_8025DFD0(void) {
@@ -29,17 +39,5 @@ u8 *fn_8025E31C(Unk8025DF80 *obj) {
 }
 void fn_8025E324(void) {
     fn_8025E370();
-}
-}
-
-#include "common.hpp"
-
-extern "C" {
-
-void fn_8025DFC0(u32, u32 a) {
-    fn_8025E474(a);
-}
-void fn_8025DFC8(u32, void *block) {
-    fn_8025E4D0(block);
 }
 }

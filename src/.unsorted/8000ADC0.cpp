@@ -2,6 +2,7 @@
 
 #include ".unsorted/80024914.hpp"
 #include ".unsorted/8011C974.hpp"
+#include ".unsorted/80162784.hpp"
 #include "ds/battle/battle_lib.hpp"
 #include "ds/battle/battle_system.hpp"
 #include "ds/pokemon.hpp"
@@ -78,7 +79,6 @@ u32 fn_80256890(void *, int);
 void fn_802567E8(void *);
 void fn_80254AD0(void *, int);
 void fn_80256BC0(void *, int);
-int fn_80162A90(u32);
 f32 fn_80393504(void *, int);
 f32 fn_80393538(void *, int);
 f32 fn_8039356C(void *, int);
@@ -876,7 +876,7 @@ int fn_8000C57C() {
             if (fn_80162A90(0x39) == 0) {
                 id = 0x22;
             } else {
-                id = (q->_0145 < (u32)fn_80162A90(0x249)) ? 0x25c : 0;
+                id = (q->_0145 < fn_80162A90(0x249)) ? 0x25c : 0;
             }
             break;
     }
