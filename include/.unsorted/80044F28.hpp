@@ -38,3 +38,5 @@ Unk80036F88 *fn_80045B00(const Unk8063EAB8 *arg0, s32 arg1, s32 arg2);
 BOOL fn_80045B88(Unk8063EAB8 *arg0, u32 index, GSvec *position, f32 *yaw);
 BOOL fn_80045C18(Unk8063EAB8 *arg0, s32 index, GSvec *position, f32 *yaw, BOOL arg4);
 void fn_80045CFC(Unk8063EAB8 *arg0, s32 arg1);
+// TODO Name; index is the place of the object, 0 to 3
+void fn_80046F00(Unk8063EAB8 *arg0, s32 index, BOOL arg2);
