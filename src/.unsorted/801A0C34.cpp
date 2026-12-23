@@ -8,6 +8,7 @@
 #include ".unsorted/801BF200.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include "ds/battle/battle_lib.hpp"
+#include "ds/battle/battle_script.hpp"
 #include "ds/battle/battle_system.hpp"
 #include "ds/constants/abilities.hpp"
 #include "ds/constants/items.hpp"
@@ -43,6 +44,20 @@ inline u32 Unk8048DFB8_GetStatus(Unk8048DFB8 *battler) {
     return mon->status;
 }
 
+inline BOOL Unk8048DFB8_IsAsleep(Unk8048DFB8 *battler) {
+    if (Unk8048DFB8_GetStatus(battler) & MON_CONDITION_SLEEP) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+inline u8 Unk8048DFB8_GetLastResortCount(Unk8048DFB8 *battler) {
+    if (battler == NULL) {
+        return 0;
+    }
+    return battler->moveEffectsData->lastResortCount;
+}
+
 inline u32 Unk8017CDD8_GetSideConditions(Unk8017CDD8 *side) {
     if (side == NULL) {
         return 0;
@@ -50,8 +65,179 @@ inline u32 Unk8017CDD8_GetSideConditions(Unk8017CDD8 *side) {
     return side->sideConditionsMask;
 }
 
+s32 fn_801A0C34(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender, u32 effectMask) {
+    Unk8048DFB8 *battlers[8];
+    u16 i;
+    u8 first;
+    u16 count;
+    u32 moveType;
+    u16 attackerIndex;
+    u16 defenderIndex;
+    Unk8048DFB8 *redirectTarget;
+    u32 range;
+    u16 effect;
+    u8 battler = fn_8017E954(attacker);
+    u8 weather = fn_80181718(trainer, NULL, 1);
+    effect = fn_801C6728(move);
+    if (defender == NULL) {
+        return 1;
+    }
+    count = fn_801C0278(NULL, 1, 0, NULL, battlers);
+    fn_801BF868(lbl_8063F248, battlers, 8, FALSE);
+    range = fn_801C66AC(move);
+    if (range == RANGE_SINGLE_TARGET || range == RANGE_RANDOM_OPPONENT) {
+        moveType = fn_8017F464(trainer, move, attacker);
+        redirectTarget = NULL;
+        for (i = 0; i < count; i++) {
+            if (attacker != battlers[i]) {
+                if (((Unk8048DFB8_GetVolatileStatus(battlers[i]) & VOLATILE_CONDITION_MOVE_LOCKED) == 0 &&
+                     moveType == TYPE_ELECTRIC && fn_80180618(trainer, battlers[i], ABILITY_LIGHTNING_ROD) == TRUE) ||
+                    (moveType == TYPE_WATER && fn_80180618(trainer, battlers[i], ABILITY_STORM_DRAIN) == TRUE)) {
+                    redirectTarget = battlers[i];
+                    break;
+                }
+            }
+        }
+        if (redirectTarget != NULL && redirectTarget != defender) {
+            return 0;
+        }
+    }
+    attackerIndex = 0;
+    defenderIndex = 0;
+    for (i = 0; i < count; i++) {
+        if (battlers[i] != NULL) {
+            if (attacker == battlers[i]) {
+                attackerIndex = i;
+            }
+            if (defender == battlers[i]) {
+                defenderIndex = i;
+            }
+        }
+    }
+    first = attackerIndex < defenderIndex;
+    if (effectMask == 0xFFFE || effectMask == 0xFFFF) {
+        if (effectMask == 0xFFFF && (fn_80181700(defender) & MOVE_EFFECT_LOCK_ON) && battler == fn_801AAB28(defender)) {
+            return -1;
+        }
+        if (fn_80180BD8(trainer, attacker) == TRUE && first == TRUE) {
+            return 0;
+        }
+        if (fn_80185D20(trainer, defender, move) == TRUE) {
+            return 0;
+        }
+        return 1;
+    }
+    if (fn_80185D20(trainer, defender, move) == TRUE) {
+        return 0;
+    }
+    if (fn_80181700(defender) & MOVE_EFFECT_LOCK_ON) {
+        u8 lockOnTarget = fn_801AAB28(defender);
+        if (lockOnTarget == battler) {
+            return -1;
+        }
+    }
+    if (first == TRUE) {
+        if ((fn_80181700(defender) & MOVE_EFFECT_AIRBORNE) &&
+            effect != 146 /* BATTLE_EFFECT_FLINCH_DOUBLE_DAMAGE_FLY_OR_BOUNCE */ &&
+            effect != 149 /* BATTLE_EFFECT_DOUBLE_DAMAGE_FLY_OR_BOUNCE */ && effect != BATTLE_EFFECT_THUNDER &&
+            effect != 207 /* BATTLE_EFFECT_HIT_FLY */) {
+            return 0;
+        }
+        if ((fn_80181700(defender) & MOVE_EFFECT_UNDERGROUND) && effect != 147 /* BATTLE_EFFECT_DOUBLE_DAMAGE_DIG */) {
+            return 0;
+        }
+        if ((fn_80181700(defender) & MOVE_EFFECT_UNDERWATER) && move != MOVE_SURF && move != MOVE_WHIRLPOOL) {
+            return 0;
+        }
+        if (fn_80181700(defender) & MOVE_EFFECT_SHADOW_FORCE) {
+            return 0;
+        }
+    }
+    if (fn_801C2418(move) == TRUE) {
+        return -1;
+    }
+    if (fn_801C2474(move) == TRUE) {
+        return -1;
+    }
+    return 1;
+}
+
+BOOL fn_801A1040(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 statusMask) {
+    if (fn_80180618(trainer, battler, ABILITY_IMMUNITY) == TRUE) {
+        if (statusMask == MON_CONDITION_POISON || statusMask == MON_CONDITION_TOXIC) {
+            return FALSE;
+        }
+    } else if (fn_80180618(trainer, battler, ABILITY_OWN_TEMPO) == TRUE) {
+        if (statusMask == VOLATILE_CONDITION_CONFUSION) {
+            return FALSE;
+        }
+    } else if (fn_80180618(trainer, battler, ABILITY_LIMBER) == TRUE) {
+        if (statusMask == MON_CONDITION_PARALYSIS) {
+            return FALSE;
+        }
+    } else if (fn_80180618(trainer, battler, ABILITY_INSOMNIA) == TRUE ||
+               fn_80180618(trainer, battler, ABILITY_VITAL_SPIRIT) == TRUE) {
+        if (statusMask == MON_CONDITION_SLEEP) {
+            return FALSE;
+        }
+    } else if (fn_80180618(trainer, battler, ABILITY_WATER_VEIL) == TRUE) {
+        if (statusMask == MON_CONDITION_BURN) {
+            return FALSE;
+        }
+    } else if (fn_80180618(trainer, battler, ABILITY_MAGMA_ARMOR) == TRUE) {
+        if (statusMask == MON_CONDITION_FREEZE) {
+            return FALSE;
+        }
+    } else if (fn_80180618(trainer, battler, ABILITY_OBLIVIOUS) == TRUE) {
+        if (statusMask == VOLATILE_CONDITION_ATTRACT) {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
 u32 fn_801A11B8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     return 1;
+}
+
+// TODO BATTLE_EFFECT_HIT
+u32 fn_801A11C0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    s32 result;
+    u32 moveType = fn_8017F464(trainer, move, attacker);
+    result = fn_801A0C34(trainer, attacker, move, defender, 0);
+    s16 power = fn_8017F5C8(trainer, attacker, move);
+    if (fn_801808E8(trainer, defender, moveType, power) == TYPE_EFFECTIVENESS_NONE) {
+        result = 0;
+    }
+    if (result == 0) {
+        return 0;
+    }
+    return 1;
+}
+
+// TODO BATTLE_EFFECT_STATUS_SLEEP
+u32 fn_801A1270(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    s32 result;
+    if (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_SUBSTITUTE) {
+        return 0;
+    }
+    if (Unk8048DFB8_GetStatus(defender) & MON_CONDITION_SLEEP) {
+        return 0;
+    }
+    if (fn_80185B6C(trainer, defender) == TRUE) {
+        return 0;
+    }
+    if (fn_80180B9C(trainer, defender) == FALSE) {
+        return 0;
+    }
+    if (fn_801A1040(trainer, defender, MON_CONDITION_SLEEP) == FALSE) {
+        return 0;
+    }
+    result = fn_801A0C34(trainer, attacker, move, defender, 0);
+    if (fn_801C0A4C((Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OWN_SIDE, defender), SIDE_CONDITION_SAFEGUARD) == TRUE) {
+        return 0;
+    }
+    return result != 0;
 }
 
 // TODO BATTLE_EFFECT_POISON_HIT
@@ -117,6 +303,41 @@ u32 fn_801A14DC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
         return 0;
     }
     return result != 0;
+}
+
+// TODO BATTLE_EFFECT_COPY_MOVE
+u32 fn_801A1604(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    BattleSystem *battleSys = fn_803AC828();
+    BattleContext *battleCtx = BattleSystem_GetBattleContext(fn_803AC828());
+    if (fn_801A854C(attacker) ==
+        BattleContext_Get(battleSys, battleCtx, BATTLECTX_TOTAL_TURNS, fn_8017E954(attacker))) {
+        return 1;
+    }
+    return fn_80185C5C(trainer, attacker) != 0;
+}
+
+u32 fn_801A16AC(
+    Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, Unk8048DFB8 *defender, u32 move, u32 arg4, u32 arg5, u32 arg6) {
+    s32 result;
+    if (fn_801C2994(arg4) < 0) {
+        if (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_SUBSTITUTE) {
+            return 0;
+        }
+        result = fn_801A0C34(trainer, attacker, move, defender, 0);
+    }
+    if (fn_80185D28(trainer, attacker, defender, move, arg4, arg5, arg6) == 0) {
+        return 0;
+    }
+    if (fn_801C2994(arg4) < 0) {
+        if (fn_80180618(trainer, defender, ABILITY_CLEAR_BODY) == TRUE) {
+            return 0;
+        }
+        if (fn_80180618(trainer, defender, ABILITY_WHITE_SMOKE) == TRUE) {
+            return 0;
+        }
+        return result != 0;
+    }
+    return 1;
 }
 
 // TODO BATTLE_EFFECT_ATK_UP
@@ -224,6 +445,40 @@ u32 fn_801A19F0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 // TODO BATTLE_EFFECT_RESTORE_HALF_HP
 u32 fn_801A19F4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     return fn_80180B40(trainer, attacker, 1.0f, 0) != TRUE;
+}
+
+// TODO BATTLE_EFFECT_STATUS_BADLY_POISON
+u32 fn_801A1A2C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    s32 result;
+    if (fn_80180618(trainer, defender, ABILITY_IMMUNITY) == TRUE) {
+        return 0;
+    }
+    if (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_SUBSTITUTE) {
+        return 0;
+    }
+    if (Unk8048DFB8_GetStatus(defender) & MON_CONDITION_POISON) {
+        return 0;
+    }
+    if (Unk8048DFB8_GetStatus(defender) & MON_CONDITION_TOXIC) {
+        return 0;
+    }
+    if (fn_80180B9C(trainer, defender) == FALSE) {
+        return 0;
+    }
+    if (fn_801807FC(trainer, defender, TYPE_POISON) == TRUE) {
+        return 0;
+    }
+    if (fn_801807FC(trainer, defender, TYPE_STEEL) == TRUE) {
+        return 0;
+    }
+    if (fn_801A1040(trainer, defender, MON_CONDITION_TOXIC) == FALSE) {
+        return 0;
+    }
+    result = fn_801A0C34(trainer, attacker, move, defender, 0);
+    if (fn_801C0A4C((Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OWN_SIDE, defender), SIDE_CONDITION_SAFEGUARD) == TRUE) {
+        return 0;
+    }
+    return result != 0;
 }
 
 // TODO BATTLE_EFFECT_INCREASE_PRIZE_MONEY
@@ -425,6 +680,71 @@ u32 fn_801A2150(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
     return 1;
 }
 
+// TODO BATTLE_EFFECT_STATUS_POISON
+u32 fn_801A219C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    s32 result;
+    if (fn_80180618(trainer, defender, ABILITY_IMMUNITY) == TRUE) {
+        return 0;
+    }
+    if (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_SUBSTITUTE) {
+        return 0;
+    }
+    if (Unk8048DFB8_GetStatus(defender) & MON_CONDITION_POISON) {
+        return 0;
+    }
+    if (Unk8048DFB8_GetStatus(defender) & MON_CONDITION_TOXIC) {
+        return 0;
+    }
+    if (fn_801807FC(trainer, defender, TYPE_POISON) == TRUE) {
+        return 0;
+    }
+    if (fn_801807FC(trainer, defender, TYPE_STEEL) == TRUE) {
+        return 0;
+    }
+    if (fn_80180B9C(trainer, defender) == FALSE) {
+        return 0;
+    }
+    if (fn_801A1040(trainer, defender, MON_CONDITION_TOXIC) == FALSE) {
+        return 0;
+    }
+    result = fn_801A0C34(trainer, attacker, move, defender, 0);
+    if (fn_801C0A4C((Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OWN_SIDE, defender), SIDE_CONDITION_SAFEGUARD) == TRUE) {
+        return 0;
+    }
+    return result != 0;
+}
+
+// TODO BATTLE_EFFECT_STATUS_PARALYZE
+u32 fn_801A23A0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OWN_SIDE, defender);
+    u32 moveType = fn_8017F464(trainer, move, attacker);
+    s32 result;
+    if (fn_80180618(trainer, defender, ABILITY_LIMBER) == TRUE) {
+        return 0;
+    }
+    if (fn_801A1040(trainer, defender, MON_CONDITION_PARALYSIS) == FALSE) {
+        return 0;
+    }
+    if (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_SUBSTITUTE) {
+        return 0;
+    }
+    s16 power = fn_8017F5C8(trainer, attacker, move);
+    if (fn_801808E8(trainer, defender, moveType, power) == TYPE_EFFECTIVENESS_NONE) {
+        return 0;
+    }
+    if (Unk8048DFB8_GetStatus(defender) & MON_CONDITION_PARALYSIS) {
+        return 0;
+    }
+    if (fn_80180B9C(trainer, defender) == FALSE) {
+        return 0;
+    }
+    result = fn_801A0C34(trainer, attacker, move, defender, 0);
+    if (fn_801C0A4C(side, SIDE_CONDITION_SAFEGUARD) == TRUE) {
+        return 0;
+    }
+    return result != 0;
+}
+
 // TODO BATTLE_EFFECT_LOWER_ATTACK_HIT
 u32 fn_801A2554(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     return fn_801A11C0(trainer, attacker, move, defender);
@@ -493,6 +813,40 @@ u32 fn_801A25DC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
     return fn_801A11C0(trainer, attacker, move, defender);
 }
 
+// TODO BATTLE_EFFECT_COPY_MOVE_FOR_BATTLE
+u32 fn_801A25E0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    u16 moves[28];
+    u16 moveCount = fn_801810F4(trainer, attacker, moves, NULL, 0);
+    u16 lastMove = fn_80181398(trainer, defender);
+    s32 result;
+    u16 i;
+    if (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_SUBSTITUTE) {
+        return 0;
+    }
+    result = fn_801A0C34(trainer, attacker, move, defender, 0xFFFF);
+    if (Unk8048DFB8_GetVolatileStatus(attacker) & VOLATILE_CONDITION_TRANSFORM) {
+        return 0;
+    }
+    BattleSystem *battleSys = fn_803AC828();
+    BattleContext *battleCtx = BattleSystem_GetBattleContext(fn_803AC828());
+    if (fn_801A854C(attacker) ==
+        BattleContext_Get(battleSys, battleCtx, BATTLECTX_TOTAL_TURNS, fn_8017E954(attacker))) {
+        return 1;
+    }
+    if (Move_CanBeMimicked(lastMove) == FALSE) {
+        return 0;
+    }
+    if (lastMove == 0 || lastMove == 0xFFFF || lastMove == UNK_8019BEC4_NO_MOVE) {
+        return 0;
+    }
+    for (i = 0; i < moveCount; i++) {
+        if (lastMove == moves[i]) {
+            return 0;
+        }
+    }
+    return result != 0;
+}
+
 // TODO BATTLE_EFFECT_CALL_RANDOM_MOVE
 u32 fn_801A277C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     return 1;
@@ -555,6 +909,31 @@ u32 fn_801A2964(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
     return fn_801A11C0(trainer, attacker, move, defender);
 }
 
+// TODO BATTLE_EFFECT_ENCORE
+u32 fn_801A2968(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    u16 moves[28];
+    s16 moveSlots[28];
+    BattleSystem *battleSys = fn_803AC828();
+    BattleContext *battleCtx = BattleSystem_GetBattleContext(fn_803AC828());
+    u16 lastMove;
+    s32 result;
+    fn_801810F4(trainer, defender, moves, moveSlots, 0);
+    lastMove = fn_80181398(trainer, defender);
+    result = fn_801A0C34(trainer, attacker, move, defender, 0);
+    if (fn_801C2DB8(lastMove) == TRUE) {
+        return 0;
+    }
+    if (fn_801A854C(attacker) !=
+            BattleContext_Get(battleSys, battleCtx, BATTLECTX_TOTAL_TURNS, fn_8017E954(attacker)) &&
+        lastMove == 0) {
+        return 0;
+    }
+    if (fn_801AC4CC(defender) != 0) {
+        return 0;
+    }
+    return result != 0;
+}
+
 // TODO BATTLE_EFFECT_AVERAGE_HP
 u32 fn_801A2A94(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     s32 result = fn_801A0C34(trainer, attacker, move, defender, UNK_801A0C34_LOCK_ON);
@@ -600,6 +979,53 @@ u32 fn_801A2C08(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
     return result != 0;
 }
 
+// TODO BATTLE_EFFECT_LEARN_MOVE_PERMANENT
+u32 fn_801A2C6C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    u16 moves[28];
+    u16 moveCount = fn_801810F4(trainer, attacker, moves, NULL, 0);
+    u16 lastMove = fn_801813B0(trainer, defender);
+    BattleSystem *battleSys = fn_803AC828();
+    BattleContext *battleCtx = BattleSystem_GetBattleContext(fn_803AC828());
+    u16 i;
+    if (fn_801A854C(attacker) ==
+        BattleContext_Get(battleSys, battleCtx, BATTLECTX_TOTAL_TURNS, fn_8017E954(attacker))) {
+        return 1;
+    }
+    if (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_SUBSTITUTE) {
+        return 0;
+    }
+    if ((Unk8048DFB8_GetVolatileStatus(attacker) & VOLATILE_CONDITION_TRANSFORM) || fn_801C2D80(lastMove) == TRUE) {
+        return 0;
+    }
+    for (i = 0; i < moveCount; i++) {
+        if (lastMove == moves[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// TODO BATTLE_EFFECT_USE_RANDOM_LEARNED_MOVE_SLEEP
+u32 fn_801A2DB8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    u16 moves[28];
+    u16 moveCount = fn_801810F4(trainer, attacker, moves, NULL, 1);
+    u16 i;
+    if ((Unk8048DFB8_GetStatus(attacker) & MON_CONDITION_SLEEP) == 0) {
+        return 0;
+    }
+    for (i = 0; i < moveCount; i++) {
+        u16 candidate = moves[i];
+        if (candidate != UNK_8019BEC4_NO_MOVE && candidate != UNK_8019BEC4_NO_MOVE && fn_801C2D3C(candidate) == FALSE &&
+            candidate != MOVE_FOCUS_PUNCH && candidate != MOVE_UPROAR && fn_801C2CDC(candidate) == FALSE) {
+            break;
+        }
+    }
+    if (i >= moveCount) {
+        return 0;
+    }
+    return 1;
+}
+
 // TODO BATTLE_EFFECT_KO_MON_THAT_DEFEATED_USER
 u32 fn_801A2ED4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     u32 battleType;
@@ -622,6 +1048,28 @@ u32 fn_801A2ED4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 // TODO BATTLE_EFFECT_INCREASE_POWER_WITH_LESS_HP
 u32 fn_801A2F5C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     return fn_801A11C0(trainer, attacker, move, defender);
+}
+
+// TODO BATTLE_EFFECT_DECREASE_LAST_MOVE_PP
+u32 fn_801A2F60(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    u16 moves[28];
+    s16 moveSlots[28];
+    BattleSystem *battleSys = fn_803AC828();
+    BattleContext *battleCtx = BattleSystem_GetBattleContext(fn_803AC828());
+    s32 result = fn_801A0C34(trainer, attacker, move, defender, 0xFFFF);
+    u16 lastMove;
+    fn_801810F4(trainer, defender, moves, moveSlots, 0);
+    lastMove = fn_80181398(trainer, defender);
+    if (fn_801A854C(attacker) !=
+            BattleContext_Get(battleSys, battleCtx, BATTLECTX_TOTAL_TURNS, fn_8017E954(attacker)) &&
+        (lastMove == 0 || lastMove == UNK_8019BEC4_NO_MOVE || lastMove == 0xFFFF ||
+         fn_80180BD8(trainer, defender) == TRUE)) {
+        return 0;
+    }
+    if (lastMove == 0) {
+        return 0;
+    }
+    return result != 0;
 }
 
 // TODO BATTLE_EFFECT_LEAVE_WITH_1_HP
@@ -677,17 +1125,14 @@ u32 fn_801A3160(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO BATTLE_EFFECT_STATUS_NIGHTMARE
-// TODO Does not match yet: the last test should branch
 u32 fn_801A31C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
-    u32 status;
     if (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_SUBSTITUTE) {
         return 0;
     }
     if (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_NIGHTMARE) {
         return 0;
     }
-    status = Unk8048DFB8_GetStatus(defender);
-    if ((status & MON_CONDITION_SLEEP) == 0) {
+    if (Unk8048DFB8_IsAsleep(defender) == FALSE) {
         return 0;
     }
     return 1;
@@ -696,6 +1141,32 @@ u32 fn_801A31C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 // TODO BATTLE_EFFECT_EVA_UP_2_MINIMIZE
 u32 fn_801A326C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     return fn_801A16AC(trainer, attacker, defender, move, 16, 7, 65);
+}
+
+// TODO BATTLE_EFFECT_CURSE
+u32 fn_801A3288(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    u8 attackStage = fn_801817D0(trainer, defender);
+    u8 defenseStage = fn_801817F0(trainer, defender);
+    u8 speedStage = fn_80181850(trainer, defender);
+    if (fn_801807FC(trainer, attacker, TYPE_GHOST) == TRUE) {
+        if (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_SUBSTITUTE) {
+            return 0;
+        }
+        if ((Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_CURSE) ||
+            fn_80180BD8(trainer, defender) == TRUE) {
+            return 0;
+        }
+    } else {
+        if (speedStage == 0 && attackStage >= 12 && defenseStage >= 12) {
+            return 0;
+        }
+        if (fn_80185D28(trainer, attacker, defender, move, 144, 3, 65) == 0 &&
+            fn_80185D28(trainer, attacker, defender, move, 16, 1, 65) == 0 &&
+            fn_80185D28(trainer, attacker, defender, move, 16, 2, 65) == 0) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 // TODO BATTLE_EFFECT_PROTECT
@@ -756,6 +1227,28 @@ u32 fn_801A35B4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 // TODO BATTLE_EFFECT_DOUBLE_POWER_EACH_TURN_LOCK_INTO
 u32 fn_801A35B8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     return fn_801A11C0(trainer, attacker, move, defender);
+}
+
+// TODO BATTLE_EFFECT_ATK_UP_2_STATUS_CONFUSION
+u32 fn_801A35BC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OWN_SIDE, defender);
+    u8 attackStage = fn_801817D0(trainer, defender);
+    s32 result;
+    if (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_SUBSTITUTE) {
+        return 0;
+    }
+    result = fn_801A0C34(trainer, attacker, move, defender, 0);
+    if ((Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_CONFUSION) && attackStage >= 12 &&
+        fn_80185D28(trainer, attacker, defender, move, 32, 1, 1) == 0) {
+        return 0;
+    }
+    if (fn_801A1040(trainer, defender, VOLATILE_CONDITION_CONFUSION) == FALSE) {
+        return 0;
+    }
+    if (fn_801C0A4C(side, SIDE_CONDITION_SAFEGUARD) == TRUE) {
+        return 0;
+    }
+    return result != 0;
 }
 
 // TODO BATTLE_EFFECT_DOUBLE_POWER_EACH_TURN
@@ -864,6 +1357,22 @@ u32 fn_801A397C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 // TODO BATTLE_EFFECT_UNUSED_134
 u32 fn_801A3980(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     return fn_801A3940(trainer, attacker);
+}
+
+// TODO BATTLE_EFFECT_RANDOM_POWER_BASED_ON_IVS
+u32 fn_801A3984(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    u16 power;
+    u8 type;
+    s32 result;
+    fn_801C6270(fn_801C3AC8(attacker), &power, &type);
+    result = fn_801A0C34(trainer, attacker, move, defender, 0);
+    if (fn_801808E8(trainer, defender, type, (s16)power) == TYPE_EFFECTIVENESS_NONE) {
+        result = 0;
+    }
+    if (result == 0) {
+        return 0;
+    }
+    return 1;
 }
 
 // TODO BATTLE_EFFECT_WEATHER_RAIN
@@ -997,6 +1506,15 @@ u32 fn_801A3D04(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
     return fn_801A11C0(trainer, attacker, move, defender);
 }
 
+// TODO BATTLE_EFFECT_STOCKPILE
+u32 fn_801A3D08(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    s16 stockpileCount = fn_8019E89C(attacker) == 0 ? 0 : fn_8019E89C(attacker);
+    if (stockpileCount >= 3) {
+        return 0;
+    }
+    return 1;
+}
+
 // TODO BATTLE_EFFECT_SPIT_UP
 u32 fn_801A3D70(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     s32 result;
@@ -1034,6 +1552,55 @@ u32 fn_801A3EAC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 u32 fn_801A3EE8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     s32 result = fn_801A0C34(trainer, attacker, move, defender, 0);
     if (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_TORMENT) {
+        return 0;
+    }
+    return result != 0;
+}
+
+// TODO BATTLE_EFFECT_SP_ATK_UP_CAUSE_CONFUSION
+u32 fn_801A3F48(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OWN_SIDE, defender);
+    u8 spAttackStage = fn_80181850(trainer, defender);
+    s32 result = fn_801A0C34(trainer, attacker, move, defender, 0);
+    if ((Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_CONFUSION) && spAttackStage >= 12 &&
+        fn_80185D28(trainer, attacker, defender, move, 16, 4, 1) == 0) {
+        return 0;
+    }
+    if (fn_80180618(trainer, defender, ABILITY_OWN_TEMPO) == TRUE) {
+        return 0;
+    }
+    if (fn_801A1040(trainer, defender, VOLATILE_CONDITION_CONFUSION) == FALSE) {
+        return 0;
+    }
+    if (fn_801C0A4C(side, SIDE_CONDITION_SAFEGUARD) == TRUE) {
+        return 0;
+    }
+    return result != 0;
+}
+
+// TODO BATTLE_EFFECT_STATUS_BURN
+u32 fn_801A4080(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    s32 result;
+    if (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_SUBSTITUTE) {
+        return 0;
+    }
+    if (Unk8048DFB8_GetStatus(defender) & MON_CONDITION_BURN) {
+        return 0;
+    }
+    if (fn_801807FC(trainer, defender, TYPE_FIRE) == TRUE) {
+        return 0;
+    }
+    if (fn_80180618(trainer, defender, ABILITY_WATER_VEIL) == TRUE) {
+        return 0;
+    }
+    if (fn_801A1040(trainer, defender, MON_CONDITION_BURN) == FALSE) {
+        return 0;
+    }
+    if (fn_80180B9C(trainer, defender) == FALSE) {
+        return 0;
+    }
+    result = fn_801A0C34(trainer, attacker, move, defender, 0);
+    if (fn_801C0A4C((Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OWN_SIDE, defender), SIDE_CONDITION_SAFEGUARD) == TRUE) {
         return 0;
     }
     return result != 0;
@@ -1079,6 +1646,15 @@ u32 fn_801A432C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
     return 1;
 }
 
+// TODO BATTLE_EFFECT_NATURE_POWER
+u32 fn_801A4334(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    u16 terrainMove = fn_803D5004(fn_801ABF54(lbl_8063F24C));
+    if (fn_801C6728(terrainMove) != fn_801C6728(move)) {
+        return fn_8019C0D4(trainer, attacker, terrainMove, defender);
+    }
+    return 1;
+}
+
 // TODO BATTLE_EFFECT_SP_DEF_UP_DOUBLE_ELECTRIC_POWER
 u32 fn_801A43D0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     return 1;
@@ -1121,6 +1697,15 @@ u32 fn_801A44F8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
     return 1;
 }
 
+// TODO BATTLE_EFFECT_COPY_ABILITY
+u32 fn_801A45D4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    s32 result = fn_801A0C34(trainer, attacker, move, defender, 0xFFFF);
+    if (fn_80180618(trainer, defender, ABILITY_WONDER_GUARD) == TRUE) {
+        return 0;
+    }
+    return result != 0;
+}
+
 // TODO BATTLE_EFFECT_HEAL_IN_3_TURNS
 u32 fn_801A464C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     u8 battler = fn_8017E954(attacker);
@@ -1139,6 +1724,12 @@ u32 fn_801A464C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
     return 1;
 }
 
+// TODO BATTLE_EFFECT_USE_RANDOM_ALLY_MOVE
+u32 fn_801A46B8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    u16 moves[24];
+    return fn_801C2B04(trainer, moves, 24, attacker) > 0;
+}
+
 // TODO BATTLE_EFFECT_GROUND_TRAP_USER_CONTINUOUS_HEAL
 u32 fn_801A46F0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     if (fn_80181700(attacker) & MOVE_EFFECT_INGRAIN) {
@@ -1155,6 +1746,13 @@ u32 fn_801A471C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 // TODO BATTLE_EFFECT_APPLY_MAGIC_COAT
 u32 fn_801A4720(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     return 1;
+}
+
+// TODO BATTLE_EFFECT_RECYCLE
+u32 fn_801A4728(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    BattleSystem *battleSys = fn_803AC828();
+    BattleContext *battleCtx = BattleSystem_GetBattleContext(fn_803AC828());
+    return BattleContext_Get(battleSys, battleCtx, BATTLECTX_RECYCLE_ITEM_FOR, fn_8017E954(attacker)) != 0;
 }
 
 // TODO BATTLE_EFFECT_DOUBLE_POWER_IF_HIT
@@ -1280,6 +1878,29 @@ u32 fn_801A4B70(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 // TODO BATTLE_EFFECT_RECOIL_THIRD
 u32 fn_801A4B74(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     return fn_801A11C0(trainer, attacker, move, defender);
+}
+
+// TODO BATTLE_EFFECT_CONFUSE_ALL
+u32 fn_801A4B78(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OWN_SIDE, defender);
+    s32 result;
+    if (fn_80180618(trainer, defender, ABILITY_OWN_TEMPO) == TRUE) {
+        return 0;
+    }
+    if (fn_801A1040(trainer, defender, VOLATILE_CONDITION_CONFUSION) == FALSE) {
+        return 0;
+    }
+    if (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_SUBSTITUTE) {
+        return 0;
+    }
+    if (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_CONFUSION) {
+        return 0;
+    }
+    result = fn_801A0C34(trainer, attacker, move, defender, 0);
+    if (fn_801C0A4C(side, SIDE_CONDITION_SAFEGUARD) == TRUE) {
+        return 0;
+    }
+    return result != 0;
 }
 
 // TODO BATTLE_EFFECT_HIGH_CRITICAL_BURN_HIT
@@ -1421,6 +2042,15 @@ u32 fn_801A511C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
     return 1;
 }
 
+// TODO BATTLE_EFFECT_CAMOUFLAGE
+u32 fn_801A51E8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    u8 type = fn_803D4EE8(fn_801ABF54(lbl_8063F24C));
+    if (fn_801807FC(trainer, attacker, type) == TRUE) {
+        return 0;
+    }
+    return 1;
+}
+
 // TODO BATTLE_EFFECT_HEAL_HALF_REMOVE_FLYING_TYPE
 u32 fn_801A5264(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     return fn_80180B40(trainer, attacker, 1.0f, 0) != TRUE;
@@ -1478,6 +2108,15 @@ u32 fn_801A5370(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 
 // TODO BATTLE_EFFECT_EAT_BERRY
 u32 fn_801A5374(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    return fn_801A11C0(trainer, attacker, move, defender);
+}
+
+// TODO BATTLE_EFFECT_DOUBLE_SPEED_3_TURNS
+u32 fn_801A5378(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, defender);
+    if (Unk8017CDD8_GetSideConditions(side) & SIDE_CONDITION_TAILWIND) {
+        return 0;
+    }
     return fn_801A11C0(trainer, attacker, move, defender);
 }
 
@@ -1571,6 +2210,18 @@ u32 fn_801A553C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
     return fn_801A11C0(trainer, attacker, move, defender);
 }
 
+// TODO BATTLE_EFFECT_USE_LAST_USED_MOVE
+u32 fn_801A5540(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    u16 lastMove = fn_80181398(trainer, defender);
+    BattleSystem *battleSys = fn_803AC828();
+    BattleContext *battleCtx = BattleSystem_GetBattleContext(fn_803AC828());
+    if (fn_801A854C(attacker) ==
+        BattleContext_Get(battleSys, battleCtx, BATTLECTX_TOTAL_TURNS, fn_8017E954(attacker))) {
+        return 1;
+    }
+    return lastMove != 0;
+}
+
 // TODO BATTLE_EFFECT_SWAP_ATK_SP_ATK_STAT_CHANGES
 u32 fn_801A55E4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     return 1;
@@ -1584,6 +2235,27 @@ u32 fn_801A55EC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 // TODO BATTLE_EFFECT_INCREASE_POWER_WITH_MORE_STAT_UP
 u32 fn_801A55F4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     return fn_801A11C0(trainer, attacker, move, defender);
+}
+
+// TODO BATTLE_EFFECT_FAIL_IF_NOT_USED_ALL_OTHER_MOVES
+u32 fn_801A55F8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    BattleContext *battleCtx;
+    int battler = fn_8017E954(attacker);
+    battleCtx = BattleSystem_GetBattleContext(fn_803AC828());
+    u8 moveCount = Battler_CountMoves(fn_803AC828(), battleCtx, battler);
+    if (Unk8048DFB8_GetLastResortCount(attacker) < moveCount - 1 || moveCount < 2) {
+        return 0;
+    }
+    return 1;
+}
+
+// TODO BATTLE_EFFECT_SET_ABILITY_TO_INSOMNIA
+u32 fn_801A569C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    s32 result = fn_801A0C34(trainer, attacker, move, defender, 0xFFFF);
+    if (fn_80180618(trainer, defender, ABILITY_TRUANT) == TRUE) {
+        return 0;
+    }
+    return result != 0;
 }
 
 // TODO BATTLE_EFFECT_HIT_FIRST_IF_TARGET_ATTACKING
@@ -1683,6 +2355,50 @@ u32 fn_801A5828(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 // TODO BATTLE_EFFECT_UNUSED_264
 u32 fn_801A582C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     return fn_801A11C0(trainer, attacker, move, defender);
+}
+
+// TODO BATTLE_EFFECT_SP_ATK_DOWN_2_OPPOSITE_GENDER
+u32 fn_801A5830(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    u8 partnerGender = 255;
+    Unk8048DFB8 *partner = (Unk8048DFB8 *)fn_801C0AAC(UNK_801C0AAC_PARTNER_BATTLER, defender);
+    u8 attackerGender = fn_801C4600(attacker);
+    u8 defenderGender = fn_801C4600(defender);
+    s32 result;
+    if (partner != NULL) {
+        partnerGender = fn_801C4600(partner);
+    }
+    result = fn_801A0C34(trainer, attacker, move, defender, 0);
+    if (partnerGender != 255) {
+        if (attackerGender == defenderGender && attackerGender == partnerGender) {
+            result = 0;
+        }
+        if (attackerGender == defenderGender && partnerGender == GENDER_NONE) {
+            result = 0;
+        }
+        if (attackerGender == partnerGender && defenderGender == GENDER_NONE) {
+            result = 0;
+        }
+        if (fn_80180BD8(trainer, defender) == TRUE && fn_80180BD8(trainer, partner) == TRUE) {
+            result = 0;
+        }
+        if (attackerGender == GENDER_NONE) {
+            result = 0;
+        }
+        if (defenderGender == GENDER_NONE && partnerGender == GENDER_NONE) {
+            result = 0;
+        }
+    } else {
+        if (attackerGender == defenderGender) {
+            result = 0;
+        }
+        if (fn_80180BD8(trainer, defender) == TRUE) {
+            result = 0;
+        }
+        if (attackerGender == GENDER_NONE || defenderGender == GENDER_NONE) {
+            result = 0;
+        }
+    }
+    return result != 0;
 }
 
 // TODO BATTLE_EFFECT_STEALTH_ROCK

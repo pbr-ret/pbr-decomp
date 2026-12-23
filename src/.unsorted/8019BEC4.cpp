@@ -1,12 +1,16 @@
 #include ".unsorted/8019BEC4.hpp"
 
 #include ".unsorted/8017E954.hpp"
+#include ".unsorted/801A0C34.hpp"
 #include ".unsorted/801A5A54.hpp"
 #include ".unsorted/801BF200.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include "ds/battle/battle_script.hpp"
 #include "ds/constants/moves.hpp"
 #include "ds/constants/types.hpp"
+
+extern Unk8063F248 *lbl_8063F248;
+extern Unk8063F24C *lbl_8063F24C;
 
 s32 fn_8019BEC4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     Unk801C6798 callback;
@@ -19,6 +23,188 @@ s32 fn_8019BEC4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
         return 0;
     }
     return callback(trainer, attacker, move, defender);
+}
+
+// TODO Does not match yet: the order in which the arguments are saved
+BOOL fn_8019BF4C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    s16 power = fn_8017F5C8(trainer, attacker, move);
+    u32 moveType = fn_8017F464(trainer, move, attacker);
+    u32 range = fn_8017F6E0(trainer, move);
+    u32 result = 1;
+    if (fn_801C38C0(defender) == FALSE) {
+        return 0;
+    }
+    if (move != 0 && move != UNK_8019BEC4_NO_MOVE && range != RANGE_FIELD && range != RANGE_USER) {
+        if (fn_80180618(trainer, defender, ABILITY_VOLT_ABSORB) == TRUE && moveType == TYPE_ELECTRIC && power != 0) {
+            result = 0;
+        }
+        if (fn_80180618(trainer, defender, ABILITY_WATER_ABSORB) == TRUE && moveType == TYPE_WATER && power != 0) {
+            result = 0;
+        }
+        if (fn_80180618(trainer, defender, ABILITY_FLASH_FIRE) == TRUE && moveType == TYPE_FIRE) {
+            u32 status;
+            if (defender == NULL) {
+                status = 0;
+            } else {
+                Unk8017DB9C *mon = fn_8017D118(fn_8017F05C(defender));
+                status = mon == NULL ? 0 : mon->status;
+            }
+            if ((status & MON_CONDITION_FREEZE) == 0) {
+                result = 0;
+            }
+        }
+        if (fn_80180618(trainer, defender, ABILITY_SOUNDPROOF) == TRUE && fn_801C6750(move) == TRUE) {
+            result = 0;
+        }
+    }
+    return result;
+}
+
+u32 fn_8019C0D4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    Unk8048DFB8 *battlers[8];
+    Unk801C67D8 canUse;
+    u16 count;
+    u32 result;
+    int range;
+    u16 i;
+    if (fn_801C1850() == TRUE) {
+        canUse = fn_801C67D8(move);
+        if (canUse == NULL) {
+            canUse = fn_801A11B8;
+        }
+    } else {
+        return 1;
+    }
+    count = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
+    range = fn_801C66AC(move);
+    result = 0;
+    switch (range) {
+        case RANGE_SINGLE_TARGET:
+        case RANGE_RANDOM_OPPONENT:
+            if (fn_8019BF4C(trainer, attacker, move, defender) == FALSE) {
+                result = 0;
+                break;
+            }
+            result = canUse(trainer, attacker, move, defender);
+            break;
+        case RANGE_ADJACENT_OPPONENTS:
+        case RANGE_ALL_ADJACENT:
+            for (i = 0; i < count; i++) {
+                u32 usable;
+                if (fn_8019BF4C(trainer, attacker, move, defender) == FALSE) {
+                    usable = 0;
+                } else {
+                    usable = canUse(trainer, attacker, move, battlers[i]);
+                }
+                if (usable == 1) {
+                    result = usable;
+                    break;
+                }
+                result = usable;
+            }
+            break;
+        case RANGE_SINGLE_TARGET_SPECIAL:
+        case RANGE_USER:
+        case RANGE_USER_SIDE:
+        case RANGE_FIELD:
+        case RANGE_OPPONENT_SIDE:
+        case RANGE_ALLY:
+        case RANGE_USER_OR_ALLY:
+        case RANGE_SINGLE_TARGET_ME_FIRST:
+            if (fn_8019BF4C(trainer, attacker, move, defender) == FALSE) {
+                result = 0;
+            } else {
+                result = canUse(trainer, attacker, move, defender);
+            }
+            break;
+    }
+    return result;
+}
+
+s32 fn_8019C308(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender, u32 allTargets) {
+    Unk8048DFB8 *battlers[8];
+    Unk801C6798 getDamage;
+    u16 count;
+    u16 i;
+    s32 damage;
+    int range;
+    if (fn_801C179C() == TRUE) {
+        getDamage = fn_801C6818(move);
+        if (getDamage == NULL) {
+            getDamage = fn_8019D908;
+        }
+    } else {
+        return 0;
+    }
+    count = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
+    range = fn_801C66AC(move);
+    damage = 0;
+    if (allTargets == TRUE) {
+        switch (range) {
+            case RANGE_SINGLE_TARGET:
+            case RANGE_RANDOM_OPPONENT:    damage = getDamage(trainer, attacker, move, defender); break;
+            case RANGE_ADJACENT_OPPONENTS:
+            case RANGE_ALL_ADJACENT:
+                for (i = 0; i < count; i++) {
+                    damage += getDamage(trainer, attacker, move, defender);
+                }
+                break;
+            case RANGE_SINGLE_TARGET_SPECIAL:
+            case RANGE_USER:
+            case RANGE_USER_SIDE:
+            case RANGE_FIELD:
+            case RANGE_OPPONENT_SIDE:
+            case RANGE_ALLY:
+            case RANGE_USER_OR_ALLY:
+            case RANGE_SINGLE_TARGET_ME_FIRST: damage = getDamage(trainer, attacker, move, defender); break;
+        }
+    } else {
+        damage = getDamage(trainer, attacker, move, defender);
+    }
+    return damage;
+}
+
+s32 fn_8019C4E8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8017CE00 *member, u32 allTargets) {
+    Unk8048DFB8 *battlers[8];
+    Unk801C6858 getDamage;
+    u16 count;
+    u16 i;
+    s32 damage;
+    int range;
+    if (fn_801C179C() == TRUE) {
+        getDamage = fn_801C6858(move);
+        if (getDamage == NULL) {
+            getDamage = fn_8019F1F8;
+        }
+    } else {
+        return 0;
+    }
+    count = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
+    range = fn_801C66AC(move);
+    damage = 0;
+    if (allTargets == TRUE) {
+        switch (range) {
+            case RANGE_SINGLE_TARGET:
+            case RANGE_RANDOM_OPPONENT:    damage = getDamage(trainer, attacker, move, member); break;
+            case RANGE_ADJACENT_OPPONENTS:
+            case RANGE_ALL_ADJACENT:
+                for (i = 0; i < count; i++) {
+                    damage += getDamage(trainer, attacker, move, member);
+                }
+                break;
+            case RANGE_SINGLE_TARGET_SPECIAL:
+            case RANGE_USER:
+            case RANGE_USER_SIDE:
+            case RANGE_FIELD:
+            case RANGE_OPPONENT_SIDE:
+            case RANGE_ALLY:
+            case RANGE_USER_OR_ALLY:
+            case RANGE_SINGLE_TARGET_ME_FIRST: damage = getDamage(trainer, attacker, move, member); break;
+        }
+    } else {
+        damage = getDamage(trainer, attacker, move, member);
+    }
+    return damage;
 }
 
 Unk8048DFB8 *fn_8019C6C8(Unk8048DFB8 *attacker, u32 move, u32 battleType) {
@@ -165,6 +351,11 @@ s32 fn_8019DA24(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 // TODO BATTLE_EFFECT_FORCE_SWITCH
 s32 fn_8019DA34(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     return 0;
+}
+
+// TODO BATTLE_EFFECT_MULTI_HIT
+s32 fn_8019DA3C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    return fn_8019D8E4(trainer, move, attacker, defender) * 3;
 }
 
 // TODO BATTLE_EFFECT_CONVERSION
@@ -974,6 +1165,22 @@ s32 fn_8019EA2C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
     return 0;
 }
 
+// TODO BATTLE_EFFECT_NATURE_POWER
+s32 fn_8019EA34(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    u8 terrain;
+    u16 terrainMove;
+    if (lbl_8063F24C == NULL) {
+        terrain = 0;
+    } else {
+        terrain = lbl_8063F24C->_D;
+    }
+    terrainMove = fn_803D5004(terrain);
+    if (fn_801C6728(terrainMove) != fn_801C6728(move)) {
+        return fn_8019C308(trainer, attacker, terrainMove, defender, TRUE);
+    }
+    return 0;
+}
+
 // TODO BATTLE_EFFECT_SP_DEF_UP_DOUBLE_ELECTRIC_POWER
 s32 fn_8019EAD4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
     return 0;
@@ -1156,6 +1363,16 @@ void fn_8019ED4C(Unk8048DFA8 *trainer, Unk8048DFB8 *arg1, Unk8048DFB8 *attacker)
         type = TYPE_NORMAL;
     }
     fn_801C6970(moveData, type);
+}
+
+// TODO BATTLE_EFFECT_CHANGE_TYPE_WITH_WEATHER
+s32 fn_8019EDE0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+    u8 weather = fn_80181718(trainer, NULL, 1);
+    s32 damage = fn_801C256C(trainer, move, attacker, defender, FALSE, fn_8019ED4C, 0);
+    if (weather != 0) {
+        damage *= 2;
+    }
+    return damage;
 }
 
 // TODO BATTLE_EFFECT_USER_SP_ATK_DOWN_2
@@ -1651,6 +1868,11 @@ s32 fn_8019F380(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8017CE
     return 0;
 }
 
+// TODO BATTLE_EFFECT_MULTI_HIT
+s32 fn_8019F388(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8017CE00 *member) {
+    return fn_801C297C(trainer, move, attacker, member, FALSE, NULL, 0) * 3;
+}
+
 // TODO BATTLE_EFFECT_CONVERSION
 s32 fn_8019F3C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8017CE00 *member) {
     return 0;
@@ -1981,6 +2203,16 @@ s32 fn_8019F958(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8017CE
     return 5;
 }
 
+// TODO BATTLE_EFFECT_LEAVE_WITH_1_HP
+s32 fn_8019F960(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8017CE00 *member) {
+    u16 hp = fn_8017FE7C(fn_8017D118(member));
+    s32 damage = fn_801C297C(trainer, move, attacker, member, FALSE, NULL, 0);
+    if (hp <= damage) {
+        damage = hp - 1;
+    }
+    return damage;
+}
+
 // TODO BATTLE_EFFECT_CURE_PARTY_STATUS
 s32 fn_8019F9DC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8017CE00 *member) {
     return 0;
@@ -2264,9 +2496,10 @@ s32 fn_801A0074(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8017CE
 // TODO BATTLE_EFFECT_HIT_IN_3_TURNS
 // TODO Does not match yet: the order in which the arguments are saved
 s32 fn_801A0090(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8017CE00 *member) {
+    s32 damage;
     u16 power = fn_8017F5C8(trainer, attacker, move);
     u32 moveType = fn_8017F464(trainer, move, attacker);
-    s32 damage =
+    damage =
         fn_801C2984(attacker, member, (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OWN_SIDE, member), move, power, moveType);
     if (fn_80180E1C(trainer, attacker, 50) == TRUE) {
         damage = damage * 15 / 10;
@@ -2416,6 +2649,22 @@ s32 fn_801A04C0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8017CE
 
 // TODO BATTLE_EFFECT_MAKE_GLOBAL_TARGET
 s32 fn_801A04DC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8017CE00 *member) {
+    return 0;
+}
+
+// TODO BATTLE_EFFECT_NATURE_POWER
+s32 fn_801A04E4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8017CE00 *member) {
+    u8 terrain;
+    u16 terrainMove;
+    if (lbl_8063F24C == NULL) {
+        terrain = 0;
+    } else {
+        terrain = lbl_8063F24C->_D;
+    }
+    terrainMove = fn_803D5004(terrain);
+    if (fn_801C6728(terrainMove) != fn_801C6728(move)) {
+        return fn_8019C4E8(trainer, attacker, terrainMove, member, TRUE);
+    }
     return 0;
 }
 
@@ -2601,6 +2850,16 @@ void fn_801A08A0(Unk8048DFA8 *trainer, Unk8048DFB8 *arg1, Unk8048DFB8 *attacker)
         type = TYPE_NORMAL;
     }
     fn_801C6970(moveData, type);
+}
+
+// TODO BATTLE_EFFECT_CHANGE_TYPE_WITH_WEATHER
+s32 fn_801A0934(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8017CE00 *member) {
+    u8 weather = fn_80181718(trainer, NULL, 1);
+    s32 damage = fn_801C297C(trainer, move, attacker, member, FALSE, fn_801A08A0, 0);
+    if (weather != 0) {
+        damage *= 2;
+    }
+    return damage;
 }
 
 // TODO BATTLE_EFFECT_USER_SP_ATK_DOWN_2

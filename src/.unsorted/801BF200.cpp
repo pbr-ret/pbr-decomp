@@ -1881,7 +1881,7 @@ BOOL fn_801C2D3C(u16 move) {
 }
 
 // TODO Whether Sketch fails on a move.
-BOOL fn_801C2D80(u32 move) {
+u32 fn_801C2D80(u32 move) {
     if (move == MOVE_STRUGGLE || move == MOVE_SKETCH || move == UNK_801C2D80_INVALID_MOVE || move == 0 ||
         move == UNK_8019BEC4_NO_MOVE) {
         return TRUE;
@@ -1890,7 +1890,7 @@ BOOL fn_801C2D80(u32 move) {
 }
 
 // TODO Whether Encore fails on a move.
-BOOL fn_801C2DB8(u32 move) {
+u32 fn_801C2DB8(u32 move) {
     if (move == MOVE_STRUGGLE || move == MOVE_ENCORE || move == MOVE_MIRROR_MOVE || move == UNK_801C2D80_INVALID_MOVE) {
         return TRUE;
     }
