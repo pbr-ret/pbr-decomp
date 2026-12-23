@@ -9,3 +9,5 @@ struct Unk80151474 {
 };
 
 /* lbl_8063D590 */ extern Unk80151474 *lbl_8063D590;
+
+void *fn_80155784(u8 *arg0, int arg1, int arg2);

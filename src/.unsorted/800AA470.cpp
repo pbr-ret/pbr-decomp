@@ -69,10 +69,13 @@ void fn_800AAE2C(s32 a) {
     WK(s32, 0xd0) = a;
     WK(s32, 0xd4) = 0;
 }
+}
 
-BOOL fn_800ABAE8(void) {
+BOOL fn_800ABAE8() {
     return WK(s32, 0xd0) != 0;
 }
+
+extern "C" {
 
 void fn_800B0F10(void) {
     switch (WK(s32, 0xc8)) {

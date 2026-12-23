@@ -13,11 +13,8 @@ u8 fn_8015E62C(void) {
 
 #include "common.hpp"
 
-extern "C" {
-
 extern u8 lbl_80488300[];
 
-u32 fn_8015F660(void) {
+u32 fn_8015F660() {
     return *(u32 *)(lbl_80488300 + 0x18);
-}
 }
