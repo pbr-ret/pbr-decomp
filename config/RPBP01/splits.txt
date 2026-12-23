@@ -1752,21 +1752,34 @@ src/.unsorted/8027D5D8.cpp:
 
 libs/RVL_SDK/src/gx/GXInit.c:
 	.text       start:0x8027D624 end:0x8027E7EC
+	.data       start:0x80434AA0 end:0x80434CE0
+	.bss        start:0x80515930 end:0x80515FB0
+	.sdata      start:0x8063DB10 end:0x8063DB18
+	.sbss       start:0x8063FC50 end:0x8063FC78
+	.sdata2     start:0x806426D0 end:0x806426F8
 
 libs/RVL_SDK/src/gx/GXFifo.c:
 	.text       start:0x8027E7EC end:0x8027F3F4
+	.data       start:0x80434CE0 end:0x80434D10
+	.bss        start:0x80515FB0 end:0x80515FF8
+	.sbss       start:0x8063FC78 end:0x8063FC98
 
 libs/RVL_SDK/src/gx/GXAttr.c:
 	.text       start:0x8027F3F4 end:0x80280618
+	.data       start:0x80434D10 end:0x80434F88
+	.sdata      start:0x8063DB18 end:0x8063DB28
 
 libs/RVL_SDK/src/gx/GXMisc.c:
 	.text       start:0x80280618 end:0x80280ED0
+	.sbss       start:0x8063FC98 end:0x8063FCB0
 
 libs/RVL_SDK/src/gx/GXGeometry.c:
 	.text       start:0x80280ED0 end:0x8028146C
 
 libs/RVL_SDK/src/gx/GXFrameBuf.c:
 	.text       start:0x8028146C end:0x80281F38
+	.data       start:0x80434F88 end:0x80435780
+	.sdata2     start:0x806426F8 end:0x80642708
 
 src/.unsorted/80281F38.cpp:
 	.text       start:0x80281F38 end:0x802821AC
@@ -1776,22 +1789,32 @@ libs/RVL_SDK/src/gx/GXLight.c:
 
 libs/RVL_SDK/src/gx/GXTexture.c:
 	.text       start:0x80282610 end:0x80283364
+	.data       start:0x804357A0 end:0x804358D0
+	.sdata      start:0x8063DB28 end:0x8063DB68
+	.sdata2     start:0x80642740 end:0x80642768
 
 libs/RVL_SDK/src/gx/GXBump.c:
 	.text       start:0x80283364 end:0x80283B40
+	.sdata2     start:0x80642768 end:0x80642780
 
 libs/RVL_SDK/src/gx/GXTev.c:
 	.text       start:0x80283B40 end:0x802841C0
+	.data       start:0x804358D0 end:0x80435948
 
 libs/RVL_SDK/src/gx/GXPixel.c:
 	.text       start:0x802841C0 end:0x80284950
+	.data       start:0x80435948 end:0x80435968
+	.sdata2     start:0x80642780 end:0x806427D0
 
 libs/RVL_SDK/src/gx/GXDraw.c:
 	.text       start:0x80284950 end:0x8028663C
+	.data       start:0x80435968 end:0x80435C78
 	.bss        start:0x80515FF8 end:0x80516280
+	.sdata2     start:0x806427D0 end:0x80642800
 
 libs/RVL_SDK/src/gx/GXDisplayList.c:
 	.text       start:0x8028663C end:0x8028680C
+	.bss        start:0x80516280 end:0x80516980
 
 src/.unsorted/8028680C.cpp:
 	.text       start:0x8028680C end:0x80286994
@@ -1801,6 +1824,7 @@ libs/RVL_SDK/src/gx/GXTransform.c:
 
 libs/RVL_SDK/src/gx/GXPerf.c:
 	.text       start:0x80286E50 end:0x8028768C
+	.data       start:0x80435C78 end:0x80435D68
 
 libs/RVL_SDK/src/dvd/dvdfs.c:
 	.text       start:0x8028768C end:0x8028818C

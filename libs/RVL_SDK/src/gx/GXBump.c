@@ -1,4 +1,5 @@
 // Imported from koopthekoopa/wii-ipl (CC0), libs/RVL_SDK/src/gx/GXBump.c
+// GXSetTevIndWarp adapted from SMGCommunity/Petari (CC0), src/RVL_SDK/gx/GXBump.c
 #include <private/os.h>
 #include <revolution/os.h>
 
@@ -16,7 +17,7 @@
     }
 
 void GXSetTevIndirect(GXTevStageID tev_stage, GXIndTexStageID ind_stage, GXIndTexFormat format, GXIndTexBiasSel bias_sel, GXIndTexMtxID matrix_sel,
-                      GXIndTexWrap wrap_s, GXIndTexWrap wrap_t, GXBool add_prev, GXBool utc_lod, GXIndTexAlphaSel alpha_sel) NO_INLINE {
+                      GXIndTexWrap wrap_s, GXIndTexWrap wrap_t, GXBool add_prev, GXBool utc_lod, GXIndTexAlphaSel alpha_sel) {
     u32 reg = 0;
 
     GX_SET_REG_FIELD(reg, 2, 0, ind_stage);
@@ -184,11 +185,122 @@ void GXSetTevDirect(GXTevStageID tev_stage) {
     GXSetTevIndirect(tev_stage, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_NONE, GX_ITM_OFF, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE, GX_FALSE, GX_ITBA_OFF);
 }
 
+void GXSetTevIndWarp(GXTevStageID tev_stage, GXIndTexStageID ind_stage, GXBool signed_offset, GXBool replace_mode, GXIndTexMtxID matrix_sel) {
+    GXIndTexWrap wrap = replace_mode ? GX_ITW_0 : GX_ITW_OFF;
+
+    GXSetTevIndirect(tev_stage, ind_stage, GX_ITF_8, signed_offset ? GX_ITB_STU : GX_ITB_NONE, matrix_sel, wrap, wrap, GX_FALSE, GX_FALSE,
+                     GX_ITBA_OFF);
+}
+
+void GXSetTevIndTile(GXTevStageID tev_stage, GXIndTexStageID ind_stage, u16 tilesize_s, u16 tilesize_t, u16 tilespacing_s, u16 tilespacing_t,
+                     GXIndTexFormat format, GXIndTexMtxID matrix_sel, GXIndTexBiasSel bias_sel, GXIndTexAlphaSel alpha_sel) {
+    GXIndTexWrap wrap_s;
+    GXIndTexWrap wrap_t;
+    f32 offset_mtx[2][3];
+
+    switch (tilesize_s) {
+        case 256: {
+            wrap_s = GX_ITW_256;
+            break;
+        }
+        case 128: {
+            wrap_s = GX_ITW_128;
+            break;
+        }
+        case 64: {
+            wrap_s = GX_ITW_64;
+            break;
+        }
+        case 32: {
+            wrap_s = GX_ITW_32;
+            break;
+        }
+        case 16: {
+            wrap_s = GX_ITW_16;
+            break;
+        }
+        default: {
+            wrap_s = GX_ITW_OFF;
+            break;
+        }
+    }
+
+    switch (tilesize_t) {
+        case 256: {
+            wrap_t = GX_ITW_256;
+            break;
+        }
+        case 128: {
+            wrap_t = GX_ITW_128;
+            break;
+        }
+        case 64: {
+            wrap_t = GX_ITW_64;
+            break;
+        }
+        case 32: {
+            wrap_t = GX_ITW_32;
+            break;
+        }
+        case 16: {
+            wrap_t = GX_ITW_16;
+            break;
+        }
+        default: {
+            wrap_t = GX_ITW_OFF;
+            break;
+        }
+    }
+
+    offset_mtx[0][0] = tilespacing_s / 1024.0f;
+    offset_mtx[0][1] = offset_mtx[0][2] = 0.0f;
+    offset_mtx[1][1] = tilespacing_t / 1024.0f;
+    offset_mtx[1][0] = offset_mtx[1][2] = 0.0f;
+
+    GXSetIndTexMtx(matrix_sel, offset_mtx, 10);
+    GXSetTevIndirect(tev_stage, ind_stage, format, bias_sel, matrix_sel, wrap_s, wrap_t, GX_FALSE, GX_TRUE, alpha_sel);
+}
+
+void GXSetTevIndBumpST(GXTevStageID tev_stage, GXIndTexStageID ind_stage, GXIndTexMtxID matrix_sel) {
+    GXIndTexMtxID sm, tm;
+
+    switch (matrix_sel) {
+        case GX_ITM_0: {
+            sm = GX_ITM_S0;
+            tm = GX_ITM_T0;
+            break;
+        }
+        case GX_ITM_1: {
+            sm = GX_ITM_S1;
+            tm = GX_ITM_T1;
+            break;
+        }
+        case GX_ITM_2: {
+            sm = GX_ITM_S2;
+            tm = GX_ITM_T2;
+            break;
+        }
+    }
+
+    GXSetTevIndirect(tev_stage, ind_stage, GX_ITF_8, GX_ITB_ST, sm, GX_ITW_0, GX_ITW_0, GX_FALSE, GX_FALSE, GX_ITBA_OFF);
+    GXSetTevIndirect((GXTevStageID)(tev_stage + 1), ind_stage, GX_ITF_8, GX_ITB_ST, tm, GX_ITW_0, GX_ITW_0, GX_TRUE, GX_FALSE, GX_ITBA_OFF);
+    GXSetTevIndirect((GXTevStageID)(tev_stage + 2), ind_stage, GX_ITF_8, GX_ITB_NONE, GX_ITM_OFF, GX_ITW_OFF, GX_ITW_OFF, GX_TRUE, GX_FALSE,
+                     GX_ITBA_OFF);
+}
+
+void GXSetTevIndBumpXYZ(GXTevStageID tev_stage, GXIndTexStageID ind_stage, GXIndTexMtxID matrix_sel) {
+    GXSetTevIndirect(tev_stage, ind_stage, GX_ITF_8, GX_ITB_STU, matrix_sel, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE, GX_FALSE, GX_ITBA_OFF);
+}
+
+void GXSetTevIndRepeat(GXTevStageID tev_stage) {
+    GXSetTevIndirect(tev_stage, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_NONE, GX_ITM_OFF, GX_ITW_0, GX_ITW_0, GX_TRUE, GX_FALSE, GX_ITBA_OFF);
+}
+
 void __GXUpdateBPMask() {
 }
 
 void __GXSetIndirectMask(u32 mask) {
-    GX_SET_REG_FIELD(__GXData->bpMask, 8, ~0xFF, mask);
+    GX_SET_REG_FIELD(__GXData->bpMask, 8, 0, mask);
 
     GX_WRITE_SOME_REG5(GX_LOAD_BP_REG, __GXData->bpMask);
 

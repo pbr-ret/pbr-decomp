@@ -12,6 +12,7 @@ extern "C" {
 // Geometry
 void GXGetVtxDesc(GXAttr attr, GXAttrType* type);
 void GXGetVtxDescv(GXVtxDescList* list);
+void GXGetVtxAttrFmt(GXVtxFmt fmt, GXAttr attr, GXCompCnt* cnt, GXCompType* type, u8* frac);
 void GXGetVtxAttrFmtv(GXVtxFmt fmt, GXVtxAttrFmtList* list);
 
 // Texture
