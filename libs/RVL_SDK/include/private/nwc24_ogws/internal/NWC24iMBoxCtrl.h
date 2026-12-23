@@ -23,7 +23,8 @@ typedef struct NWC24iMBCHeader {
     u32 freeChain;           // at 0x1C
     u32 oldestMsgId;         // at 0x20
     u32 freeSpace;           // at 0x24
-    u8 padding[0x80 - 0x28]; // at 0x28
+    u32 reserved[12];        // at 0x28
+    char lastUIDL[40];       // at 0x58
 } NWC24iMBCHeader;
 
 typedef struct NWC24iMBCEntry {
@@ -55,6 +56,7 @@ typedef struct NWC24iMBCEntry {
     u32 unk7C;                                             // at 0x7C
 } NWC24iMBCEntry;
 
+NWC24Err NWC24iInitMBox(void);
 NWC24Err NWC24iOpenMBox(void);
 NWC24Err NWC24iMBoxGetCtrlFilePath(NWC24MsgBoxId id, char *pDst, s32 maxlen);
 NWC24Err NWC24iMBoxOpenNewMsg(NWC24MsgBoxId id, NWC24File *pFile, u32 *pMsgID);

@@ -124,6 +124,9 @@ src/.unsorted/80032FE8.cpp:
 src/.unsorted/80035CB0.cpp:
 	.text       start:0x80035CB0 end:0x80036F88
 	.ctors      start:0x803E1EC8 end:0x803E1ECC
+	.data       start:0x8040A298 end:0x8040A3F0
+	.sbss       start:0x8063EA60 end:0x8063EA70
+	.sdata2     start:0x80640818 end:0x80640820
 
 src/.unsorted/80036F88.cpp:
 	.text       start:0x80036F88 end:0x8003E03C
@@ -505,6 +508,8 @@ src/.unsorted/8017C588.cpp:
 src/.unsorted/8017C980.cpp:
 	.text       start:0x8017C980 end:0x8017CC8C
 	.ctors      start:0x803E2024 end:0x803E2028
+	.bss        start:0x8048DFA8 end:0x8048DFE0
+	.sbss       start:0x8063F240 end:0x8063F250
 
 src/.unsorted/8017CC8C.cpp:
 	.text       start:0x8017CC8C end:0x8017E3F4
@@ -614,6 +619,10 @@ libs/MSL_C/src/printf.c:
 	extab       start:0x800065D8 end:0x80006638
 	extabindex  start:0x80006804 end:0x80006894
 	.text       start:0x801CA7C0 end:0x801CCBCC
+	.rodata     start:0x803FCCC0 end:0x803FCCF0
+	.data       start:0x80422D90 end:0x80422FE0
+	.sdata      start:0x8063D6A0 end:0x8063D6A8
+	.sdata2     start:0x80641748 end:0x80641750
 
 src/.unsorted/801CCBCC.cpp:
 	extab       start:0x80006638 end:0x80006640
@@ -624,6 +633,8 @@ libs/MSL_C/src/scanf.c:
 	extab       start:0x80006640 end:0x80006658
 	extabindex  start:0x800068A0 end:0x800068C4
 	.text       start:0x801CCD64 end:0x801CE2D0
+	.rodata     start:0x803FCCF0 end:0x803FCD18
+	.data       start:0x80422FE0 end:0x80423100
 
 libs/MSL_C/src/string.c:
 	extab       start:0x80006658 end:0x80006668
@@ -1481,10 +1492,14 @@ src/.unsorted/8025B6E8.cpp:
 src/.unsorted/8025D3B8.cpp:
 	.text       start:0x8025D3B8 end:0x8025D7CC
 	.ctors      start:0x803E2208 end:0x803E220C
+	.data       start:0x80425430 end:0x80425550
+	.sbss       start:0x8063F978 end:0x8063F980
 
 src/.unsorted/8025D7CC.cpp:
 	.text       start:0x8025D7CC end:0x8025DCC0
 	.ctors      start:0x803E220C end:0x803E2210
+	.data       start:0x80425550 end:0x804255A8
+	.sbss       start:0x8063F980 end:0x8063F988
 
 src/.unsorted/8025DCC0.cpp:
 	.text       start:0x8025DCC0 end:0x8025DF80
@@ -1593,10 +1608,17 @@ src/.unsorted/8026BB40.cpp:
 
 libs/RVL_SDK/src/os/OSExec.c:
 	.text       start:0x8026BD08 end:0x8026CE70
+	.data       start:0x80427198 end:0x804271C8
+	.bss        start:0x80503D40 end:0x805144A0
+	.sdata      start:0x8063DA80 end:0x8063DA90
+	.sbss       start:0x8063FA88 end:0x8063FAA8
+	.sdata2     start:0x80642618 end:0x80642620
 
 libs/RVL_SDK/src/os/OSFatal.c:
 	.text       start:0x8026CE70 end:0x8026DA94
 	.bss        start:0x805144A0 end:0x80514774
+	.sdata      start:0x8063DA90 end:0x8063DA98
+	.sdata2     start:0x80642620 end:0x80642660
 
 libs/RVL_SDK/src/os/OSFont.c:
 	.text       start:0x8026DA94 end:0x8026E75C
@@ -1694,6 +1716,10 @@ libs/RVL_SDK/src/os/__ppc_eabi_init.cpp:
 
 libs/RVL_SDK/src/exi/EXIBios.c:
 	.text       start:0x80274558 end:0x80275DEC
+	.data       start:0x80433F28 end:0x80433F70
+	.bss        start:0x805154C0 end:0x80515580
+	.sdata      start:0x8063DAB8 end:0x8063DAC0
+	.sbss       start:0x8063FB48 end:0x8063FB50
 
 src/.unsorted/80275DEC.cpp:
 	.text       start:0x80275DEC end:0x80275F64
@@ -1721,6 +1747,10 @@ src/.unsorted/80277498.cpp:
 
 libs/RVL_SDK/src/vi/vi.c:
 	.text       start:0x8027762C end:0x80279E6C
+	.data       start:0x80434090 end:0x80434510
+	.bss        start:0x805157A0 end:0x80515910
+	.sdata      start:0x8063DAC8 end:0x8063DAE8
+	.sbss       start:0x8063FB80 end:0x8063FC30
 
 libs/RVL_SDK/src/vi/i2c.c:
 	.text       start:0x80279E6C end:0x8027A888
@@ -1859,6 +1889,9 @@ libs/RVL_SDK/src/dvd/dvdqueue.c:
 
 libs/RVL_SDK/src/dvd/dvderror.c:
 	.text       start:0x8028CBE4 end:0x8028CEEC
+	.data       start:0x804361C0 end:0x804361F0
+	.bss        start:0x8051B580 end:0x8051B760
+	.sbss       start:0x8063FD58 end:0x8063FD60
 
 libs/RVL_SDK/src/dvd/dvdidutils.c:
 	.text       start:0x8028CEEC end:0x8028CFDC
@@ -2023,12 +2056,20 @@ src/.unsorted/802A5B28.cpp:
 
 libs/RVL_SDK/src/wpad/WPAD.c:
 	.text       start:0x802A5B84 end:0x802AD0D4
+	.rodata     start:0x803FDA68 end:0x803FDAA8
+	.data       start:0x8043BFB8 end:0x8043C2A0
+	.bss        start:0x80536D40 end:0x8053A420
+	.sdata      start:0x8063DC60 end:0x8063DC70
+	.sbss       start:0x806400F8 end:0x80640128
+	.sdata2     start:0x80642A00 end:0x80642A08
 
 src/.unsorted/802AD0D4.cpp:
 	.text       start:0x802AD0D4 end:0x802B1C70
 
 libs/RVL_SDK/src/wpad/WPADEncrypt.c:
 	.text       start:0x802B1C70 end:0x802B2D18
+	.data       start:0x8043C700 end:0x8043DA28
+	.sbss       start:0x80640140 end:0x80640148
 
 src/.unsorted/802B2D18.cpp:
 	.text       start:0x802B2D18 end:0x802B3860
@@ -2120,6 +2161,8 @@ libs/RVL_SDK/src/nwc24/NWC24Manage.c:
 
 libs/RVL_SDK/src/nwc24/NWC24MBoxCtrl.c:
 	.text       start:0x803033AC end:0x80303714
+	.data       start:0x80446480 end:0x804464C0
+	.sdata      start:0x8063DF68 end:0x8063DF70
 	.sbss       start:0x80640268 end:0x80640270
 
 libs/RVL_SDK/src/nwc24/NWC24Mime.c:

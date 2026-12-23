@@ -475,8 +475,8 @@ config.libs = [
             Object(Matching, "mem.c"),
             Object(Matching, "mem_funcs.c"),
             Object(Matching, "misc_io.c"),
-            Object(NonMatching, "printf.c", mw_version="GC/3.0a5.2"),
-            Object(NonMatching, "scanf.c"),
+            Object(Matching, "printf.c", mw_version="GC/3.0a5.2"),
+            Object(Matching, "scanf.c"),
             Object(Matching, "string.c"),
             Object(Matching, "strtold.c"),
             Object(Matching, "strtoul.c"),
@@ -531,7 +531,7 @@ config.libs = [
             Object(Matching, "os/OSContext.c"),
             Object(Matching, "os/OSError.c"),
             Object(NonMatching, "os/OSExec.c"),
-            Object(NonMatching, "os/OSFatal.c"),
+            Object(Matching, "os/OSFatal.c"),
             Object(Matching, "os/OSFont.c"),
             Object(Matching, "os/OSInterrupt.c"),
             Object(Matching, "os/OSLink.c"),
@@ -561,7 +561,7 @@ config.libs = [
     RVLSDKLib(
         "exi",
         [
-            Object(NonMatching, "exi/EXIBios.c"),
+            Object(Matching, "exi/EXIBios.c", extra_cflags=["-schedule off"]),
             Object(NonMatching, "exi/EXIUart.c"),
         ],
     ),
@@ -687,8 +687,8 @@ config.libs = [
             Object(Matching, "nwc24/NWC24FileApi.c"),
             Object(Matching, "nwc24/NWC24Config.c"),
             Object(Matching, "nwc24/NWC24Manage.c"),
-            Object(NonMatching, "nwc24/NWC24MBoxCtrl.c"),
-            Object(NonMatching, "nwc24/NWC24Mime.c"),
+            Object(Matching, "nwc24/NWC24MBoxCtrl.c"),
+            Object(Matching, "nwc24/NWC24Mime.c"),
             Object(Matching, "nwc24/NWC24Schedule.c"),
             Object(Matching, "nwc24/NWC24FriendList.c"),
             Object(Matching, "nwc24/NWC24SecretFList.c"),
@@ -730,7 +730,7 @@ config.libs = [
     RVLSDKLib(
         "gx",
         [
-            Object(NonMatching, "gx/GXInit.c"),
+            Object(Matching, "gx/GXInit.c"),
             Object(Matching, "gx/GXFifo.c"),
             Object(Matching, "gx/GXAttr.c"),
             Object(Matching, "gx/GXMisc.c"),
@@ -752,7 +752,7 @@ config.libs = [
         [
             Object(Matching, "dvd/dvd.c"),
             Object(Matching, "dvd/dvdqueue.c"),
-            Object(NonMatching, "dvd/dvderror.c"),
+            Object(Matching, "dvd/dvderror.c"),
             Object(Matching, "dvd/dvdidutils.c"),
             Object(Matching, "dvd/dvdFatal.c"),
             Object(Matching, "dvd/dvd_broadway.c"),
@@ -772,7 +772,7 @@ config.libs = [
     RVLSDKLib(
         "cx",
         [
-            Object(NonMatching, "cx/CXUncompression.c"),
+            Object(Matching, "cx/CXUncompression.c"),
         ],
     ),
     RVLSDKLib(
@@ -787,9 +787,9 @@ config.libs = [
     RVLSDKLib(
         "wpad",
         [
-            Object(NonMatching, "wpad/WPADEncrypt.c"),
+            Object(Matching, "wpad/WPADEncrypt.c"),
             Object(Matching, "wpad/debug_msg.c"),
-            Object(NonMatching, "wpad/WPAD.c"),
+            Object(Matching, "wpad/WPAD.c"),
         ],
     ),
     RVLSDKLib(
@@ -1027,7 +1027,7 @@ config.libs = [
             Object(NonMatching, ".unsorted/80032BC8.cpp"),
             Object(Matching, ".unsorted/80032E60.cpp"),
             Object(NonMatching, ".unsorted/80032FE8.cpp"),
-            Object(NonMatching, ".unsorted/80035CB0.cpp"),
+            Object(Matching, ".unsorted/80035CB0.cpp"),
             Object(NonMatching, ".unsorted/80036F88.cpp"),
             Object(NonMatching, ".unsorted/8003E03C.cpp"),
             Object(NonMatching, ".unsorted/8003E854.cpp"),
@@ -1112,7 +1112,7 @@ config.libs = [
             Object(NonMatching, ".unsorted/80176EB4.cpp"),
             Object(NonMatching, ".unsorted/8017B4B8.cpp"),
             Object(Matching, ".unsorted/8017C588.cpp"),
-            Object(NonMatching, ".unsorted/8017C980.cpp"),
+            Object(Matching, ".unsorted/8017C980.cpp", extra_cflags=["-O4,s"]),
             Object(NonMatching, ".unsorted/8017CC8C.cpp"),
             Object(NonMatching, ".unsorted/8017E3F4.cpp"),
             Object(NonMatching, ".unsorted/8017E954.cpp"),
@@ -1169,8 +1169,8 @@ config.libs = [
             Object(NonMatching, ".unsorted/8025AD84.cpp"),
             Object(NonMatching, ".unsorted/8025B164.cpp"),
             Object(NonMatching, ".unsorted/8025B6E8.cpp"),
-            Object(NonMatching, ".unsorted/8025D3B8.cpp"),
-            Object(NonMatching, ".unsorted/8025D7CC.cpp"),
+            Object(Matching, ".unsorted/8025D3B8.cpp"),
+            Object(Matching, ".unsorted/8025D7CC.cpp"),
             Object(NonMatching, ".unsorted/8025DCC0.cpp"),
             Object(NonMatching, ".unsorted/8025DF80.cpp"),
             Object(NonMatching, ".unsorted/8025E348.cpp"),
