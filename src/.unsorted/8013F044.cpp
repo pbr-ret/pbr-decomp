@@ -1133,8 +1133,13 @@ void fn_8014B41C(s16 a, u8 *b) {
 }
 
 // TODO Second element callback of layout 13; draws the texts and icons of its elements.
-// TODO Does not match yet (same size; the rectangle values get other registers).
+// TODO Does not match yet: in the last three blocks, the color and the rectangle get other registers.
 void fn_8014B634(s16 a, Unk8014FC0C *b) {
+    u32 color;
+    int x;
+    int y;
+    s16 w;
+    s16 h;
     u16 idxA = 0xffff;
     u16 idxB = idxA;
     u16 idxC = idxA;
@@ -1143,11 +1148,6 @@ void fn_8014B634(s16 a, Unk8014FC0C *b) {
     fn_80253EDC(a, (int)b, 3, &v);
     switch (v) {
         case 2: {
-            u32 color;
-            int x;
-            int y;
-            s16 w;
-            s16 h;
             fn_80253EDC(a, (int)b, 6, buf);
             x = buf[0];
             y = buf[4];
@@ -1210,11 +1210,6 @@ void fn_8014B634(s16 a, Unk8014FC0C *b) {
         case 32: idxC = lbl_8063D578->_0f8 + 5; break;
     }
     if (idxA < (lbl_8063D578->_0fc)) {
-        u32 color;
-        int x;
-        int y;
-        s16 w;
-        s16 h;
         color = b->_11 | 0xFFFFFF00;
         if (lbl_8063D578->_104[idxA] == 0) {
             color = b->_11 | 0xffcf5f00;
@@ -1229,39 +1224,30 @@ void fn_8014B634(s16 a, Unk8014FC0C *b) {
         fn_80250134(0x50ed, x + 0x26, y, w, h, color);
     }
     if (idxB < (lbl_8063D578->_0fc)) {
-        int x;
-        int y;
-        s16 w;
-        s16 h;
         fn_80253EDC(a, (int)b, 6, buf);
+        u32 alpha = b->_11;
         x = buf[0];
         y = buf[4];
         w = buf[1] - buf[0];
         h = buf[6] - buf[4];
-        u8 c = b->_11;
         if (lbl_8063D578->_104[idxB] == 0) {
-            fn_80250134(0x50f0, x, y, w, h, c | 0xffcf5f00);
+            fn_80250134(0x50f0, x, y, w, h, alpha | 0xffcf5f00);
         } else {
             fn_8015C308(0xe, lbl_8063D578->_17c[idxB]);
-            fn_80250134(0x50ee, x, y, w, h, c | 0xFFFFFF00);
+            fn_80250134(0x50ee, x, y, w, h, alpha | 0xFFFFFF00);
         }
     }
     if (idxC < (lbl_8063D578->_0fc)) {
-        u32 color;
-        int x;
-        int y;
-        s16 w;
-        s16 h;
         fn_80253EDC(a, (int)b, 6, buf);
+        u32 alpha = b->_11;
         x = buf[0];
         y = buf[4];
         w = buf[1] - buf[0];
         h = buf[6] - buf[4];
-        u8 c = b->_11;
         if (lbl_8063D578->_104[idxC] == 0) {
-            fn_80250134(0x50f8, x, y, w, h, c | 0xffcf5f00);
+            fn_80250134(0x50f8, x, y, w, h, alpha | 0xffcf5f00);
         } else {
-            color = c | 0xFFFFFF00;
+            color = alpha | 0xFFFFFF00;
             if (lbl_8063D578->_1f4[idxC] == 0) {
                 fn_80250134(0x50f9, x, y, w, h, color);
             } else {

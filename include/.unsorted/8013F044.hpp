@@ -48,7 +48,7 @@ struct Unk8015F6E0 {
     /* 0x660E2 */ u8 _660e2[0x48];
 };
 
-// size: unknown
+// size: >= 0xF28
 struct Unk8063D578 {
     /* 0x000 */ void *_000[32];
     /* 0x080 */ s16 _080[32];
@@ -102,7 +102,7 @@ struct Unk8063D578 {
     /* 0xD6E */ u16 _d6e;
     /* 0xD70 */ s32 _d70;
     /* 0xD74 */ s32 _d74;
-    /* 0xD78 */ u8 unkd78[0x8];
+    /* 0xD78 */ u8 _unkd78[0x8];
     /* 0xD80 */ u16 _d80;
     /* 0xD82 */ u16 _d82;
     /* 0xD84 */ u8 unkd84[0x4];
