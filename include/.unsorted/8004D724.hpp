@@ -4,6 +4,7 @@
 
 #include <revolution/types.h>
 
+struct Unk800478E4;
 struct Unk8004DF4C;
 
 // Owner of the effect sequences, particles and decals.
@@ -23,3 +24,7 @@ void fn_8004DBBC(Unk8063EAF0 *pool, u32 fsysId, u32 fileId);
 Unk8004DF4C *fn_8004DC50(Unk8063EAF0 *pool);
 // TODO Name; gives an entry back to the particle pool
 void fn_8004DCAC(Unk8063EAF0 *pool, Unk8004DF4C *entry);
+// TODO Name; takes a free effect sequence of the pool, or returns NULL
+Unk800478E4 *fn_8004DD98(Unk8063EAF0 *pool);
+// TODO Name; stops an effect sequence and gives it back to the pool
+void fn_8004DDCC(Unk8063EAF0 *pool, Unk800478E4 *sequence);

@@ -91,11 +91,9 @@ u32 fn_8002A564(Unk800284B0 *obj) {
     return (obj->mFlags >> 23) & 0x1;
 }
 
-u32 fn_8002A570(Unk800284B0Value *value) {
-    if (value->_00 == 3) {
-        return value->_04.u;
-    }
-    return fn_800283B0(value);
+// TODO Name: out of line copy of toString
+char *fn_8002A570(Unk8022DD34 *value, char *buffer) {
+    return toString(value, buffer);
 }
 
 Vec *fn_8002A5C0(Unk800284B0 *obj) {
