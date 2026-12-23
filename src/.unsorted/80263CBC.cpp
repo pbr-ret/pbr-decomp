@@ -1636,7 +1636,7 @@ s32 WiFiNetwork::fn_8026725C(s32 idx) {
 }
 
 // TODO Name
-s32 WiFiNetwork::fn_802672E0() {
+s32 WiFiNetwork::fn_802672E0(s32 idx, u8 *address) {
     return -1;
 }
 
