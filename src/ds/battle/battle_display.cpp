@@ -390,13 +390,6 @@ struct Unk8063D080 {
 
 /* lbl_8063D080 */ static Unk8063D080 sUnk8063D080;
 
-// TODO Replace with proper imports
-extern "C" {
-void fn_8016E394(u8 battler, BattleMessage *battleMsg, const u16 *text, u32 size);
-void fn_8016E330(int request, u8 battler, int defaultChoice, void *data);
-u32 fn_8016E478(u8 battler);
-}
-
 static void Task_SetEncounter(Unk8063D230 *task, void *data);
 static void Task_ShowEncounter(Unk8063D230 *task, void *data);
 static void Task_ShowPokemon(Unk8063D230 *task, void *data);
