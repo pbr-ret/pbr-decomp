@@ -341,7 +341,7 @@ typedef struct PF_VOLUME {
     unsigned short fsi_flag;                  // offset 0x187C, size 0x2
     struct PF_CLUSTER_LINK_VOL cluster_link;  // offset 0x1880, size 0xC
     void* p_part;                             // offset 0x188C, size 0x4
-    void (*p_callback)();                     // offset 0x1890, size 0x4
+    s32 (*p_callback)(s32);                   // offset 0x1890, size 0x4
     const unsigned char* format_param;        // offset 0x1894, size 0x4
 } PF_VOLUME;
 

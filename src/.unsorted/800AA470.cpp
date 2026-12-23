@@ -1,5 +1,7 @@
 #include ".unsorted/800AA470.hpp"
 
+#include ".unsorted/8038F1CC.hpp"
+
 #include "common.hpp"
 
 #pragma dont_inline on
@@ -306,7 +308,6 @@ void fn_800B0F44(s16 a, u8 *b, s32 c, void *d, s32 e) {
 }
 
 extern u16 lbl_8063EEC4;
-extern u8 lbl_8063CE34[];
 extern u8 lbl_8063D50C[];
 extern void *lbl_8063EEC0;
 extern u16 lbl_8040F508[][10];
@@ -315,7 +316,6 @@ extern u8 lbl_8047C714[][0x14];
 u32 fn_800B837C(u16 a);
 void fn_800B84F8(u32 a);
 void fn_800B7E74(u32 a);
-u16 fn_80390C2C(void *a);
 u8 fn_800B9C4C(u16 a);
 void *fn_8023C814(void *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i);
 
@@ -345,7 +345,7 @@ void fn_800B8484(void) {
 }
 
 BOOL fn_800B9BC8(u32 a) {
-    u16 n = fn_80390C2C(lbl_8063CE34 + 0x34);
+    u16 n = lbl_8063CE34._34.fn_80390C2C();
     u16 i;
     for (i = 0; i < n; i++) {
         if (lbl_8063D50C[a] & fn_800B9C4C(i)) {
