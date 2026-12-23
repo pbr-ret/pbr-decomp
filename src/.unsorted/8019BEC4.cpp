@@ -3,6 +3,7 @@
 #include ".unsorted/8017E954.hpp"
 #include "ds/battle/battle_lib.hpp"
 #include "ds/battle/battle_script.hpp"
+#include "ds/battle/battle_system.hpp"
 
 #include "common.hpp"
 
@@ -1612,7 +1613,6 @@ s32 fn_801817D0(s32, s32);
 s32 fn_8017E954(s32);
 s32 fn_80185C5C(s32, s32, s32, s32);
 s32 fn_8019BEC4(s32, s32, u32, s32);
-s32 fn_803AC828(void);
 u32 fn_801C45C8(u8 *, s32);
 extern const f32 lbl_806416C8;
 
@@ -1816,7 +1816,7 @@ s32 fn_801C090C(u8 *p) {
     if (p == 0) {
         return 0;
     }
-    if ((u8)fn_803ADCD8((BattleSystem *)fn_803AC828()) == 1) {
+    if (BattleSystem_GetResultMask(fn_803AC828()) == 1) {
         return 0;
     }
     return fn_801C0A64(p) != 0;
@@ -1825,7 +1825,7 @@ s32 fn_801C0E2C(u8 *p) {
     if (p == 0) {
         return 0;
     }
-    if ((u8)fn_803ADCD8((BattleSystem *)fn_803AC828()) == 1) {
+    if (BattleSystem_GetResultMask(fn_803AC828()) == 1) {
         return 0;
     }
     return fn_801C1B9C(p) != 0;
@@ -2058,7 +2058,7 @@ s32 fn_801C37C4(u8 *p) {
     if (p == 0) {
         return 0;
     }
-    if ((u8)fn_803ADCD8((BattleSystem *)fn_803AC828()) == 1) {
+    if (BattleSystem_GetResultMask(fn_803AC828()) == 1) {
         return 0;
     }
     if (p == 0) {
@@ -2107,7 +2107,7 @@ u8 *fn_801C12B0(u8 *a, u32 b) {
         return 0;
     }
     v = fn_8017E954((s32)q);
-    if ((u8)fn_803C93C4((BattleSystem *)fn_803AC828(), (u8)v, 0) != 0xff) {
+    if ((u8)fn_803C93C4(fn_803AC828(), (u8)v, 0) != 0xff) {
         return 0;
     }
     return q;
@@ -2574,7 +2574,6 @@ void fn_801C64B0(u8 *p) {
 }
 #pragma pop
 
-s32 fn_803AC848(s32);
 s32 fn_803C8C48(s32, s32, s32, u8);
 u32 fn_801807FC(s32, s32, s32);
 s32 fn_8017E9A0(u8 *);
@@ -2589,8 +2588,8 @@ s32 fn_801A3C54(s32 a, u8 *b, s32 c, s32 d) {
     s32 w;
     s32 x;
     s32 y;
-    x = fn_803AC828();
-    y = fn_803AC848(fn_803AC828());
+    x = (s32)fn_803AC828();
+    y = (s32)BattleSystem_GetBattleContext(fn_803AC828());
     if (b == 0) {
         w = 0;
     } else {
@@ -2650,7 +2649,7 @@ u8 fn_801C1E04(s32 a, s32 b) {
     p = lbl_8048DFB8[idx];
     y = fn_8017E9DC(inl_ptr8(p));
     z = fn_803C91C0((u8)x, (u8)y);
-    return fn_803C940C((BattleSystem *)fn_803AC828(), 0, (u8)x, z)->_44;
+    return fn_803C940C(fn_803AC828(), 0, (u8)x, z)->_44;
 }
 void fn_801C1F90(s32 a, s32 b, u8 c) {
     u32 idx;
@@ -2666,7 +2665,7 @@ void fn_801C1F90(s32 a, s32 b, u8 c) {
     p = lbl_8048DFB8[idx];
     y = fn_8017E9DC(inl_ptr8(p));
     z = fn_803C91C0((u8)x, (u8)y);
-    fn_803C940C((BattleSystem *)fn_803AC828(), 0, (u8)x, z)->_44 = c;
+    fn_803C940C(fn_803AC828(), 0, (u8)x, z)->_44 = c;
 }
 void fn_801C2040(s32 a, s32 b, u16 c) {
     u32 idx;
@@ -2682,7 +2681,7 @@ void fn_801C2040(s32 a, s32 b, u16 c) {
     p = lbl_8048DFB8[idx];
     y = fn_8017E9DC(inl_ptr8(p));
     z = fn_803C91C0((u8)x, (u8)y);
-    fn_803C940C((BattleSystem *)fn_803AC828(), 0, (u8)x, z)->_46 = c;
+    fn_803C940C(fn_803AC828(), 0, (u8)x, z)->_46 = c;
 }
 #pragma push
 #pragma dont_inline on
@@ -2691,7 +2690,7 @@ s32 fn_801C3620(u8 *p) {
     if (p == 0) {
         return 0;
     }
-    if ((u8)fn_803ADCD8((BattleSystem *)fn_803AC828()) == 1) {
+    if (BattleSystem_GetResultMask(fn_803AC828()) == 1) {
         return 0;
     }
     if (p == 0) {
@@ -3166,7 +3165,7 @@ u16 fn_801C1C40(s32 a, s32 b, u32 c) {
     p = lbl_8048DFB8[idx];
     y = fn_8017E9DC(inl_ptr8(p));
     z = fn_803C91C0((u8)x, (u8)y);
-    return fn_803C940C((BattleSystem *)fn_803AC828(), 0, (u8)x, z)->_04[(u8)c];
+    return fn_803C940C(fn_803AC828(), 0, (u8)x, z)->_04[(u8)c];
 }
 s32 fn_801A1C84(s32 a, u8 *b) {
     u32 v;
@@ -3509,8 +3508,8 @@ s32 fn_801B1944(s32 a, s32 b) {
     s32 x;
     s32 n;
     u16 i;
-    x = fn_803AC828();
-    y = fn_803AC848(fn_803AC828());
+    x = (s32)fn_803AC828();
+    y = (s32)BattleSystem_GetBattleContext(fn_803AC828());
     n = fn_801C03A0(lbl_8063F248, a, buf, 0, 1);
     if (fn_803C8C48(x, y, 0x10, fn_8017E954(b)) != 0) {
         r = fn_8017F244(0, 20);
@@ -3594,7 +3593,7 @@ s32 fn_801A60EC(s32 a, s32 b, s32 c, s32 d) {
 #pragma push
 #pragma dont_inline on
 s32 fn_801C106C(u8 *a, u8 *b) {
-    s32 x = fn_803AC828();
+    s32 x = (s32)fn_803AC828();
     u32 i;
     if (fn_801C384C(b) == 0) {
         return 1;
@@ -4071,8 +4070,8 @@ s32 fn_801A2848(s32 a, u8 *b, s32 c, u8 *d) {
     s32 m;
     s32 r;
     u16 v;
-    x = fn_803AC828();
-    y = fn_803AC848(fn_803AC828());
+    x = (s32)fn_803AC828();
+    y = (s32)BattleSystem_GetBattleContext(fn_803AC828());
     fn_801810F4(a, (s32)d, b40, (s32)b8, 0);
     m = fn_80181398(a, (s32)d);
     r = fn_801A0C34(a, (s32)b, c, (s32)d, 0);
@@ -4546,7 +4545,7 @@ u16 fn_801C1D10(s32 a, s32 b, u32 c) {
     p = lbl_8048DFB8[idx];
     y = fn_8017E9DC(inl_ptr8(p));
     z = fn_803C91C0((u8)x, (u8)y);
-    return fn_803C940C((BattleSystem *)fn_803AC828(), 0, (u8)x, z)->_0C[(u8)c];
+    return fn_803C940C(fn_803AC828(), 0, (u8)x, z)->_0C[(u8)c];
 }
 u16 fn_801C1EB0(s32 a, s32 b) {
     u8 idx;
@@ -4567,7 +4566,7 @@ u16 fn_801C1EB0(s32 a, s32 b) {
     p = lbl_8048DFB8[idx];
     y = fn_8017E9DC(inl_ptr8(p));
     z = fn_803C91C0((u8)x, (u8)y);
-    return fn_803C940C((BattleSystem *)fn_803AC828(), 0, (u8)x, z)->_46;
+    return fn_803C940C(fn_803AC828(), 0, (u8)x, z)->_46;
 }
 
 void fn_801C3104(u8 *p) {
@@ -5067,8 +5066,8 @@ s32 fn_801AF834(s32 a, s32 b, s32 c, s32 d) {
 #pragma dont_inline on
 s32 fn_801A83D8(s32 a, u8 *b, s32 c, s32 d) {
     s32 r = 0;
-    s32 x = fn_803AC828();
-    s32 y = fn_803AC848(fn_803AC828());
+    s32 x = (s32)fn_803AC828();
+    s32 y = (s32)BattleSystem_GetBattleContext(fn_803AC828());
     s32 z = fn_803C8C48(x, y, 3, fn_8017E954((s32)b));
     if (fn_801A854C(b) == z) {
         r = fn_8017F244(0, 150);

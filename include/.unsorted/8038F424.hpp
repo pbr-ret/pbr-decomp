@@ -44,7 +44,6 @@ struct Unk803A5C30 {
 };
 
 extern "C" {
-extern BattleSystem *lbl_806405C0;
 extern u8 *lbl_806405A0;
 u8 fn_8039A3FC(void);
 void fn_8039B278(u8 *p, u32 v);
@@ -76,9 +75,6 @@ void fn_803A5418(u8 *p, f32 v);
 void fn_803A576C(void);
 void fn_803A61A8(void);
 void fn_803AA430(void);
-void fn_803AC820(BattleSystem *battleSys);
-BattleSystem *fn_803AC828(void);
-s32 fn_803AC830(void);
 u8 *fn_8038FD10(u8 **h, s32 i);
 u16 fn_8038F804(u8 **h);
 u8 fn_8038FD78(u8 **h, s32 i);
@@ -787,11 +783,9 @@ u8 *fn_803A36D4(u8 *p, s32 del);
 u8 *fn_803A4440(u8 *p, s32 del);
 u8 *fn_803A4480(u8 *p, s32 del);
 extern Unk8048CE28 lbl_8048CE28;
-extern u16 lbl_804732E8[];
 void fn_8039BD7C(u8 *p, u32 a);
 s32 fn_8039A258(u32 a);
 void fn_803a6160(u8 *a, u8 *b, s32 c);
-u16 fn_803AF3F0(u32 v);
 u8 fn_80390660(u8 **h, s32 i, u32 j);
 u16 fn_8039229C(u8 **h, s32 i, u32 j);
 u32 fn_80392560(u8 **h, s32 i, u32 j);

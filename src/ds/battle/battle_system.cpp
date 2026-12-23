@@ -1,19 +1,44 @@
-#include ".unsorted/8038F424.hpp"
+#include "ds/battle/battle_system.hpp"
+
+#include ".unsorted/803D9EB4.hpp"
+#include "ds/DSbridge.hpp"
 #include "ds/battle/battle_common.hpp"
+#include "ds/battle/battle_constants.hpp"
+#include "ds/battle/battle_context.hpp"
 #include "ds/battle/battle_display.hpp"
+#include "ds/battle/battle_lib.hpp"
 #include "ds/constants/items.hpp"
+#include "ds/message.hpp"
+#include "ds/party.hpp"
+#include "ds/pokemon.hpp"
+#include "ds/strbuf.hpp"
+#include "ds/string_template.hpp"
+#include "ds/trainer_info.hpp"
 
-extern "C" {
+/* 0x806405C8 */ u32 lbl_806405C8;
 
+static void BattleMessage_CheckSide(BattleSystem *battleSys, BattleMessage *battleMsg, int swapSides);
+static void BattleMessage_FillFormatBuffers(BattleSystem *battleSys,
+                                            BattleMessage *battleMsg,
+                                            MessageLoader *msgLoader,
+                                            int swapSides);
+static void fn_803AF0D8(BattleSystem *battleSys, u32 idx, int offset, MessageLoader *msgLoader, u32 msgID);
+static void BattleMessage_SetNickname(BattleSystem *battleSys, u32 idx, int nicknameTag, int swapSides);
+static void BattleMessage_Format(BattleSystem *battleSys, MessageLoader *msgLoader, BattleMessage *battleMsg);
+static u16 fn_803AF3F0(u32 msgID);
+
+// TODO Name. Sets the battle system fn_803AC828 returns.
 void fn_803AC820(BattleSystem *battleSys) {
     lbl_806405C0 = battleSys;
 }
 
-BattleSystem *fn_803AC828(void) {
+// TODO Name. The battle system of the current battle, for the game code.
+BattleSystem *fn_803AC828() {
     return lbl_806405C0;
 }
 
-s32 fn_803AC830(void) {
+// TODO Name. fn_803D9E54 compares the state of the application manager with it.
+s32 fn_803AC830() {
     return 8;
 }
 
@@ -60,13 +85,6 @@ int BattleSystem_GetPartyCount(BattleSystem *battleSys, int battler) {
         return Party_GetCurrentCount(battleSys->parties[battler]);
     }
 }
-}
-
-#pragma push
-#pragma optimize_for_size on
-#pragma dont_inline on
-
-extern "C" {
 
 // Unlike the other party getters, the game reads the battler type directly here.
 Pokemon *BattleSystem_GetPartyPokemon(BattleSystem *battleSys, int battler, int slot) {
@@ -82,12 +100,8 @@ Pokemon *BattleSystem_GetPartyPokemon(BattleSystem *battleSys, int battler, int 
 
     return Party_GetPokemonBySlotIndex(battleSys->parties[battler], slot);
 }
-}
 
-#pragma pop
-
-extern "C" {
-
+// TODO Name. Probably the battle subscreen of pokeplatinum: the yes/no menu of battle_display reads its input from it.
 void *fn_803ACA58(BattleSystem *battleSys) {
     return battleSys->unk164;
 }
@@ -134,7 +148,7 @@ u16 Battler_GetTrainerID(BattleSystem *battleSys, int battler) {
     return battleSys->trainerIDs[battler];
 }
 
-Trainer *fn_803ACB30(BattleSystem *battleSys, int battler) {
+Trainer *BattleSystem_GetTrainer(BattleSystem *battleSys, int battler) {
     if ((battleSys->battleType & BATTLE_TYPE_2vs2) ||
         ((battleSys->battleType & BATTLE_TYPE_TAG) &&
          (BattlerData_GetBattlerType(battleSys->battlers[battler]) & BATTLER_TYPE_SOLO_ENEMY))) {
@@ -161,13 +175,6 @@ TrainerInfo *BattleSystem_GetTrainerInfo(BattleSystem *battleSys, int battler) {
 
     return battleSys->trainerInfo[battler];
 }
-}
-
-#pragma push
-#pragma optimize_for_size on
-#pragma dont_inline on
-
-extern "C" {
 
 int BattleSystem_GetBattlerOfType(BattleSystem *battleSys, int type) {
     int i;
@@ -180,11 +187,6 @@ int BattleSystem_GetBattlerOfType(BattleSystem *battleSys, int type) {
 
     return i;
 }
-}
-
-#pragma pop
-
-extern "C" {
 
 u8 BattleSystem_GetBattlerType(BattleSystem *battleSys, int battler) {
     return BattlerData_GetBattlerType(battleSys->battlers[battler]);
@@ -205,13 +207,6 @@ int BattleSystem_GetTerrain(BattleSystem *battleSys) {
 int BattleSystem_GetMapHeader(BattleSystem *battleSys) {
     return battleSys->mapHeader;
 }
-}
-
-#pragma push
-#pragma optimize_for_size on
-#pragma dont_inline on
-
-extern "C" {
 
 int BattleSystem_GetPartner(BattleSystem *battleSys, int battler) {
     int i;
@@ -250,8 +245,6 @@ int BattleSystem_GetEnemyInSlot(BattleSystem *battleSys, int battler, int slot) 
     return i;
 }
 
-// The game inlines the battle system getters here.
-// TODO Does not match yet (same size; the two registers of the met location comparison are swapped).
 BOOL BattleSystem_UseBagItem(BattleSystem *battleSys, int battler, int partySlot, int moveSlot, int item) {
     // must maintain this order of declarations to match
     BattleContext *battleCtx = battleSys->battleCtx;
@@ -560,8 +553,7 @@ BOOL BattleSystem_UseBagItem(BattleSystem *battleSys, int battler, int partySlot
                 friendship++;
             }
 
-            int mapHeader = battleSys->mapHeader;
-            if (Pokemon_GetValue(mon, MON_DATA_EGG_LOCATION, NULL) == mapHeader) {
+            if (Pokemon_GetValue(mon, MON_DATA_EGG_LOCATION, NULL) == BattleSystem_GetMapHeader(battleSys)) {
                 friendship++;
             }
 
@@ -579,11 +571,6 @@ BOOL BattleSystem_UseBagItem(BattleSystem *battleSys, int battler, int partySlot
 
     return result;
 }
-}
-
-#pragma pop
-
-extern "C" {
 
 u32 BattleSystem_GetBattleStatusMask(BattleSystem *battleSys) {
     return battleSys->battleStatusMask;
@@ -596,14 +583,11 @@ u8 BattleSystem_IsInitialized(BattleSystem *battleSys) {
 int BattleSystem_GetNumSafariBalls(BattleSystem *battleSys) {
     return battleSys->safariBalls;
 }
-}
 
 // Always on in this game.
 BOOL BattleSystem_AreAnimationsOn(BattleSystem *battleSys) {
     return TRUE;
 }
-
-extern "C" {
 
 u8 BattleSystem_GetTextSpeed(BattleSystem *battleSys) {
     return 0;
@@ -648,7 +632,7 @@ HealthBox *BattleSystem_GetHealthBox(BattleSystem *battleSys, int battler) {
     return BattlerData_GetHealthBox(battleSys->battlers[battler]);
 }
 
-u8 fn_803ADCD8(BattleSystem *battleSys) {
+u8 BattleSystem_GetResultMask(BattleSystem *battleSys) {
     return battleSys->resultMask;
 }
 
@@ -659,13 +643,6 @@ void BattleSystem_SetResultMask(BattleSystem *battleSys, u8 resultMask) {
 void BattleSystem_SetRedHPSoundFlag(BattleSystem *battleSys, u8 flag) {
     battleSys->redHPSoundFlag = flag;
 }
-}
-
-#pragma push
-#pragma optimize_for_size on
-#pragma dont_inline on
-
-extern "C" {
 
 void BattleSystem_SetBattlersByType(BattleSystem *battleSys, u8 *battlersByType) {
     for (int i = 0; i < battleSys->maxBattlers; i++) {
@@ -698,49 +675,34 @@ u32 BattleSystem_CalcMoneyPenalty(Party *party, TrainerInfo *trainerInfo) {
 
     return penalty;
 }
-}
 
-#pragma pop
-
+// Empty in this game.
 void BattleSystem_DexFlagSeen(BattleSystem *battleSys, int battler) {}
-
-extern "C" {
 
 BOOL BattleSystem_HasCaughtSpecies(BattleSystem *battleSys, int species) {
     return fn_803D97E4(battleSys->pokedex, species);
 }
-}
-
-#pragma push
-#pragma optimize_for_size on
-#pragma dont_inline on
-
-extern "C" {
 
 // renderDelay is not used in this game.
+// The game calls the copy assignment of BattleMessage, but mwcc inlines it when it has a single caller. A second one
+// may have been removed by the linker: pokeplatinum has a second print function, BattleMessage_PrintToWindow, right
+// after this one. It makes no copy there, but neither does pokeplatinum's BattleMessage_Print.
+#pragma push
+#pragma dont_inline on
 u8 BattleMessage_Print(BattleSystem *battleSys, MessageLoader *msgLoader, BattleMessage *battleMsg, int renderDelay) {
     BattleMessage message;
 
-    fn_803ADEF0(&message, battleMsg);
+    message = *battleMsg;
     BattleMessage_CheckSide(battleSys, battleMsg, 0);
     BattleMessage_FillFormatBuffers(battleSys, battleMsg, msgLoader, 0);
     BattleMessage_Format(battleSys, msgLoader, battleMsg);
     return fn_803D9A44(battleSys->msgBuffer, &message);
 }
-}
-
 #pragma pop
-
-extern "C" {
-
-// TODO Copies a battle message; Platinum has no such function.
-void fn_803ADEF0(BattleMessage *dst, BattleMessage *src) {
-    *dst = *src;
-}
 
 // swapSides compares the side of the opposite battler. With BATTLE_TYPE_UNK_19, some messages are replaced
 // (see fn_803AF3F0) and get the side as a parameter instead of a different message per side.
-void BattleMessage_CheckSide(BattleSystem *battleSys, BattleMessage *battleMsg, int swapSides) {
+static void BattleMessage_CheckSide(BattleSystem *battleSys, BattleMessage *battleMsg, int swapSides) {
     u32 battleType = BattleSystem_GetBattleType(battleSys);
 
     if (battleMsg->tags & TAG_GLOBAL_MESSAGE) {
@@ -937,10 +899,10 @@ static inline void BattleMessage_SetNumberDigits(BattleSystem *battleSys, u32 id
 
 // The numbers use charset mode 2. With BATTLE_TYPE_UNK_19, some messages get an extra argument from
 // fn_803AF0D8.
-void BattleMessage_FillFormatBuffers(BattleSystem *battleSys,
-                                     BattleMessage *battleMsg,
-                                     MessageLoader *msgLoader,
-                                     int swapSides) {
+static void BattleMessage_FillFormatBuffers(BattleSystem *battleSys,
+                                            BattleMessage *battleMsg,
+                                            MessageLoader *msgLoader,
+                                            int swapSides) {
     Pokemon *mon;
 
     if (battleMsg->id == 0x5140) {
@@ -984,7 +946,7 @@ void BattleMessage_FillFormatBuffers(BattleSystem *battleSys,
         case TAG_TRNAME:
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 0,
-                                                fn_803ACB30(battleSys, battleMsg->params[0] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[0] ^ swapSides));
             break;
 
         case TAG_NICKNAME_NICKNAME:
@@ -1036,7 +998,7 @@ void BattleMessage_FillFormatBuffers(BattleSystem *battleSys,
             BattleMessage_SetNickname(battleSys, 0, battleMsg->params[0], swapSides);
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 1,
-                                                fn_803ACB30(battleSys, battleMsg->params[1] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[1] ^ swapSides));
             break;
 
         case TAG_NICKNAME_BOX:
@@ -1072,40 +1034,41 @@ void BattleMessage_FillFormatBuffers(BattleSystem *battleSys,
         case TAG_TRNAME_TRNAME:
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 0,
-                                                fn_803ACB30(battleSys, battleMsg->params[0] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[0] ^ swapSides));
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 1,
-                                                fn_803ACB30(battleSys, battleMsg->params[1] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[1] ^ swapSides));
             break;
 
         case TAG_TRNAME_NICKNAME:
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 0,
-                                                fn_803ACB30(battleSys, battleMsg->params[0] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[0] ^ swapSides));
             BattleMessage_SetNickname(battleSys, 1, battleMsg->params[1], swapSides);
             break;
 
         case TAG_TRNAME_ITEM:
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 0,
-                                                fn_803ACB30(battleSys, battleMsg->params[0] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[0] ^ swapSides));
             StringTemplate_SetItemName(battleSys->strFormatter, 1, battleMsg->params[1]);
             break;
 
         case TAG_TRNAME_NUM:
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 0,
-                                                fn_803ACB30(battleSys, battleMsg->params[0] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[0] ^ swapSides));
             StringTemplate_SetNumber(battleSys->strFormatter, 1, battleMsg->params[1], 5, PADDING_MODE_SPACES, 2);
             break;
 
         case TAG_TRCLASS_TRNAME:
-            StringTemplate_SetTrainerClassNameBattle(battleSys->strFormatter,
-                                                     0,
-                                                     fn_803ACB30(battleSys, battleMsg->params[0] ^ swapSides));
+            StringTemplate_SetTrainerClassNameBattle(
+                battleSys->strFormatter,
+                0,
+                BattleSystem_GetTrainer(battleSys, battleMsg->params[0] ^ swapSides));
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 1,
-                                                fn_803ACB30(battleSys, battleMsg->params[1] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[1] ^ swapSides));
             break;
 
         case TAG_NICKNAME_NICKNAME_MOVE:
@@ -1219,28 +1182,30 @@ void BattleMessage_FillFormatBuffers(BattleSystem *battleSys,
         case TAG_TRNAME_NICKNAME_NICKNAME:
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 0,
-                                                fn_803ACB30(battleSys, battleMsg->params[0] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[0] ^ swapSides));
             BattleMessage_SetNickname(battleSys, 1, battleMsg->params[1], swapSides);
             BattleMessage_SetNickname(battleSys, 2, battleMsg->params[2], swapSides);
             break;
 
         case TAG_TRCLASS_TRNAME_NICKNAME:
-            StringTemplate_SetTrainerClassNameBattle(battleSys->strFormatter,
-                                                     0,
-                                                     fn_803ACB30(battleSys, battleMsg->params[0] ^ swapSides));
+            StringTemplate_SetTrainerClassNameBattle(
+                battleSys->strFormatter,
+                0,
+                BattleSystem_GetTrainer(battleSys, battleMsg->params[0] ^ swapSides));
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 1,
-                                                fn_803ACB30(battleSys, battleMsg->params[1] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[1] ^ swapSides));
             BattleMessage_SetNickname(battleSys, 2, battleMsg->params[2], swapSides);
             break;
 
         case TAG_TRCLASS_TRNAME_ITEM:
-            StringTemplate_SetTrainerClassNameBattle(battleSys->strFormatter,
-                                                     0,
-                                                     fn_803ACB30(battleSys, battleMsg->params[0] ^ swapSides));
+            StringTemplate_SetTrainerClassNameBattle(
+                battleSys->strFormatter,
+                0,
+                BattleSystem_GetTrainer(battleSys, battleMsg->params[0] ^ swapSides));
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 1,
-                                                fn_803ACB30(battleSys, battleMsg->params[1] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[1] ^ swapSides));
             StringTemplate_SetItemName(battleSys->strFormatter, 2, battleMsg->params[2]);
             break;
 
@@ -1275,67 +1240,73 @@ void BattleMessage_FillFormatBuffers(BattleSystem *battleSys,
         case TAG_TRNAME_NICKNAME_TRNAME_NICKNAME:
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 0,
-                                                fn_803ACB30(battleSys, battleMsg->params[0] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[0] ^ swapSides));
             BattleMessage_SetNickname(battleSys, 1, battleMsg->params[1], swapSides);
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 2,
-                                                fn_803ACB30(battleSys, battleMsg->params[2] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[2] ^ swapSides));
             BattleMessage_SetNickname(battleSys, 3, battleMsg->params[3], swapSides);
             break;
 
         case TAG_TRCLASS_TRNAME_NICKNAME_NICKNAME:
-            StringTemplate_SetTrainerClassNameBattle(battleSys->strFormatter,
-                                                     0,
-                                                     fn_803ACB30(battleSys, battleMsg->params[0] ^ swapSides));
+            StringTemplate_SetTrainerClassNameBattle(
+                battleSys->strFormatter,
+                0,
+                BattleSystem_GetTrainer(battleSys, battleMsg->params[0] ^ swapSides));
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 1,
-                                                fn_803ACB30(battleSys, battleMsg->params[1] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[1] ^ swapSides));
             BattleMessage_SetNickname(battleSys, 2, battleMsg->params[2], swapSides);
             BattleMessage_SetNickname(battleSys, 3, battleMsg->params[3], swapSides);
             break;
 
         case TAG_TRCLASS_TRNAME_NICKNAME_TRNAME:
-            StringTemplate_SetTrainerClassNameBattle(battleSys->strFormatter,
-                                                     0,
-                                                     fn_803ACB30(battleSys, battleMsg->params[0] ^ swapSides));
+            StringTemplate_SetTrainerClassNameBattle(
+                battleSys->strFormatter,
+                0,
+                BattleSystem_GetTrainer(battleSys, battleMsg->params[0] ^ swapSides));
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 1,
-                                                fn_803ACB30(battleSys, battleMsg->params[1] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[1] ^ swapSides));
             BattleMessage_SetNickname(battleSys, 2, battleMsg->params[2], swapSides);
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 3,
-                                                fn_803ACB30(battleSys, battleMsg->params[3] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[3] ^ swapSides));
             break;
 
         case TAG_TRCLASS_TRNAME_TRCLASS_TRNAME:
-            StringTemplate_SetTrainerClassNameBattle(battleSys->strFormatter,
-                                                     0,
-                                                     fn_803ACB30(battleSys, battleMsg->params[0] ^ swapSides));
+            StringTemplate_SetTrainerClassNameBattle(
+                battleSys->strFormatter,
+                0,
+                BattleSystem_GetTrainer(battleSys, battleMsg->params[0] ^ swapSides));
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 1,
-                                                fn_803ACB30(battleSys, battleMsg->params[1] ^ swapSides));
-            StringTemplate_SetTrainerClassNameBattle(battleSys->strFormatter,
-                                                     2,
-                                                     fn_803ACB30(battleSys, battleMsg->params[2] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[1] ^ swapSides));
+            StringTemplate_SetTrainerClassNameBattle(
+                battleSys->strFormatter,
+                2,
+                BattleSystem_GetTrainer(battleSys, battleMsg->params[2] ^ swapSides));
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 3,
-                                                fn_803ACB30(battleSys, battleMsg->params[3] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[3] ^ swapSides));
             break;
 
         case TAG_TRCLASS_TRNAME_NICKNAME_TRCLASS_TRNAME_NICKNAME:
-            StringTemplate_SetTrainerClassNameBattle(battleSys->strFormatter,
-                                                     0,
-                                                     fn_803ACB30(battleSys, battleMsg->params[0] ^ swapSides));
+            StringTemplate_SetTrainerClassNameBattle(
+                battleSys->strFormatter,
+                0,
+                BattleSystem_GetTrainer(battleSys, battleMsg->params[0] ^ swapSides));
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 1,
-                                                fn_803ACB30(battleSys, battleMsg->params[1] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[1] ^ swapSides));
             BattleMessage_SetNickname(battleSys, 2, battleMsg->params[2], swapSides);
-            StringTemplate_SetTrainerClassNameBattle(battleSys->strFormatter,
-                                                     3,
-                                                     fn_803ACB30(battleSys, battleMsg->params[3] ^ swapSides));
+            StringTemplate_SetTrainerClassNameBattle(
+                battleSys->strFormatter,
+                3,
+                BattleSystem_GetTrainer(battleSys, battleMsg->params[3] ^ swapSides));
             StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
                                                 4,
-                                                fn_803ACB30(battleSys, battleMsg->params[4] ^ swapSides));
+                                                BattleSystem_GetTrainer(battleSys, battleMsg->params[4] ^ swapSides));
             BattleMessage_SetNickname(battleSys, 5, battleMsg->params[5], swapSides);
             break;
 
@@ -1343,14 +1314,13 @@ void BattleMessage_FillFormatBuffers(BattleSystem *battleSys,
     }
 }
 
-// Copies one of the messages 0x5141 + offset (0x552A + offset for some messages in mode 1) into a format
+// TODO Copies one of the messages 0x5141 + offset (0x552A + offset for some messages in mode 1) into a format
 // argument.
-// TODO fn_803D9BAC returns a mode that DSbridge stores as a pointer.
-void fn_803AF0D8(BattleSystem *battleSys, u32 idx, int offset, MessageLoader *msgLoader, u32 msgID) {
+static void fn_803AF0D8(BattleSystem *battleSys, u32 idx, int offset, MessageLoader *msgLoader, u32 msgID) {
     int base = 0x5141;
 
-    if ((int)fn_803D9BAC() == 1 && (msgID == 0x5131 || msgID == 0x5132 || msgID == 0x5133 || msgID == 0x5134 ||
-                                    msgID == 0x513A || msgID == 0x513C || msgID == 0x5140)) {
+    if (fn_803D9BAC() == 1 && (msgID == 0x5131 || msgID == 0x5132 || msgID == 0x5133 || msgID == 0x5134 ||
+                               msgID == 0x513A || msgID == 0x513C || msgID == 0x5140)) {
         base = 0x552A;
     }
 
@@ -1362,63 +1332,58 @@ void fn_803AF0D8(BattleSystem *battleSys, u32 idx, int offset, MessageLoader *ms
 
 // With BATTLE_TYPE_UNK_19, the nickname is joined with the trainer name by message 0x5143, in an order that
 // depends on the mode returned by fn_803D9BAC.
-void BattleMessage_SetNickname(BattleSystem *battleSys, u32 idx, int nicknameTag, int swapSides) {
-    Pokemon *mon;
-    Strbuf *separator;
-    Strbuf *arg;
-    u8 battler;
-
+static void BattleMessage_SetNickname(BattleSystem *battleSys, u32 idx, int nicknameTag, int swapSides) {
     if ((battleSys->battleType & BATTLE_TYPE_UNK_19) && lbl_806405C8 == 0) {
-        if (fn_803D9BAC() == NULL || (int)fn_803D9BAC() == 5) {
+        u8 battler;
+
+        if (fn_803D9BAC() == 0 || fn_803D9BAC() == 5) {
             battler = nicknameTag & 0xFF;
 
-            StringTemplate_SetTrainerNameBattle(battleSys->strFormatter, idx, fn_803ACB30(battleSys, battler));
+            StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
+                                                idx,
+                                                BattleSystem_GetTrainer(battleSys, battler));
 
-            separator = MessageLoader_GetNewString(battleSys->msgLoader, 0x5143);
-            arg = fn_803DFE0C(battleSys->strFormatter, idx);
+            Strbuf *separator = MessageLoader_GetNewString(battleSys->msgLoader, 0x5143);
+            Strbuf *arg = fn_803DFE0C(battleSys->strFormatter, idx);
 
             Strbuf_Concat(arg, separator);
             Strbuf_Free(separator);
 
-            mon = BattleSystem_GetPartyPokemon(battleSys, battler, (nicknameTag & 0xFF00) >> 8);
+            Pokemon *mon = BattleSystem_GetPartyPokemon(battleSys, battler, (nicknameTag & 0xFF00) >> 8);
 
             StringTemplate_SetNickname(battleSys->strFormatter, 6, &mon->box);
             Strbuf_Concat(arg, fn_803DFE0C(battleSys->strFormatter, 6));
         } else {
             battler = nicknameTag & 0xFF;
-            mon = BattleSystem_GetPartyPokemon(battleSys, battler, (nicknameTag & 0xFF00) >> 8);
+            Pokemon *mon = BattleSystem_GetPartyPokemon(battleSys, battler, (nicknameTag & 0xFF00) >> 8);
 
             StringTemplate_SetNickname(battleSys->strFormatter, idx, &mon->box);
 
-            separator = MessageLoader_GetNewString(battleSys->msgLoader, 0x5143);
-            arg = fn_803DFE0C(battleSys->strFormatter, idx);
+            Strbuf *separator = MessageLoader_GetNewString(battleSys->msgLoader, 0x5143);
+            Strbuf *arg = fn_803DFE0C(battleSys->strFormatter, idx);
 
             Strbuf_Concat(arg, separator);
             Strbuf_Free(separator);
 
-            StringTemplate_SetTrainerNameBattle(battleSys->strFormatter, 6, fn_803ACB30(battleSys, battler));
+            StringTemplate_SetTrainerNameBattle(battleSys->strFormatter,
+                                                6,
+                                                BattleSystem_GetTrainer(battleSys, battler));
             Strbuf_Concat(arg, fn_803DFE0C(battleSys->strFormatter, 6));
         }
     } else {
-        mon = BattleSystem_GetPartyPokemon(battleSys, (nicknameTag & 0xFF) ^ swapSides, (nicknameTag & 0xFF00) >> 8);
+        Pokemon *mon =
+            BattleSystem_GetPartyPokemon(battleSys, (nicknameTag & 0xFF) ^ swapSides, (nicknameTag & 0xFF00) >> 8);
 
         StringTemplate_SetNickname(battleSys->strFormatter, idx, &mon->box);
     }
 }
 
-void BattleMessage_Format(BattleSystem *battleSys, MessageLoader *msgLoader, BattleMessage *battleMsg) {
+static void BattleMessage_Format(BattleSystem *battleSys, MessageLoader *msgLoader, BattleMessage *battleMsg) {
     Strbuf *string = MessageLoader_GetNewString(msgLoader, battleMsg->id);
 
     StringTemplate_Format(battleSys->strFormatter, battleSys->msgBuffer, string);
     Strbuf_Free(string);
 }
-}
-
-#pragma push
-#pragma optimize_for_size on
-#pragma dont_inline on
-
-extern "C" {
 
 // TODO Formats a message into the message buffer without printing it (called by DSbridge).
 void fn_803AF38C(BattleSystem *battleSys, BattleMessage *battleMsg, MessageLoader *msgLoader) {
@@ -1427,25 +1392,27 @@ void fn_803AF38C(BattleSystem *battleSys, BattleMessage *battleMsg, MessageLoade
     BattleMessage_Format(battleSys, msgLoader, battleMsg);
 }
 
-// TODO Maps a message to the one used with BATTLE_TYPE_UNK_19, from a table of pairs.
-u16 fn_803AF3F0(u32 v) {
+// Pairs of message ids, ended by a zero: the message, then the one that replaces it with BATTLE_TYPE_UNK_19.
+/* 0x804732E8 */ static u16 sUnk804732E8[] = {
+    0x1AB, 0x513D, 0x427, 0x513E, 0x435, 0x5138, 0x10F, 0x5137, 0x429, 0x513F, 0xCB, 0x5136,
+    0x4CE, 0x5139, 0x4D9, 0x513B, 0x4D0, 0x513A, 0x43D, 0x513C, 0x10F, 0x5137, 0xC6, 0x5135,
+    0xBE,  0x5131, 0xC0,  0x5132, 0xC2,  0x5133, 0xC4,  0x5134, 0,     0,
+};
+
+// TODO Maps a message to the one used with BATTLE_TYPE_UNK_19.
+// The original has no return value for a message that is not in the table.
+static u16 fn_803AF3F0(u32 msgID) {
     int i = 0;
 
-    while (lbl_804732E8[i] != 0) {
-        if (v == lbl_804732E8[i]) {
-            return lbl_804732E8[i + 1];
+    while (sUnk804732E8[i] != 0) {
+        if (msgID == sUnk804732E8[i]) {
+            return sUnk804732E8[i + 1];
         }
         i += 2;
     }
 }
-}
-
-#pragma pop
-
-extern "C" {
 
 // TODO probably BattleSystem_GetRulesetMask (pret)
 u32 fn_803AF43C(BattleSystem *battleSys) {
     return battleSys->rulesetMask;
-}
 }

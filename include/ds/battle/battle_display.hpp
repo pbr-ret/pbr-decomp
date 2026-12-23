@@ -96,9 +96,8 @@ void BattleDisplay_PlayMusic(BattleSystem *battleSys, BattlerData *battlerData, 
 
 void BattlerData_SetTaskFuncs(BattleSystem *battleSys, BattlerData *battlerData);
 
-extern "C" {
+u8 BattlerData_GetBattlerType(BattlerData *battlerData);
 u8 BattlerData_GetBootState(BattlerData *battlerData);
 HealthBox *BattlerData_GetHealthBox(BattlerData *battlerData);
 void fn_803AB52C(BattleSystem *battleSys);
 void fn_803AB530(BattleSystem *battleSys, int recipient, int battler, void *message, u8 size);
-}
