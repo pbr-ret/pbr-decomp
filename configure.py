@@ -768,10 +768,10 @@ config.libs = [
     RVLSDKLib(
         "ipc",
         [
-            Object(NonMatching, "ipc/ipcMain.c"),
-            Object(NonMatching, "ipc/memory.c"),
-            Object(NonMatching, "ipc/ipcProfile.c"),
-            Object(NonMatching, "ipc/fs.c"),
+            Object(Matching, "ipc/ipcMain.c"),
+            Object(Matching, "ipc/memory.c"),
+            Object(Matching, "ipc/ipcProfile.c"),
+            Object(Matching, "ipc/fs.c"),
         ],
     ),
     RVLSDKLib(

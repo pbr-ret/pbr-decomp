@@ -116,6 +116,7 @@ ISFSError ISFS_Rename(const char* oldName, const char* newName);
 ISFSError ISFS_RenameAsync(const char* oldName, const char* newName, ISFSCallback callback, void* callbackArg);
 
 ISFSError ISFS_GetUsage(const char* dirName, u32* blocks, u32* iNodes);
+ISFSError ISFS_GetUsageAsync(const char* dirName, u32* blocks, u32* iNodes, ISFSCallback callback, void* callbackArg);
 
 ISFSError ISFS_CreateFile(const char* fileName, u32 fileAttr, u32 ownerAcc, u32 groupAcc, u32 othersAcc);
 ISFSError ISFS_CreateFileAsync(const char* fileName, u32 fileAttr, u32 ownerAcc, u32 groupAcc, u32 othersAcc, ISFSCallback callback,
