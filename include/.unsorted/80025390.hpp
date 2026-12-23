@@ -1,5 +1,37 @@
 #pragma once
 
+#include ".unsorted/8022D72C.hpp"
+#include "gs/GSmath.hpp"
+
 #include <revolution/types.h>
+
+// State of the GSscript interpreter that runs a script.
+// size: >= 0x144
+struct Unk8002A3F4 {
+    /* 0x000 */ u8 _unk0[0x10];
+    // Value returned to the script by the current command
+    /* 0x010 */ Unk8022DD34 _10;
+    /* 0x018 */ u8 _unk18[0x120];
+    // The vector of _10, when it is one
+    /* 0x138 */ GSvec _138;
+};
+
+// Name known from RTTI; derives from GSscript::Tiga.
+// size: 0xAA0
+class AppScript {
+public:
+    /* 0x000 */ u8 _unk0[0x914];
+    /* 0x914 */ Unk8002A3F4 *_914;
+    /* 0x918 */ u8 _unk918[0x88];
+    // Where the commands convert a value to a string
+    /* 0x9A0 */ char _9A0[0x100];
+
+    // Out of line in unit 800284B0 as fn_8002A3F4.
+    void setResult(const GSvec &value) {
+        _914->_138 = value;
+        _914->_10._4.asVec = &_914->_138;
+        _914->_10._0 = 4;
+    }
+};
 
 BOOL fn_80027ECC();
