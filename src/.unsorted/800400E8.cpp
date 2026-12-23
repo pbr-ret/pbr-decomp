@@ -124,7 +124,7 @@ Unk80040274 *fn_800401F4() {
     return lbl_8063EA98;
 }
 
-// TODO Called by fn_800375A4, which fn_8003753C calls before it frees the object.
+// TODO Called by fn_800375A4, which the destructor of Unk80036F88 calls before it frees the object.
 void fn_800401FC(Unk80040274 *manager, Unk80036F88 *object) {
     u32 i;
     for (i = 0; i < 8; i++) {
