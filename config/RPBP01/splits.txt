@@ -611,6 +611,10 @@ libs/MSL_C/src/printf.c:
 	extab       start:0x800065D8 end:0x80006638
 	extabindex  start:0x80006804 end:0x80006894
 	.text       start:0x801CA7C0 end:0x801CCBCC
+	.rodata     start:0x803FCCC0 end:0x803FCCF0
+	.data       start:0x80422D90 end:0x80422FE0
+	.sdata      start:0x8063D6A0 end:0x8063D6A8
+	.sdata2     start:0x80641748 end:0x80641750
 
 src/.unsorted/801CCBCC.cpp:
 	extab       start:0x80006638 end:0x80006640
@@ -621,6 +625,8 @@ libs/MSL_C/src/scanf.c:
 	extab       start:0x80006640 end:0x80006658
 	extabindex  start:0x800068A0 end:0x800068C4
 	.text       start:0x801CCD64 end:0x801CE2D0
+	.rodata     start:0x803FCCF0 end:0x803FCD18
+	.data       start:0x80422FE0 end:0x80423100
 
 libs/MSL_C/src/string.c:
 	extab       start:0x80006658 end:0x80006668
