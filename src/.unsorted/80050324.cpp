@@ -1,5 +1,6 @@
 #include ".unsorted/80050324.hpp"
 
+#include ".unsorted/80226364.hpp"
 #include "gs/GSmath.hpp"
 
 #include "common.hpp"
@@ -40,7 +41,9 @@ u32 fn_8005498C(u8 *p) {
 u32 fn_80055278(u8 *p) {
     return *(u32 *)(p + 0x3c);
 }
-s32 fn_80055474(void) {
-    return 0;
 }
+
+// TODO Name: returns the name of the module. The modules of the game do not override it.
+const char *gsapi::FloorModuleInterface::fn_8000AA98() {
+    return NULL;
 }

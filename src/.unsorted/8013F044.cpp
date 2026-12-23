@@ -4,6 +4,7 @@
 #include ".unsorted/800559D4.hpp"
 #include ".unsorted/800598F8.hpp"
 #include ".unsorted/8005A588.hpp"
+#include ".unsorted/8009F6C4.hpp"
 #include ".unsorted/8011E1FC.hpp"
 #include ".unsorted/80158E50.hpp"
 #include ".unsorted/8015D390.hpp"
@@ -47,9 +48,7 @@ static inline const wchar_t *fn_8014DCF4Inline(void) {
 
 // TODO Replace with proper imports
 extern "C" {
-void fn_8011F050();
 void fn_800E7044();
-void fn_8009FC9C();
 void fn_801558F0(void *, void *);
 void fn_800E71B0(int, Unk800E71B0);
 void fn_802504A0(int, int, int, GXColor, int, f32);

@@ -57,6 +57,25 @@ public:
         return _138;
     }
 
+    // TODO Name
+    void setFlag1(bool enable) {
+        if (enable) {
+            mFlags |= (1 << 1);
+        } else {
+            mFlags &= ~(1 << 1);
+        }
+    }
+
+    void start(f32 delay) {
+        _104 = (_104 | (1 << 0)) & ~((1 << 1) | (1 << 2));
+        _108 = delay;
+    }
+
+    void stop(f32 delay) {
+        _104 |= (1 << 2);
+        _110 = delay;
+    }
+
     // TODO(samm) Name
     bool _unkCondition1() const {
         // TODO(samm) Really??

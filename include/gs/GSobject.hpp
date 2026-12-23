@@ -243,6 +243,15 @@ public:
         return (mFlags & flag) == flag;
     }
 
+    // TODO Name; the object is visible
+    void setFlag0(bool enable) {
+        if (enable) {
+            mFlags |= (1 << 0);
+        } else {
+            mFlags &= ~(1 << 0);
+        }
+    }
+
     u16 getBaseAnimId() const {
         return mBaseAnimId;
     }

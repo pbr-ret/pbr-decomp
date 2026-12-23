@@ -4,9 +4,7 @@
 
 extern "C" {
 
-extern u32 lbl_8063F644;
-
-void fn_802265D4(u32, u32 v) {
+void fn_802265D4(u32, gsapi::GSfloorData *v) {
     lbl_8063F644 = v;
 }
 
@@ -24,8 +22,8 @@ BOOL gsapi::FloorManager::fn_802268F4() {
 }
 
 extern "C" {
-u32 fn_80226910(gsapi::FloorManager *obj) {
-    return fn_80228B84(&obj->_04->_00[obj->_04->_04]);
+Unk80025390 *fn_80226910(gsapi::FloorManager *obj) {
+    return obj->_04->getCurrent()->fn_80228B84();
 }
 
 void fn_80227558(Unk80227558 *flags) {
@@ -35,14 +33,20 @@ void fn_80227558(Unk80227558 *flags) {
 
 void fn_8022756C(void) {}
 void fn_80227570(void) {}
-void fn_802275F8(void) {
-    fn_80227574();
 }
 
+// TODO Name: only calls fn_80227574
+GSthreadHandle *
+fn_802275F8(void *(*func)(void *), void *userParam, u32 stackSize, OSPriority priority, u16 attributes) {
+    return fn_80227574(func, userParam, stackSize, priority, attributes);
+}
+
+extern "C" {
+
 void fn_80227620(gsapi::FloorManager *obj) {
-    Unk80226364_00 *elem = &obj->_04->_00[obj->_04->_04];
+    Unk80228B0C *elem = obj->_04->getCurrent();
     if (elem != NULL) {
-        fn_80228CF8(elem);
+        elem->fn_80228CF8();
     }
 }
 
