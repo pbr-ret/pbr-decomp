@@ -180,7 +180,11 @@ public:
     // TODO Defined in unit 8025FFF8.
     void fn_8025FFF8(Unk8025EBA4 *packet, u8 idx);
     s32 fn_80260394(Unk80260394 *packet, u16 type, u16 id, u32 size, const char *name);
+    BOOL fn_80260458(u16 id);
+    s32 fn_8026049C(u16 id);
     s32 fn_802604F8(u16 id);
+    s32 fn_802604FC(u16 idx, const char *name);
+    s32 fn_80260580(u16 id, void *data, s32 size);
     s32 fn_80260678(u16 idx, const char *name);
     s32 fn_802606FC(u16 arg0, void *data, s32 size);
     s32 fn_802607F8(u16 arg0);
