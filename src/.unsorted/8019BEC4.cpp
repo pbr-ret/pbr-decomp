@@ -1,5 +1,6 @@
 #include ".unsorted/8019BEC4.hpp"
 
+#include ".unsorted/8017E3F4.hpp"
 #include ".unsorted/8017E954.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include "ds/battle/battle_lib.hpp"
@@ -483,12 +484,16 @@ inline s32 isCD90(void) {
     }
     return 0;
 }
-u32 fn_801C16A0(void) {
+}
+
+u32 fn_801C16A0() {
     if (!isCD90()) {
         return 1;
     }
     return lbl_8048CD90.b31 != 0;
 }
+
+extern "C" {
 u32 fn_801C16C4(void) {
     if (!isCD90()) {
         return 0;
@@ -501,12 +506,16 @@ u32 fn_801C16E8(void) {
     }
     return lbl_8048CD90.b29;
 }
-u32 fn_801C170C(void) {
+}
+
+u32 fn_801C170C() {
     if (!isCD90()) {
         return 0;
     }
     return lbl_8048CD90.b28;
 }
+
+extern "C" {
 u32 fn_801C1730(void) {
     if (!isCD90()) {
         return 0;
@@ -3726,7 +3735,6 @@ s32 fn_801B78E4(s32 a, s32 b) {
 #pragma pop
 #pragma pop
 
-s32 fn_8017E900(void);
 s32 fn_8017FE6C(s32, u32);
 s32 fn_8017FE74(s32, u32);
 s32 fn_801C24B4(s32, u16, u8, u16, u8);

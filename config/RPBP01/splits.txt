@@ -509,6 +509,7 @@ src/.unsorted/8017CC8C.cpp:
 src/.unsorted/8017E3F4.cpp:
 	.text       start:0x8017E3F4 end:0x8017E954
 	.ctors      start:0x803E202C end:0x803E2030
+	.sbss       start:0x8063F258 end:0x8063F260
 
 src/.unsorted/8017E954.cpp:
 	.text       start:0x8017E954 end:0x80185AE0
