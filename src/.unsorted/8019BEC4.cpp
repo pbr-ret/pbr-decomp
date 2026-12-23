@@ -2,6 +2,7 @@
 
 #include ".unsorted/8017E954.hpp"
 #include "ds/battle/battle_lib.hpp"
+#include "ds/battle/battle_script.hpp"
 
 #include "common.hpp"
 
@@ -1605,15 +1606,12 @@ u8 fn_801C655C(s32 a, s32 b) {
 
 void fn_801C6270(u8 *, u16 *, u8 *);
 s32 fn_8018043C(s32, s32);
-s32 fn_803D01BC(u16, u16);
 s32 fn_80391DEC(u8 *, u16);
-s32 fn_803D3400(u16);
 void fn_801C5508(u8 *, u16);
 s32 fn_801817D0(s32, s32);
 s32 fn_8017E954(s32);
 s32 fn_80185C5C(s32, s32, s32, s32);
 s32 fn_8019BEC4(s32, s32, u32, s32);
-s32 fn_803D5004(u8);
 s32 fn_803AC828(void);
 u32 fn_801C45C8(u8 *, s32);
 extern const f32 lbl_806416C8;

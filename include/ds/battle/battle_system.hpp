@@ -144,6 +144,9 @@ void BattleSystem_SetUnread_2440(BattleSystem *battleSys, u8 value);
 void BattleSystem_SetRedHPSoundFlag(BattleSystem *battleSys, u8 flag);
 }
 
+BOOL BattleSystem_AreAnimationsOn(BattleSystem *battleSys);
+void BattleSystem_DexFlagSeen(BattleSystem *battleSys, int battler);
+
 // TODO Set by BattleDisplay_SetAlertMessage while it prints for some battle types; BattleMessage_CheckSide then
 // keeps the message as it is.
 extern u32 lbl_806405C8;
