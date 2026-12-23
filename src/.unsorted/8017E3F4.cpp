@@ -9,13 +9,13 @@
 // TODO Called by fn_801862C4, which uses the value as an index into the table of functions at 0x804211E0.
 u8 fn_8017E3F4(u32 arg0) {
     Unk8011C974 *obj = fn_8011C974();
-    return obj->_011c[arg0];
+    return obj->_0118._04[arg0];
 }
 
 // TODO Called by fn_801862C4, which skips the entry of fn_8017E3F4 when this is 0.
 u8 fn_8017E428(u32 arg0) {
     Unk8011C974 *obj = fn_8011C974();
-    return obj->_0120[arg0];
+    return obj->_0118._08[arg0];
 }
 
 // TODO Writes the slots of the Pokemon that fn_8017E4EC can still pick to slots and returns their number: all of them

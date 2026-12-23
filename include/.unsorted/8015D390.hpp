@@ -1,5 +1,7 @@
 #pragma once
 
+#include ".unsorted/8011C974.hpp"
+#include ".unsorted/8038F424.hpp"
 #include "ds/pokemon.hpp"
 
 #include <revolution/types.h>
@@ -32,7 +34,9 @@ struct Unk8015F6E0 {
     // Bit fields that the rows of lbl_8063CE34._44 describe. The length is the largest possible one: the entries of
     // 0x6EC bytes that fn_800E4234 fills start at 0x134D8.
     /* 0x124D8 */ u32 _124d8[0x400];
-    /* 0x134D8 */ u8 _unk134D8[0x52C0A];
+    /* 0x134D8 */ u8 _unk134D8[0x45114];
+    /* 0x585EC */ Unk8011C974 _585ec;
+    /* 0x660B8 */ Unk803978A8 _660b8[3];
     /* 0x660E2 */ u8 _660e2[0x48];
     /* 0x6612A */ u8 _unk6612A[0x9DD6];
 };
