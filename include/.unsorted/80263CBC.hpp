@@ -102,7 +102,7 @@ public:
     virtual s32 fn_80266F44();
     virtual s32 fn_80266FFC();
     virtual s32 fn_80267034();
-    virtual u32 fn_8026703C();
+    virtual u16 fn_8026703C();
     virtual u16 fn_802670F8();
     virtual s32 fn_8026725C(s32 idx);
     virtual s32 fn_80267100(void *data, u32 size, u16 idx);

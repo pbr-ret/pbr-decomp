@@ -7,6 +7,7 @@
 #include ".unsorted/80158E50.hpp"
 #include ".unsorted/8015D390.hpp"
 #include ".unsorted/80162784.hpp"
+#include ".unsorted/80162B70.hpp"
 #include ".unsorted/80164E3C.hpp"
 #include ".unsorted/80164FA0.hpp"
 #include ".unsorted/80168798.hpp"
@@ -73,7 +74,6 @@ u32 fn_801670E4(int);
 u32 *fn_8016722C(int);
 void fn_80253F04(s16, Unk802540F8 *, int, int);
 Unk8015F6E0 *fn_8015F6E0();
-void fn_80162FD4();
 void fn_8016532C();
 void fn_80162940(int, int, int);
 }

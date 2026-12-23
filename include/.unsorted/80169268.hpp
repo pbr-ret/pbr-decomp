@@ -23,4 +23,5 @@ struct Unk8016950C {
     /* 0x2C */ u32 _2C;
 };
 
+void fn_801694A0();
 s32 fn_801696B8(u32 arg0, Unk8016950C *arg1, s32 arg2);

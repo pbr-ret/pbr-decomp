@@ -23,5 +23,6 @@ u32 fn_80166AB4(Unk80165894 *arg0);
 u32 fn_80166ABC(Unk80165894 *arg0);
 u32 fn_80166AC4(Unk80165894 *arg0);
 u32 fn_80166ACC(Unk80165894 *arg0);
+void fn_80166C3C(Unk80165894 *arg0, const void *arg1);
 Unk80058EA0 *fn_80166D20(Unk80165894 *arg0);
 s32 fn_80166D44(Unk80165894 *arg0);
