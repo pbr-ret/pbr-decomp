@@ -6,6 +6,11 @@
 
 namespace gsapi {
 
+// size: 0x70
+struct Unk80262D68 {
+    /* 0x00 */ u8 _unk00[0x70];
+};
+
 // Name known from RTTI. The names of the virtual functions are those of the WiFiNetwork overrides.
 // size: 0x1014
 class WiFiMP : public WiFi {
@@ -45,12 +50,19 @@ public:
     void fn_80262548(u32 arg0);
     s32 fn_80262550(u32 arg0, void *arg1);
 
-    /* 0x0F00 */ u8 _unkF00[0xEC];
+    /* 0x0F00 */ u16 _F00;
+    /* 0x0F02 */ u8 _unkF02[0x6];
+    /* 0x0F08 */ u16 _F08; // mask of the connected stations
+    /* 0x0F0A */ u8 _unkF0A[0x2];
+    /* 0x0F0C */ u8 _F0C[16][6]; // address of each station
+    /* 0x0F6C */ u8 _unkF6C[0x80];
     /* 0x0FEC */ u32 _FEC; // error code, see fn_8025E6C0
     /* 0x0FF0 */ u8 _unkFF0[0x10];
     /* 0x1000 */ u32 _1000;
     /* 0x1004 */ u32 _1004;
-    /* 0x1008 */ u8 _unk1008[0xC];
+    /* 0x1008 */ s32 _1008; // entry of _1010 in use
+    /* 0x100C */ s32 _100C; // number of entries of _1010
+    /* 0x1010 */ Unk80262D68 *_1010;
 };
 
 } // namespace gsapi

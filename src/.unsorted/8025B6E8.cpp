@@ -7,8 +7,8 @@ extern "C" {
 /* lbl_80424F60 */ extern Unk80424F60 lbl_80424F60;
 /* lbl_80425110 */ extern Unk80425110 lbl_80425110;
 /* lbl_80502548 */ extern u32 lbl_80502548[];
-extern u32 lbl_8063F958;
-extern u32 lbl_8063F95C;
+extern Unk802F13A0Callback lbl_8063F958;
+extern Unk802F13A0Callback lbl_8063F95C;
 extern u32 lbl_8063F960;
 extern u32 lbl_8063F968;
 
@@ -16,20 +16,23 @@ void fn_8025BA00();
 void fn_802F0760();
 void fn_802F1BB8();
 void fn_802F0588(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7);
+}
 
 void fn_8025B6E8(void) {
     fn_8025BA00();
 }
 
-s32 fn_8025B720(u32 v) {
-    lbl_8063F95C = v;
+s32 fn_8025B720(Unk802F13A0Callback callback) {
+    lbl_8063F95C = callback;
     return 0;
 }
 
-s32 fn_8025B7F0(u32 v) {
-    lbl_8063F958 = v;
+s32 fn_8025B7F0(Unk802F13A0Callback callback) {
+    lbl_8063F958 = callback;
     return 0;
 }
+
+extern "C" {
 
 void fn_8025B8B4(u32 v) {
     lbl_80424F60._28 = v;
