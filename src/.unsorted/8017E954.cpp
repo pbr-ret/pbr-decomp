@@ -147,19 +147,28 @@ void fn_8017EC50(u16 *arg0) {
     }
 }
 
-// TODO Does not match yet: the order of two instructions
+// Has the battlers of a list choose what they do.
+inline void chooseActions(Unk8048DFA8 *trainer, Unk8048DFB8 **battlers, u8 count, u32 battleType) {
+    for (u8 i = 0; i < count; i++) {
+        if (battlers[i] != NULL) {
+            fn_8019C6E8(trainer, battlers[i], battleType);
+        }
+    }
+}
+
 void fn_8017EC74(Unk8048DFA8 *trainer, u32 battleType) {
-    u16 count;
     Unk8048DFB8 *battlers[8];
-    int battlerCount;
-    u8 listed;
     u8 i;
     Unk8048DFB8 *battler;
+    Unk8048DFB8 *readyBattler;
+    int battlerCount;
+    u8 listed;
+    u16 count;
     fn_8017EF38(trainer);
     fn_8017F074(trainer);
     battlerCount = fn_801C20F0();
-    for (i = 0; i < battlerCount; i++) {
-        battler = fn_801C0F7C(trainer, i);
+    for (u8 i = 0; i < battlerCount; i++) {
+        Unk8048DFB8 *battler = fn_801C0F7C(trainer, i);
         if (battler != NULL) {
             fn_801C39A8(battler, FALSE);
         }
@@ -175,6 +184,8 @@ void fn_8017EC74(Unk8048DFA8 *trainer, u32 battleType) {
     }
     fn_80181DF4(trainer, 0);
     if (fn_80181B88(trainer) == 1) {
+        Unk8048DFB8 *battler;
+        u8 i;
         for (i = 0; i < battlerCount; i++) {
             battler = fn_801C12B0(trainer, i);
             if (battler != NULL && fn_801BFFB4(lbl_8063F248, battler, NULL) == 0) {
@@ -186,7 +197,7 @@ void fn_8017EC74(Unk8048DFA8 *trainer, u32 battleType) {
         battlers[i] = NULL;
     }
     listed = 0;
-    for (i = 0; i < battlerCount; i++) {
+    for (u8 i = 0; i < battlerCount; i++) {
         battler = fn_801C12B0(trainer, i);
         if (battler != NULL) {
             battlers[listed++] = battler;
@@ -195,22 +206,21 @@ void fn_8017EC74(Unk8048DFA8 *trainer, u32 battleType) {
     if (listed != 0) {
         fn_801862C4(trainer, battlers, listed, battleType);
     }
-    for (i = 0; i < 8; i++) {
-        battlers[i] = NULL;
-    }
-    listed = 0;
-    for (i = 0; i < battlerCount; i++) {
-        battler = fn_801C12B0(trainer, i);
-        if (battler != NULL && fn_801C4D0C(battler, TRUE) == 0) {
-            battlers[listed++] = battler;
+    {
+        u8 i;
+        for (i = 0; i < 8; i++) {
+            battlers[i] = NULL;
         }
-    }
-    if (listed != 0) {
-        fn_801BF868(lbl_8063F248, battlers, 8, FALSE);
-        for (i = 0; i < listed; i++) {
-            if (battlers[i] != NULL) {
-                fn_8019C6E8(trainer, battlers[i], battleType);
+        listed = 0;
+        for (i = 0; i < battlerCount; i++) {
+            readyBattler = fn_801C12B0(trainer, i);
+            if (readyBattler != NULL && fn_801C4D0C(readyBattler, TRUE) == 0) {
+                battlers[listed++] = readyBattler;
             }
+        }
+        if (listed != 0) {
+            fn_801BF868(lbl_8063F248, battlers, 8, FALSE);
+            chooseActions(trainer, battlers, listed, battleType);
         }
     }
 }
