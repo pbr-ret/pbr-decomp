@@ -1914,6 +1914,173 @@ int fn_80010078(void *p, int *a, int *b, int *c, int k) {
     return *a <= *b;
 }
 
+// TODO Name: appends to arg2 the id that matches the win, loss and draw counts of fn_80010078, and the side to arg3;
+// the low byte of arg4 is the result of the battle and its high byte holds flags; called by fn_8000EEF4
+int fn_800101FC(Unk8063E970 *arg0, int *arg1, int *arg2, int *arg3, int arg4) {
+    Unk8011C974 *info = fn_8011C974();
+    u8 result = arg4;
+    bool win = result == 0;
+    bool draw = result == 2;
+    int count = info->_0018;
+    bool flagged = false;
+    if ((arg4 >> 8) & 0xc0) {
+        flagged = true;
+    }
+    int wins = 0;
+    int losses = 0;
+    int draws = 0;
+    fn_80010078(arg0, &wins, &losses, &draws, result);
+    if (draw == true) {
+        if (wins + losses == 0) {
+            switch (draws) {
+                case 1:
+                    arg2[*arg1] = 0x67;
+                    (*arg1)++;
+                    break;
+                case 2:
+                    if (arg0->_003d == 0) {
+                        arg2[*arg1] = 0x69;
+                        (*arg1)++;
+                    } else {
+                        arg2[*arg1] = 0x68;
+                        (*arg1)++;
+                    }
+                    break;
+                case 3:
+                    arg2[*arg1] = 0x6a;
+                    (*arg1)++;
+                    break;
+                case 4:
+                    arg2[*arg1] = 0x6b;
+                    (*arg1)++;
+                    break;
+            }
+            return *arg1;
+        }
+        arg2[*arg1] = 0x6e;
+        (*arg1)++;
+        return *arg1;
+    }
+    Unk8000CC84 *entry0 = arg0->_9bb8[0];
+    Unk8000CC84 *entry1 = arg0->_9bb8[1];
+    if (count == 1 && arg0->_004c == 1 && !flagged && arg0->_003d == 0 &&
+        ((entry0 && entry0->_0f == 100) || (entry1 && entry1->_0e == 100))) {
+        if (fn_8011C974()->_001b == 1) {
+            if (win == true) {
+                arg3[*arg1] = 0;
+                arg2[*arg1] = 0x5a;
+                (*arg1)++;
+            } else {
+                arg3[*arg1] = 0;
+                arg2[*arg1] = 0x5b;
+                (*arg1)++;
+            }
+        } else {
+            arg3[*arg1] = !win;
+            arg2[*arg1] = 0x5a;
+            (*arg1)++;
+        }
+        return *arg1;
+    }
+    if (wins == 2 && losses == 2) {
+        arg2[*arg1] = 0x66;
+        (*arg1)++;
+        return *arg1;
+    }
+    if (wins == 1 && losses == 1) {
+        if (arg0->_003d == 0) {
+            arg2[*arg1] = 0x62;
+            (*arg1)++;
+            return *arg1;
+        }
+        arg2[*arg1] = 0x63;
+        (*arg1)++;
+        return *arg1;
+    }
+    if (fn_8011C974()->_001b == 1) {
+        if (win == true) {
+            if (wins == 1 && losses == 0 && draws == 0) {
+                arg3[*arg1] = 0;
+                arg2[*arg1] = 0x5c;
+                (*arg1)++;
+                return *arg1;
+            }
+            if (wins == 2 && losses == 0) {
+                if (draws == 2) {
+                    arg3[*arg1] = 0;
+                    arg2[*arg1] = 0x5f;
+                    (*arg1)++;
+                    return *arg1;
+                }
+                arg3[*arg1] = 0;
+                arg2[*arg1] = 0x5e;
+                (*arg1)++;
+                return *arg1;
+            }
+            if (wins == 2 && losses == 1) {
+                arg3[*arg1] = 0;
+                arg2[*arg1] = 0x64;
+                (*arg1)++;
+                return *arg1;
+            }
+            arg3[*arg1] = 0;
+            arg2[*arg1] = 0x6c;
+            (*arg1)++;
+            return *arg1;
+        }
+        if (wins == 0 && losses == 1 && draws == 0) {
+            arg3[*arg1] = 0;
+            arg2[*arg1] = 0x5d;
+            (*arg1)++;
+            return *arg1;
+        }
+        if (wins == 0 && losses == 2) {
+            arg3[*arg1] = 0;
+            arg2[*arg1] = fn_8000FECC(100) < 50 ? 0x60 : 0x61;
+            (*arg1)++;
+            return *arg1;
+        }
+        if (wins == 2 && losses == 1) {
+            arg3[*arg1] = 0;
+            arg2[*arg1] = 0x65;
+            (*arg1)++;
+            return *arg1;
+        }
+        arg3[*arg1] = 0;
+        arg2[*arg1] = 0x6d;
+        (*arg1)++;
+        return *arg1;
+    }
+    if ((wins == 0 && losses == 1 && draws == 0) || (wins == 1 && losses == 0 && draws == 0)) {
+        arg3[*arg1] = !win;
+        arg2[*arg1] = 0x5c;
+        (*arg1)++;
+        return *arg1;
+    }
+    if ((wins == 0 && losses == 2) || (wins == 2 && losses == 0)) {
+        if (draws == 2) {
+            arg3[*arg1] = !win;
+            arg2[*arg1] = 0x5f;
+            (*arg1)++;
+            return *arg1;
+        }
+        arg3[*arg1] = !win;
+        arg2[*arg1] = 0x5e;
+        (*arg1)++;
+        return *arg1;
+    }
+    if ((wins == 1 && losses == 2) || (wins == 2 && losses == 1)) {
+        arg3[*arg1] = !win;
+        arg2[*arg1] = 0x64;
+        (*arg1)++;
+        return *arg1;
+    }
+    arg3[*arg1] = !win;
+    arg2[*arg1] = 0x6c;
+    (*arg1)++;
+    return *arg1;
+}
+
 // TODO Counts the 0, 1 and 2 values of the 0x1C table of the fn_8011C974 object, then k.
 // TODO Does not match yet (same size; the code differs).
 int fn_80010968(void *p, int *a, int *b, int *c, int k) {

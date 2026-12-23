@@ -19,7 +19,9 @@ struct Unk8000CC84 {
     /* 0x0B */ u8 _0b;
     /* 0x0C */ u8 _0c;
     /* 0x0D */ u8 _0d;
-    /* 0x0E */ u8 unk0e[0x4];
+    /* 0x0E */ u8 _0e;
+    /* 0x0F */ u8 _0f;
+    /* 0x10 */ u8 unk10[0x2];
     /* 0x12 */ u8 _12;
     /* 0x13 */ u8 _13;
     /* 0x14 */ u8 _14;
@@ -326,6 +328,7 @@ u32 fn_8000FECC(u32 n);
 u32 fn_8000FF40(u32 *p);
 int fn_8000FF64(Unk8063E970 *p, int x);
 int fn_80010078(void *p, int *a, int *b, int *c, int k);
+int fn_800101FC(Unk8063E970 *arg0, int *arg1, int *arg2, int *arg3, int arg4);
 int fn_80010968(void *p, int *a, int *b, int *c, int k);
 int fn_80011290(void *p, int *cnt, int *out, int unused, int k);
 void fn_80011514(Unk8063E970 *arg0);
