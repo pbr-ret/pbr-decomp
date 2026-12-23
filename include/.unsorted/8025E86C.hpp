@@ -16,11 +16,15 @@ struct Unk8025EBA4 {
 typedef s32 (*Unk8025EB40)(const char *name, void *buffer, s32 size);
 typedef s32 (*Unk8025EB48)(const char *name, s32 size);
 typedef s32 (*Unk8025EB50)(u8 idx, const char *name, void *arg2, s32 arg3);
-typedef s32 (*Unk8025EB58)(u8 idx, const char *name, s32 size);
+typedef s32 (*Unk8025EB58)(u16 idx, const char *name, s32 size);
 typedef void (*Unk8025EB60)(u8 idx, void *data, u16 size);
 
 struct Unk80260394;
 struct Unk80260FA0;
+
+// Values of Unk8026419C::_00.
+const u8 KIND_RECEIVE = 1;
+const u8 KIND_SEND = 2;
 
 // size: 0x74
 struct Unk8026419C {
@@ -50,6 +54,7 @@ struct Unk8026419C {
     u8 fn_802609F8();
     void fn_80260A00();
     BOOL fn_80260A10();
+    void fn_80260A1C();
     BOOL fn_80260A2C();
     BOOL fn_80260A38();
     BOOL fn_80260A4C();
@@ -71,6 +76,7 @@ struct Unk8026419C {
     s32 fn_80260F20(u16 id, void *data, u32 size);
     s32 fn_80260FA0(const Unk80260FA0 *packet);
     s32 fn_802610F0(u16 id, void *data, u32 size, u16 idx);
+    s32 fn_80261178();
     s32 fn_802611E8(Unk80260FA0 *packet, u32 packetSize, u16 *idx);
     s32 fn_802612B8(const Unk80260FA0 *packet);
 
@@ -177,8 +183,8 @@ public:
     s32 fn_8025FF0C(u16 id);
     void fn_8025FF74(Unk8026419C *transfer);
 
-    // TODO Defined in unit 8025FFF8.
-    void fn_8025FFF8(Unk8025EBA4 *packet, u8 idx);
+    // Unit 8025FFF8.
+    void fn_8025FFF8(Unk8025EBA4 *packet, u16 idx);
     s32 fn_80260394(Unk80260394 *packet, u16 type, u16 id, u32 size, const char *name);
     BOOL fn_80260458(u16 id);
     s32 fn_8026049C(u16 id);
@@ -186,10 +192,10 @@ public:
     s32 fn_802604FC(u16 idx, const char *name);
     s32 fn_80260580(u16 id, void *data, s32 size);
     s32 fn_80260678(u16 idx, const char *name);
-    s32 fn_802606FC(u16 arg0, void *data, s32 size);
-    s32 fn_802607F8(u16 arg0);
-    BOOL fn_802608CC(u16 arg0);
-    s32 fn_80260950(u16 arg0);
+    s32 fn_802606FC(u16 id, void *data, s32 size);
+    s32 fn_802607F8(u16 id);
+    BOOL fn_802608CC(u16 id);
+    s32 fn_80260950(u16 id);
     s32 fn_802609BC(u16 id);
 
     /* 0x004 */ u16 _004[0x10];
