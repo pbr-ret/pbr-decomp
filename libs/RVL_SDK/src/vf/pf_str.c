@@ -58,7 +58,7 @@ void VFiPFSTR_MoveStrPos(struct PF_STR *p_str, s16 num_char) {
         wp = (u16 *)p_str->p_head;
 
         for (cnt = 0; cnt < num_char; cnt++) {
-            width = VFipf_vol_set.codeset.unicode_char_width((u16 *)wp);
+            width = VFipf_vol_set.codeset.unicode_char_width(wp);
             wp += width;
             offset += (s16)width;
         }

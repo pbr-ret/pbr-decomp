@@ -34,23 +34,21 @@ s32 VFiPFFAT32_ReadFATEntry(struct PF_VOLUME *p_vol, u32 cluster, u32 *p_value) 
 
     do {
         err = VFiPFSEC_ReadFAT(p_vol, buf, fat_sector, offset_in_sector, 4);
-
-        if (err != 0x1000 || p_vol->p_callback == 0) {
-            goto check;
-        }
-
-        result = ((s32 (*)(s32))p_vol->p_callback)(p_vol->last_driver_error);
-        if (result != 0) {
+        if (err == 0x1000 && p_vol->p_callback != 0) {
+            result = p_vol->p_callback(p_vol->last_driver_error);
+            if (result == 0) {
+                continue;
+            }
             if (result == 1 && p_vol->bpb.num_active_FATs >= 2 && current_fat < p_vol->bpb.num_active_FATs) {
                 current_fat++;
                 fat_sector += p_vol->bpb.sectors_per_FAT;
-            } else {
-check:;
-                if (err != 0) {
-                    *p_value = -1;
-                    return err;
-                }
+                continue;
             }
+        }
+
+        if (err != 0) {
+            *p_value = -1;
+            return err;
         }
     } while (err != 0);
 
@@ -95,21 +93,20 @@ s32 VFiPFFAT32_ReadFATEntryPage(struct PF_VOLUME *p_vol, u32 cluster, u32 *p_val
 
         do {
             err = VFiPFCACHE_ReadFATPage(p_vol, sector, pp_page);
-            if (err != 0x1000 || p_vol->p_callback == 0) {
-                goto check;
-            }
-
-            result = ((s32 (*)(s32))p_vol->p_callback)(p_vol->last_driver_error);
-            if (result != 0) {
+            if (err == 0x1000 && p_vol->p_callback != 0) {
+                result = p_vol->p_callback(p_vol->last_driver_error);
+                if (result == 0) {
+                    continue;
+                }
                 if (result == 1 && p_vol->bpb.num_active_FATs >= 2 && current_fat < p_vol->bpb.num_active_FATs) {
                     current_fat++;
                     sector += p_vol->bpb.sectors_per_FAT;
-                } else {
-check:;
-                    if (err != 0) {
-                        return err;
-                    }
+                    continue;
                 }
+            }
+
+            if (err != 0) {
+                return err;
             }
         } while (err != 0);
 
@@ -163,8 +160,8 @@ s32 VFiPFFAT32_WriteFATEntryPage(struct PF_VOLUME *p_vol, u32 cluster, u32 value
     s32 err;
     u32 fat_offset;
     u32 fat_sector;
-    u32 offset_in_sector; // Present in DWARF but unused here.
-    u32 dword;            // Present in DWARF but unused here.
+    u32 offset_in_sector;
+    u32 dword; // Present in DWARF but unused here.
     u32 current_fat;
     s32 result;
 
@@ -179,7 +176,7 @@ s32 VFiPFFAT32_WriteFATEntryPage(struct PF_VOLUME *p_vol, u32 cluster, u32 value
 
     fat_offset = cluster << 2;
     fat_sector = (u16)(p_vol->bpb.active_FAT_sector + (fat_offset >> p_vol->bpb.log2_bytes_per_sector));
-    fat_offset = (u16)(fat_offset & (p_vol->bpb.bytes_per_sector - 1));
+    offset_in_sector = (u16)(fat_offset & (p_vol->bpb.bytes_per_sector - 1));
 
     if ((*pp_page)->sector > fat_sector || (*pp_page)->sector + p_vol->cache.fat_buff_size <= fat_sector) {
         err = VFiPFFAT_UpdateFATEntry(p_vol, *pp_page);
@@ -195,21 +192,20 @@ s32 VFiPFFAT32_WriteFATEntryPage(struct PF_VOLUME *p_vol, u32 cluster, u32 value
 
         do {
             err = VFiPFCACHE_ReadFATPage(p_vol, fat_sector, pp_page);
-            if (err != 0x1000 || p_vol->p_callback == 0) {
-                goto check;
-            }
-
-            result = ((s32 (*)(s32))p_vol->p_callback)(p_vol->last_driver_error);
-            if (result != 0) {
+            if (err == 0x1000 && p_vol->p_callback != 0) {
+                result = p_vol->p_callback(p_vol->last_driver_error);
+                if (result == 0) {
+                    continue;
+                }
                 if (result == 1 && p_vol->bpb.num_active_FATs >= 2 && current_fat < p_vol->bpb.num_active_FATs) {
                     current_fat++;
                     fat_sector += p_vol->bpb.sectors_per_FAT;
-                } else {
-check:;
-                    if (err != 0) {
-                        return err;
-                    }
+                    continue;
                 }
+            }
+
+            if (err != 0) {
+                return err;
             }
         } while (err != 0);
     } else {
@@ -219,8 +215,8 @@ check:;
         }
     }
 
-    *(u32 *)((*pp_page)->p_buf + fat_offset) =
-        SWAP32((value & 0xFFFFFFF) | ((SWAP32(*(u32 *)((*pp_page)->p_buf + fat_offset))) & 0xF0000000));
+    *(u32 *)((*pp_page)->p_buf + offset_in_sector) =
+        SWAP32((value & 0xFFFFFFF) | ((SWAP32(*(u32 *)((*pp_page)->p_buf + offset_in_sector))) & 0xF0000000));
     VFiPFCACHE_UpdateModifiedSector((*pp_page));
 
     return err;

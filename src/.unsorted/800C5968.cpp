@@ -8,8 +8,7 @@
 #include ".unsorted/80249D38.hpp"
 #include ".unsorted/80250F18.hpp"
 #include ".unsorted/80253FEC.hpp"
-#include ".unsorted/8038F600.hpp"
-#include "ds/DSbridge.hpp"
+#include ".unsorted/8038F1CC.hpp"
 #include "ds/pokemon.hpp"
 #include "gs/GSmath.hpp"
 
@@ -862,10 +861,9 @@ void fn_800D2508(s16 a, Unk8025402C *b) {
                 case 0x2bf6:
                 case 0x2c32:
                 case 0x2c6e:
-                    fn_8015C308(
-                        0x15,
-                        fn_802502F4(fn_80391F94(&lbl_8063CE34.speciesData,
-                                                BoxPokemon_GetValue((BoxPokemon *)pk, MON_DATA_SPECIES, NULL))));
+                    fn_8015C308(0x15,
+                                fn_802502F4(lbl_8063CE34.speciesData.fn_80391F94(
+                                    BoxPokemon_GetValue((BoxPokemon *)pk, MON_DATA_SPECIES, NULL))));
                     break;
             }
             if (q->x1c != 0xffff) {
@@ -1088,7 +1086,6 @@ void fn_800D1E50(s16 a, Unk8025402C *b) {
 
 extern "C" {
 
-int fn_80390988(void *, u32);
 u8 fn_800E64BC(int);
 
 void fn_800D7704(void) {
@@ -1134,7 +1131,7 @@ void fn_800D7704(void) {
                 }
                 need += l;
                 count++;
-                if (!fn_80390988(lbl_8063CE34._unk4, BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_SPECIES, NULL))) {
+                if (!lbl_8063CE34._04.fn_80390988(BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_SPECIES, NULL))) {
                     ok = 0;
                 }
                 species[i] = BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_SPECIES, NULL);

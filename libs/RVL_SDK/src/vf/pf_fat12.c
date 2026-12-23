@@ -27,7 +27,7 @@ s32 VFiPFFAT12_ReadFATEntry(struct PF_VOLUME *p_vol, u16 cluster, u32 *p_value) 
     if ((p_vol->bpb.ext_flags & 0x80) == 0) {
         current_fat = 1;
     } else {
-        current_fat = (u32)(p_vol->bpb.ext_flags & 7);
+        current_fat = p_vol->bpb.ext_flags & 7;
     }
 
     do {
@@ -41,13 +41,13 @@ s32 VFiPFFAT12_ReadFATEntry(struct PF_VOLUME *p_vol, u16 cluster, u32 *p_value) 
         }
 
         if (err == 0x1000 && p_vol->p_callback != 0) {
-            result = ((s32 (*)(s32))p_vol->p_callback)(p_vol->last_driver_error);
+            result = p_vol->p_callback(p_vol->last_driver_error);
 
             if (result == 0) {
                 continue;
             }
 
-            if (result == 1 && p_vol->bpb.num_active_FATs >= 2 && current_fat < (u32)p_vol->bpb.num_active_FATs) {
+            if (result == 1 && p_vol->bpb.num_active_FATs >= 2 && current_fat < p_vol->bpb.num_active_FATs) {
                 current_fat++;
                 fat_sector += (u16)p_vol->bpb.sectors_per_FAT;
                 continue;
@@ -60,8 +60,7 @@ s32 VFiPFFAT12_ReadFATEntry(struct PF_VOLUME *p_vol, u16 cluster, u32 *p_value) 
         }
     } while (err != 0);
 
-    word = *(u16 *)buf;
-    word = SWAP16(word);
+    word = SWAP16(*(u16 *)buf);
     if ((cluster & 1) != 0) {
         *p_value = word >> 4;
     } else {
@@ -91,18 +90,18 @@ s32 VFiPFFAT12_ReadFATEntryPage(struct PF_VOLUME *p_vol, u16 cluster, u32 *p_val
     if ((p_vol->bpb.ext_flags & 0x80) == 0) {
         current_fat = 1;
     } else {
-        current_fat = (u32)(p_vol->bpb.ext_flags & 7);
+        current_fat = p_vol->bpb.ext_flags & 7;
     }
 
     err = 0;
     do {
         if (err == 0x1000 && p_vol->p_callback != 0) {
-            result = ((s32 (*)(s32))p_vol->p_callback)(p_vol->last_driver_error);
+            result = p_vol->p_callback(p_vol->last_driver_error);
             if (result == 0) {
                 err = 0;
                 continue;
             }
-            if (result == 1 && p_vol->bpb.num_active_FATs >= 2 && current_fat < (u32)p_vol->bpb.num_active_FATs) {
+            if (result == 1 && p_vol->bpb.num_active_FATs >= 2 && current_fat < p_vol->bpb.num_active_FATs) {
                 current_fat++;
                 sector += p_vol->bpb.sectors_per_FAT;
                 err = 0;
@@ -262,21 +261,20 @@ s32 VFiPFFAT12_WriteFATEntryPage(struct PF_VOLUME *p_vol, u16 cluster, u16 value
 
         do {
             err = VFiPFCACHE_ReadFATPage(p_vol, fat_sector, pp_page);
-            if (err != 0x1000 || p_vol->p_callback == 0) {
-                goto check;
-            }
-
-            result = ((long (*)(long))p_vol->p_callback)(p_vol->last_driver_error);
-            if (result != 0) {
+            if (err == 0x1000 && p_vol->p_callback != 0) {
+                result = p_vol->p_callback(p_vol->last_driver_error);
+                if (result == 0) {
+                    continue;
+                }
                 if (result == 1 && p_vol->bpb.num_active_FATs >= 2 && current_fat < p_vol->bpb.num_active_FATs) {
                     current_fat++;
                     fat_sector += p_vol->bpb.sectors_per_FAT;
-                } else {
-check:;
-                    if (err != 0) {
-                        return err;
-                    }
+                    continue;
                 }
+            }
+
+            if (err != 0) {
+                return err;
             }
         } while (err != 0);
 
@@ -308,22 +306,21 @@ check:;
 
                 do {
                     err = VFiPFCACHE_ReadFATPage(p_vol, fat_sector + 1, pp_page);
-                    if (err != 0x1000 || p_vol->p_callback == 0) {
-                        goto check2;
-                    }
-
-                    result = ((long (*)(long))p_vol->p_callback)(p_vol->last_driver_error);
-                    if (result != 0) {
+                    if (err == 0x1000 && p_vol->p_callback != 0) {
+                        result = p_vol->p_callback(p_vol->last_driver_error);
+                        if (result == 0) {
+                            continue;
+                        }
                         if (result == 1 && p_vol->bpb.num_active_FATs >= 2 &&
                             current_fat < p_vol->bpb.num_active_FATs) {
                             current_fat++;
                             fat_sector += p_vol->bpb.sectors_per_FAT;
-                        } else {
-check2:;
-                            if (err != 0) {
-                                return err;
-                            }
+                            continue;
                         }
+                    }
+
+                    if (err != 0) {
+                        return err;
                     }
                 } while (err != 0);
 
@@ -360,22 +357,21 @@ check2:;
 
                 do {
                     err = VFiPFCACHE_ReadFATPage(p_vol, fat_sector + 1, pp_page);
-                    if (err != 0x1000 || p_vol->p_callback == 0) {
-                        goto check3;
-                    }
-
-                    result = ((long (*)(long))p_vol->p_callback)(p_vol->last_driver_error);
-                    if (result != 0) {
+                    if (err == 0x1000 && p_vol->p_callback != 0) {
+                        result = p_vol->p_callback(p_vol->last_driver_error);
+                        if (result == 0) {
+                            continue;
+                        }
                         if (result == 1 && p_vol->bpb.num_active_FATs >= 2 &&
                             current_fat < p_vol->bpb.num_active_FATs) {
                             current_fat++;
                             fat_sector += p_vol->bpb.sectors_per_FAT;
-                        } else {
-check3:;
-                            if (err != 0) {
-                                return err;
-                            }
+                            continue;
                         }
+                    }
+
+                    if (err != 0) {
+                        return err;
                     }
                 } while (err != 0);
 

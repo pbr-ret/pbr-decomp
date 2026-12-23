@@ -8,6 +8,7 @@
 #include ".unsorted/8015D390.hpp"
 #include ".unsorted/80162784.hpp"
 #include ".unsorted/80162B70.hpp"
+#include ".unsorted/8016340C.hpp"
 #include ".unsorted/80164E3C.hpp"
 #include ".unsorted/80164FA0.hpp"
 #include ".unsorted/80168798.hpp"
@@ -65,7 +66,6 @@ int fn_80166ED0(int);
 u8 fn_800E5410(int);
 u32 fn_801502A0(void *, int, int);
 void fn_800599C8(int, int, int, int, int, int);
-int fn_80163434();
 int fn_80165354();
 void fn_80168100(int, void *);
 int fn_80168148(int, void *);

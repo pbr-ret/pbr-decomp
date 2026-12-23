@@ -137,20 +137,7 @@ static void VFSys_create_cache(struct VF_HANDLE_TYPE *i_handle_p, u32 i_pages, s
                 cache_p->heap_handle = i_heap_handle;
                 cache_p->cache_pages = i_pages;
             } else {
-                if (cache_p != NULL) {
-                    if (cache_p->pf_cache_page_p != NULL && cache_p->heap_handle != NULL) {
-                        MEMFreeToExpHeap(cache_p->heap_handle, cache_p->pf_cache_page_p);
-                    }
-                    if (cache_p->pf_cache_buf_p != NULL && cache_p->heap_handle != NULL) {
-                        MEMFreeToExpHeap(cache_p->heap_handle, cache_p->pf_cache_buf_p);
-                    }
-                    if (cache_p != NULL) {
-                        cache_p->heap_handle = NULL;
-                        cache_p->cache_pages = 0;
-                        cache_p->pf_cache_page_p = NULL;
-                        cache_p->pf_cache_buf_p = NULL;
-                    }
-                }
+                VFSys_free_cache(cache_p);
             }
         }
     }
@@ -437,6 +424,17 @@ void VFSysInit(void *i_heap_start_address_p, u32 i_size) {
     VF_nand_sleep_msec = 2;
     VF_nand_retry_max = 8;
     VFi_InitSDWrok();
+}
+
+void VFSysFinalize(void) {
+    VFSys_destroy_handle_table();
+    VFSys_destroy_device_table(l_vfsys_vol_max);
+
+    if (l_vfsys_exp_heap_handle != NULL) {
+        MEMDestroyExpHeap(l_vfsys_exp_heap_handle);
+        l_vfsys_exp_heap_handle = NULL;
+    }
+    l_vfsys_vol_max = 0;
 }
 
 static void VFSys_set_device_err_info(struct VF_HANDLE_TYPE *o_handle_p, s32 i_err) {

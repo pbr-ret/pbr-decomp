@@ -3,6 +3,7 @@
 #include ".unsorted/80249D38.hpp"
 #include ".unsorted/80250F18.hpp"
 #include ".unsorted/80253FEC.hpp"
+#include ".unsorted/8038F1CC.hpp"
 
 #include "common.hpp"
 
@@ -55,7 +56,6 @@ void fn_8005A44C(void);
 void fn_800B8088(s16 a, Unk802540F8 *b, u16 c);
 extern u16 lbl_8047CB24[];
 extern u16 lbl_8063EEC4;
-extern u8 lbl_8063CE34[];
 extern u8 lbl_8063D50C[];
 extern u16 lbl_8040F508[][10];
 extern u16 lbl_8040F544[][10];
@@ -63,7 +63,6 @@ extern u16 lbl_8047C714[][10];
 u32 fn_800B837C(u16 a);
 void fn_800B84F8(u32 a);
 void fn_800B7E74(u32 a);
-u16 fn_80390C2C(void *a);
 u8 fn_800B9C4C(u16 a);
 
 void fn_800AAE2C(s32 a) {
@@ -410,7 +409,7 @@ void fn_800B9A6C(s16 a, Unk8025402C *b) {
 }
 
 BOOL fn_800B9BC8(u32 a) {
-    u16 n = fn_80390C2C(lbl_8063CE34 + 0x34);
+    u16 n = lbl_8063CE34._34.fn_80390C2C();
     u16 i;
     for (i = 0; i < n; i++) {
         if (lbl_8063D50C[a] & fn_800B9C4C(i)) {

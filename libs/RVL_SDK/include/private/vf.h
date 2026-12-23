@@ -5,7 +5,7 @@
 extern "C" {
 #endif
 
-#define SWAP16(x) (((x) >> 8) & 0xFF) | (((x) << 8) & 0xFF00)
+#define SWAP16(x) ((u16)((((x) >> 8) & 0xFF) | (((x) << 8) & 0xFF00)))
 #define SWAP32(x) ((x) >> 24) | (((x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24)
 
 #include <private/vf/vf_struct.h>

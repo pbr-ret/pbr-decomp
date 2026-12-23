@@ -1,918 +1,1507 @@
 #pragma once
 
-// Declarations shared by the scaffolding of the units in 0x8038F424-0x803D9208.
-// Each unit moves to its own module header as it is decompiled.
+// Readers of the game data tables, one class per table. The size of each row structure is the one its class compares
+// with DataTableHeader::rowSize when it opens a table.
 
-#include ".unsorted/8016E2B8.hpp"
-#include ".unsorted/8038F600.hpp"
-#include ".unsorted/803DEEA4.hpp"
-#include "ds/DSbridge.hpp"
-#include "ds/battle/battle_controller.hpp"
-#include "ds/battle/battle_controller_player.hpp"
-#include "ds/battle/battle_lib.hpp"
-#include "ds/charcode_util.hpp"
-#include "ds/message.hpp"
-#include "ds/move_table.hpp"
-#include "ds/party.hpp"
-#include "ds/pokemon.hpp"
-#include "ds/strbuf.hpp"
-#include "ds/string_template.hpp"
-#include "ds/trainer_info.hpp"
+#include <revolution/types.h>
 
-#include <revolution/arc.h>
-#include <revolution/mem.h>
-#include <revolution/os.h>
-
-// An entry of Unk803A5C30, indexed by fn_803A6070, fn_803A608C and fn_803A60BC.
-// size: 0x68
-struct Unk803A6070 {
-    /* 0x00 */ OSAlarm _00;
-    /* 0x30 */ u8 _unk30[0x38];
+// size: 0x8
+struct DataTableKey {
+    /* 0x0 */ const u8 *name; // a 16-bit key, which the entries are sorted by, then the name as a string
+    /* 0x4 */ u32 rowIndex;
 };
 
-// Constructed by fn_803A5B78, destroyed by fn_803A5C30. fn_803A5B48 writes it through
-// lbl_806405B8.
-// size: 0x1F8
-struct Unk803A5C30 {
-    /* 0x000 */ Unk803A6070 _000[4];
-    /* 0x1A0 */ OSAlarm _1a0;
-    /* 0x1D0 */ ARCHandle _1d0;
-    /* 0x1EC */ u8 _1ec;
-    /* 0x1ED */ u8 _unk1ed[0x3];
-    // vtable pointer: 0x1F0
-    /* 0x1F0 */ u8 *_1f0; // lbl_80473058, destructor fn_803A5C30
-    /* 0x1F4 */ u8 _unk1f4[0x4];
+// The start of a data table. In a file, the pointers are offsets from the start of the table until it is opened.
+// size: 0x30
+struct DataTableHeader {
+    /* 0x00 */ u32 rowCount;
+    /* 0x04 */ u32 rowSize;
+    /* 0x08 */ const u8 *names;
+    /* 0x0C */ u32 namesSize;
+    /* 0x10 */ void *rows;
+    /* 0x14 */ u32 rowsSize;
+    /* 0x18 */ u32 *relocations; // offsets of the pointers outside this header
+    /* 0x1C */ u32 relocationCount;
+    /* 0x20 */ DataTableKey *keys;
+    /* 0x24 */ u8 _unk24[0x8];
+    /* 0x2C */ u16 refCount;
+    /* 0x2E */ u16 relocated;
 };
 
-extern "C" {
-extern u8 *lbl_806405A0;
-u8 fn_8039A3FC(void);
-void fn_8039B278(u8 *p, u32 v);
-void fn_8039B280(u8 *p, u8 v);
-void fn_8039B288(u8 *p, u32 v);
-u32 fn_803A3070(u8 *p);
-void fn_803A36A0(void);
-void fn_803A36A4(void);
-void fn_803A36A8(void);
-void fn_803A36AC(void);
-void fn_803A36B0(void);
-void fn_803A36B4(void);
-s32 fn_803A3D2C(void);
-void fn_803A3D40(void);
-u32 fn_803A3D64(u8 *p);
-void fn_803A3D78(void);
-void fn_803A3D7C(void);
-void fn_803A3F94(u8 *p, u32 v);
-u8 fn_803A416C(u8 *p);
-void fn_803A4764(u8 *p, u32 v);
-u32 fn_803A49D8(u8 *p);
-u32 fn_803A4C78(u8 *p);
-s32 fn_803A4D54(void);
-void fn_803A4D5C(u8 *p, u32 v);
-void fn_803A4D64(void);
-s32 fn_803A4D94(void);
-void fn_803A5414(void);
-void fn_803A5418(u8 *p, f32 v);
-void fn_803A576C(void);
-void fn_803A61A8(void);
-void fn_803AA430(void);
-u8 *fn_8038FD10(u8 **h, s32 i);
-u16 fn_8038F804(u8 **h);
-u8 fn_8038FD78(u8 **h, s32 i);
-u32 fn_8038FEB0(u8 **h, s32 i);
-extern const f32 lbl_80642F08;
-extern const f32 lbl_80642F10;
-extern const f32 lbl_80642F18;
-extern const f32 lbl_80642F20;
-u8 *fn_8038F838(u8 **h, s32 i);
-u8 *fn_80390358(u8 **h, s32 i);
-u8 *fn_8039062C(u8 **h, s32 i);
-u8 *fn_803908E8(u8 **h, s32 i);
-u8 *fn_80390BF8(u8 **h, s32 i);
-u8 *fn_80391148(u8 **h, s32 i);
-u8 *fn_80391858(u8 **h, s32 i);
-u8 *fn_80392268(u8 **h, s32 i);
-u8 *fn_8039252C(u8 **h, s32 i);
-u8 *fn_803927EC(u8 **h, s32 i);
-u8 *fn_80392B04(u8 **h, s32 i);
-u8 *fn_80392FB4(u8 **h, s32 i);
-u8 *fn_80393400(u8 **h, s32 i);
-u8 *fn_803938E4(u8 **h, s32 i);
-u8 *fn_80393FEC(u8 **h, s32 i);
-u8 *fn_80394270(u8 **h, s32 i);
-u8 *fn_803944F4(u8 **h, s32 i);
-u8 *fn_80394778(u8 **h, s32 i);
-u8 *fn_803949FC(u8 **h, s32 i);
-u8 *fn_80394C80(u8 **h, s32 i);
-u8 *fn_80394F04(u8 **h, s32 i);
-u8 *fn_803951C4(u8 **h, s32 i);
-u8 *fn_80395A54(u8 **h, s32 i);
-u8 *fn_80395DB0(u8 **h, s32 i);
-u8 *fn_80396370(u8 **h, s32 i);
-u8 *fn_80396668(u8 **h, s32 i);
-u8 *fn_803969F8(u8 **h, s32 i);
-u8 *fn_80396CCC(u8 **h, s32 i);
-u8 *fn_803970D8(u8 **h, s32 i);
-u8 *fn_80397580(u8 **h, s32 i);
-u8 *fn_803978A8(u8 **h, s32 i);
-u8 *fn_80397E44(u8 **h, s32 i);
-u8 *fn_803985AC(u8 **h, s32 i);
-u8 *fn_803988E8(u8 **h, s32 i);
-u8 *fn_80398BD8(u8 **h, s32 i);
-u8 *fn_80398F30(u8 **h, s32 i);
-u8 *fn_803994F0(u8 **h, s32 i);
-u8 *fn_803997E4(u8 **h, s32 i);
-u8 *fn_80399C24(u8 **h, s32 i);
-u8 *fn_80399EE0(u8 **h, s32 i);
-u16 fn_8038FAA4(u8 **h);
-u16 fn_8038FCDC(u8 **h);
-u16 fn_80390324(u8 **h);
-u16 fn_803905F8(u8 **h);
-u16 fn_803908B4(u8 **h);
-u16 fn_80390BC4(u8 **h);
-u16 fn_80391114(u8 **h);
-u16 fn_803915EC(u8 **h);
-u16 fn_80391824(u8 **h);
-u16 fn_80392234(u8 **h);
-u16 fn_803924F8(u8 **h);
-u16 fn_803927B8(u8 **h);
-u16 fn_80392AD0(u8 **h);
-u16 fn_80395190(u8 **h);
-u16 fn_80395A20(u8 **h);
-u16 fn_80395D7C(u8 **h);
-u16 fn_8039633C(u8 **h);
-u16 fn_80396634(u8 **h);
-u16 fn_803969C4(u8 **h);
-u16 fn_80396C98(u8 **h);
-u16 fn_803970A4(u8 **h);
-u16 fn_8039754C(u8 **h);
-u16 fn_80397874(u8 **h);
-u16 fn_80397E10(u8 **h);
-u16 fn_80398578(u8 **h);
-u16 fn_803988B4(u8 **h);
-u16 fn_80398BA4(u8 **h);
-u16 fn_80398EFC(u8 **h);
-u16 fn_803994BC(u8 **h);
-u16 fn_803997B0(u8 **h);
-u16 fn_80399BF0(u8 **h);
-u16 fn_80399EAC(u8 **h);
-u32 fn_8038F86C(u8 **h, s32 i);
-u16 fn_8038FD44(u8 **h, s32 i);
-u8 fn_8038FDAC(u8 **h, s32 i);
-u8 fn_8038FDE0(u8 **h, s32 i);
-u8 fn_8038FE14(u8 **h, s32 i);
-u8 fn_8038FE48(u8 **h, s32 i);
-u8 fn_8038FE7C(u8 **h, s32 i);
-u32 fn_8038FEE8(u8 **h, s32 i);
-u32 fn_8038FF20(u8 **h, s32 i);
-u32 fn_8038FF58(u8 **h, s32 i);
-u32 fn_8038FF90(u8 **h, s32 i);
-u8 fn_8038FFC8(u8 **h, s32 i);
-u8 fn_8038FFFC(u8 **h, s32 i);
-u8 fn_80390030(u8 **h, s32 i);
-u8 fn_80390064(u8 **h, s32 i);
-u16 fn_803900EC(u8 **h, s32 i);
-u16 fn_8039038C(u8 **h, s32 i);
-u16 fn_803903C0(u8 **h, s32 i);
-u16 fn_8039091C(u8 **h, s32 i);
-u32 fn_80390950(u8 **h, s32 i);
-u32 fn_80390988(u8 **h, s32 i);
-u16 fn_80390C48(u8 **h, s32 i);
-u8 fn_80390C7C(u8 **h, s32 i);
-u8 fn_80390CB0(u8 **h, s32 i);
-u8 fn_80390CE4(u8 **h, s32 i);
-u8 fn_80390D18(u8 **h, s32 i);
-u8 fn_80390D4C(u8 **h, s32 i);
-u8 fn_80390D80(u8 **h, s32 i);
-u8 fn_80390DB4(u8 **h, s32 i);
-u8 fn_80390DE8(u8 **h, s32 i);
-u8 fn_80390E1C(u8 **h, s32 i);
-u8 fn_80390E50(u8 **h, s32 i);
-u8 fn_80390EDC(u8 **h, s32 i);
-u16 fn_80391198(u8 **h, s32 i);
-u8 fn_803911CC(u8 **h, s32 i);
-u32 fn_80391200(u8 **h, s32 i);
-u32 fn_80391238(u8 **h, s32 i);
-u32 fn_80391318(u8 **h, s32 i);
-u32 fn_8039134C(u8 **h, s32 i);
-u32 fn_80391380(u8 **h, s32 i);
-f32 fn_803913B4(u8 **h, s32 i);
-u8 fn_8039188C(u8 **h, s32 i);
-u8 fn_803918C0(u8 **h, s32 i);
-u8 fn_803918F4(u8 **h, s32 i);
-u8 fn_80391928(u8 **h, s32 i);
-u8 fn_8039195C(u8 **h, s32 i);
-u8 fn_80391990(u8 **h, s32 i);
-u8 fn_80391A2C(u8 **h, s32 i);
-u8 fn_80391A60(u8 **h, s32 i);
-u32 fn_80391A94(u8 **h, s32 i);
-u32 fn_80391ACC(u8 **h, s32 i);
-u32 fn_80391B04(u8 **h, s32 i);
-u32 fn_80391B3C(u8 **h, s32 i);
-u32 fn_80391B74(u8 **h, s32 i);
-u32 fn_80391BAC(u8 **h, s32 i);
-u16 fn_80391BE4(u8 **h, s32 i);
-u16 fn_80391C18(u8 **h, s32 i);
-u8 fn_80391C4C(u8 **h, s32 i);
-u8 fn_80391C80(u8 **h, s32 i);
-u8 fn_80391CB4(u8 **h, s32 i);
-u8 fn_80391CE8(u8 **h, s32 i);
-u8 fn_80391D1C(u8 **h, s32 i);
-u8 fn_80391D50(u8 **h, s32 i);
-u8 fn_80391D84(u8 **h, s32 i);
-u8 fn_80391DB8(u8 **h, s32 i);
-u16 fn_80391DEC(u8 **h, s32 i);
-u8 fn_80391E20(u8 **h, s32 i);
-u32 fn_80391E54(u8 **h, s32 i);
-u32 fn_80391E8C(u8 **h, s32 i);
-u32 fn_80391EC4(u8 **h, s32 i);
-u32 fn_80391EF8(u8 **h, s32 i);
-u32 fn_80391F2C(u8 **h, s32 i);
-u32 fn_80391F60(u8 **h, s32 i);
-u16 fn_80391FC8(u8 **h, s32 i);
-u16 fn_80391FFC(u8 **h, s32 i);
-u16 fn_80392B38(u8 **h, s32 i);
-u8 fn_80392B6C(u8 **h, s32 i);
-u8 fn_80392BA0(u8 **h, s32 i);
-u8 fn_80392BD4(u8 **h, s32 i);
-u8 fn_80392C08(u8 **h, s32 i);
-u8 fn_80392C3C(u8 **h, s32 i);
-u8 fn_80392C70(u8 **h, s32 i);
-u16 fn_80392CA4(u8 **h, s32 i);
-u8 fn_80392CD8(u8 **h, s32 i);
-u8 fn_80392D0C(u8 **h, s32 i);
-u16 fn_80392D40(u8 **h, s32 i);
-u16 fn_80392D74(u8 **h, s32 i);
-u16 fn_80392DA8(u8 **h, s32 i);
-u8 fn_80392DDC(u8 **h, s32 i);
-s16 fn_80392FE8(u8 **h, s32 i);
-s16 fn_8039301C(u8 **h, s32 i);
-u8 fn_80393050(u8 **h, s32 i);
-u8 fn_80393084(u8 **h, s32 i);
-u8 fn_80393434(u8 **h, s32 i);
-f32 fn_80393468(u8 **h, s32 i);
-f32 fn_8039349C(u8 **h, s32 i);
-u8 fn_803934D0(u8 **h, s32 i);
-f32 fn_80393504(u8 **h, s32 i);
-f32 fn_80393538(u8 **h, s32 i);
-f32 fn_8039356C(u8 **h, s32 i);
-f32 fn_803935A0(u8 **h, s32 i);
-f32 fn_803935D4(u8 **h, s32 i);
-f32 fn_80393608(u8 **h, s32 i);
-f32 fn_8039363C(u8 **h, s32 i);
-f32 fn_80393670(u8 **h, s32 i);
-f32 fn_803936A4(u8 **h, s32 i);
-f32 fn_803936D8(u8 **h, s32 i);
-f32 fn_8039370C(u8 **h, s32 i);
-u8 fn_80393918(u8 **h, s32 i);
-s16 fn_8039394C(u8 **h, s32 i);
-u8 fn_80393980(u8 **h, s32 i);
-u8 fn_803939B4(u8 **h, s32 i);
-u8 fn_80393A40(u8 **h, s32 i);
-u8 fn_80393B20(u8 **h, s32 i);
-u8 fn_80393C00(u8 **h, s32 i);
-u8 fn_80393CE0(u8 **h, s32 i);
-u8 fn_80393DC0(u8 **h, s32 i);
-u32 fn_803951F8(u8 **h, s32 i);
-u32 fn_80395230(u8 **h, s32 i);
-u32 fn_80395268(u8 **h, s32 i);
-u32 fn_803952A0(u8 **h, s32 i);
-u32 fn_803952D8(u8 **h, s32 i);
-u32 fn_80395310(u8 **h, s32 i);
-u32 fn_80395348(u8 **h, s32 i);
-u32 fn_80395380(u8 **h, s32 i);
-u32 fn_803953B8(u8 **h, s32 i);
-u32 fn_803953F0(u8 **h, s32 i);
-u32 fn_80395428(u8 **h, s32 i);
-u32 fn_8039545C(u8 **h, s32 i);
-u32 fn_80395490(u8 **h, s32 i);
-u32 fn_803954C8(u8 **h, s32 i);
-u32 fn_803954FC(u8 **h, s32 i);
-u32 fn_80395530(u8 **h, s32 i);
-u32 fn_80395568(u8 **h, s32 i);
-u32 fn_8039559C(u8 **h, s32 i);
-u32 fn_803955D0(u8 **h, s32 i);
-u32 fn_80395608(u8 **h, s32 i);
-u32 fn_8039563C(u8 **h, s32 i);
-u32 fn_80395670(u8 **h, s32 i);
-u32 fn_803956A8(u8 **h, s32 i);
-u32 fn_803956DC(u8 **h, s32 i);
-u32 fn_80395710(u8 **h, s32 i);
-u32 fn_80395748(u8 **h, s32 i);
-u16 fn_80395780(u8 **h, s32 i);
-u16 fn_803957B4(u8 **h, s32 i);
-u16 fn_803957E8(u8 **h, s32 i);
-u16 fn_80395AA4(u8 **h, s32 i);
-u16 fn_80395AD8(u8 **h, s32 i);
-u16 fn_80395B0C(u8 **h, s32 i);
-u32 fn_80395E00(u8 **h, s32 i);
-u32 fn_80395E38(u8 **h, s32 i);
-u32 fn_80395E70(u8 **h, s32 i);
-u32 fn_80395EA4(u8 **h, s32 i);
-u32 fn_80395ED8(u8 **h, s32 i);
-u32 fn_80395F0C(u8 **h, s32 i);
-u16 fn_803963A4(u8 **h, s32 i);
-u8 fn_803966B8(u8 **h, s32 i);
-u32 fn_803966EC(u8 **h, s32 i);
-u32 fn_80396720(u8 **h, s32 i);
-u8 fn_8039678C(u8 **h, s32 i);
-u16 fn_80396A2C(u8 **h, s32 i);
-u16 fn_80396A60(u8 **h, s32 i);
-u32 fn_80396D00(u8 **h, s32 i);
-u32 fn_80396D34(u8 **h, s32 i);
-u32 fn_80396D68(u8 **h, s32 i);
-u32 fn_80396D9C(u8 **h, s32 i);
-u32 fn_80396DD0(u8 **h, s32 i);
-u32 fn_80396E04(u8 **h, s32 i);
-u32 fn_80396E38(u8 **h, s32 i);
-u32 fn_80396E6C(u8 **h, s32 i);
-u32 fn_8039710C(u8 **h, s32 i);
-u32 fn_80397140(u8 **h, s32 i);
-u32 fn_80397174(u8 **h, s32 i);
-u32 fn_803971A8(u8 **h, s32 i);
-u32 fn_803971DC(u8 **h, s32 i);
-u32 fn_80397210(u8 **h, s32 i);
-u32 fn_80397244(u8 **h, s32 i);
-u8 fn_80397278(u8 **h, s32 i);
-f32 fn_803972AC(u8 **h, s32 i);
-f32 fn_803972E0(u8 **h, s32 i);
-u32 fn_80397314(u8 **h, s32 i);
-u16 fn_803975B4(u8 **h, s32 i);
-u8 fn_8039763C(u8 **h, s32 i);
-u16 fn_803978DC(u8 **h, s32 i);
-u16 fn_80397910(u8 **h, s32 i);
-u16 fn_80397944(u8 **h, s32 i);
-u16 fn_80397978(u8 **h, s32 i);
-u16 fn_803979AC(u8 **h, s32 i);
-u16 fn_803979E0(u8 **h, s32 i);
-u32 fn_80397A14(u8 **h, s32 i);
-u32 fn_80397A4C(u8 **h, s32 i);
-u32 fn_80397A84(u8 **h, s32 i);
-u32 fn_80397ABC(u8 **h, s32 i);
-u32 fn_80397AF4(u8 **h, s32 i);
-u32 fn_80397B2C(u8 **h, s32 i);
-u32 fn_80397B64(u8 **h, s32 i);
-u32 fn_80397B9C(u8 **h, s32 i);
-u32 fn_80397BD4(u8 **h, s32 i);
-u16 fn_80397E78(u8 **h, s32 i);
-u8 fn_80397EAC(u8 **h, s32 i);
-u8 fn_80397FE0(u8 **h, s32 i);
-u16 fn_80398068(u8 **h, s32 i);
-u8 fn_8039809C(u8 **h, s32 i);
-u8 fn_80398284(u8 **h, s32 i);
-u8 fn_803982B8(u8 **h, s32 i);
-u16 fn_80398340(u8 **h, s32 i);
-u32 fn_803985E0(u8 **h, s32 i);
-u32 fn_80398614(u8 **h, s32 i);
-u32 fn_80398648(u8 **h, s32 i);
-u32 fn_8039867C(u8 **h, s32 i);
-u16 fn_80398938(u8 **h, s32 i);
-u8 fn_8039896C(u8 **h, s32 i);
-u16 fn_80398C28(u8 **h, s32 i);
-u16 fn_80398C5C(u8 **h, s32 i);
-u16 fn_80398C90(u8 **h, s32 i);
-u16 fn_80398CC4(u8 **h, s32 i);
-u16 fn_80398F80(u8 **h, s32 i);
-u8 fn_80398FB4(u8 **h, s32 i);
-u8 fn_80398FE8(u8 **h, s32 i);
-u16 fn_8039901C(u8 **h, s32 i);
-u8 fn_80399578(u8 **h, s32 i);
-u32 fn_80399818(u8 **h, s32 i);
-u32 fn_8039984C(u8 **h, s32 i);
-u32 fn_80399880(u8 **h, s32 i);
-u32 fn_803998B4(u8 **h, s32 i);
-u32 fn_803998E8(u8 **h, s32 i);
-u32 fn_8039991C(u8 **h, s32 i);
-u8 fn_80399950(u8 **h, s32 i);
-u8 fn_80399984(u8 **h, s32 i);
-f32 fn_803999B8(u8 **h, s32 i);
-u8 fn_80399F30(u8 **h, s32 i);
-}
-
-namespace nw4r {
-namespace ut {
-struct List;
-void *List_GetNth(const List *pList, u16 n);
-} // namespace ut
-} // namespace nw4r
-
-struct DataHdr {
-    u32 magic;
-    u32 ver;
-    u32 off8;
-    u32 offC;
-    u32 off10;
-    u32 off14;
-    u32 relocs;
-    u32 nrelocs;
-    u32 off20;
-    u32 pad24;
-    u32 pad28;
-    u16 refcnt;
-    u16 relocated;
+// size: 0x4
+struct Unk8038F838 {
+    /* 0x0 */ u32 _00;
 };
 
-static inline void RelocTbl(u32 *r, u32 n, u32 base) {
-    while (n-- != 0) {
-        u32 off = *r;
-        r++;
-        *(u32 *)(base + off) += base;
-    }
-}
+// TODO Rows of the data file 0x007B0200, read by fn_80008814 into lbl_8063CE34._08.
+// size: 0x4
+class Unk8038F600 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
 
-static inline void RelocTbl2(u32 base, u32 *r, u32 n) {
-    while (n-- != 0) {
-        *(u32 *)(base + *r) += base;
-        r++;
-    }
-}
+public:
+    Unk8038F600(DataTableHeader *data = NULL);
+    ~Unk8038F600();
 
-static inline void RelocTbl3(u32 n, u32 *r, u32 base) {
-    for (; n != 0; n--) {
-        *(u32 *)(*r + base) += base;
-        r++;
-    }
-}
-
-extern "C" {
-s32 fn_8038F6A0(DataHdr **h, DataHdr *d);
-DataHdr **fn_8038F600(DataHdr **h, DataHdr *d);
-DataHdr **fn_8038F640(DataHdr **h, s32 del);
-s32 fn_8038F940(DataHdr **h, DataHdr *d);
-s32 fn_8038FB78(DataHdr **h, DataHdr *d);
-s32 fn_803901C0(DataHdr **h, DataHdr *d);
-s32 fn_80390494(DataHdr **h, DataHdr *d);
-s32 fn_80390750(DataHdr **h, DataHdr *d);
-s32 fn_80390A60(DataHdr **h, DataHdr *d);
-s32 fn_80390FB0(DataHdr **h, DataHdr *d);
-s32 fn_80391488(DataHdr **h, DataHdr *d);
-s32 fn_803916C0(DataHdr **h, DataHdr *d);
-s32 fn_803920D0(DataHdr **h, DataHdr *d);
-s32 fn_80392394(DataHdr **h, DataHdr *d);
-s32 fn_80392654(DataHdr **h, DataHdr *d);
-s32 fn_8039296C(DataHdr **h, DataHdr *d);
-s32 fn_80392E50(DataHdr **h, DataHdr *d);
-s32 fn_803930F8(DataHdr **h, DataHdr *d);
-s32 fn_8039329C(DataHdr **h, DataHdr *d);
-s32 fn_80393780(DataHdr **h, DataHdr *d);
-s32 fn_80393E88(DataHdr **h, DataHdr *d);
-s32 fn_8039410C(DataHdr **h, DataHdr *d);
-s32 fn_80394390(DataHdr **h, DataHdr *d);
-s32 fn_80394614(DataHdr **h, DataHdr *d);
-s32 fn_80394898(DataHdr **h, DataHdr *d);
-s32 fn_80394B1C(DataHdr **h, DataHdr *d);
-s32 fn_80394DA0(DataHdr **h, DataHdr *d);
-s32 fn_8039502C(DataHdr **h, DataHdr *d);
-s32 fn_803958BC(DataHdr **h, DataHdr *d);
-s32 fn_80395C18(DataHdr **h, DataHdr *d);
-s32 fn_803961D8(DataHdr **h, DataHdr *d);
-s32 fn_803964D0(DataHdr **h, DataHdr *d);
-s32 fn_80396860(DataHdr **h, DataHdr *d);
-s32 fn_80396B34(DataHdr **h, DataHdr *d);
-s32 fn_80396F40(DataHdr **h, DataHdr *d);
-s32 fn_803973E8(DataHdr **h, DataHdr *d);
-s32 fn_80397710(DataHdr **h, DataHdr *d);
-s32 fn_80397CAC(DataHdr **h, DataHdr *d);
-s32 fn_80398414(DataHdr **h, DataHdr *d);
-s32 fn_80398750(DataHdr **h, DataHdr *d);
-s32 fn_80398A40(DataHdr **h, DataHdr *d);
-s32 fn_80398D98(DataHdr **h, DataHdr *d);
-s32 fn_80399358(DataHdr **h, DataHdr *d);
-s32 fn_8039964C(DataHdr **h, DataHdr *d);
-s32 fn_80399A8C(DataHdr **h, DataHdr *d);
-s32 fn_80399D48(DataHdr **h, DataHdr *d);
-DataHdr **fn_8038F8A0(DataHdr **h, DataHdr *d);
-DataHdr **fn_8038F8E0(DataHdr **h, s32 del);
-DataHdr **fn_8038FAD8(DataHdr **h, DataHdr *d);
-DataHdr **fn_8038FB18(DataHdr **h, s32 del);
-u8 fn_80390098(u8 **h, s32 i, u32 j);
-DataHdr **fn_80390120(DataHdr **h, DataHdr *d);
-DataHdr **fn_80390160(DataHdr **h, s32 del);
-DataHdr **fn_803903F4(DataHdr **h, DataHdr *d);
-DataHdr **fn_80390434(DataHdr **h, s32 del);
-DataHdr **fn_803906B0(DataHdr **h, DataHdr *d);
-DataHdr **fn_803906F0(DataHdr **h, s32 del);
-DataHdr **fn_803909C0(DataHdr **h, DataHdr *d);
-DataHdr **fn_80390A00(DataHdr **h, s32 del);
-u32 fn_80390C2C(u8 **h);
-u16 fn_80390E84(u8 **h, s32 i, u32 j);
-DataHdr **fn_80390F10(DataHdr **h, DataHdr *d);
-DataHdr **fn_80390F50(DataHdr **h, s32 del);
-u32 fn_8039117C(u8 **h);
-u8 fn_80391270(u8 **h, s32 i, u32 j);
-u8 fn_803912C4(u8 **h, s32 i, u32 j);
-DataHdr **fn_803913E8(DataHdr **h, DataHdr *d);
-DataHdr **fn_80391428(DataHdr **h, s32 del);
-DataHdr **fn_80391620(DataHdr **h, DataHdr *d);
-DataHdr **fn_80391660(DataHdr **h, s32 del);
-DataHdr **fn_80392030(DataHdr **h, DataHdr *d);
-DataHdr **fn_80392070(DataHdr **h, s32 del);
-DataHdr **fn_803922F4(DataHdr **h, DataHdr *d);
-DataHdr **fn_80392334(DataHdr **h, s32 del);
-DataHdr **fn_803925B4(DataHdr **h, DataHdr *d);
-DataHdr **fn_803925F4(DataHdr **h, s32 del);
-u8 fn_80392820(u8 **h, s32 i, u32 j);
-DataHdr **fn_803928CC(DataHdr **h, DataHdr *d);
-DataHdr **fn_8039290C(DataHdr **h, s32 del);
-DataHdr **fn_80392E10(DataHdr **h, DataHdr *d);
-DataHdr **fn_803930B8(DataHdr **h, DataHdr *d);
-DataHdr **fn_8039325C(DataHdr **h, DataHdr *d);
-DataHdr **fn_80393740(DataHdr **h, DataHdr *d);
-s16 fn_803939E8(u8 **h, s32 i, u32 j);
-u8 fn_80393A74(u8 **h, s32 i, u32 j);
-s16 fn_80393AC8(u8 **h, s32 i, u32 j);
-u8 fn_80393B54(u8 **h, s32 i, u32 j);
-s16 fn_80393BA8(u8 **h, s32 i, u32 j);
-u8 fn_80393C34(u8 **h, s32 i, u32 j);
-s16 fn_80393C88(u8 **h, s32 i, u32 j);
-u8 fn_80393D14(u8 **h, s32 i, u32 j);
-s16 fn_80393D68(u8 **h, s32 i, u32 j);
-u8 fn_80393DF4(u8 **h, s32 i, u32 j);
-DataHdr **fn_80393E48(DataHdr **h, DataHdr *d);
-s16 fn_80394074(u8 **h, s32 i, u32 j);
-DataHdr **fn_803940CC(DataHdr **h, DataHdr *d);
-s16 fn_803942F8(u8 **h, s32 i, u32 j);
-DataHdr **fn_80394350(DataHdr **h, DataHdr *d);
-s16 fn_8039457C(u8 **h, s32 i, u32 j);
-DataHdr **fn_803945D4(DataHdr **h, DataHdr *d);
-s16 fn_80394800(u8 **h, s32 i, u32 j);
-DataHdr **fn_80394858(DataHdr **h, DataHdr *d);
-s16 fn_80394A84(u8 **h, s32 i, u32 j);
-DataHdr **fn_80394ADC(DataHdr **h, DataHdr *d);
-s16 fn_80394D08(u8 **h, s32 i, u32 j);
-DataHdr **fn_80394D60(DataHdr **h, DataHdr *d);
-DataHdr **fn_80394F8C(DataHdr **h, DataHdr *d);
-DataHdr **fn_80394FCC(DataHdr **h, s32 del);
-DataHdr **fn_8039581C(DataHdr **h, DataHdr *d);
-DataHdr **fn_8039585C(DataHdr **h, s32 del);
-u32 fn_80395A88(u8 **h);
-DataHdr **fn_80395B78(DataHdr **h, DataHdr *d);
-DataHdr **fn_80395BB8(DataHdr **h, s32 del);
-u32 fn_80395DE4(u8 **h);
-u8 fn_80395F40(u8 **h, s32 i, u32 j);
-u8 fn_80395F94(u8 **h, s32 i, u32 j);
-u8 fn_80395FE8(u8 **h, s32 i, u32 j);
-u8 fn_8039603C(u8 **h, s32 i, u32 j);
-u8 fn_80396090(u8 **h, s32 i, u32 j);
-u8 fn_803960E4(u8 **h, s32 i, u32 j);
-DataHdr **fn_80396138(DataHdr **h, DataHdr *d);
-DataHdr **fn_80396178(DataHdr **h, s32 del);
-u16 fn_803963D8(u8 **h, s32 i, u32 j);
-DataHdr **fn_80396430(DataHdr **h, DataHdr *d);
-DataHdr **fn_80396470(DataHdr **h, s32 del);
-u32 fn_8039669C(u8 **h);
-DataHdr **fn_803967C0(DataHdr **h, DataHdr *d);
-DataHdr **fn_80396800(DataHdr **h, s32 del);
-DataHdr **fn_80396A94(DataHdr **h, DataHdr *d);
-DataHdr **fn_80396AD4(DataHdr **h, s32 del);
-DataHdr **fn_80396EA0(DataHdr **h, DataHdr *d);
-DataHdr **fn_80396EE0(DataHdr **h, s32 del);
-DataHdr **fn_80397348(DataHdr **h, DataHdr *d);
-DataHdr **fn_80397388(DataHdr **h, s32 del);
-u8 fn_803975E8(u8 **h, s32 i, u32 j);
-DataHdr **fn_80397670(DataHdr **h, DataHdr *d);
-DataHdr **fn_803976B0(DataHdr **h, s32 del);
-DataHdr **fn_80397C0C(DataHdr **h, DataHdr *d);
-DataHdr **fn_80397C4C(DataHdr **h, s32 del);
-u8 fn_80397EE0(u8 **h, s32 i, u32 j);
-u16 fn_80397F34(u8 **h, s32 i, u32 j);
-u8 fn_80397F8C(u8 **h, s32 i, u32 j);
-u8 fn_80398014(u8 **h, s32 i, u32 j);
-u8 fn_803980D0(u8 **h, s32 i, u32 j);
-u32 fn_8039817C(u8 **h, s32 i, u32 j);
-u32 fn_803981D4(u8 **h, s32 i, u32 j);
-u32 fn_8039822C(u8 **h, s32 i, u32 j);
-u8 fn_803982EC(u8 **h, s32 i, u32 j);
-DataHdr **fn_80398374(DataHdr **h, DataHdr *d);
-DataHdr **fn_803983B4(DataHdr **h, s32 del);
-DataHdr **fn_803986B0(DataHdr **h, DataHdr *d);
-DataHdr **fn_803986F0(DataHdr **h, s32 del);
-u32 fn_8039891C(u8 **h);
-DataHdr **fn_803989A0(DataHdr **h, DataHdr *d);
-DataHdr **fn_803989E0(DataHdr **h, s32 del);
-u32 fn_80398C0C(u8 **h);
-DataHdr **fn_80398CF8(DataHdr **h, DataHdr *d);
-DataHdr **fn_80398D38(DataHdr **h, s32 del);
-u32 fn_80398F64(u8 **h);
-u16 fn_80399050(u8 **h, s32 i, u32 j);
-u16 fn_803990A8(u8 **h, s32 i, u32 j);
-u16 fn_80399100(u8 **h, s32 i, u32 j);
-u16 fn_80399158(u8 **h, s32 i, u32 j);
-u16 fn_803991B0(u8 **h, s32 i, u32 j);
-u16 fn_80399208(u8 **h, s32 i, u32 j);
-u16 fn_80399260(u8 **h, s32 i, u32 j);
-DataHdr **fn_803992B8(DataHdr **h, DataHdr *d);
-DataHdr **fn_803992F8(DataHdr **h, s32 del);
-DataHdr **fn_803995AC(DataHdr **h, DataHdr *d);
-DataHdr **fn_803995EC(DataHdr **h, s32 del);
-DataHdr **fn_803999EC(DataHdr **h, DataHdr *d);
-DataHdr **fn_80399A2C(DataHdr **h, s32 del);
-DataHdr **fn_80399CA8(DataHdr **h, DataHdr *d);
-DataHdr **fn_80399CE8(DataHdr **h, s32 del);
-u32 fn_80399F14(u8 **h);
-void fn_8016E0A0(void *ptr);
-void fn_803AF5F0(u8 *a, u32 b, u32 c, void *d, u32 e);
-void *fn_8016DF70(u32 a, u32 b);
-s16 fn_80394020(u8 **h, s32 i, u32 j);
-s16 fn_803942A4(u8 **h, s32 i, u32 j);
-s16 fn_80394528(u8 **h, s32 i, u32 j);
-s16 fn_803947AC(u8 **h, s32 i, u32 j);
-s16 fn_80394A30(u8 **h, s32 i, u32 j);
-s16 fn_80394CB4(u8 **h, s32 i, u32 j);
-s16 fn_80394F38(u8 **h, s32 i, u32 j);
-void fn_803A61FC(u8 *a, u8 *b);
-void fn_803A6234(u8 *a, u8 *b);
-void fn_803A626C(u8 *a, u8 *b);
-void fn_803A62A4(u8 *a, u8 *b);
-void fn_803A62DC(u8 *a, u8 *b);
-void fn_803A6368(u8 *a, u8 *b);
-void fn_803A63A0(u8 *a, u8 *b);
-void fn_803A63D8(u8 *a, u8 *b);
-void fn_803A640C(u8 *a, u8 *b);
-void fn_803A6444(u8 *a, u8 *b);
-void fn_803A647C(u8 *a, u8 *b);
-void fn_803A6508(u8 *a, u8 *b);
-void fn_803A6540(u8 *a, u8 *b);
-void fn_803A6578(u8 *a, u8 *b);
-void fn_803A65B0(u8 *a, u8 *b);
-void fn_803A65E8(u8 *a, u8 *b);
-void fn_803A6620(u8 *a, u8 *b);
-void fn_803A6658(u8 *a, u8 *b);
-void fn_803A6690(u8 *a, u8 *b);
-void fn_803A6738(u8 *a, u8 *b);
-void fn_803A6770(u8 *a, u8 *b);
-void fn_803A67A8(u8 *a, u8 *b);
-void fn_803A67E0(u8 *a, u8 *b);
-void fn_803A6818(u8 *a, u8 *b);
-void fn_803A684C(u8 *a, u8 *b);
-void fn_803A6884(u8 *a, u8 *b);
-void fn_803A68BC(u8 *a, u8 *b);
-void fn_803A68F4(u8 *a, u8 *b);
-void fn_803A692C(u8 *a, u8 *b);
-void fn_803A6964(u8 *a, u8 *b);
-void fn_803A6998(u8 *a, u8 *b);
-void fn_803A69D0(u8 *a, u8 *b);
-void fn_803A6A04(u8 *a, u8 *b);
-void fn_803A6A3C(u8 *a, u8 *b);
-void fn_803A6D0C(u8 *a, u8 *b);
-void fn_803A6D44(u8 *a, u8 *b);
-void fn_803A6E30(u8 *a, u8 *b);
-void fn_803A6E68(u8 *a, u8 *b);
-void fn_803A703C(u8 *a, u8 *b);
-void fn_803A7070(u8 *a, u8 *b);
-void fn_803A70A8(u8 *a, u8 *b);
-void fn_803A70DC(u8 *a, u8 *b);
-void fn_803A7110(u8 *a, u8 *b);
-void fn_803A7144(u8 *a, u8 *b);
-void fn_803A717C(u8 *a, u8 *b);
-void fn_803A71B0(u8 *a, u8 *b);
-void fn_803A71E8(u8 *a, u8 *b);
-void fn_803A7220(u8 *a, u8 *b);
-void fn_803AADCC(u8 *a, u8 *b);
-extern MEMAllocator *lbl_8063E80C;
-extern const f32 lbl_80642FC4;
-void fn_803A3078(u8 *p);
-void fn_803A2E70(u8 *p, u32 a);
-void fn_803A5F58(u8 *p, u32 a);
-u32 fn_803A60BC(u8 *p, u32 a);
-void fn_8039A3F4(void);
-void fn_803A5D64(Unk803A5C30 *p);
-void *fn_8039A068(u32 size);
-void fn_8039A074(void *p);
-void fn_8039A3E8(u32 a);
-u8 fn_803A3D34(u8 *p, s32 i);
-void fn_803A3D6C(u8 *p, s32 i, u8 v);
-u8 fn_803A4C6C(u8 *p);
-void fn_803A53F4(u8 *p);
-void fn_803A5404(u8 *p);
-void fn_803A5514(u8 *p);
-void fn_803A575C(u8 *p);
-struct BF_3_2_3 {
-    u8 a : 3;
-    u8 b : 2;
-    u8 c : 3;
+    s32 fn_8038F6A0(DataTableHeader *data);
+    u16 fn_8038F804();
+    Unk8038F838 *fn_8038F838(s32 rowIndex);
+    u32 fn_8038F86C(s32 rowIndex);
 };
 
-void fn_803A53E0(u8 *p);
-}
-struct VObj {
-    virtual void v00();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18(u8 *a);
+// size: 0xC
+struct Unk8038F940 {
+    /* 0x0 */ u8 _unk0[0xC];
 };
 
-extern "C" {
-extern u8 lbl_80472EF0[];
-extern u8 lbl_806405B0[4];
-extern u32 lbl_806405A8;
-struct U8Pair {
-    u8 a;
-    u8 b;
+// TODO Rows of the data file 0x12330200, read by fn_80008814 into lbl_8063CE34._40.
+// size: 0x4
+class Unk8038F8A0 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk8038F8A0(DataTableHeader *data = NULL);
+    ~Unk8038F8A0();
+
+    s32 fn_8038F940(DataTableHeader *data);
+    u16 fn_8038FAA4();
 };
 
-void fn_803A57D4(void *p);
-void fn_803A36B8(u8 *p);
-void fn_803A58C8(s32 *p);
-u32 fn_803A6070(u8 *p, s32 i);
-s32 fn_8039A3C8(void);
-void fn_803A37FC(u8 *p);
-void fn_803A3D44(u8 *p);
-void fn_803A44C0(u8 *o, u8 *b);
-void fn_803A5888(s32 i, s32 a);
-u8 fn_803A58A8(s32 *p);
-void fn_8039DE00(OSAlarm *alarm, OSContext *context);
-void fn_803a6138(u8 *a, u8 *b);
-}
-struct VObj2 {
-    virtual void v00();
-    virtual void v01(u8 *a);
+// size: 0x28
+struct Unk8038FD10 {
+    /* 0x00 */ u16 price;
+    /* 0x02 */ u16 _02;
+    /* 0x04 */ u8 _unk4[0x4];
+    /* 0x08 */ u8 holdEffect;
+    /* 0x09 */ u8 effectParam;
+    /* 0x0A */ u8 pluckEffect;
+    /* 0x0B */ u8 flingEffect;
+    /* 0x0C */ u8 flingPower;
+    /* 0x0D */ u8 naturalGiftPower;
+    /* 0x0E */ u16 naturalGiftType : 5;
+    /* 0x0E */ u16 preventToss : 1;
+    /* 0x0E */ u16 canRegister : 1;
+    /* 0x0E */ u16 fieldPocket : 4;
+    /* 0x0E */ u16 battlePocket : 5;
+    /* 0x10 */ u8 fieldUseFunc;
+    /* 0x11 */ u8 battleUseCategory;
+    /* 0x12 */ u8 partyUse;
+    /* 0x13 */ u8 _13;
+    /* 0x14 */ u8 partyUseParamBytes[0x14];
 };
 
-extern "C" {
-extern const char *lbl_8063E808;
-extern MEMAllocator lbl_8063CEC8;
-extern u8 *lbl_806405B8;
-void fn_8039B474(u8 *p);
-void fn_803A357C(u8 *p);
-void fn_803A5D9C(s32 a, s32 b);
-void fn_803A5E90(s32 a, s32 b);
-void fn_8039A22C(void);
-void fn_803A3EA4(u8 *p);
-u32 fn_803A3F9C(u8 *p, u32 x);
-void fn_803A4D68(u8 *p, VObj2 *o);
-void fn_8039DEEC(s32 a, s32 b);
-void fn_803A4174(u8 *p, u32 m, f32 *v);
-void fn_803A5B48(void);
-void fn_803A5D6C(OSAlarm *alarm, OSContext *context);
-void fn_803A5E60(OSAlarm *alarm, OSContext *context);
-u32 fn_803A608C(u8 *p, s32 i, s32 v);
-void fn_8039A4EC(void);
-void fn_80395B40(u8 **h, s32 i, u16 v);
-void fn_80396754(u8 **h, s32 i, u32 v);
-void fn_803A37C4(u8 *p, s32 m, f32 a, f32 b, f32 c);
-void fn_803A6BA4(u8 *a, u8 *b);
-void fn_803A6D7C(u8 *a, u8 *b);
-void fn_803A7000(u8 *a, u8 *b);
-void fn_803A6DB8(u8 *a, u8 *b);
-void fn_803A6DF4(u8 *a, u8 *b);
-void fn_803A6F88(u8 *a, u8 *b);
-void fn_803A6FC4(u8 *a, u8 *b);
-void fn_803A73DC(u8 *a, u8 *b);
-u8 *fn_8039B238(u8 *p, s32 del);
-u8 *fn_803A36D4(u8 *p, s32 del);
-u8 *fn_803A4440(u8 *p, s32 del);
-u8 *fn_803A4480(u8 *p, s32 del);
-extern Unk8048CE28 lbl_8048CE28;
-void fn_8039BD7C(u8 *p, u32 a);
-s32 fn_8039A258(u32 a);
-void fn_803a6160(u8 *a, u8 *b, s32 c);
-u8 fn_80390660(u8 **h, s32 i, u32 j);
-u16 fn_8039229C(u8 **h, s32 i, u32 j);
-u32 fn_80392560(u8 **h, s32 i, u32 j);
-u16 fn_80392878(u8 **h, s32 i, u32 j);
-u32 fn_80398128(u8 **h, s32 i, u32 j);
-u16 fn_80399524(u8 **h, s32 i, u32 j);
-u8 fn_80399C58(u8 **h, s32 i, u32 j);
-u32 fn_80399F64(u8 **h, s32 i, u32 j);
-u32 fn_80399FB8(u8 **h, s32 i, u32 j);
-u32 fn_8039A010(u8 **h, s32 i, u32 j);
-void fn_803A61AC(u8 *a, u8 *b);
-struct Inner18 {
-    u32 w[6];
+// TODO Rows of the data file 0x007C0200, read by fn_80008814 into lbl_8063CE34.itemData.
+// size: 0x4
+class Unk8038FAD8 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk8038FAD8(DataTableHeader *data = NULL);
+    ~Unk8038FAD8();
+
+    s32 fn_8038FB78(DataTableHeader *data);
+    u16 fn_8038FCDC();
+    Unk8038FD10 *fn_8038FD10(s32 rowIndex);
+    u16 fn_8038FD44(s32 rowIndex);
+    u8 fn_8038FD78(s32 rowIndex);
+    u8 fn_8038FDAC(s32 rowIndex);
+    u8 fn_8038FDE0(s32 rowIndex);
+    u8 fn_8038FE14(s32 rowIndex);
+    u8 fn_8038FE48(s32 rowIndex);
+    u8 fn_8038FE7C(s32 rowIndex);
+    u32 fn_8038FEB0(s32 rowIndex);
+    u32 fn_8038FEE8(s32 rowIndex);
+    u32 fn_8038FF20(s32 rowIndex);
+    u32 fn_8038FF58(s32 rowIndex);
+    u32 fn_8038FF90(s32 rowIndex);
+    u8 fn_8038FFC8(s32 rowIndex);
+    u8 fn_8038FFFC(s32 rowIndex);
+    u8 fn_80390030(s32 rowIndex);
+    u8 fn_80390064(s32 rowIndex);
+    u8 fn_80390098(s32 rowIndex, u32 index);
+    u16 fn_803900EC(s32 rowIndex);
 };
 
-struct Unk803A50E8;
-void fn_803A5208(Unk803A50E8 *p);
-void fn_803A6314(u8 *a, u8 *b);
-void fn_803A64B0(u8 *a, u8 *b);
-void *memset(void *p, int c, unsigned long n);
-void fn_803B2784(u8 *a, u32 b, void *c, u32 d, u8 *e);
-void fn_803A6BE0(u8 *a, u8 *b);
-u32 fn_803A54B4(s32 *p, s32 v);
-u8 *fn_803A60D8(u8 *a, u8 *b);
-struct BF_2700 {
-    u32 pad0 : 20;
-    u32 sel : 1;
-    u32 who : 2;
-    u32 rest : 9;
+// size: 0x4
+struct Unk80390358 {
+    /* 0x0 */ u16 _00;
+    /* 0x2 */ u16 _02;
 };
 
-void fn_803A5770(s32 *p);
-struct BF_344 {
-    u32 b0 : 1;
-    u32 b1 : 1;
-    u32 b2 : 1;
-    u32 b3 : 1;
-    u32 b4 : 1;
-    u32 b5 : 1;
-    u32 b6 : 1;
-    u32 b7 : 1;
-    u32 b8 : 1;
-    u32 rest : 23;
-};
-}
-struct VObj3 {
-    virtual void v00();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
+// TODO Rows of the data file 0x00830200, read by fn_80008814 into lbl_8063CE34._20.
+// size: 0x4
+class Unk80390120 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80390120(DataTableHeader *data = NULL);
+    ~Unk80390120();
+
+    s32 fn_803901C0(DataTableHeader *data);
+    u16 fn_80390324();
+    Unk80390358 *fn_80390358(s32 rowIndex);
+    u16 fn_8039038C(s32 rowIndex);
+    u16 fn_803903C0(s32 rowIndex);
 };
 
-extern "C" {
-extern u8 *lbl_8063D070[];
-void fn_803A3E3C(u8 *p);
-void fn_803A41A4(u8 *p);
-void fn_803A420C(u8 *p);
-void fn_803A4FC0(OSAlarm *alarm, OSContext *context);
-void fn_803A66C8(u8 *a, u8 *b);
-extern u8 lbl_8063CED8[];
-void fn_803A5524(u32 a);
-void fn_8016E2E4(u32 a);
-void fn_803A6EA0(u8 *a, u8 *b);
-void fn_803A6F14(u8 *a, u8 *b);
-extern OSAlarm lbl_8063CEF0[];
-extern OSAlarm lbl_8063CFB0[];
-s32 fn_803A5804(s32 *p, void *info);
-Unk803A50E8 *fn_803A50E8(Unk803A50E8 *p, s32 del);
-void fn_803A9E68(u8 *a, u8 *m);
-extern void (*lbl_80405178[])(u8 *, u8 *);
-extern Unk8048CDE8 lbl_8048CDE8;
-void fn_8016FA4C(u32 command, Unk8048CDE8 *args);
-static inline s32 SelIdx(u8 *p, s32 i) {
-    return i;
-}
-
-void fn_803A4274(u8 *p, u8 *arg);
-u8 *fn_803A476C(u8 *p, u32 key);
-struct BF_2DC8 {
-    u32 hi : 18;
-    u32 k : 3;
-    u32 lo : 11;
+// size: 0x12
+struct Unk8039062C {
+    /* 0x00 */ u8 _00[0x12];
 };
 
-extern u8 lbl_80473058[];
-Unk803A5C30 *fn_803A5C30(Unk803A5C30 *p, s32 del);
-struct BF_1C4 {
-    u32 a : 10;
-    u32 y : 2;
-    u32 x : 3;
-    u32 rest : 17;
+// TODO Rows of the data file 0x007E0200, read by fn_80008814 into lbl_8063CE34._24.
+// size: 0x4
+class Unk803903F4 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk803903F4(DataTableHeader *data = NULL);
+    ~Unk803903F4();
+
+    s32 fn_80390494(DataTableHeader *data);
+    u16 fn_803905F8();
+    Unk8039062C *fn_8039062C(s32 rowIndex);
+    u8 fn_80390660(s32 rowIndex, u32 index);
 };
 
-u32 fn_803DA0C0(TrainerInfo *trInfo);                        // TrainerInfo_ID
-u32 fn_803DA0C8(TrainerInfo *trInfo);                        // TrainerInfo_Gender
-const u16 *fn_803DA0BC(TrainerInfo *trInfo);                 // TrainerInfo_Name
-BOOL fn_803DECAC(const u16 *str1, const u16 *str2, u32 len); // CharCode_CompareNumChars
-struct BF_1C8 {
-    u32 t : 2;
-    u32 u : 2;
-    u32 rest : 28;
+// size: 0x8
+struct Unk803908E8 {
+    /* 0x0 */ u8 _unk0[0x4];
+    /* 0x4 */ u16 _04;
+    /* 0x4 */ u32 _04_16 : 15;
+    /* 0x4 */ u32 _04_31 : 1;
 };
 
-struct BF_1C4b {
-    u32 a : 15;
-    u32 y : 2;
-    u32 x : 3;
-    u32 rest : 12;
+// TODO Rows of the data file 0x007D0200, read by fn_80008814 into lbl_8063CE34._04.
+// size: 0x4
+class Unk803906B0 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk803906B0(DataTableHeader *data = NULL);
+    ~Unk803906B0();
+
+    s32 fn_80390750(DataTableHeader *data);
+    u16 fn_803908B4();
+    Unk803908E8 *fn_803908E8(s32 rowIndex);
+    u16 fn_8039091C(s32 rowIndex);
+    u16 fn_80390950(s32 rowIndex);
+    u32 fn_80390988(s32 rowIndex);
 };
 
-struct BF_1C4c {
-    u32 a : 2;
-    u32 x : 3;
-    u32 b : 2;
-    u32 y : 3;
-    u32 rest : 22;
+// size: 0x76
+struct Unk80390BF8 {
+    /* 0x00 */ u16 _00;
+    /* 0x02 */ u16 _02[0x34];
+    /* 0x6A */ u8 _6a;
+    /* 0x6B */ u8 _6b;
+    /* 0x6C */ u8 _6c;
+    /* 0x6D */ u8 _6d;
+    /* 0x6E */ u8 _6e;
+    /* 0x6F */ u8 _6f;
+    /* 0x70 */ u8 _70;
+    /* 0x71 */ u8 _71;
+    /* 0x72 */ u8 _72;
+    /* 0x73 */ u8 _73;
+    /* 0x74 */ u8 _74;
+    /* 0x75 */ u8 _unk75[0x1];
 };
 
-struct BF_2DC8b {
-    u32 t : 3;
-    u32 rest : 29;
+// TODO Rows of the data file 0x0BB70200, read by fn_80008814 into lbl_8063CE34._34.
+// size: 0x4
+class Unk803909C0 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk803909C0(DataTableHeader *data = NULL);
+    ~Unk803909C0();
+
+    s32 fn_80390A60(DataTableHeader *data);
+    u16 fn_80390BC4();
+    Unk80390BF8 *fn_80390BF8(s32 rowIndex);
+    u32 fn_80390C2C();
+    u16 fn_80390C48(s32 rowIndex);
+    u8 fn_80390C7C(s32 rowIndex);
+    u8 fn_80390CB0(s32 rowIndex);
+    u8 fn_80390CE4(s32 rowIndex);
+    u8 fn_80390D18(s32 rowIndex);
+    u8 fn_80390D4C(s32 rowIndex);
+    u8 fn_80390D80(s32 rowIndex);
+    u8 fn_80390DB4(s32 rowIndex);
+    u8 fn_80390DE8(s32 rowIndex);
+    u8 fn_80390E1C(s32 rowIndex);
+    u8 fn_80390E50(s32 rowIndex);
+    u16 fn_80390E84(s32 rowIndex, u32 index);
+    u8 fn_80390EDC(s32 rowIndex);
 };
 
-struct BF_2DCC {
-    u32 hi : 23;
-    u32 k : 4;
-    u32 lo : 5;
+// size: 0x48
+struct Unk80391148 {
+    /* 0x00 */ u32 _00_0 : 3;
+    /* 0x00 */ u32 _00_3 : 2;
+    /* 0x00 */ u32 _00_5 : 1;
+    /* 0x00 */ u32 _00_6 : 26;
+    /* 0x04 */ u32 _04;
+    /* 0x08 */ u32 _08;
+    /* 0x0C */ u32 _0c;
+    /* 0x10 */ f32 _10;
+    /* 0x14 */ u16 _14;
+    /* 0x16 */ u8 _unk16[0x2];
+    /* 0x18 */ u8 _18;
+    /* 0x19 */ u8 _19[0x19];
+    /* 0x32 */ u8 _32[0x16];
 };
-}
+
+// TODO Rows of the data file 0x00800200, read by fn_80008814 into lbl_8063CE34._00.
+// size: 0x4
+class Unk80390F10 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80390F10(DataTableHeader *data = NULL);
+    ~Unk80390F10();
+
+    s32 fn_80390FB0(DataTableHeader *data);
+    u16 fn_80391114();
+    Unk80391148 *fn_80391148(s32 rowIndex);
+    u32 fn_8039117C();
+    u16 fn_80391198(s32 rowIndex);
+    u8 fn_803911CC(s32 rowIndex);
+    u32 fn_80391200(s32 rowIndex);
+    u8 fn_80391238(s32 rowIndex);
+    u8 fn_80391270(s32 rowIndex, u32 index);
+    u8 fn_803912C4(s32 rowIndex, u32 index);
+    u32 fn_80391318(s32 rowIndex);
+    u32 fn_8039134C(s32 rowIndex);
+    u32 fn_80391380(s32 rowIndex);
+    f32 fn_803913B4(s32 rowIndex);
+};
+
+// size: 0x14
+struct Unk80391488 {
+    /* 0x00 */ u8 _unk0[0x14];
+};
+
+// TODO Rows of the data file 0x11C00200, read by fn_80008814 into lbl_8063CE34._3c.
+// size: 0x4
+class Unk803913E8 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk803913E8(DataTableHeader *data = NULL);
+    ~Unk803913E8();
+
+    s32 fn_80391488(DataTableHeader *data);
+    u16 fn_803915EC();
+};
+
+// size: 0x34
+struct Unk80391858 {
+    /* 0x00 */ u32 tmLearnsetMasks[4];
+    /* 0x10 */ u16 wildHeldItems[2];
+    /* 0x14 */ u8 _unk14[0x2];
+    /* 0x16 */ u16 weight;
+    /* 0x18 */ u16 _18;
+    /* 0x1A */ u16 _1a;
+    /* 0x1C */ u16 _1c;
+    /* 0x1E */ u8 baseHP;
+    /* 0x1F */ u8 baseAttack;
+    /* 0x20 */ u8 baseDefense;
+    /* 0x21 */ u8 baseSpeed;
+    /* 0x22 */ u8 baseSpAttack;
+    /* 0x23 */ u8 baseSpDefense;
+    /* 0x24 */ u8 types[2];
+    /* 0x26 */ u8 catchRate;
+    /* 0x27 */ u8 baseExpReward;
+    /* 0x28 */ u16 hpYield : 2;
+    /* 0x28 */ u16 attackYield : 2;
+    /* 0x28 */ u16 defenseYield : 2;
+    /* 0x28 */ u16 speedYield : 2;
+    /* 0x28 */ u16 spAttackYield : 2;
+    /* 0x28 */ u16 spDefenseYield : 2;
+    /* 0x28 */ u16 _28_12 : 4;
+    /* 0x2A */ u8 genderRatio;
+    /* 0x2B */ u8 hatchCycles;
+    /* 0x2C */ u8 baseFriendship;
+    /* 0x2D */ u8 expRate;
+    /* 0x2E */ u8 eggGroups[2];
+    /* 0x30 */ u8 abilities[2];
+    /* 0x32 */ u8 greatMarshFleeRate;
+    /* 0x33 */ u8 bodyColor : 7;
+    /* 0x33 */ u8 flipSprite : 1;
+};
+
+// TODO Rows of the data file 0x00810200, read by fn_80008814 into lbl_8063CE34.speciesData.
+// size: 0x4
+class Unk80391620 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80391620(DataTableHeader *data = NULL);
+    ~Unk80391620();
+
+    s32 fn_803916C0(DataTableHeader *data);
+    u16 fn_80391824();
+    Unk80391858 *fn_80391858(s32 rowIndex);
+    u8 fn_8039188C(s32 rowIndex);
+    u8 fn_803918C0(s32 rowIndex);
+    u8 fn_803918F4(s32 rowIndex);
+    u8 fn_80391928(s32 rowIndex);
+    u8 fn_8039195C(s32 rowIndex);
+    u8 fn_80391990(s32 rowIndex);
+    u8 fn_803919C4(s32 rowIndex);
+    u8 fn_803919F8(s32 rowIndex);
+    u8 fn_80391A2C(s32 rowIndex);
+    u8 fn_80391A60(s32 rowIndex);
+    u32 fn_80391A94(s32 rowIndex);
+    u32 fn_80391ACC(s32 rowIndex);
+    u32 fn_80391B04(s32 rowIndex);
+    u32 fn_80391B3C(s32 rowIndex);
+    u32 fn_80391B74(s32 rowIndex);
+    u32 fn_80391BAC(s32 rowIndex);
+    u16 fn_80391BE4(s32 rowIndex);
+    u16 fn_80391C18(s32 rowIndex);
+    u8 fn_80391C4C(s32 rowIndex);
+    u8 fn_80391C80(s32 rowIndex);
+    u8 fn_80391CB4(s32 rowIndex);
+    u8 fn_80391CE8(s32 rowIndex);
+    u8 fn_80391D1C(s32 rowIndex);
+    u8 fn_80391D50(s32 rowIndex);
+    u8 fn_80391D84(s32 rowIndex);
+    u8 fn_80391DB8(s32 rowIndex);
+    u16 fn_80391DEC(s32 rowIndex);
+    u8 fn_80391E20(s32 rowIndex);
+    u32 fn_80391E54(s32 rowIndex);
+    u32 fn_80391E8C(s32 rowIndex);
+    u32 fn_80391EC4(s32 rowIndex);
+    u32 fn_80391EF8(s32 rowIndex);
+    u32 fn_80391F2C(s32 rowIndex);
+    u32 fn_80391F60(s32 rowIndex);
+    u16 fn_80391F94(s32 rowIndex);
+    u16 fn_80391FC8(s32 rowIndex);
+    u16 fn_80391FFC(s32 rowIndex);
+};
+
+// size: 0x6
+struct Unk8039229C {
+    /* 0x0 */ u8 _unk0[0x4];
+    /* 0x4 */ u16 _04;
+};
+
+// size: 0x2A
+struct Unk80392268 {
+    /* 0x00 */ Unk8039229C _00[7];
+};
+
+// TODO Rows of the data file 0x00820200, read by fn_80008814 into lbl_8063CE34._14.
+// size: 0x4
+class Unk80392030 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80392030(DataTableHeader *data = NULL);
+    ~Unk80392030();
+
+    s32 fn_803920D0(DataTableHeader *data);
+    u16 fn_80392234();
+    Unk80392268 *fn_80392268(s32 rowIndex);
+    u16 fn_8039229C(s32 rowIndex, u32 index);
+};
+
+// size: 0x194
+struct Unk8039252C {
+    /* 0x000 */ u32 exp[0x65];
+};
+
+// TODO Rows of the data file 0x007F0200, read by fn_80008814 into lbl_8063CE34.expData.
+// size: 0x4
+class Unk803922F4 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk803922F4(DataTableHeader *data = NULL);
+    ~Unk803922F4();
+
+    s32 fn_80392394(DataTableHeader *data);
+    u16 fn_803924F8();
+    Unk8039252C *fn_8039252C(s32 rowIndex);
+    u32 fn_80392560(s32 rowIndex, u32 index);
+};
+
+// size: 0x4
+struct Unk80392820 {
+    /* 0x0 */ u16 move;
+    /* 0x2 */ u8 level;
+    /* 0x3 */ u8 _unk3[0x1];
+};
+
+// size: 0x50
+struct Unk803927EC {
+    /* 0x00 */ Unk80392820 moves[0x14];
+};
+
+// TODO Rows of the data file 0x12A90200, read by fn_80008814 into lbl_8063CE34.levelUpMoveData.
+// size: 0x4
+class Unk803925B4 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk803925B4(DataTableHeader *data = NULL);
+    ~Unk803925B4();
+
+    s32 fn_80392654(DataTableHeader *data);
+    u16 fn_803927B8();
+    Unk803927EC *fn_803927EC(s32 rowIndex);
+    u8 fn_80392820(s32 rowIndex, u32 index);
+    u16 fn_80392878(s32 rowIndex, u32 index);
+};
+
+// size: 0x18
+struct Unk80392B04 {
+    /* 0x00 */ u16 effect;
+    /* 0x02 */ u16 range;
+    /* 0x04 */ u8 _unk4[0x4];
+    /* 0x08 */ u16 _08;
+    /* 0x0A */ u16 _0a;
+    /* 0x0C */ u16 _0c;
+    /* 0x0E */ u8 moveClass;
+    /* 0x0F */ u8 power;
+    /* 0x10 */ u8 type;
+    /* 0x11 */ u8 accuracy;
+    /* 0x12 */ u8 pp;
+    /* 0x13 */ u8 effectChance;
+    /* 0x14 */ u8 priority;
+    /* 0x15 */ u8 flags;
+    /* 0x16 */ u8 _16;
+    /* 0x17 */ u8 _unk17[0x1];
+};
+
+// TODO Rows of the data file 0x00840200, read by fn_80008814 into lbl_8063CE34.moveData.
+// size: 0x4
+class Unk803928CC {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk803928CC(DataTableHeader *data = NULL);
+    ~Unk803928CC();
+
+    s32 fn_8039296C(DataTableHeader *data);
+    u16 fn_80392AD0();
+    Unk80392B04 *fn_80392B04(s32 rowIndex);
+    u16 fn_80392B38(s32 rowIndex);
+    u8 fn_80392B6C(s32 rowIndex);
+    u8 fn_80392BA0(s32 rowIndex);
+    u8 fn_80392BD4(s32 rowIndex);
+    u8 fn_80392C08(s32 rowIndex);
+    u8 fn_80392C3C(s32 rowIndex);
+    u8 fn_80392C70(s32 rowIndex);
+    u16 fn_80392CA4(s32 rowIndex);
+    u8 fn_80392CD8(s32 rowIndex);
+    u8 fn_80392D0C(s32 rowIndex);
+    u16 fn_80392D40(s32 rowIndex);
+    u16 fn_80392D74(s32 rowIndex);
+    u16 fn_80392DA8(s32 rowIndex);
+    u8 fn_80392DDC(s32 rowIndex);
+};
+
+// size: 0x8
+struct Unk80392FB4 {
+    /* 0x0 */ s16 _00;
+    /* 0x2 */ s16 _02;
+    /* 0x4 */ u8 _04;
+    /* 0x5 */ u8 _unk5[0x1];
+    /* 0x6 */ u8 _06;
+    /* 0x7 */ u8 _unk7[0x1];
+};
+
+// TODO Rows of lbl_8044EA30, created in lbl_8063E954 by fn_8000ADC0.
+// size: 0x4
+class Unk80392E10 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80392E10(DataTableHeader *data = NULL);
+
+    s32 fn_80392E50(DataTableHeader *data);
+    Unk80392FB4 *fn_80392FB4(s32 rowIndex);
+    s16 fn_80392FE8(s32 rowIndex);
+    s16 fn_8039301C(s32 rowIndex);
+    u8 fn_80393050(s32 rowIndex);
+    u8 fn_80393084(s32 rowIndex);
+};
+
+// size: 0x1
+struct Unk803930F8 {
+    /* 0x0 */ u8 _unk0[0x1];
+};
+
+// TODO Rows of lbl_8044E9B8, created in lbl_8063E950 by fn_8000ADC0.
+// size: 0x4
+class Unk803930B8 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk803930B8(DataTableHeader *data = NULL);
+
+    s32 fn_803930F8(DataTableHeader *data);
+};
+
+// size: 0x38
+struct Unk80393400 {
+    /* 0x00 */ f32 _00;
+    /* 0x04 */ f32 _04;
+    /* 0x08 */ f32 _08;
+    /* 0x0C */ f32 _0c;
+    /* 0x10 */ f32 _10;
+    /* 0x14 */ f32 _14;
+    /* 0x18 */ f32 _18;
+    /* 0x1C */ f32 _1c;
+    /* 0x20 */ f32 _20;
+    /* 0x24 */ f32 _24;
+    /* 0x28 */ f32 _28;
+    /* 0x2C */ f32 _2c;
+    /* 0x30 */ f32 _30;
+    /* 0x34 */ u8 _34;
+    /* 0x35 */ u8 _35;
+    /* 0x36 */ u8 _unk36[0x2];
+};
+
+// TODO Rows of lbl_80458D98, created in lbl_8063E958 by fn_8000ADC0.
+// size: 0x4
+class Unk8039325C {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk8039325C(DataTableHeader *data = NULL);
+
+    s32 fn_8039329C(DataTableHeader *data);
+    Unk80393400 *fn_80393400(s32 rowIndex);
+    u8 fn_80393434(s32 rowIndex);
+    f32 fn_80393468(s32 rowIndex);
+    f32 fn_8039349C(s32 rowIndex);
+    u8 fn_803934D0(s32 rowIndex);
+    f32 fn_80393504(s32 rowIndex);
+    f32 fn_80393538(s32 rowIndex);
+    f32 fn_8039356C(s32 rowIndex);
+    f32 fn_803935A0(s32 rowIndex);
+    f32 fn_803935D4(s32 rowIndex);
+    f32 fn_80393608(s32 rowIndex);
+    f32 fn_8039363C(s32 rowIndex);
+    f32 fn_80393670(s32 rowIndex);
+    f32 fn_803936A4(s32 rowIndex);
+    f32 fn_803936D8(s32 rowIndex);
+    f32 fn_8039370C(s32 rowIndex);
+};
+
+// size: 0x46
+struct Unk803938E4 {
+    /* 0x00 */ s16 _00;
+    /* 0x02 */ s16 _02[4];
+    /* 0x0A */ s16 _0a[4];
+    /* 0x12 */ s16 _12[4];
+    /* 0x1A */ s16 _1a[4];
+    /* 0x22 */ s16 _22[4];
+    /* 0x2A */ u8 _2a;
+    /* 0x2B */ u8 _2b;
+    /* 0x2C */ u8 _2c;
+    /* 0x2D */ u8 _2d;
+    /* 0x2E */ u8 _2e[4];
+    /* 0x32 */ u8 _32;
+    /* 0x33 */ u8 _33[4];
+    /* 0x37 */ u8 _37;
+    /* 0x38 */ u8 _38[4];
+    /* 0x3C */ u8 _3c;
+    /* 0x3D */ u8 _3d[4];
+    /* 0x41 */ u8 _41;
+    /* 0x42 */ u8 _42[4];
+};
+
+// TODO Rows of lbl_80458EE0, created in lbl_8063E988 by fn_80024A34.
+// size: 0x4
+class Unk80393740 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80393740(DataTableHeader *data = NULL);
+
+    s32 fn_80393780(DataTableHeader *data);
+    Unk803938E4 *fn_803938E4(s32 rowIndex);
+    u8 fn_80393918(s32 rowIndex);
+    s16 fn_8039394C(s32 rowIndex);
+    u8 fn_80393980(s32 rowIndex);
+    u8 fn_803939B4(s32 rowIndex);
+    s16 fn_803939E8(s32 rowIndex, u32 index);
+    u8 fn_80393A40(s32 rowIndex);
+    u8 fn_80393A74(s32 rowIndex, u32 index);
+    s16 fn_80393AC8(s32 rowIndex, u32 index);
+    u8 fn_80393B20(s32 rowIndex);
+    u8 fn_80393B54(s32 rowIndex, u32 index);
+    s16 fn_80393BA8(s32 rowIndex, u32 index);
+    u8 fn_80393C00(s32 rowIndex);
+    u8 fn_80393C34(s32 rowIndex, u32 index);
+    s16 fn_80393C88(s32 rowIndex, u32 index);
+    u8 fn_80393CE0(s32 rowIndex);
+    u8 fn_80393D14(s32 rowIndex, u32 index);
+    s16 fn_80393D68(s32 rowIndex, u32 index);
+    u8 fn_80393DC0(s32 rowIndex);
+    u8 fn_80393DF4(s32 rowIndex, u32 index);
+};
+
+// size: 0x14
+struct Unk80393FEC {
+    /* 0x00 */ s16 _00[5];
+    /* 0x0A */ s16 _0a[5];
+};
+
+// TODO Rows of lbl_80463858, created in lbl_8063E98C by fn_80024BCC.
+// size: 0x4
+class Unk80393E48 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80393E48(DataTableHeader *data = NULL);
+
+    s32 fn_80393E88(DataTableHeader *data);
+    Unk80393FEC *fn_80393FEC(s32 rowIndex);
+    s16 fn_80394020(s32 rowIndex, u32 index);
+    s16 fn_80394074(s32 rowIndex, u32 index);
+};
+
+// size: 0x14
+struct Unk80394270 {
+    /* 0x00 */ s16 _00[5];
+    /* 0x0A */ s16 _0a[5];
+};
+
+// TODO Rows of lbl_80465F20, created in lbl_8063E990 by fn_80024BCC.
+// size: 0x4
+class Unk803940CC {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk803940CC(DataTableHeader *data = NULL);
+
+    s32 fn_8039410C(DataTableHeader *data);
+    Unk80394270 *fn_80394270(s32 rowIndex);
+    s16 fn_803942A4(s32 rowIndex, u32 index);
+    s16 fn_803942F8(s32 rowIndex, u32 index);
+};
+
+// size: 0x14
+struct Unk803944F4 {
+    /* 0x00 */ s16 _00[5];
+    /* 0x0A */ s16 _0a[5];
+};
+
+// TODO Rows of lbl_804685E8, created in lbl_8063E994 by fn_80024BCC.
+// size: 0x4
+class Unk80394350 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80394350(DataTableHeader *data = NULL);
+
+    s32 fn_80394390(DataTableHeader *data);
+    Unk803944F4 *fn_803944F4(s32 rowIndex);
+    s16 fn_80394528(s32 rowIndex, u32 index);
+    s16 fn_8039457C(s32 rowIndex, u32 index);
+};
+
+// size: 0x14
+struct Unk80394778 {
+    /* 0x00 */ s16 _00[5];
+    /* 0x0A */ s16 _0a[5];
+};
+
+// TODO Rows of lbl_8046ACB0, created in lbl_8063E998 by fn_80024BCC.
+// size: 0x4
+class Unk803945D4 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk803945D4(DataTableHeader *data = NULL);
+
+    s32 fn_80394614(DataTableHeader *data);
+    Unk80394778 *fn_80394778(s32 rowIndex);
+    s16 fn_803947AC(s32 rowIndex, u32 index);
+    s16 fn_80394800(s32 rowIndex, u32 index);
+};
+
+// size: 0x14
+struct Unk803949FC {
+    /* 0x00 */ s16 _00[5];
+    /* 0x0A */ s16 _0a[5];
+};
+
+// TODO Rows of lbl_8046D378, created in lbl_8063E99C by fn_80024BCC.
+// size: 0x4
+class Unk80394858 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80394858(DataTableHeader *data = NULL);
+
+    s32 fn_80394898(DataTableHeader *data);
+    Unk803949FC *fn_803949FC(s32 rowIndex);
+    s16 fn_80394A30(s32 rowIndex, u32 index);
+    s16 fn_80394A84(s32 rowIndex, u32 index);
+};
+
+// size: 0x14
+struct Unk80394C80 {
+    /* 0x00 */ s16 _00[5];
+    /* 0x0A */ s16 _0a[5];
+};
+
+// TODO Rows of lbl_8046FA40, created in lbl_8063E9A0 by fn_80024D80.
+// size: 0x4
+class Unk80394ADC {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80394ADC(DataTableHeader *data = NULL);
+
+    s32 fn_80394B1C(DataTableHeader *data);
+    Unk80394C80 *fn_80394C80(s32 rowIndex);
+    s16 fn_80394CB4(s32 rowIndex, u32 index);
+    s16 fn_80394D08(s32 rowIndex, u32 index);
+};
+
+// size: 0xA
+struct Unk80394F04 {
+    /* 0x0 */ s16 _00[5];
+};
+
+// TODO Rows of lbl_80471F00, created in lbl_8063E984 by fn_80024924.
+// size: 0x4
+class Unk80394D60 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80394D60(DataTableHeader *data = NULL);
+
+    s32 fn_80394DA0(DataTableHeader *data);
+    Unk80394F04 *fn_80394F04(s32 rowIndex);
+    s16 fn_80394F38(s32 rowIndex, u32 index);
+};
+
+// size: 0x3C
+struct Unk803951C4 {
+    /* 0x00 */ u32 _00;
+    /* 0x04 */ u32 _04;
+    /* 0x08 */ u32 _08;
+    /* 0x0C */ u32 _0c;
+    /* 0x10 */ u32 _10;
+    /* 0x14 */ u32 _14;
+    /* 0x18 */ u32 _18;
+    /* 0x1C */ u32 _1c;
+    /* 0x20 */ u32 _20;
+    /* 0x24 */ u32 _24;
+    /* 0x28 */ u16 _28;
+    /* 0x2A */ u16 _2a;
+    /* 0x2C */ u16 _2c;
+    /* 0x2E */ u8 _2e_0 : 4;
+    /* 0x2E */ u8 _2e_4 : 4;
+    /* 0x2F */ u8 _2f_0 : 3;
+    /* 0x2F */ u8 _2f_3 : 3;
+    /* 0x2F */ u8 _2f_6 : 2;
+    /* 0x30 */ u8 _30_0 : 3;
+    /* 0x30 */ u8 _30_3 : 3;
+    /* 0x30 */ u8 _30_6 : 2;
+    /* 0x31 */ u8 _31_0 : 3;
+    /* 0x31 */ u8 _31_3 : 1;
+    /* 0x31 */ u8 _31_4 : 1;
+    /* 0x31 */ u8 _31_5 : 3;
+    /* 0x32 */ u8 _32_0 : 5;
+    /* 0x32 */ u8 _32_5 : 1;
+    /* 0x32 */ u8 _32_6 : 2;
+    /* 0x33 */ u8 _33_0 : 5;
+    /* 0x33 */ u8 _33_5 : 3;
+    /* 0x34 */ u8 _34_0 : 5;
+    /* 0x34 */ u8 _34_5 : 3;
+    /* 0x35 */ u8 _35_0 : 5;
+    /* 0x35 */ u8 _35_5 : 3;
+    /* 0x36 */ u8 _36_0 : 5;
+    /* 0x36 */ u8 _36_5 : 3;
+    /* 0x37 */ u8 _37_0 : 5;
+    /* 0x37 */ u8 _37_5 : 3;
+    /* 0x38 */ u8 _38_0 : 5;
+    /* 0x38 */ u8 _38_5 : 3;
+    /* 0x39 */ u8 _unk39[0x3];
+};
+
+// TODO Rows of the data file 0x00860200, read by fn_80008814 into lbl_8063CE34._2c.
+// size: 0x4
+class Unk80394F8C {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80394F8C(DataTableHeader *data = NULL);
+    ~Unk80394F8C();
+
+    s32 fn_8039502C(DataTableHeader *data);
+    u16 fn_80395190();
+    Unk803951C4 *fn_803951C4(s32 rowIndex);
+    u8 fn_803951F8(s32 rowIndex);
+    u8 fn_80395230(s32 rowIndex);
+    u8 fn_80395268(s32 rowIndex);
+    u8 fn_803952A0(s32 rowIndex);
+    u8 fn_803952D8(s32 rowIndex);
+    u8 fn_80395310(s32 rowIndex);
+    u8 fn_80395348(s32 rowIndex);
+    u8 fn_80395380(s32 rowIndex);
+    u8 fn_803953B8(s32 rowIndex);
+    u8 fn_803953F0(s32 rowIndex);
+    u32 fn_80395428(s32 rowIndex);
+    u32 fn_8039545C(s32 rowIndex);
+    u8 fn_80395490(s32 rowIndex);
+    u32 fn_803954C8(s32 rowIndex);
+    u32 fn_803954FC(s32 rowIndex);
+    u8 fn_80395530(s32 rowIndex);
+    u32 fn_80395568(s32 rowIndex);
+    u32 fn_8039559C(s32 rowIndex);
+    u8 fn_803955D0(s32 rowIndex);
+    u32 fn_80395608(s32 rowIndex);
+    u32 fn_8039563C(s32 rowIndex);
+    u8 fn_80395670(s32 rowIndex);
+    u32 fn_803956A8(s32 rowIndex);
+    u32 fn_803956DC(s32 rowIndex);
+    u8 fn_80395710(s32 rowIndex);
+    u8 fn_80395748(s32 rowIndex);
+    u16 fn_80395780(s32 rowIndex);
+    u16 fn_803957B4(s32 rowIndex);
+    u16 fn_803957E8(s32 rowIndex);
+};
+
+// size: 0x6
+struct Unk80395A54 {
+    /* 0x0 */ u16 _00;
+    /* 0x2 */ u16 _02;
+    /* 0x4 */ u16 _04;
+};
+
+// TODO Rows of the data file 0x00870200, read by fn_80008814 into lbl_8063CE34._30.
+// size: 0x4
+class Unk8039581C {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk8039581C(DataTableHeader *data = NULL);
+    ~Unk8039581C();
+
+    s32 fn_803958BC(DataTableHeader *data);
+    u16 fn_80395A20();
+    Unk80395A54 *fn_80395A54(s32 rowIndex);
+    u32 fn_80395A88();
+    u16 fn_80395AA4(s32 rowIndex);
+    u16 fn_80395AD8(s32 rowIndex);
+    u16 fn_80395B0C(s32 rowIndex);
+    void fn_80395B40(s32 rowIndex, u16 value);
+};
+
+// size: 0x54
+struct Unk80395DB0 {
+    /* 0x00 */ u32 _00_0 : 1;
+    /* 0x00 */ u32 _00_1 : 3;
+    /* 0x00 */ u32 _00_4 : 28;
+    /* 0x04 */ u32 _04;
+    /* 0x08 */ u32 _08;
+    /* 0x0C */ u32 _0c;
+    /* 0x10 */ u32 _10;
+    /* 0x14 */ u8 _14[0x14];
+    /* 0x28 */ u8 _28[4];
+    /* 0x2C */ u8 _2c[8];
+    /* 0x34 */ u8 _34[0x14];
+    /* 0x48 */ u8 _48[4];
+    /* 0x4C */ u8 _4c[8];
+};
+
+// TODO Rows of the data file 0x00850200, read by fn_80008814 into lbl_8063CE34._28.
+// size: 0x4
+class Unk80395B78 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80395B78(DataTableHeader *data = NULL);
+    ~Unk80395B78();
+
+    s32 fn_80395C18(DataTableHeader *data);
+    u16 fn_80395D7C();
+    Unk80395DB0 *fn_80395DB0(s32 rowIndex);
+    u32 fn_80395DE4();
+    u32 fn_80395E00(s32 rowIndex);
+    u32 fn_80395E38(s32 rowIndex);
+    u32 fn_80395E70(s32 rowIndex);
+    u32 fn_80395EA4(s32 rowIndex);
+    u32 fn_80395ED8(s32 rowIndex);
+    u32 fn_80395F0C(s32 rowIndex);
+    u8 fn_80395F40(s32 rowIndex, u32 index);
+    u8 fn_80395F94(s32 rowIndex, u32 index);
+    u8 fn_80395FE8(s32 rowIndex, u32 index);
+    u8 fn_8039603C(s32 rowIndex, u32 index);
+    u8 fn_80396090(s32 rowIndex, u32 index);
+    u8 fn_803960E4(s32 rowIndex, u32 index);
+};
+
+// size: 0xE
+struct Unk80396370 {
+    /* 0x0 */ u16 _00;
+    /* 0x2 */ u16 _02[6];
+};
+
+// TODO Rows of the data file 0x11830200, read by fn_80008814 into lbl_8063CE34._38.
+// size: 0x4
+class Unk80396138 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80396138(DataTableHeader *data = NULL);
+    ~Unk80396138();
+
+    s32 fn_803961D8(DataTableHeader *data);
+    u16 fn_8039633C();
+    Unk80396370 *fn_80396370(s32 rowIndex);
+    u16 fn_803963A4(s32 rowIndex);
+    u16 fn_803963D8(s32 rowIndex, u32 index);
+};
+
+// size: 0xC
+struct Unk80396668 {
+    /* 0x0 */ u32 _00;
+    /* 0x4 */ u32 _04;
+    /* 0x8 */ u8 _08;
+    /* 0x9 */ u8 _09;
+    /* 0xA */ u8 _unka[0x2];
+};
+
+// TODO Rows of the data file 0x12880200, read by fn_80008814 into lbl_8063CE34._44.
+// size: 0x4
+class Unk80396430 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80396430(DataTableHeader *data = NULL);
+    ~Unk80396430();
+
+    s32 fn_803964D0(DataTableHeader *data);
+    u16 fn_80396634();
+    Unk80396668 *fn_80396668(s32 rowIndex);
+    u32 fn_8039669C();
+    u8 fn_803966B8(s32 rowIndex);
+    u32 fn_803966EC(s32 rowIndex);
+    u32 fn_80396720(s32 rowIndex);
+    void fn_80396754(s32 rowIndex, u32 value);
+    u8 fn_8039678C(s32 rowIndex);
+};
+
+// size: 0xC
+struct Unk803969F8 {
+    /* 0x0 */ u8 _unk0[0x4];
+    /* 0x4 */ u16 _04;
+    /* 0x6 */ u16 _06;
+    /* 0x8 */ u8 _unk8[0x4];
+};
+
+// TODO Rows of the data file 0x16410200, read by fn_80008814 into lbl_8063CE34._4c.
+// size: 0x4
+class Unk803967C0 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk803967C0(DataTableHeader *data = NULL);
+    ~Unk803967C0();
+
+    s32 fn_80396860(DataTableHeader *data);
+    u16 fn_803969C4();
+    Unk803969F8 *fn_803969F8(s32 rowIndex);
+    u16 fn_80396A2C(s32 rowIndex);
+    u16 fn_80396A60(s32 rowIndex);
+};
+
+// size: 0x20
+struct Unk80396CCC {
+    /* 0x00 */ u32 _00;
+    /* 0x04 */ u32 _04;
+    /* 0x08 */ u32 _08;
+    /* 0x0C */ u32 _0c;
+    /* 0x10 */ u32 _10;
+    /* 0x14 */ u32 _14;
+    /* 0x18 */ u32 _18;
+    /* 0x1C */ u32 _1c;
+};
+
+// TODO Rows of the data file 0x1B070200, read by fn_80008814 into lbl_8063CE34._50.
+// size: 0x4
+class Unk80396A94 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80396A94(DataTableHeader *data = NULL);
+    ~Unk80396A94();
+
+    s32 fn_80396B34(DataTableHeader *data);
+    u16 fn_80396C98();
+    Unk80396CCC *fn_80396CCC(s32 rowIndex);
+    u32 fn_80396D00(s32 rowIndex);
+    u32 fn_80396D34(s32 rowIndex);
+    u32 fn_80396D68(s32 rowIndex);
+    u32 fn_80396D9C(s32 rowIndex);
+    u32 fn_80396DD0(s32 rowIndex);
+    u32 fn_80396E04(s32 rowIndex);
+    u32 fn_80396E38(s32 rowIndex);
+    u32 fn_80396E6C(s32 rowIndex);
+};
+
+// size: 0x2C
+struct Unk803970D8 {
+    /* 0x00 */ u32 _00;
+    /* 0x04 */ u32 _04;
+    /* 0x08 */ u32 _08;
+    /* 0x0C */ u32 _0c;
+    /* 0x10 */ u32 _10;
+    /* 0x14 */ u32 _14;
+    /* 0x18 */ u32 _18;
+    /* 0x1C */ f32 _1c;
+    /* 0x20 */ f32 _20;
+    /* 0x24 */ u32 _24;
+    /* 0x28 */ u8 _28;
+    /* 0x29 */ u8 _unk29[0x3];
+};
+
+// TODO Rows of the data file 0x1BF50200, read by fn_80008814 into lbl_8063CE34._54.
+// size: 0x4
+class Unk80396EA0 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80396EA0(DataTableHeader *data = NULL);
+    ~Unk80396EA0();
+
+    s32 fn_80396F40(DataTableHeader *data);
+    u16 fn_803970A4();
+    Unk803970D8 *fn_803970D8(s32 rowIndex);
+    u32 fn_8039710C(s32 rowIndex);
+    u32 fn_80397140(s32 rowIndex);
+    u32 fn_80397174(s32 rowIndex);
+    u32 fn_803971A8(s32 rowIndex);
+    u32 fn_803971DC(s32 rowIndex);
+    u32 fn_80397210(s32 rowIndex);
+    u32 fn_80397244(s32 rowIndex);
+    u8 fn_80397278(s32 rowIndex);
+    f32 fn_803972AC(s32 rowIndex);
+    f32 fn_803972E0(s32 rowIndex);
+    u32 fn_80397314(s32 rowIndex);
+};
+
+// size: 0x6
+struct Unk80397580 {
+    /* 0x0 */ u16 _00;
+    /* 0x2 */ u8 _02[3];
+    /* 0x5 */ u8 _05;
+};
+
+// TODO Rows of the data file 0x1CE50200, read by fn_80008814 into lbl_8063CE34._58.
+// size: 0x4
+class Unk80397348 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80397348(DataTableHeader *data = NULL);
+    ~Unk80397348();
+
+    s32 fn_803973E8(DataTableHeader *data);
+    u16 fn_8039754C();
+    Unk80397580 *fn_80397580(s32 rowIndex);
+    u16 fn_803975B4(s32 rowIndex);
+    u8 fn_803975E8(s32 rowIndex, u32 index);
+    u8 fn_8039763C(s32 rowIndex);
+};
+
+// size: 0xE
+struct Unk803978A8 {
+    /* 0x0 */ u16 _00;
+    /* 0x2 */ u16 _02;
+    /* 0x4 */ u16 _04;
+    /* 0x6 */ u16 _06;
+    /* 0x8 */ u16 _08;
+    /* 0xA */ u16 _0a;
+    /* 0xC */ u16 _0c_0 : 1;
+    /* 0xC */ u16 _0c_1 : 1;
+    /* 0xC */ u16 _0c_2 : 1;
+    /* 0xC */ u16 _0c_3 : 1;
+    /* 0xC */ u16 _0c_4 : 1;
+    /* 0xC */ u16 _0c_5 : 1;
+    /* 0xC */ u16 _0c_6 : 1;
+    /* 0xC */ u16 _0c_7 : 2;
+    /* 0xC */ u16 _0c_9 : 7;
+};
+
+// TODO Rows of the data file 0x1D5A0200, read by fn_80008814 into lbl_8063CE34._5c.
+// size: 0x4
+class Unk80397670 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80397670(DataTableHeader *data = NULL);
+    ~Unk80397670();
+
+    s32 fn_80397710(DataTableHeader *data);
+    u16 fn_80397874();
+    Unk803978A8 *fn_803978A8(s32 rowIndex);
+    u16 fn_803978DC(s32 rowIndex);
+    u16 fn_80397910(s32 rowIndex);
+    u16 fn_80397944(s32 rowIndex);
+    u16 fn_80397978(s32 rowIndex);
+    u16 fn_803979AC(s32 rowIndex);
+    u16 fn_803979E0(s32 rowIndex);
+    u32 fn_80397A14(s32 rowIndex);
+    u32 fn_80397A4C(s32 rowIndex);
+    u32 fn_80397A84(s32 rowIndex);
+    u32 fn_80397ABC(s32 rowIndex);
+    u32 fn_80397AF4(s32 rowIndex);
+    u32 fn_80397B2C(s32 rowIndex);
+    u32 fn_80397B64(s32 rowIndex);
+    u32 fn_80397B9C(s32 rowIndex);
+    u32 fn_80397BD4(s32 rowIndex);
+};
+
+// size: 0x10
+struct Unk803980D0 {
+    /* 0x0 */ u32 _00;
+    /* 0x4 */ u32 _04;
+    /* 0x8 */ u32 _08;
+    /* 0xC */ u8 _0c;
+    /* 0xD */ u8 _unkd[0x3];
+};
+
+// size: 0x5C
+struct Unk80397E44 {
+    /* 0x00 */ Unk803980D0 _00[2];
+    /* 0x20 */ u32 _20[4];
+    /* 0x30 */ u16 _30;
+    /* 0x32 */ u8 _unk32[0x4];
+    /* 0x36 */ u16 _36[2];
+    /* 0x3A */ u16 _3a;
+    /* 0x3C */ u8 _unk3c[0xC];
+    /* 0x48 */ u16 _48;
+    /* 0x4A */ u8 _4a;
+    /* 0x4B */ u8 _4b[2];
+    /* 0x4D */ u8 _4d[2];
+    /* 0x4F */ u8 _4f;
+    /* 0x50 */ u8 _unk50[0x1];
+    /* 0x51 */ u8 _51[3];
+    /* 0x54 */ u8 _54;
+    /* 0x55 */ u8 _55;
+    /* 0x56 */ u8 _56;
+    /* 0x57 */ u8 _57[2];
+    /* 0x59 */ u8 _unk59[0x3];
+};
+
+// TODO Rows of the data file 0x1D9C0200, read by fn_80008814 into lbl_8063CE34._60.
+// size: 0x4
+class Unk80397C0C {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80397C0C(DataTableHeader *data = NULL);
+    ~Unk80397C0C();
+
+    s32 fn_80397CAC(DataTableHeader *data);
+    u16 fn_80397E10();
+    Unk80397E44 *fn_80397E44(s32 rowIndex);
+    u16 fn_80397E78(s32 rowIndex);
+    u8 fn_80397EAC(s32 rowIndex);
+    u8 fn_80397EE0(s32 rowIndex, u32 index);
+    u16 fn_80397F34(s32 rowIndex, u32 index);
+    u8 fn_80397F8C(s32 rowIndex, u32 index);
+    u8 fn_80397FE0(s32 rowIndex);
+    u8 fn_80398014(s32 rowIndex, u32 index);
+    u16 fn_80398068(s32 rowIndex);
+    u8 fn_8039809C(s32 rowIndex);
+    u8 fn_803980D0(s32 rowIndex, u32 index);
+    u32 fn_80398128(s32 rowIndex, u32 index);
+    u32 fn_8039817C(s32 rowIndex, u32 index);
+    u32 fn_803981D4(s32 rowIndex, u32 index);
+    u32 fn_8039822C(s32 rowIndex, u32 index);
+    u8 fn_80398284(s32 rowIndex);
+    u8 fn_803982B8(s32 rowIndex);
+    u8 fn_803982EC(s32 rowIndex, u32 index);
+    u16 fn_80398340(s32 rowIndex);
+};
+
+// size: 0x10
+struct Unk803985AC {
+    /* 0x0 */ u32 _00;
+    /* 0x4 */ u32 _04;
+    /* 0x8 */ u32 _08;
+    /* 0xC */ u32 _0c;
+};
+
+// TODO Rows of the data file 0x1D9D0200, read by fn_80008814 into lbl_8063CE34._64.
+// size: 0x4
+class Unk80398374 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80398374(DataTableHeader *data = NULL);
+    ~Unk80398374();
+
+    s32 fn_80398414(DataTableHeader *data);
+    u16 fn_80398578();
+    Unk803985AC *fn_803985AC(s32 rowIndex);
+    u32 fn_803985E0(s32 rowIndex);
+    u32 fn_80398614(s32 rowIndex);
+    u32 fn_80398648(s32 rowIndex);
+    u32 fn_8039867C(s32 rowIndex);
+};
+
+// size: 0x4
+struct Unk803988E8 {
+    /* 0x0 */ u16 _00;
+    /* 0x2 */ u8 _02;
+    /* 0x3 */ u8 _unk3[0x1];
+};
+
+// TODO Rows of the data file 0x1DAF0200, read by fn_80008814 into lbl_8063CE34._68.
+// size: 0x4
+class Unk803986B0 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk803986B0(DataTableHeader *data = NULL);
+    ~Unk803986B0();
+
+    s32 fn_80398750(DataTableHeader *data);
+    u16 fn_803988B4();
+    Unk803988E8 *fn_803988E8(s32 rowIndex);
+    u32 fn_8039891C();
+    u16 fn_80398938(s32 rowIndex);
+    u8 fn_8039896C(s32 rowIndex);
+};
+
+// size: 0xC
+struct Unk80398BD8 {
+    /* 0x0 */ u16 _00;
+    /* 0x2 */ u8 _unk2[0x2];
+    /* 0x4 */ u16 _04;
+    /* 0x6 */ u16 _06;
+    /* 0x8 */ u16 _08;
+    /* 0xA */ u8 _unka[0x2];
+};
+
+// TODO Rows of the data file 0x20A70200, read by fn_80008814 into lbl_8063CE34._6c.
+// size: 0x4
+class Unk803989A0 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk803989A0(DataTableHeader *data = NULL);
+    ~Unk803989A0();
+
+    s32 fn_80398A40(DataTableHeader *data);
+    u16 fn_80398BA4();
+    Unk80398BD8 *fn_80398BD8(s32 rowIndex);
+    u32 fn_80398C0C();
+    u16 fn_80398C28(s32 rowIndex);
+    u16 fn_80398C5C(s32 rowIndex);
+    u16 fn_80398C90(s32 rowIndex);
+    u16 fn_80398CC4(s32 rowIndex);
+};
+
+// size: 0xBA
+struct Unk80398F30 {
+    /* 0x00 */ u16 _00;
+    /* 0x02 */ u16 _02;
+    /* 0x04 */ u8 _unk4[0x4];
+    /* 0x08 */ u16 _08[0x10];
+    /* 0x28 */ u16 _28[0x10];
+    /* 0x48 */ u16 _48[0x10];
+    /* 0x68 */ u16 _68[0x10];
+    /* 0x88 */ u16 _88[0x10];
+    /* 0xA8 */ u16 _a8[4];
+    /* 0xB0 */ u16 _b0[4];
+    /* 0xB8 */ u8 _b8;
+    /* 0xB9 */ u8 _b9;
+};
+
+// TODO Rows of the data file 0x21150200, read by fn_80008814 into lbl_8063CE34._70.
+// size: 0x4
+class Unk80398CF8 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80398CF8(DataTableHeader *data = NULL);
+    ~Unk80398CF8();
+
+    s32 fn_80398D98(DataTableHeader *data);
+    u16 fn_80398EFC();
+    Unk80398F30 *fn_80398F30(s32 rowIndex);
+    u32 fn_80398F64();
+    u16 fn_80398F80(s32 rowIndex);
+    u8 fn_80398FB4(s32 rowIndex);
+    u8 fn_80398FE8(s32 rowIndex);
+    u16 fn_8039901C(s32 rowIndex);
+    u16 fn_80399050(s32 rowIndex, u32 index);
+    u16 fn_803990A8(s32 rowIndex, u32 index);
+    u16 fn_80399100(s32 rowIndex, u32 index);
+    u16 fn_80399158(s32 rowIndex, u32 index);
+    u16 fn_803991B0(s32 rowIndex, u32 index);
+    u16 fn_80399208(s32 rowIndex, u32 index);
+    u16 fn_80399260(s32 rowIndex, u32 index);
+};
+
+// size: 0x2C
+struct Unk803994F0 {
+    /* 0x00 */ u16 _00[0x15];
+    /* 0x2A */ u8 _2a;
+    /* 0x2B */ u8 _unk2b[0x1];
+};
+
+// TODO Rows of the data file 0x215B0200, read by fn_80008814 into lbl_8063CE34._74.
+// size: 0x4
+class Unk803992B8 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk803992B8(DataTableHeader *data = NULL);
+    ~Unk803992B8();
+
+    s32 fn_80399358(DataTableHeader *data);
+    u16 fn_803994BC();
+    Unk803994F0 *fn_803994F0(s32 rowIndex);
+    u16 fn_80399524(s32 rowIndex, u32 index);
+    u8 fn_80399578(s32 rowIndex);
+};
+
+// size: 0x20
+struct Unk803997E4 {
+    /* 0x00 */ u32 _00;
+    /* 0x04 */ u32 _04;
+    /* 0x08 */ u32 _08;
+    /* 0x0C */ u32 _0c;
+    /* 0x10 */ u32 _10;
+    /* 0x14 */ u32 _14;
+    /* 0x18 */ f32 _18;
+    /* 0x1C */ u8 _1c;
+    /* 0x1D */ u8 _1d;
+    /* 0x1E */ u8 _unk1e[0x2];
+};
+
+// TODO Rows of the data file 0x216E0200, read by fn_80008814 into lbl_8063CE34._78.
+// size: 0x4
+class Unk803995AC {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk803995AC(DataTableHeader *data = NULL);
+    ~Unk803995AC();
+
+    s32 fn_8039964C(DataTableHeader *data);
+    u16 fn_803997B0();
+    Unk803997E4 *fn_803997E4(s32 rowIndex);
+    u32 fn_80399818(s32 rowIndex);
+    u32 fn_8039984C(s32 rowIndex);
+    u32 fn_80399880(s32 rowIndex);
+    u32 fn_803998B4(s32 rowIndex);
+    u32 fn_803998E8(s32 rowIndex);
+    u32 fn_8039991C(s32 rowIndex);
+    u8 fn_80399950(s32 rowIndex);
+    u8 fn_80399984(s32 rowIndex);
+    f32 fn_803999B8(s32 rowIndex);
+};
+
+// size: 0xE
+struct Unk80399C24 {
+    /* 0x0 */ u8 _00[0xE];
+};
+
+// TODO Rows of the data file 0x23550200, read by fn_80008814 into lbl_8063CE34._7c.
+// size: 0x4
+class Unk803999EC {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk803999EC(DataTableHeader *data = NULL);
+    ~Unk803999EC();
+
+    s32 fn_80399A8C(DataTableHeader *data);
+    u16 fn_80399BF0();
+    Unk80399C24 *fn_80399C24(s32 rowIndex);
+    u8 fn_80399C58(s32 rowIndex, u32 index);
+};
+
+// size: 0xC
+struct Unk80399F64 {
+    /* 0x0 */ u32 _00;
+    /* 0x4 */ u32 _04;
+    /* 0x8 */ u32 _08;
+};
+
+// size: 0x1C
+struct Unk80399EE0 {
+    /* 0x00 */ Unk80399F64 _00[2];
+    /* 0x18 */ u8 _18;
+    /* 0x19 */ u8 _unk19[0x3];
+};
+
+// TODO Rows of the data file 0x27CD0200, read by fn_80008814 into lbl_8063CE34._80.
+// size: 0x4
+class Unk80399CA8 {
+private:
+    /* 0x0 */ DataTableHeader *mData;
+
+public:
+    Unk80399CA8(DataTableHeader *data = NULL);
+    ~Unk80399CA8();
+
+    s32 fn_80399D48(DataTableHeader *data);
+    u16 fn_80399EAC();
+    Unk80399EE0 *fn_80399EE0(s32 rowIndex);
+    u32 fn_80399F14();
+    u8 fn_80399F30(s32 rowIndex);
+    u32 fn_80399F64(s32 rowIndex, u32 index);
+    u32 fn_80399FB8(s32 rowIndex, u32 index);
+    u32 fn_8039A010(s32 rowIndex, u32 index);
+};
