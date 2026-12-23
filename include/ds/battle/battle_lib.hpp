@@ -130,6 +130,7 @@ BOOL Move_FailsInHighGravity(BattleSystem *battleSys, BattleContext *battleCtx, 
 BOOL Move_HealBlocked(BattleSystem *battleSys, BattleContext *battleCtx, int battler, int move);
 void BattleSystem_UpdateLastResort(BattleSystem *battleSys, BattleContext *battleCtx);
 int Battler_CountMoves(BattleSystem *battleSys, BattleContext *battleCtx, int battler);
+BOOL fn_803C06DC(u32 move);
 int BattleSystem_TriggerImmunityAbility(BattleContext *battleCtx, int attacker, int defender);
 BOOL BattleSystem_TriggerTurnEndAbility(BattleContext *battleCtx, int battler);
 int BattleSystem_Divide(int dividend, int divisor);
@@ -180,6 +181,16 @@ int BattleSystem_CalcMoveDamage(BattleSystem *battleSys,
                                 u8 attacker,
                                 u8 defender,
                                 u8 criticalMul);
+int fn_803C72E0(BattleSystem *battleSys,
+                BattleContext *battleCtx,
+                int move,
+                u32 sideConditions,
+                u32 fieldConditions,
+                u16 inPower,
+                u8 inType,
+                u8 attacker,
+                u8 defender,
+                u8 criticalMul);
 int BattleSystem_CalcDamageVariance(BattleContext *battleCtx, int damage);
 int BattleSystem_CalcCriticalMulti(
     BattleContext *battleCtx, int attacker, int defender, int criticalStage, u32 sideConditions);
@@ -198,7 +209,6 @@ void BattleContext_Set(
     BattleSystem *battleSys, BattleContext *battleCtx, enum BattleContextParam paramID, int battler, int val);
 
 // Accessors used by the game code
-extern "C" {
 BattleMon *fn_803C90D0(BattleContext *battleCtx, int battler);
 int fn_803C90E0(void);
 SideConditions *fn_803C90E8(BattleContext *battleCtx, u8 side);
@@ -215,4 +225,3 @@ u8 fn_803C93C4(BattleSystem *battleSys, u8 battler, int slot);
 Unk803C940C *fn_803C940C(BattleSystem *battleSys, int unused, int battler, int partySlot);
 u8 *fn_803C9458(BattleSystem *battleSys, int battler);
 void fn_803C9490(BattleMon *battleMon, const u16 *nickname);
-}
