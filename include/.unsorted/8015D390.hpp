@@ -14,7 +14,8 @@ struct Unk8015F690 {
 // size: 0x6FF00
 struct Unk8015F6E0 {
     /* 0x00000 */ u8 _unk0[0x10];
-    /* 0x00010 */ u8 _00010[0x124C8];
+    /* 0x00010 */ u16 _00010[0x10]; // name that fn_80166D6C takes
+    /* 0x00030 */ u8 _unk30[0x124A8];
     // Bit fields that the rows of lbl_8063CE34._44 describe. The length is the largest possible one: the entries of
     // 0x6EC bytes that fn_800E4234 fills start at 0x134D8.
     /* 0x124D8 */ u32 _124d8[0x400];
