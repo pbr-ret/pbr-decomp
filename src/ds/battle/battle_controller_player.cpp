@@ -2,6 +2,8 @@
 
 #include ".unsorted/8016A25C.hpp"
 #include ".unsorted/8016E2B8.hpp"
+#include ".unsorted/8017CC8C.hpp"
+#include ".unsorted/8017E954.hpp"
 #include ".unsorted/8038F424.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_common.hpp"
@@ -18,11 +20,6 @@
 #include "ds/pokemon.hpp"
 
 #include <string.h>
-
-// TODO Defined in 8017E954.cpp with a single argument; the call here also sets a second one.
-extern "C" {
-void fn_8017EC1C(BattleSystem *battleSys, u32 *battlerActions);
-}
 
 static BOOL BattleControllerPlayer_HasNoTarget(BattleSystem *battleSys, BattleContext *battleCtx);
 static int BattleControllerPlayer_CheckMoveHitAccuracy(
@@ -244,7 +241,7 @@ static void BattleControllerPlayer_InitCommandSelection(BattleSystem *battleSys,
         battleCtx->battleMons[i].moveEffectsTemp = battleCtx->battleMons[i].moveEffectsMask;
     }
 
-    fn_8017CED8((u8 *)battleSys);
+    fn_8017CED8(battleSys);
     fn_8016E2E4(15);
     BattleSystem_SetCommandSelectionFlags(battleSys, 0);
 
@@ -529,6 +526,7 @@ static void BattleControllerPlayer_CommandSelectionInput(BattleSystem *battleSys
                 if (BattleContext_IOBufferVal(battleCtx, i) == PLAYER_INPUT_CANCEL) {
                     battleCtx->curCommandState[i] = COMMAND_SELECTION_INIT;
                 } else if (BattleContext_IOBufferVal(battleCtx, i)) {
+                    // The bag menu writes a BattleItemUse in the byte buffer; it is copied as one word
                     u32 *data = (u32 *)&battleCtx->ioBuffer[i][0];
                     battleCtx->battlerActions[i][BATTLE_ACTION_TEMP_VALUE] = *data;
                     battleCtx->curCommandState[i] = COMMAND_SELECTION_WAIT;
@@ -1200,7 +1198,6 @@ enum MonCondCheckState {
     MON_COND_CHECK_END,
 };
 
-// TODO Does not match yet: only the register allocation of four turn counters differs (99.76 %).
 static void BattleControllerPlayer_CheckMonConditions(BattleSystem *battleSys, BattleContext *battleCtx) {
     u8 state = STATE_PROCESSING;
     int maxBattlers = BattleSystem_GetMaxBattlers(battleSys);
@@ -1572,52 +1569,64 @@ static void BattleControllerPlayer_CheckMonConditions(BattleSystem *battleSys, B
                 break;
 
             case MON_COND_CHECK_STATE_TAUNT:
-                if (battleCtx->battleMons[battler].moveEffectsData.tauntedTurns &&
-                    --battleCtx->battleMons[battler].moveEffectsData.tauntedTurns == 0) {
-                    battleCtx->msgBattlerTemp = battler;
+                if (battleCtx->battleMons[battler].moveEffectsData.tauntedTurns) {
+                    battleCtx->battleMons[battler].moveEffectsData.tauntedTurns--;
 
-                    PREPARE_SUBROUTINE_SEQUENCE(BATTLE_SUBSCRIPT_TAUNT_END);
-                    state = STATE_BREAK_OUT;
-                    lbl_8048CE28._0C = battler;
+                    if (battleCtx->battleMons[battler].moveEffectsData.tauntedTurns == 0) {
+                        battleCtx->msgBattlerTemp = battler;
+
+                        PREPARE_SUBROUTINE_SEQUENCE(BATTLE_SUBSCRIPT_TAUNT_END);
+                        state = STATE_BREAK_OUT;
+                        lbl_8048CE28._0C = battler;
+                    }
                 }
 
                 battleCtx->monConditionCheckState++;
                 break;
 
             case MON_COND_CHECK_STATE_MAGNET_RISE:
-                if (battleCtx->battleMons[battler].moveEffectsData.magnetRiseTurns &&
-                    --battleCtx->battleMons[battler].moveEffectsData.magnetRiseTurns == 0) {
-                    battleCtx->msgBattlerTemp = battler;
+                if (battleCtx->battleMons[battler].moveEffectsData.magnetRiseTurns) {
+                    battleCtx->battleMons[battler].moveEffectsData.magnetRiseTurns--;
 
-                    PREPARE_SUBROUTINE_SEQUENCE(BATTLE_SUBSCRIPT_MAGNET_RISE_END);
-                    state = STATE_BREAK_OUT;
-                    lbl_8048CE28._0C = battler;
+                    if (battleCtx->battleMons[battler].moveEffectsData.magnetRiseTurns == 0) {
+                        battleCtx->msgBattlerTemp = battler;
+
+                        PREPARE_SUBROUTINE_SEQUENCE(BATTLE_SUBSCRIPT_MAGNET_RISE_END);
+                        state = STATE_BREAK_OUT;
+                        lbl_8048CE28._0C = battler;
+                    }
                 }
 
                 battleCtx->monConditionCheckState++;
                 break;
 
             case MON_COND_CHECK_STATE_HEAL_BLOCK:
-                if (battleCtx->battleMons[battler].moveEffectsData.healBlockTurns &&
-                    --battleCtx->battleMons[battler].moveEffectsData.healBlockTurns == 0) {
-                    battleCtx->msgBattlerTemp = battler;
+                if (battleCtx->battleMons[battler].moveEffectsData.healBlockTurns) {
+                    battleCtx->battleMons[battler].moveEffectsData.healBlockTurns--;
 
-                    PREPARE_SUBROUTINE_SEQUENCE(BATTLE_SUBSCRIPT_HEAL_BLOCK_END);
-                    state = STATE_BREAK_OUT;
-                    lbl_8048CE28._0C = battler;
+                    if (battleCtx->battleMons[battler].moveEffectsData.healBlockTurns == 0) {
+                        battleCtx->msgBattlerTemp = battler;
+
+                        PREPARE_SUBROUTINE_SEQUENCE(BATTLE_SUBSCRIPT_HEAL_BLOCK_END);
+                        state = STATE_BREAK_OUT;
+                        lbl_8048CE28._0C = battler;
+                    }
                 }
 
                 battleCtx->monConditionCheckState++;
                 break;
 
             case MON_COND_CHECK_STATE_EMBARGO:
-                if (battleCtx->battleMons[battler].moveEffectsData.embargoTurns &&
-                    --battleCtx->battleMons[battler].moveEffectsData.embargoTurns == 0) {
-                    battleCtx->msgBattlerTemp = battler;
+                if (battleCtx->battleMons[battler].moveEffectsData.embargoTurns) {
+                    battleCtx->battleMons[battler].moveEffectsData.embargoTurns--;
 
-                    PREPARE_SUBROUTINE_SEQUENCE(BATTLE_SUBSCRIPT_EMBARGO_END);
-                    state = STATE_BREAK_OUT;
-                    lbl_8048CE28._0C = battler;
+                    if (battleCtx->battleMons[battler].moveEffectsData.embargoTurns == 0) {
+                        battleCtx->msgBattlerTemp = battler;
+
+                        PREPARE_SUBROUTINE_SEQUENCE(BATTLE_SUBSCRIPT_EMBARGO_END);
+                        state = STATE_BREAK_OUT;
+                        lbl_8048CE28._0C = battler;
+                    }
                 }
 
                 battleCtx->monConditionCheckState++;
@@ -1967,6 +1976,7 @@ static void BattleControllerPlayer_ItemCommand(BattleSystem *battleSys, BattleCo
     battleCtx->attacker = battleCtx->battlerActionOrder[battleCtx->turnOrderCounter];
     battleCtx->defender = BattleSystem_RandomOpponent(battleSys, battleCtx, battleCtx->attacker);
 
+    // The value of an item action is a BattleItemUse, stored as one word
     BattleItemUse *used = (BattleItemUse *)&battleCtx->battlerActions[battleCtx->attacker][BATTLE_ACTION_TEMP_VALUE];
     int nextSeq;
 
@@ -3944,13 +3954,16 @@ static void BattleControllerPlayer_EndWait(BattleSystem *battleSys, BattleContex
 // Unlike in Platinum, no victory music is started here. The flags from BATTLE_TYPE_FRONTIER up are ignored. When the
 // last Pokemon faint together after Selfdestruct or Explosion under the rule this checks, the side that used the move
 // loses.
-// TODO Does not match yet: only the register allocation differs (98 %).
 static BOOL BattleControllerPlayer_CheckBattleOver(BattleSystem *battleSys, BattleContext *battleCtx) {
     int i;
-    u8 battleResult = 0;
-    int maxBattlers = BattleSystem_GetMaxBattlers(battleSys);
-    u32 battleType = BattleSystem_GetBattleType(battleSys);
+    int maxBattlers;
+    u32 battleType;
+    u8 battleResult;
     int remainingHP = 0;
+
+    maxBattlers = BattleSystem_GetMaxBattlers(battleSys);
+    battleType = BattleSystem_GetBattleType(battleSys);
+    battleResult = 0;
 
     for (i = 0; i < maxBattlers; i++) {
         if (((battleType & (BATTLE_TYPE_FRONTIER - 1)) == BATTLE_TYPE_AI_PARTNER ||
@@ -3958,12 +3971,14 @@ static BOOL BattleControllerPlayer_CheckBattleOver(BattleSystem *battleSys, Batt
             BattleSystem_GetBattlerSide(battleSys, i) == BATTLER_US) {
             if (BattleSystem_GetBattlerType(battleSys, i) == BATTLER_TYPE_PLAYER_SIDE_SLOT_1) {
                 if (battleCtx->battleMons[i].curHP == 0) {
+                    int j;
                     int totalPartyHP = 0;
                     Party *party = BattleSystem_GetParty(battleSys, i);
+                    Pokemon *mon;
                     BattlerData *battlerData = BattleSystem_GetBattlerData(battleSys, i);
 
-                    for (int j = 0; j < Party_GetCurrentCount(party); j++) {
-                        Pokemon *mon = Party_GetPokemonBySlotIndex(party, j);
+                    for (j = 0; j < Party_GetCurrentCount(party); j++) {
+                        mon = Party_GetPokemonBySlotIndex(party, j);
 
                         if (Pokemon_GetValue(mon, MON_DATA_SPECIES_OR_EGG, NULL) != SPECIES_NONE &&
                             Pokemon_GetValue(mon, MON_DATA_SPECIES_OR_EGG, NULL) != SPECIES_EGG) {
@@ -3983,13 +3998,15 @@ static BOOL BattleControllerPlayer_CheckBattleOver(BattleSystem *battleSys, Batt
         } else if ((battleType & BATTLE_TYPE_2vs2) ||
                    ((battleType & BATTLE_TYPE_TAG) && BattleSystem_GetBattlerSide(battleSys, i))) {
             if (battleCtx->battleMons[i].curHP == 0) {
+                int j;
                 int totalPartyHP = 0;
                 Party *party = BattleSystem_GetParty(battleSys, i);
                 Party *partnerParty = BattleSystem_GetParty(battleSys, BattleSystem_GetPartner(battleSys, i));
+                Pokemon *mon;
                 BattlerData *battlerData = BattleSystem_GetBattlerData(battleSys, i);
 
-                for (int j = 0; j < Party_GetCurrentCount(party); j++) {
-                    Pokemon *mon = Party_GetPokemonBySlotIndex(party, j);
+                for (j = 0; j < Party_GetCurrentCount(party); j++) {
+                    mon = Party_GetPokemonBySlotIndex(party, j);
 
                     if (Pokemon_GetValue(mon, MON_DATA_SPECIES_OR_EGG, NULL) != SPECIES_NONE &&
                         Pokemon_GetValue(mon, MON_DATA_SPECIES_OR_EGG, NULL) != SPECIES_EGG) {
@@ -3997,8 +4014,8 @@ static BOOL BattleControllerPlayer_CheckBattleOver(BattleSystem *battleSys, Batt
                     }
                 }
 
-                for (int j = 0; j < Party_GetCurrentCount(partnerParty); j++) {
-                    Pokemon *mon = Party_GetPokemonBySlotIndex(partnerParty, j);
+                for (j = 0; j < Party_GetCurrentCount(partnerParty); j++) {
+                    mon = Party_GetPokemonBySlotIndex(partnerParty, j);
 
                     if (Pokemon_GetValue(mon, MON_DATA_SPECIES_OR_EGG, NULL) != SPECIES_NONE &&
                         Pokemon_GetValue(mon, MON_DATA_SPECIES_OR_EGG, NULL) != SPECIES_EGG) {
@@ -4019,12 +4036,14 @@ static BOOL BattleControllerPlayer_CheckBattleOver(BattleSystem *battleSys, Batt
                 remainingHP++;
             }
         } else if (battleCtx->battleMons[i].curHP == 0) {
+            int j;
             int totalPartyHP = 0;
             Party *party = BattleSystem_GetParty(battleSys, i);
+            Pokemon *mon;
             BattlerData *battlerData = BattleSystem_GetBattlerData(battleSys, i);
 
-            for (int j = 0; j < Party_GetCurrentCount(party); j++) {
-                Pokemon *mon = Party_GetPokemonBySlotIndex(party, j);
+            for (j = 0; j < Party_GetCurrentCount(party); j++) {
+                mon = Party_GetPokemonBySlotIndex(party, j);
 
                 if (Pokemon_GetValue(mon, MON_DATA_SPECIES_OR_EGG, NULL) != SPECIES_NONE &&
                     Pokemon_GetValue(mon, MON_DATA_SPECIES_OR_EGG, NULL) != SPECIES_EGG) {
@@ -4048,7 +4067,11 @@ static BOOL BattleControllerPlayer_CheckBattleOver(BattleSystem *battleSys, Batt
 
     if (battleResult && remainingHP == 0 && (fn_803AF43C(battleSys) & 8) &&
         (battleCtx->moveCur == MOVE_SELFDESTRUCT || battleCtx->moveCur == MOVE_EXPLOSION)) {
-        battleResult = 2 - (battleCtx->attacker & 1);
+        if (battleCtx->attacker & 1) {
+            battleResult = BATTLE_RESULT_WIN;
+        } else {
+            battleResult = BATTLE_RESULT_LOSE;
+        }
     }
 
     if (battleResult) {
