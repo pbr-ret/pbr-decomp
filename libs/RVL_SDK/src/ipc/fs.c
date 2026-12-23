@@ -690,7 +690,6 @@ s32 ISFS_RenameAsync(const char *from, const char *to, ISFSCallback callback, vo
                           block);
 }
 
-// TODO Does not match yet (0x138 vs 0x124)
 s32 ISFS_GetUsage(const char *path, u32 *blockCountOut, u32 *fileCountOut) {
     s32 ret;
     u32 *blockCountWork;
@@ -761,6 +760,53 @@ static s32 _FSGetUsageCb(s32 result, FSCommandBlock *block) {
     }
 
     return IPC_RESULT_OK;
+}
+
+s32 ISFS_GetUsageAsync(
+    const char *path, u32 *blockCountOut, u32 *fileCountOut, ISFSCallback callback, void *callbackArg) {
+    FSCommandBlock *block;
+    IOSIoVector *vectors;
+    char *pathWork;
+    size_t len;
+    u32 *blockCountWork;
+    u32 *fileCountWork;
+
+    if (path == NULL || __fsFd < 0 || blockCountOut == NULL || fileCountOut == NULL ||
+        (len = strnlen(path, FS_MAX_PATH)) == FS_MAX_PATH) {
+        return ISFS_ERROR_INVALID;
+    }
+
+    block = (FSCommandBlock *)iosAllocAligned(hId, sizeof(FSCommandBlock), 32);
+    if (block == NULL) {
+        return ISFS_ERROR_BUSY;
+    }
+
+    block->callback = callback;
+    block->callbackArg = callbackArg;
+    block->callbackState = CB_STATE_GET_USAGE;
+    block->getUsageCtx.blockCountOut = blockCountOut;
+    block->getUsageCtx.fileCountOut = fileCountOut;
+
+    // Directory path
+    vectors = (IOSIoVector *)block->ioctlWork;
+    pathWork = ROUND_UP_PTR((u8 *)vectors + (sizeof(IOSIoVector) * 3), 32);
+    memcpy(pathWork, path, len + 1);
+
+    // Input: Directory path
+    vectors[0].base = (u8 *)pathWork;
+    vectors[0].length = FS_MAX_PATH;
+
+    blockCountWork = ROUND_UP_PTR(pathWork + FS_MAX_PATH, 32);
+    fileCountWork = ROUND_UP_PTR((u8 *)blockCountWork + sizeof(u32), 32);
+
+    // Output: Number of blocks used by directory
+    vectors[1].base = (u8 *)blockCountWork;
+    vectors[1].length = sizeof(u32);
+    // Output: Number of files in directory
+    vectors[2].base = (u8 *)fileCountWork;
+    vectors[2].length = sizeof(u32);
+
+    return IOS_IoctlvAsync(__fsFd, FS_IOCTLV_GET_USAGE, 1, 2, vectors, _isfsFuncCb, block);
 }
 
 s32 ISFS_CreateFile(const char *path, u32 attr, u32 ownerPerm, u32 groupPerm, u32 otherPerm) {
