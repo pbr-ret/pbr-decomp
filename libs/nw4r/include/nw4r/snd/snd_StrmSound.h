@@ -61,10 +61,10 @@ private:
 
 private:
     StrmPlayer mStrmPlayer;                    // at 0xD8
-    StrmSoundHandle* mTempSpecialHandle;       // at 0x920
-    SoundInstanceManager<StrmSound>* mManager; // at 0x924
-    char UNK_0x928[0x93C - 0x928];
-    char mFileStreamBuffer[FILE_STREAM_BUFFER_SIZE]; // at 0x93C
+    StrmSoundHandle* mTempSpecialHandle;       // at 0x938
+    SoundInstanceManager<StrmSound>* mManager; // at 0x93C
+    char UNK_0x940[0x954 - 0x940];
+    char mFileStreamBuffer[FILE_STREAM_BUFFER_SIZE]; // at 0x954
 };
 
 } // namespace detail
