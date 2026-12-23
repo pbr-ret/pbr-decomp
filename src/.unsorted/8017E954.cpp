@@ -337,11 +337,11 @@ s32 fn_8017F280(s32 score, s32 percent, s32 delta) {
     return fn_8017F244(score, change);
 }
 
-s32 fn_8017F2A8(s32 score, u32 arg1, u32 arg2) {
+s32 fn_8017F2A8(s32 score, Unk8048DFA8 *trainer, u32 arg2) {
     return fn_8017F244(score, lbl_8063CE34._08.fn_8038F86C(arg2));
 }
 
-s32 fn_8017F2F0(s32 score, s32 percent, u32 arg2, u32 arg3) {
+s32 fn_8017F2F0(s32 score, s32 percent, Unk8048DFA8 *trainer, u32 arg3) {
     return fn_8017F280(score, percent, lbl_8063CE34._08.fn_8038F86C(arg3));
 }
 
