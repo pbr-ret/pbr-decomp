@@ -47,7 +47,7 @@ u32 fn_80228A54(u32 a, u32 b, u32 c, u32 d, u32 e) {
     if (p->_940 == 0) {
         return 0;
     }
-    u32 x = fn_8022D02C(p, a);
+    u32 x = p->fn_8022D02C((const char *)a);
     if (x == 0) {
         return 0;
     }

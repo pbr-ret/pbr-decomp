@@ -2,6 +2,8 @@
 
 #include <revolution/types.h>
 
+/* 0x8063E8FC */ extern u8 lbl_8063E8FC;
+
 // Blocks for the message files of the console language.
 /* 0x8063E908 */ extern void *lbl_8063E908;
 /* 0x8063E90C */ extern u32 *lbl_8063E90C;
