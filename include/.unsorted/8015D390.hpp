@@ -17,7 +17,10 @@ struct Unk8015F690 {
 struct Unk8015F6E0 {
     /* 0x00000 */ u8 _unk0[0x10];
     /* 0x00010 */ u16 _00010[0x10]; // name that fn_80166D6C takes
-    /* 0x00030 */ u8 _unk30[0x5C8];
+    // The digits of a month and of a day, that fn_8017B378 compares with the current date.
+    /* 0x00030 */ u16 _00030[4];
+    /* 0x00038 */ u16 _00038[4];
+    /* 0x00040 */ u8 _unk40[0x5B8];
     /* 0x005F8 */ BoxPokemon _005f8[540]; // the storage
     // Bit fields that the rows of lbl_8063CE34._44 describe. The length is the largest possible one: the entries of
     // 0x6EC bytes that fn_800E4234 fills start at 0x134D8.
