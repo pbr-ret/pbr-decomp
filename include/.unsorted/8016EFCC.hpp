@@ -1,1 +1,26 @@
 #pragma once
+
+#include <revolution/types.h>
+
+// An element of the array of 32 at 0x8048D068.
+// size: 0x3C
+struct Unk8048D068 {
+    /* 0x00 */ u8 _00;
+    /* 0x01 */ u8 _01;
+    /* 0x02 */ u8 _02;
+    /* 0x03 */ u8 _03;
+    /* 0x04 */ u16 species;
+    /* 0x06 */ u8 _06;
+    /* 0x07 */ u8 _07;
+    /* 0x08 */ u32 _08;
+    /* 0x0C */ u16 _0C;
+    /* 0x0E */ u8 _0E;
+    /* 0x0F */ u8 _0F;
+    /* 0x10 */ u32 _10;
+    /* 0x14 */ u16 _14;
+    /* 0x16 */ u16 _16;
+    /* 0x18 */ u8 _18;
+    /* 0x19 */ u8 _19;
+    /* 0x1A */ u16 _1A;
+    /* 0x1C */ u16 nickname[16];
+};

@@ -39,6 +39,8 @@ struct Unk80249D38 {
 
 /* lbl_80497FEC */ extern Unk80249D38 lbl_80497FEC;
 
+const u16 *fn_802502F4(u32 textID);
+
 extern "C" {
 s32 fn_8024AEC0(Unk80249D38 *obj);
 void *fn_8024AFFC(Unk80249D38 *obj, u32 index);

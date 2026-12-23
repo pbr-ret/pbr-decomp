@@ -91,7 +91,7 @@ public:
     /* 0x44 */ virtual s32 fn_80266F44() = 0;
     /* 0x48 */ virtual s32 fn_80266FFC() = 0;
     /* 0x4C */ virtual s32 fn_80267034() = 0;
-    /* 0x50 */ virtual u32 fn_8026703C() = 0;
+    /* 0x50 */ virtual u16 fn_8026703C() = 0;
     /* 0x54 */ virtual u16 fn_802670F8() = 0;
     /* 0x58 */ virtual s32 fn_8026725C(s32 idx) = 0;
     /* 0x5C */ virtual s32 fn_80267100(void *data, u32 size, u16 idx) = 0;

@@ -2,6 +2,8 @@
 
 #include ".unsorted/8000ADC0.hpp"
 #include ".unsorted/8011C974.hpp"
+#include ".unsorted/80176EB4.hpp"
+#include ".unsorted/80249D38.hpp"
 #include "gs/GScache.hpp"
 #include "gs/GSfile.hpp"
 #include "gs/GSfsys.hpp"
@@ -63,15 +65,12 @@ int fn_801E07E8();
 int fn_80007084();
 void fn_80253DF0(s16, int, int);
 void fn_80253E10(s16, int, f32);
-u32 fn_80391F94(void *, int);
-void fn_802503D8(u16, u16 *);
-void fn_80176EB4(u16 *, u16 *, int);
+u16 fn_80391F94(void *, int);
 void fn_80101C18();
 void fn_80226700(u32, u32);
 void fn_80226A68(u32);
 void fn_8022673C(u32);
 u8 SCGetLanguage();
-void *fn_802502F4(u16);
 void fn_8015C308(int, u16 *);
 void fn_80250134(int, int, int, int, int, int);
 int fn_80250398(int, int, int);
@@ -646,30 +645,30 @@ int fn_80056C4C(Pokemon *p) {
 // TODO Species name string of a BoxPokemon, with the egg cases.
 void *fn_80056CC4(BoxPokemon *p) {
     if (!fn_80056BD4(p)) {
-        return fn_802502F4(10);
+        return (void *)fn_802502F4(10);
     } else if (BoxPokemon_GetValue(p, MON_DATA_SANITY_IS_EGG, NULL)) {
         if (BoxPokemon_GetValue(p, MON_DATA_CHECKSUM_FAILED, NULL)) {
-            return fn_802502F4(0x1f9);
+            return (void *)fn_802502F4(0x1f9);
         } else {
-            return fn_802502F4(0x1f8);
+            return (void *)fn_802502F4(0x1f8);
         }
     } else {
-        return fn_802502F4(fn_80391F94(lbl_8063CE34 + 0x10, BoxPokemon_GetValue(p, MON_DATA_SPECIES, NULL)));
+        return (void *)fn_802502F4(fn_80391F94(lbl_8063CE34 + 0x10, BoxPokemon_GetValue(p, MON_DATA_SPECIES, NULL)));
     }
 }
 
 // TODO Species name string of a Pokemon, with the egg cases.
 void *fn_80056D78(Pokemon *p) {
     if (!fn_80056C4C(p)) {
-        return fn_802502F4(10);
+        return (void *)fn_802502F4(10);
     } else if (Pokemon_GetValue(p, MON_DATA_SANITY_IS_EGG, NULL)) {
         if (Pokemon_GetValue(p, MON_DATA_CHECKSUM_FAILED, NULL)) {
-            return fn_802502F4(0x1f9);
+            return (void *)fn_802502F4(0x1f9);
         } else {
-            return fn_802502F4(0x1f8);
+            return (void *)fn_802502F4(0x1f8);
         }
     } else {
-        return fn_802502F4(fn_80391F94(lbl_8063CE34 + 0x10, Pokemon_GetValue(p, MON_DATA_SPECIES, NULL)));
+        return (void *)fn_802502F4(fn_80391F94(lbl_8063CE34 + 0x10, Pokemon_GetValue(p, MON_DATA_SPECIES, NULL)));
     }
 }
 
@@ -821,7 +820,7 @@ void fn_80057450(BoxPokemon *p) {
     u32 z;
     u16 buf2[32];
     u16 buf1[32];
-    fn_802503D8(fn_80391F94(lbl_8063CE34 + 0x10, BoxPokemon_GetValue(p, MON_DATA_SPECIES, NULL)), buf2);
+    fn_802503D8(fn_80391F94(lbl_8063CE34 + 0x10, BoxPokemon_GetValue(p, MON_DATA_SPECIES, NULL)), (s16 *)buf2);
     fn_80176EB4(buf1, buf2, 0x20);
     BoxPokemon_SetValue(p, MON_DATA_NICKNAME, buf1);
     z = 0;

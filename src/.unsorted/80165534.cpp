@@ -14,10 +14,9 @@ u32 fn_80166AB4(Unk80165894 *arg0) {
     return arg0->_854;
 }
 
-extern "C" {
-u32 fn_80166ABC(u8 *p) {
-    return *(u32 *)(p + 0x84c);
-}
+// TODO Name
+u32 fn_80166ABC(Unk80165894 *arg0) {
+    return arg0->_84C;
 }
 
 // TODO Name
