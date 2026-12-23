@@ -9,10 +9,12 @@
 #include ".unsorted/8038F1CC.hpp"
 #include "ds/battle/battle_constants.hpp"
 #include "ds/battle/battle_lib.hpp"
+#include "ds/battle/battle_mon.hpp"
 #include "ds/constants/abilities.hpp"
 #include "ds/constants/items.hpp"
 #include "ds/constants/moves.hpp"
 #include "ds/constants/types.hpp"
+#include "ds/pokemon.hpp"
 
 extern u8 lbl_8063F266;
 extern Unk8063F248 *lbl_8063F248;
@@ -3428,7 +3430,6 @@ u32 fn_8019024C(Unk8048DFA8 *trainer,
 }
 
 // TODO Toxic or Will-O-Wisp on the partner, which then uses Facade
-// TODO Does not match yet: exact once the function that Unk801C67D8 points to takes the move as u16
 u32 fn_80190748(Unk8048DFA8 *trainer,
                 Unk8048DFB8 **battlers,
                 u16 count,
@@ -4201,6 +4202,406 @@ u32 fn_801925A8(Unk8048DFA8 *trainer,
                 battlers[i]->_84C = 0;
             }
             fn_80184014(trainer, arg5);
+        }
+    }
+    return FALSE;
+}
+
+// TODO Same as fn_8019306C, with the four moves of each opponent and the 28 of its record
+u32 fn_801927B0(Unk8048DFA8 *trainer,
+                Unk8048DFB8 **battlers,
+                u16 count,
+                Unk8048DFB8 **opponents,
+                u16 opponentCount,
+                Unk80182A74 *arg5,
+                u8 arg6) {
+    Unk80182A74 pairs[64];
+    u8 bestIndexes[64];
+    u16 memberMoves[28];
+    Unk8017CE00 *members[6];
+    u8 pairCount = 0;
+    u8 i;
+    u8 j;
+    s32 recordDamage;
+    u8 k;
+    u8 l;
+    u16 move;
+    s16 chance;
+    s16 best;
+    u8 bestCount = 0;
+    u8 roll;
+    u8 noEffectCount;
+    u8 total;
+    u8 memberCount;
+    u8 moveCount;
+    u8 firstType;
+    u8 noFlinchCount;
+    Unk8048DFB8 *target = NULL;
+    s32 bestDamage = 0;
+    Unk8048DFB8 *partner;
+    u8 moveType;
+    u8 secondType;
+    u8 m;
+    u8 n;
+    u8 p;
+    memberCount = fn_801C121C(trainer, members);
+    if (memberCount == 0) {
+        return FALSE;
+    }
+    noEffectCount = 0;
+    total = 0;
+    for (i = 0; i < memberCount; i++) {
+        moveCount = fn_80180ED4(trainer, members[i], memberMoves, NULL, 1);
+        for (j = 0; j < moveCount; j++) {
+            for (k = 0; k < opponentCount; k++) {
+                total++;
+                moveType = fn_801851A0(memberMoves[j], 0);
+                firstType = fn_801805A0(trainer, opponents[k], 0);
+                secondType = fn_801805A0(trainer, opponents[k], 1);
+                if (BattleSystem_TypeMatchupMultiplier(moveType, firstType, secondType) == 0) {
+                    noEffectCount++;
+                }
+            }
+        }
+    }
+    if (noEffectCount >= total) {
+        return FALSE;
+    }
+    noFlinchCount = 0;
+    for (i = 0; i < opponentCount; i++) {
+        if (fn_80182848(trainer, opponents[i], ABILITY_INNER_FOCUS) >= 1 ||
+            fn_801807FC(trainer, opponents[i], TYPE_GHOST) == TRUE) {
+            noFlinchCount++;
+        }
+    }
+    for (j = 0; j < count; j++) {
+        if (fn_801C4328(battlers[j]) == SPECIES_SABLEYE) {
+            for (k = 0; k < opponentCount; k++) {
+                fn_8018BF18(fn_8017F05C(opponents[k]));
+                for (i = 0; i < 4; i++) {
+                    move = fn_801C1C40(trainer, opponents[k], i);
+                    s32 damage = fn_8019C308(trainer, opponents[k], move, battlers[j], 0);
+                    if (bestDamage < damage && fn_80182848(trainer, opponents[k], ABILITY_INNER_FOCUS) == 0 &&
+                        fn_801807FC(trainer, opponents[k], TYPE_GHOST) == FALSE) {
+                        bestDamage = damage;
+                        target = opponents[k];
+                    }
+                }
+                for (l = 0; l < 28; l++) {
+                    fn_80182624(trainer, opponents[k], &move, l + 4);
+                    recordDamage = fn_8019C308(trainer, opponents[k], move, battlers[j], 0);
+                    if (bestDamage < recordDamage && fn_80182848(trainer, opponents[k], ABILITY_INNER_FOCUS) == 0 &&
+                        fn_801807FC(trainer, opponents[k], TYPE_GHOST) == FALSE) {
+                        bestDamage = recordDamage;
+                        target = opponents[k];
+                    }
+                }
+            }
+        }
+    }
+    if (noFlinchCount >= opponentCount) {
+        s16 score;
+        chance = fn_80187060(battlers, count, opponents, opponentCount);
+        for (k = 0; k < count; k++) {
+            for (m = 0; m < 64; m++) {
+                fn_80182A74(&pairs[m]);
+            }
+            pairCount = 0;
+            fn_80184108(trainer, pairs, &pairCount, 1, MOVE_PROTECT, 0, 0);
+            if (pairCount == 0) {
+                return FALSE;
+            }
+            best = 0;
+            for (j = 0; j < pairCount; j++) {
+                pairs[j].battlers[fn_80187F34(k)] = NULL;
+                if (pairs[j].moves[k] == MOVE_PROTECT) {
+                    pairs[j].targets[k] = pairs[j].battlers[k];
+                }
+                score = fn_801864F8(&pairs[j], chance, trainer, battlers, opponents, -1);
+                if (pairs[j].moves[k] == MOVE_PROTECT) {
+                    Unk801C67D8 canUse = fn_801C67D8(pairs[j].moves[k]);
+                    if (canUse(trainer, pairs[j].battlers[k], pairs[j].moves[k], pairs[j].targets[k]) == 0) {
+                        score = 0;
+                    }
+                    if (fn_80182350(trainer, pairs[j].battlers[k], MOVE_BATON_PASS) != 2) {
+                        score = 0;
+                    }
+                }
+                if (best < score) {
+                    bestIndexes[0] = j;
+                    best = score;
+                    bestCount = 1;
+                } else if (best == score && best > 0) {
+                    bestIndexes[bestCount++] = j;
+                }
+            }
+            fn_801859DC(arg5, &pairs[bestIndexes[fn_8017E900() % bestCount]]);
+            roll = fn_8017E900() % 100;
+            if (best != 0 && best + arg6 * 100 / 255 > roll) {
+                if (battlers[k] != NULL) {
+                    battlers[k]->_84C = 20;
+                }
+                fn_80184014(trainer, arg5);
+            }
+        }
+    } else {
+        s16 score;
+        for (p = 0; p < 64; p++) {
+            fn_80182A74(&pairs[p]);
+        }
+        if (lbl_8063F266 < 2) {
+            return FALSE;
+        }
+        if (count < 2) {
+            return FALSE;
+        }
+        fn_80184108(trainer, pairs, &pairCount, 1, MOVE_FAKE_OUT, 1, MOVE_SWORDS_DANCE);
+        if (pairCount == 0) {
+            return FALSE;
+        }
+        chance = fn_80187060(battlers, count, opponents, opponentCount);
+        best = 0;
+        for (p = 0; p < pairCount; p++) {
+            for (n = 0; n < lbl_8063F266; n++) {
+                if (pairs[p].moves[n] == MOVE_FAKE_OUT) {
+                    if (target != NULL) {
+                        pairs[p].targets[n] = target;
+                    }
+                    if (fn_80182848(trainer, pairs[p].targets[n], ABILITY_INNER_FOCUS) >= 1 ||
+                        fn_801807FC(trainer, opponents[n], TYPE_GHOST) == TRUE) {
+                        partner = (Unk8048DFB8 *)fn_801C0AAC(UNK_801C0AAC_PARTNER_BATTLER, pairs[p].targets[n]);
+                        if (partner != NULL && fn_80182848(trainer, partner, ABILITY_INNER_FOCUS) == 0 &&
+                            fn_801807FC(trainer, partner, TYPE_GHOST) == FALSE) {
+                            pairs[p].targets[n] = partner;
+                        }
+                    }
+                }
+            }
+            score = fn_801864F8(&pairs[p], chance, trainer, battlers, opponents, -1);
+            for (n = 0; n < lbl_8063F266; n++) {
+                if (pairs[p].moves[n] == MOVE_SWORDS_DANCE &&
+                    fn_80182350(trainer, pairs[p].battlers[n], MOVE_BATON_PASS) != 2) {
+                    score = 0;
+                }
+                if (pairs[p].moves[n] == MOVE_FAKE_OUT) {
+                    Unk801C67D8 canUse = fn_801C67D8(pairs[p].moves[n]);
+                    if (canUse(trainer, pairs[p].battlers[n], pairs[p].moves[n], pairs[p].targets[n]) == 0) {
+                        score = 0;
+                    }
+                }
+            }
+            if (best < score) {
+                bestIndexes[0] = p;
+                best = score;
+                bestCount = 1;
+            } else if (best == score && best > 0) {
+                bestIndexes[bestCount++] = p;
+            }
+        }
+        fn_801859DC(arg5, &pairs[bestIndexes[fn_8017E900() % bestCount]]);
+        roll = fn_8017E900() % 100;
+        if (best != 0 && best + arg6 * 100 / 255 > roll) {
+            for (k = 0; k < count; k++) {
+                if (battlers[k] != NULL) {
+                    battlers[k]->_84C = 20;
+                }
+            }
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// TODO Protect when no opponent can flinch, else Fake Out with Swords Dance; for battlers that can use Baton Pass
+u32 fn_8019306C(Unk8048DFA8 *trainer,
+                Unk8048DFB8 **battlers,
+                u16 count,
+                Unk8048DFB8 **opponents,
+                u16 opponentCount,
+                Unk80182A74 *arg5,
+                u8 arg6) {
+    Unk80182A74 pairs[64];
+    u8 bestIndexes[64];
+    u16 memberMoves[28];
+    u16 opponentMoves[28];
+    Unk8017CE00 *members[6];
+    u8 pairCount = 0;
+    u8 n;
+    s16 chance;
+    u8 i;
+    u8 j;
+    u8 k;
+    u8 noEffectCount;
+    s16 best;
+    u8 bestCount = 0;
+    u8 roll;
+    u8 protectedCount;
+    u8 memberCount;
+    Unk8048DFB8 *partner;
+    s32 damage;
+    u8 total;
+    Unk8048DFB8 *target = NULL;
+    s32 bestDamage = 0;
+    u8 moveType;
+    u8 opponentMoveCount;
+    u8 moveCount;
+    u8 type1;
+    u8 type2;
+    u8 m;
+    u8 p;
+    memberCount = fn_801C121C(trainer, members);
+    if (memberCount == 0) {
+        return FALSE;
+    }
+    noEffectCount = 0;
+    total = 0;
+    for (i = 0; i < memberCount; i++) {
+        moveCount = fn_80180ED4(trainer, members[i], memberMoves, NULL, 1);
+        for (j = 0; j < moveCount; j++) {
+            for (k = 0; k < opponentCount; k++) {
+                total++;
+                moveType = fn_801851A0(memberMoves[j], 0);
+                type1 = fn_801805A0(trainer, opponents[k], 0);
+                type2 = fn_801805A0(trainer, opponents[k], 1);
+                if (BattleSystem_TypeMatchupMultiplier(moveType, type1, type2) == 0) {
+                    noEffectCount++;
+                }
+            }
+        }
+    }
+    if (noEffectCount >= total) {
+        return FALSE;
+    }
+    protectedCount = 0;
+    for (i = 0; i < opponentCount; i++) {
+        if (fn_80182848(trainer, opponents[i], ABILITY_INNER_FOCUS) >= 1 ||
+            fn_801807FC(trainer, opponents[i], TYPE_GHOST) == TRUE) {
+            protectedCount++;
+        }
+    }
+    for (i = 0; i < count; i++) {
+        if (fn_801C4328(battlers[i]) == SPECIES_SABLEYE) {
+            for (j = 0; j < opponentCount; j++) {
+                opponentMoveCount = fn_801810F4(trainer, opponents[j], opponentMoves, NULL, 0);
+                for (k = 0; k < opponentMoveCount; k++) {
+                    damage = fn_8019C308(trainer, opponents[j], opponentMoves[k], battlers[i], 0);
+                    if (bestDamage < damage && fn_80182848(trainer, opponents[j], ABILITY_INNER_FOCUS) == 0 &&
+                        fn_801807FC(trainer, opponents[j], TYPE_GHOST) == FALSE) {
+                        bestDamage = damage;
+                        target = opponents[j];
+                    }
+                }
+            }
+        }
+    }
+    if (protectedCount >= opponentCount) {
+        s16 score;
+        chance = fn_80187060(battlers, count, opponents, opponentCount);
+        for (k = 0; k < count; k++) {
+            for (m = 0; m < 64; m++) {
+                fn_80182A74(&pairs[m]);
+            }
+            pairCount = 0;
+            fn_80184108(trainer, pairs, &pairCount, 1, MOVE_PROTECT, 0, 0);
+            if (pairCount == 0) {
+                return FALSE;
+            }
+            best = 0;
+            for (j = 0; j < pairCount; j++) {
+                pairs[j].battlers[fn_80187F34(k)] = NULL;
+                if (pairs[j].moves[k] == MOVE_PROTECT) {
+                    pairs[j].targets[k] = pairs[j].battlers[k];
+                }
+                score = fn_801864F8(&pairs[j], chance, trainer, battlers, opponents, -1);
+                if (pairs[j].moves[k] == MOVE_PROTECT) {
+                    Unk801C67D8 canUse = fn_801C67D8(pairs[j].moves[k]);
+                    if (canUse(trainer, pairs[j].battlers[k], pairs[j].moves[k], pairs[j].targets[k]) == 0) {
+                        score = 0;
+                    }
+                    if (fn_80182350(trainer, pairs[j].battlers[k], MOVE_BATON_PASS) != 2) {
+                        score = 0;
+                    }
+                }
+                if (best < score) {
+                    bestIndexes[0] = j;
+                    best = score;
+                    bestCount = 1;
+                } else if (best == score && best > 0) {
+                    bestIndexes[bestCount++] = j;
+                }
+            }
+            fn_801859DC(arg5, &pairs[bestIndexes[fn_8017E900() % bestCount]]);
+            roll = fn_8017E900() % 100;
+            if (best != 0 && best + arg6 * 100 / 255 > roll) {
+                if (battlers[k] != NULL) {
+                    battlers[k]->_84C = 21;
+                }
+                fn_80184014(trainer, arg5);
+            }
+        }
+    } else {
+        s16 score;
+        for (p = 0; p < 64; p++) {
+            fn_80182A74(&pairs[p]);
+        }
+        if (lbl_8063F266 < 2) {
+            return FALSE;
+        }
+        if (count < 2) {
+            return FALSE;
+        }
+        fn_80184108(trainer, pairs, &pairCount, 1, MOVE_FAKE_OUT, 1, MOVE_SWORDS_DANCE);
+        if (pairCount == 0) {
+            return FALSE;
+        }
+        chance = fn_80187060(battlers, count, opponents, opponentCount);
+        best = 0;
+        for (p = 0; p < pairCount; p++) {
+            for (n = 0; n < lbl_8063F266; n++) {
+                if (pairs[p].moves[n] == MOVE_FAKE_OUT) {
+                    if (target != NULL) {
+                        pairs[p].targets[n] = target;
+                    }
+                    if (fn_80182848(trainer, pairs[p].targets[n], ABILITY_INNER_FOCUS) >= 1 ||
+                        fn_801807FC(trainer, opponents[n], TYPE_GHOST) == TRUE) {
+                        partner = (Unk8048DFB8 *)fn_801C0AAC(UNK_801C0AAC_PARTNER_BATTLER, pairs[p].targets[n]);
+                        if (partner != NULL && fn_80182848(trainer, partner, ABILITY_INNER_FOCUS) == 0 &&
+                            fn_801807FC(trainer, partner, TYPE_GHOST) == FALSE) {
+                            pairs[p].targets[n] = partner;
+                        }
+                    }
+                }
+            }
+            score = fn_801864F8(&pairs[p], chance, trainer, battlers, opponents, -1);
+            for (n = 0; n < lbl_8063F266; n++) {
+                if (pairs[p].moves[n] == MOVE_SWORDS_DANCE &&
+                    fn_80182350(trainer, pairs[p].battlers[n], MOVE_BATON_PASS) != 2) {
+                    score = 0;
+                }
+                if (pairs[p].moves[n] == MOVE_FAKE_OUT) {
+                    Unk801C67D8 canUse = fn_801C67D8(pairs[p].moves[n]);
+                    if (canUse(trainer, pairs[p].battlers[n], pairs[p].moves[n], pairs[p].targets[n]) == 0) {
+                        score = 0;
+                    }
+                }
+            }
+            if (best < score) {
+                bestIndexes[0] = p;
+                best = score;
+                bestCount = 1;
+            } else if (best == score && best > 0) {
+                bestIndexes[bestCount++] = p;
+            }
+        }
+        fn_801859DC(arg5, &pairs[bestIndexes[fn_8017E900() % bestCount]]);
+        roll = fn_8017E900() % 100;
+        if (best != 0 && best + arg6 * 100 / 255 > roll) {
+            for (k = 0; k < count; k++) {
+                if (battlers[k] != NULL) {
+                    battlers[k]->_84C = 21;
+                }
+            }
+            return TRUE;
         }
     }
     return FALSE;
