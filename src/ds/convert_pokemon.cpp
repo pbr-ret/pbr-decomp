@@ -7,11 +7,6 @@
 
 #include <cstring>
 
-// TODO Replace with proper imports
-extern "C" {
-void fn_80177080(u16 *dst, const void *src, u32 length);
-}
-
 static u32 Swap16(u16 value);
 static u32 Swap32(u32 value);
 static u64 Swap64(u64 value);

@@ -4,14 +4,15 @@
 
 extern "C" {
 
-extern u32 lbl_8063EAB8;
+extern Unk8063EAB8 *lbl_8063EAB8;
 
 u8 fn_80044FB0(u8 *p) {
     return *(u8 *)(p + 0x3f);
 }
-u32 fn_80045590(void) {
-    return lbl_8063EAB8;
 }
+
+Unk8063EAB8 *fn_80045590() {
+    return lbl_8063EAB8;
 }
 
 #include "common.hpp"

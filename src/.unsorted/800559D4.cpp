@@ -59,7 +59,6 @@ Unk8015F690 *fn_8015F690();
 double fn_8015F7A0();
 void fn_8015F758(double);
 int fn_8000708C();
-void fn_80177080(u16 *, u16 *, int);
 void fn_80253EB4(s16, int, int, int);
 int fn_801E07E8();
 int fn_80007084();

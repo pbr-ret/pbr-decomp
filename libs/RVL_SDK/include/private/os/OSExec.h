@@ -33,13 +33,18 @@ BOOL __OSCheckTmdCountryCode(ESTmdView* tmd);
 
 int __OSGetValidTicketIndex(ESTicketView* ticketViewList, u32 numTickets);
 
+void __OSLaunchNextFirmware(void);
 void __OSLaunchMenu(void);
+void __OSRelaunchTitle(void);
 void __OSLaunchTitle(ESTitleId titleId);
 
 void __OSLaunchTitlevForSystem(ESTitleId titleId, u32 launchCode, const char** argv);
 void __OSLaunchTitlelForSystem(ESTitleId titleId, u32 launchCode, const char* arg0, ...);
 
 void __OSReturnToMenul(u32 launchArg, const char* arg0, ...);
+
+void __OSBootDolSimple(u32 dolOffset, u32 restartCode, void* regionStart, void* regionEnd, BOOL argsUseDefault, s32 argc, char** argv);
+void __OSBootDol(u32 dolOffset, u32 restartCode, char* const argv[]);
 
 #ifdef __cplusplus
 }
