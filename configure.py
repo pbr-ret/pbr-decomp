@@ -531,7 +531,7 @@ config.libs = [
             Object(Matching, "os/OSContext.c"),
             Object(Matching, "os/OSError.c"),
             Object(NonMatching, "os/OSExec.c"),
-            Object(NonMatching, "os/OSFatal.c"),
+            Object(Matching, "os/OSFatal.c"),
             Object(Matching, "os/OSFont.c"),
             Object(Matching, "os/OSInterrupt.c"),
             Object(Matching, "os/OSLink.c"),
@@ -561,7 +561,7 @@ config.libs = [
     RVLSDKLib(
         "exi",
         [
-            Object(NonMatching, "exi/EXIBios.c"),
+            Object(Matching, "exi/EXIBios.c", extra_cflags=["-schedule off"]),
             Object(NonMatching, "exi/EXIUart.c"),
         ],
     ),
@@ -752,7 +752,7 @@ config.libs = [
         [
             Object(Matching, "dvd/dvd.c"),
             Object(Matching, "dvd/dvdqueue.c"),
-            Object(NonMatching, "dvd/dvderror.c"),
+            Object(Matching, "dvd/dvderror.c"),
             Object(Matching, "dvd/dvdidutils.c"),
             Object(Matching, "dvd/dvdFatal.c"),
             Object(Matching, "dvd/dvd_broadway.c"),
@@ -787,9 +787,9 @@ config.libs = [
     RVLSDKLib(
         "wpad",
         [
-            Object(NonMatching, "wpad/WPADEncrypt.c"),
+            Object(Matching, "wpad/WPADEncrypt.c"),
             Object(Matching, "wpad/debug_msg.c"),
-            Object(NonMatching, "wpad/WPAD.c"),
+            Object(Matching, "wpad/WPAD.c"),
         ],
     ),
     RVLSDKLib(
@@ -1112,7 +1112,7 @@ config.libs = [
             Object(NonMatching, ".unsorted/80176EB4.cpp"),
             Object(NonMatching, ".unsorted/8017B4B8.cpp"),
             Object(Matching, ".unsorted/8017C588.cpp"),
-            Object(NonMatching, ".unsorted/8017C980.cpp"),
+            Object(Matching, ".unsorted/8017C980.cpp", extra_cflags=["-O4,s"]),
             Object(NonMatching, ".unsorted/8017CC8C.cpp"),
             Object(NonMatching, ".unsorted/8017E3F4.cpp"),
             Object(NonMatching, ".unsorted/8017E954.cpp"),
@@ -1169,7 +1169,7 @@ config.libs = [
             Object(NonMatching, ".unsorted/8025AD84.cpp"),
             Object(NonMatching, ".unsorted/8025B164.cpp"),
             Object(NonMatching, ".unsorted/8025B6E8.cpp"),
-            Object(NonMatching, ".unsorted/8025D3B8.cpp"),
+            Object(Matching, ".unsorted/8025D3B8.cpp"),
             Object(Matching, ".unsorted/8025D7CC.cpp"),
             Object(NonMatching, ".unsorted/8025DCC0.cpp"),
             Object(NonMatching, ".unsorted/8025DF80.cpp"),

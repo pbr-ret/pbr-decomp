@@ -1,6 +1,7 @@
 #include "ds/battle/battle_display.hpp"
 
 #include ".unsorted/8016E2B8.hpp"
+#include ".unsorted/8017C980.hpp"
 #include ".unsorted/803D9EB4.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_common.hpp"
@@ -422,8 +423,6 @@ void fn_8016E0A0(void *ptr);
 void fn_8016E394(u8 battler, BattleMessage *battleMsg, const u16 *text, u32 size);
 void fn_8016E330(int request, u8 battler, int defaultChoice, void *data);
 u32 fn_8016E478(u8 battler);
-void fn_8017C9E0(BattleSystem *battleSys, int battler);
-u8 fn_8017CB14(BattleSystem *battleSys, int battler);
 }
 
 static void Task_SetEncounter(Unk8063D230 *task, void *data);
