@@ -179,7 +179,7 @@ s32 fn_80163CB4(Unk80058EA0 *arg0) {
         if (!arg0->_1fc[i]._8a_7) {
             break;
         }
-        Pokemon_FromBoxPokemon(&arg0->_1fc[i]._00, mon);
+        Pokemon_FromBoxPokemon(arg0->_1fc[i].boxMon(), mon);
         BOOL encrypt = Pokemon_EnterDecryptionContext(mon);
         Pokemon_ToDS(mon, &party[count], TRUE);
         Pokemon_ExitDecryptionContext(mon, encrypt);

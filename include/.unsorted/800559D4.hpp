@@ -93,10 +93,44 @@ struct Unk800570E8 {
     /* 0xC */ u16 _c[1];
 };
 
+// size: 0xC
+struct Unk80058EA0_020 {
+    /* 0x0 */ s16 _0;
+    /* 0x2 */ u8 _2[10];
+};
+
+// First part of Unk80058EA0.
+// size: 0x1FC
+struct Unk80058EA0_000 {
+    /* 0x000 */ u32 _000;
+    /* 0x004 */ u16 _004[12];
+    /* 0x01C */ u16 _01c;
+    /* 0x01E */ u8 _01e;
+    /* 0x01F */ u8 _unk1F;
+    /* 0x020 */ Unk80058EA0_020 _020;
+    /* 0x02C */ u16 _02c[26];
+    /* 0x060 */ u16 _060[28];
+    /* 0x098 */ u16 _098[26];
+    /* 0x0CC */ u16 _0cc[26];
+    /* 0x100 */ u16 _100[52];
+    /* 0x168 */ u16 _168[52];
+    /* 0x1D0 */ u16 _1d0[14];
+    /* 0x1EC */ u16 _1ec;
+    /* 0x1EE */ u8 _1ee;
+    /* 0x1EF */ u8 _1ef;
+    /* 0x1F0 */ u16 _1f0[6];
+};
+
+// Storage of a BoxPokemon that is copied byte by byte.
+// size: 0x88
+struct Unk80058EA0_1FC_00 {
+    /* 0x00 */ u8 _00[0x88];
+};
+
 // An element of Unk80058EA0::_1fc.
 // size: 0x8C
 struct Unk80058EA0_1FC {
-    /* 0x00 */ BoxPokemon _00;
+    /* 0x00 */ Unk80058EA0_1FC_00 _00;
     /* 0x88 */ u8 _unk88[0x2];
     /* 0x8A */ u8 _8a_7 : 1;
     /* 0x8A */ u8 _8a_6 : 1;
@@ -104,27 +138,60 @@ struct Unk80058EA0_1FC {
     /* 0x8A */ u8 _8a_4 : 1;
     /* 0x8A */ u8 _8a_3_0 : 4;
     /* 0x8B */ u8 _8b;
+
+    BoxPokemon *boxMon() {
+        return (BoxPokemon *)&_00;
+    }
+};
+
+// size: 0xB8
+struct Unk80058EA0_548 {
+    /* 0x00 */ u16 _00[16];
+    /* 0x20 */ u16 _20[8];
+    /* 0x30 */ u16 _30;
+    /* 0x32 */ u16 _32;
+    /* 0x34 */ u16 _34[54];
+    /* 0xA0 */ u32 _a0;
+    /* 0xA4 */ u8 _a4;
+    /* 0xA5 */ u8 _a5;
+    /* 0xA6 */ u8 _a6;
+    /* 0xA7 */ u8 _a7;
+    /* 0xA8 */ u8 _a8;
+    /* 0xA9 */ u8 _a9[8];
+    /* 0xB1 */ u8 _b1;
+    /* 0xB2 */ u8 _b2;
+    /* 0xB3 */ u8 _b3;
+    /* 0xB4 */ u8 _b4;
+    /* 0xB5 */ u8 _b5;
+    /* 0xB6 */ u8 _b6;
+    /* 0xB7 */ u8 _b7;
 };
 
 // size: 0x6EC
 struct Unk80058EA0 {
-    /* 0x000 */ u8 _unk000[0x4];
-    /* 0x004 */ u16 _004[12];
-    /* 0x01C */ u8 unk01c[0x4];
-    /* 0x020 */ u16 _020;
-    /* 0x022 */ u16 _022[0xE6];
-    /* 0x1EE */ u8 _1ee;
-    /* 0x1EF */ u8 unk1ef[0xD];
+    /* 0x000 */ Unk80058EA0_000 _000;
     /* 0x1FC */ Unk80058EA0_1FC _1fc[MAX_PARTY_SIZE];
-    /* 0x544 */ u8 _unk544;
+    /* 0x544 */ u8 _544;
     /* 0x545 */ u8 _545_7_5 : 3;
     /* 0x545 */ u8 _545_4 : 1;
     /* 0x545 */ u8 _545_3_0 : 4;
-    /* 0x546 */ u8 _unk546[0xBE];
+    /* 0x548 */ Unk80058EA0_548 _548;
+    /* 0x600 */ u32 _600;
     /* 0x604 */ u16 _604[96];
-    /* 0x6C4 */ u8 _unk6C4[0x21];
+    /* 0x6C4 */ u32 _6c4[3];
+    /* 0x6D0 */ u8 _6d0[8];
+    /* 0x6D8 */ u8 _6d8;
+    /* 0x6D9 */ u8 _6d9;
+    /* 0x6DC */ u32 _6dc;
+    /* 0x6E0 */ u32 _6e0;
+    /* 0x6E4 */ u8 _6e4;
     /* 0x6E5 */ u8 _6e5;
-    /* 0x6E6 */ u8 _unk6E6[0x6];
+    /* 0x6E6 */ u8 _6e6;
+    /* 0x6E7 */ u8 _6e7;
+    /* 0x6E8 */ u8 _6e8;
+    /* 0x6E9 */ u8 _6e9;
+    /* 0x6EA */ u8 _6ea;
+    /* 0x6EB */ u8 _6eb;
 };
 
 // The x of the four corners of a quad, then their y.

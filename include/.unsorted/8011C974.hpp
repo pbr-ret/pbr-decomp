@@ -4,6 +4,38 @@
 
 #include <revolution/types.h>
 
+// Opponents that fn_8008AFB4 draws. Each array is the winners of the previous one, and 0 is the player.
+// size: 0x10
+struct Unk8011C974_0148 {
+    /* 0x0 */ u8 _0[8];
+    /* 0x8 */ u8 _8[4];
+    /* 0xC */ u8 _c[2];
+    /* 0xE */ u8 _unkE[0x2];
+};
+
+// size: 0xE
+struct Unk8011C974_0158 {
+    /* 0x0 */ u16 _0;
+    /* 0x2 */ u16 _2;
+    /* 0x4 */ u8 _4[4];
+    /* 0x8 */ u8 _8[4];
+    /* 0xC */ u16 _c;
+};
+
+// Storage of a Pokemon that is copied byte by byte: the BoxPokemon, then the rest.
+// size: 0xDC
+struct Unk8011C974_575C_004 {
+    /* 0x00 */ Unk80058EA0_1FC_00 _00;
+    /* 0x88 */ u8 _88[0x54];
+};
+
+// The Pokemon of a team.
+// size: 0x52C
+struct Unk8011C974_575C {
+    /* 0x000 */ u32 _000;
+    /* 0x004 */ Unk8011C974_575C_004 _004[MAX_PARTY_SIZE];
+};
+
 // The object returned by fn_8011C974.
 // size: >= 0xDACC
 struct Unk8011C974 {
@@ -40,19 +72,21 @@ struct Unk8011C974 {
     /* 0x0118 */ u16 _0118[2];
     /* 0x011C */ u8 _011c[4];
     /* 0x0120 */ u8 _0120[4];
-    /* 0x0124 */ u8 unk0124;
+    /* 0x0124 */ u8 _0124;
     /* 0x0125 */ u8 _0125;
     /* 0x0126 */ u8 _0126;
     /* 0x0127 */ u8 unk0127[0x1D];
     /* 0x0144 */ u8 _0144;
     /* 0x0145 */ u8 _0145;
-    /* 0x0146 */ u8 unk0146[0x306];
+    /* 0x0146 */ u8 _unk146[0x2];
+    /* 0x0148 */ Unk8011C974_0148 _0148;
+    /* 0x0158 */ Unk8011C974_0158 _0158[16];
+    /* 0x0238 */ u8 _unk238[0x214];
     /* 0x044C */ Unk80058EA0 _044c[2][2];
-    /* 0x1FFC */ u8 _1ffc[0x1FC];
-    /* 0x21F8 */ u8 _21f8[0x2CD4];
-    /* 0x4ECC */ u8 _4ecc[0x4];
-    /* 0x4ED0 */ u8 unk4ed0[0x7738];
-    /* 0xC608 */ u8 _c608[3][0x6EC];
+    /* 0x1FFC */ Unk80058EA0 _1ffc[2][2];
+    /* 0x3BAC */ Unk80058EA0 _3bac[2][2];
+    /* 0x575C */ Unk8011C974_575C _575c[2][2];
+    /* 0x6C0C */ Unk80058EA0 _6c0c[16];
 };
 
 Unk8011C974 *fn_8011C974();

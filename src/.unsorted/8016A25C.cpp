@@ -238,7 +238,7 @@ void fn_8016A6BC(s32 arg0) {
         if (!trainer->_545_4) {
             fn_8004577C(field, i, 1, arg0, 0, NULL);
         } else {
-            fn_8004577C(field, i, trainer->_020, arg0, (s8)trainer->_1ee, trainer->_022);
+            fn_8004577C(field, i, trainer->_000._020._0, arg0, (s8)trainer->_000._1ee, trainer->_000._020._2);
         }
     }
     GSthreadManager::sInstance->sleepCurrentThread();
