@@ -61,8 +61,11 @@ enum Unk8031CB34 {
 // Element of the friend list passed to fn_80321BFC, and ids of the login.
 // size: 0xC
 struct Unk803331D0 {
-    /* 0x0 */ u32 _0; // bits 0 to 10 above _4, then flags
-    /* 0x4 */ u32 _4;
+    // "UserID" of fn_80332B0C, 43 bits
+    struct {
+        /* 0x0 */ u32 _0; // bits 0 to 10 above _4, then flags
+        /* 0x4 */ u32 _4;
+    };
     /* 0x8 */ u32 _8;
 };
 
@@ -702,6 +705,7 @@ void fn_80332B24(Unk803331D0 *ids, u64 id);
 BOOL fn_80332B4C(const Unk803331D0 *friendData);
 void fn_80332B7C(Unk803331D0 *friendData);
 void fn_80332BB4(Unk803331D0 *friendData);
+BOOL fn_80332BE8(const Unk80333578 *loginIds, u64 friendKey);
 void fn_80332E30(Unk80333578 *loginIds, u32 gameCode);
 BOOL fn_803331A0(const Unk803331D0 *ids);
 BOOL fn_803331B8(const Unk80333578 *loginIds);
@@ -719,6 +723,8 @@ u64 fn_803338A4(const Unk80333578 *loginIds);
 void fn_80333948(Unk803331D0 *friendData, u64 arg1);
 void fn_803339C0(const Unk80333578 *loginIds, Unk803331D0 *friendData);
 void fn_80333A5C(Unk803331D0 *friendData, s32 profileId);
+BOOL fn_80333C4C(const Unk803331D0 *friendData1, const Unk803331D0 *friendData2);
+void fn_80333F58(Unk80333578 *loginIds);
 void fn_8033401C(s32 arg0);
 void fn_80334238();
 s32 fn_803349C8();
