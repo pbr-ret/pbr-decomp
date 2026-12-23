@@ -30,10 +30,10 @@ s32 fn_800324A8(Unk80025390 *script, s32 function, Unk8022898C *args, Unk8022898
             break;
         case 32: light->fn_8004FB10(); break;
         case 17: light->fn_8004FA38(args[1].toInt() != 0); break;
-        case 19: light->fn_8004FCE0(*args[1].toVector()); break;
-        case 22: light->fn_8004FD5C(*args[1].toVector(), args[2].toFloat(), args[3].toInt()); break;
-        case 33: light->fn_8004FDF8(*args[1].toVector()); break;
-        case 34: light->fn_8004FE58(*args[1].toVector(), args[2].toFloat(), args[3].toInt()); break;
+        case 19: light->fn_8004FCE0(args[1].toVector()); break;
+        case 22: light->fn_8004FD5C(args[1].toVector(), args[2].toFloat(), args[3].toInt()); break;
+        case 33: light->fn_8004FDF8(args[1].toVector()); break;
+        case 34: light->fn_8004FE58(args[1].toVector(), args[2].toFloat(), args[3].toInt()); break;
         case 21:
             if (args[1]._00 == SCRIPT_VALUE_80036F88 && args[1].as80036F88) {
                 Unk80036F88 *object = args[1].as80036F88;
@@ -44,18 +44,18 @@ s32 fn_800324A8(Unk80025390 *script, s32 function, Unk8022898C *args, Unk8022898
             break;
         case 20:
             color = GScolor<u8>(args[1].toInt(), args[2].toInt(), args[3].toInt(), args[4].toInt());
-            light->fn_8004FEF4(color);
+            light->fn_8004FEF4(&color);
             break;
         case 23:
             color = GScolor<u8>(args[1].toInt(), args[2].toInt(), args[3].toInt(), args[4].toInt());
-            light->fn_8004FF8C(color, args[5].toFloat(), args[6].toInt());
+            light->fn_8004FF8C(&color, args[5].toFloat(), args[6].toInt());
             break;
         case 24: {
             GSvec rotation = *args[1].toVector();
             rotation.x = DEG_TO_RAD * rotation.x;
             rotation.y = DEG_TO_RAD * rotation.y;
             rotation.z = DEG_TO_RAD * rotation.z;
-            light->fn_80050020(rotation);
+            light->fn_80050020(&rotation);
             break;
         }
     }
