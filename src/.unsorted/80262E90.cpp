@@ -35,6 +35,9 @@ void fn_80262F50(void) {
 u32 fn_80262F54(u8 *p) {
     return *(u32 *)(p + 0xf0c);
 }
+BOOL fn_80262F5C(u8 *p) {
+    return *(u32 *)(p + 0xf00) != 0;
+}
 s32 fn_80262F84(void) {
     return 0;
 }
@@ -43,6 +46,13 @@ s32 fn_80262F8C(void) {
 }
 u32 fn_80263048(u8 *p) {
     return *(u32 *)(p + 0xf00);
+}
+void fn_802631AC(u8 *p, u32 x, u32 y) {
+    *(u32 *)(p + 0xf3c) = x;
+    *(u32 *)(p + 0xf40) = y;
+}
+void fn_802631B8(u8 *p) {
+    *(u32 *)(p + 0xf30) = 0x1;
 }
 u32 fn_802631FC(u8 *p) {
     return *(u32 *)(p + 0xf30);
@@ -58,21 +68,5 @@ s32 fn_8026390C(void) {
 }
 s32 fn_80263914(void) {
     return -1;
-}
-}
-
-#include "common.hpp"
-
-extern "C" {
-
-BOOL fn_80262F5C(u8 *p) {
-    return *(u32 *)(p + 0xf00) != 0;
-}
-void fn_802631AC(u8 *p, u32 x, u32 y) {
-    *(u32 *)(p + 0xf3c) = x;
-    *(u32 *)(p + 0xf40) = y;
-}
-void fn_802631B8(u8 *p) {
-    *(u32 *)(p + 0xf30) = 0x1;
 }
 }
