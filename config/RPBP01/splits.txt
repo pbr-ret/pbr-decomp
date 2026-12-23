@@ -1676,6 +1676,7 @@ src/.unsorted/80263CBC.cpp:
 src/.unsorted/802674CC.cpp:
 	.text       start:0x802674CC end:0x80268228
 	.ctors      start:0x803E2240 end:0x803E2244
+	.sbss       start:0x8063FA20 end:0x8063FA28
 
 libs/RVL_SDK/src/base/PPCArch.c:
 	.text       start:0x80268228 end:0x80268398
