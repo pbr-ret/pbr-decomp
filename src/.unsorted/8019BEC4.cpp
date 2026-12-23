@@ -263,12 +263,18 @@ inline s32 chooseTarget(Unk8048DFA8 *trainer,
     s32 scores[8];
     s32 damages[8];
     Unk8048DFB8 *allies[8];
-    u16 allyCount;
     s16 moveSlot;
+    u16 fireMove;
+    u8 choice;
+    u16 i;
+    u16 j;
+    s16 slotCount;
+    u16 allyCount;
     u8 spread;
     s32 index;
-    u8 choice;
+    s32 maxDamage;
     s32 bestDamage;
+    Unk8048DFB8 *target;
     spread = fn_801C1B78();
     u16 fireMoves[11] = {MOVE_EMBER,
                          MOVE_FIRE_SPIN,
@@ -287,7 +293,7 @@ inline s32 chooseTarget(Unk8048DFA8 *trainer,
     allyCount = fn_801C03A0(lbl_8063F248, trainer, allies, TRUE, TRUE);
     fn_801BF694(NULL, battler);
     if (choice == 6) {
-        for (u16 i = 0; i < allyCount; i++) {
+        for (i = 0; i < allyCount; i++) {
             u32 found;
             Unk8048DFB8 *ally;
             ally = allies[i];
@@ -295,10 +301,10 @@ inline s32 chooseTarget(Unk8048DFA8 *trainer,
                 continue;
             }
             if (fn_80180618(trainer, ally, ABILITY_FLASH_FIRE) == TRUE && Unk8048DFB8_GetFlashFire(ally) == 0) {
-                s16 slotCount = 0;
-                for (u16 j = 0; j < 11; j++) {
-                    u16 move = fireMoves[j];
-                    if (move == MOVE_HIDDEN_POWER) {
+                slotCount = 0;
+                for (j = 0; j < 11; j++) {
+                    fireMove = fireMoves[j];
+                    if (fireMove == MOVE_HIDDEN_POWER) {
                         u16 power;
                         u8 type;
                         fn_801C6270(fn_801C3AC8(battler), &power, &type);
@@ -306,7 +312,7 @@ inline s32 chooseTarget(Unk8048DFA8 *trainer,
                             continue;
                         }
                     }
-                    if (fn_801812F0(trainer, battler, move, &moveSlot, 1) && moveSlot >= 0) {
+                    if (fn_801812F0(trainer, battler, fireMove, &moveSlot, 1) && moveSlot >= 0) {
                         slots[slotCount++] = moveSlot;
                     }
                 }
@@ -324,8 +330,8 @@ inline s32 chooseTarget(Unk8048DFA8 *trainer,
             if ((fn_80180618(trainer, ally, ABILITY_GUTS) == TRUE ||
                  fn_80180618(trainer, ally, ABILITY_MARVEL_SCALE) == TRUE) &&
                 fn_80180B9C(trainer, ally) == TRUE) {
-                s16 slotCount = 0;
-                for (u16 j = 0; j < 4; j++) {
+                slotCount = 0;
+                for (j = 0; j < 4; j++) {
                     if (fn_801812F0(trainer, battler, statusMoves[j], &moveSlot, 1) && moveSlot >= 0) {
                         slots[slotCount++] = moveSlot;
                     }
@@ -393,30 +399,27 @@ inline s32 chooseTarget(Unk8048DFA8 *trainer,
             }
         }
     }
-    for (u16 j = 0; j < 8; j++) {
-        scores[j] = 0;
-        damages[j] = 0;
-        lethal[j] = 0;
-        usable[j] = 0;
+    for (u16 k = 0; k < 8; k++) {
+        scores[k] = 0;
+        damages[k] = 0;
+        lethal[k] = 0;
+        usable[k] = 0;
     }
     bestDamage = 0;
-    for (u16 i = 0; i < count; i++) {
+    for (j = 0; j < count; j++) {
         u16 hp;
-        s32 maxDamage;
         u16 move;
-        u16 j;
         u32 canUse;
-        Unk8048DFB8 *target;
-        target = battlers[i];
+        target = battlers[j];
         if (target != NULL && (s16)fn_801C3AF0(target) >= 0) {
             hp = fn_80180A9C(trainer, target);
             maxDamage = 0;
-            for (j = 0; j < moveCount; j++) {
-                move = moves[j];
+            for (i = 0; i < moveCount; i++) {
+                move = moves[i];
                 if (move != 0 && move != UNK_8019BEC4_NO_MOVE) {
                     canUse = fn_8019C0D4(trainer, battler, move, target);
                     if (canUse == TRUE) {
-                        usable[i] = TRUE;
+                        usable[j] = TRUE;
                     }
                     if (fn_8017F630(trainer, move, 1)) {
                         s32 damage = fn_8019C308(trainer, battler, move, target, TRUE);
@@ -424,19 +427,19 @@ inline s32 chooseTarget(Unk8048DFA8 *trainer,
                             maxDamage = damage;
                         }
                         if (hp < fn_8019C308(trainer, battler, move, target, FALSE) && canUse == TRUE) {
-                            lethal[i] = TRUE;
+                            lethal[j] = TRUE;
                         }
                     }
                 }
             }
-            damages[i] = maxDamage;
-            if (bestDamage < damages[i]) {
-                bestDamage = damages[i];
+            damages[j] = maxDamage;
+            if (bestDamage < damages[j]) {
+                bestDamage = damages[j];
             }
         }
     }
-    for (u16 i = 0; i < count; i++) {
-        Unk8048DFB8 *target = battlers[i];
+    for (i = 0; i < count; i++) {
+        target = battlers[i];
         if (target != NULL && (s16)fn_801C3AF0(target) >= 0) {
             fn_801BF694(NULL, target);
             scores[i] = fn_801848F4(trainer, battler, target, -1, TRUE, usable[i], lethal[i]);
@@ -465,17 +468,23 @@ chooseMove(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, Unk8048DFB8 *target, u16 
     s32 damages[28];
     s32 remainingHPs[28];
     s32 hits[28];
-    s32 bestHit;
+    s16 moveSlot;
+    Unk8017CDD8 *side;
     u32 trainerCount;
     Unk8017DB9C *mon;
-    Unk8017CDD8 *side;
     u32 partySize;
     u32 battlerCount;
     u16 hp;
     u8 spread;
+    s32 index;
+    u16 i;
+    u8 j;
+    u8 k;
+    u32 moveType;
+    u16 move;
     s32 bestDamage;
     s32 bestRemainingHP;
-    s32 index;
+    s32 bestHit;
     side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, trainer);
     trainerCount = (u8)fn_801C083C(NULL);
     partySize = fn_801C0860(NULL);
@@ -484,7 +493,7 @@ chooseMove(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, Unk8048DFB8 *target, u16 
     fn_801BF694(NULL, battler);
     mon = fn_8017D118(fn_8017F05C(battler));
     fn_801C09BC(side, trainerCount, partySize, battlerCount);
-    for (u16 i = 0; i < 28; i++) {
+    for (i = 0; i < 28; i++) {
         scores[i] = 0;
         damages[i] = 0;
         remainingHPs[i] = 0;
@@ -494,13 +503,11 @@ chooseMove(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, Unk8048DFB8 *target, u16 
     bestDamage = -65535;
     bestRemainingHP = -65535;
     bestHit = 0;
-    for (u16 i = 0; i < moveCount; i++) {
-        u16 move;
-        s32 damage;
+    for (i = 0; i < moveCount; i++) {
         move = moves[i];
         if (move != 0 && move != UNK_8019BEC4_NO_MOVE) {
             damages[i] = fn_8019C308(trainer, battler, move, target, FALSE);
-            damage = damages[i];
+            s32 damage = damages[i];
             remainingHPs[i] = hp - damages[i];
             if (fn_8017F630(trainer, move, 1) == TRUE) {
                 if (bestDamage < damage && damage != 0) {
@@ -518,12 +525,7 @@ chooseMove(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, Unk8048DFB8 *target, u16 
             }
         }
     }
-    for (u16 i = 0; i < moveCount; i++) {
-        s16 moveSlot;
-        u32 moveType;
-        u32 range;
-        u16 move;
-        Unk801C6798 callback;
+    for (i = 0; i < moveCount; i++) {
         move = moves[i];
         if (move == 0) {
             continue;
@@ -533,8 +535,8 @@ chooseMove(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, Unk8048DFB8 *target, u16 
             continue;
         }
         moveType = fn_8017F464(trainer, move, battler);
-        range = fn_8017F6E0(trainer, move);
-        callback = fn_801C6798(move);
+        u32 range = fn_8017F6E0(trainer, move);
+        Unk801C6798 callback = fn_801C6798(move);
         scores[i] = fn_8019BEC4(trainer, battler, move, target);
         if (fn_8019C0D4(trainer, battler, move, target) == TRUE) {
             if (callback == fn_801AE8B4) {
@@ -556,7 +558,7 @@ chooseMove(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, Unk8048DFB8 *target, u16 
             }
         }
         if (fn_801C182C()) {
-            for (u8 j = 0; j < 3; j++) {
+            for (j = 0; j < 3; j++) {
                 u8 flag = fn_8017F624(trainer, move, j);
                 if (flag != 0) {
                     u8 nature = Unk8017DB9C_Get64(mon);
@@ -566,18 +568,18 @@ chooseMove(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, Unk8048DFB8 *target, u16 
             }
         }
         if (moveType != TYPE_MYSTERY) {
-            for (u8 j = 0; j < 2; j++) {
-                u8 type = fn_801C1AD0(j);
+            for (u8 typeIndex = 0; typeIndex < 2; typeIndex++) {
+                u8 type = fn_801C1AD0(typeIndex);
                 if (type != TYPE_MYSTERY && moveType == type) {
-                    u8 percent = fn_801C1AF8(j);
+                    u8 percent = fn_801C1AF8(typeIndex);
                     scores[i] = fn_8017F2F0(scores[i], percent, trainer, 62);
                 }
             }
         }
-        for (u8 j = 0; j < 3; j++) {
-            u32 flag = fn_8017F624(trainer, move, j);
+        for (j = 0; j < 3; j++) {
+            u8 flag = fn_8017F624(trainer, move, j);
             if (flag != 0) {
-                for (u8 k = 0; k < 2; k++) {
+                for (k = 0; k < 2; k++) {
                     u8 other = fn_801C1B20(k);
                     if (other != 0 && flag == other) {
                         u8 percent = fn_801C1B50(k);
@@ -632,22 +634,21 @@ chooseMove(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, Unk8048DFB8 *target, u16 
 }
 
 // TODO Chooses the move and the target of a battler. Returns 1 if the battler has a move to use.
-// TODO Does not match yet: the registers
 int fn_8019C6E8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 battleType) {
     u16 moves[28];
     s16 moveSlots[28];
     Unk8048DFB8 *battlers[8];
+    u8 choice;
+    u16 move;
+    Unk8048DFB8 *plannedTarget;
     Unk8048DFB8 *forcedTarget;
     s16 forcedSlot;
-    Unk8048DFB8 *plannedTarget;
-    u16 move;
     Unk8048DFB8 *target;
     u8 targetChoice;
-    u16 battlerCount;
     s32 moveSlot;
-    u16 moveCount;
     s32 index;
-    u8 choice;
+    u16 battlerCount;
+    u16 moveCount;
     choice = fn_8019C6D0(battler);
     targetChoice = Unk8048DFB8_Get84E(battler);
     move = fn_80187588(trainer, battler, choice);
