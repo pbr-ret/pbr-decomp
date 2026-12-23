@@ -1634,8 +1634,8 @@ s32 fn_801AA770(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
             break;
         }
     }
-    // The original reads i here before it is set, instead of the index of the loop above.
-    if (i < allyCount) {
+    // Does not match yet: the original tests i, which is not set yet, instead of j. The compiler warns about it.
+    if (j < allyCount) {
         score = fn_8017F244(0, 10);
     }
     if ((fn_80181700(defender) & MOVE_EFFECT_LOCK_ON) && battler == fn_801AAB28(defender)) {
@@ -3007,7 +3007,6 @@ s32 fn_801AEAAC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     u8 battler;
     u16 opponentCount;
     u16 moveCount;
-    u16 j;
     u16 i;
     fn_8017D100(lbl_8063F24C);
     battler = fn_8017E954(attacker);
@@ -3021,10 +3020,10 @@ s32 fn_801AEAAC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
             break;
         }
     }
-    // The original reads moves[j] with j never set.
     moveCount = fn_801810F4(trainer, attacker, moves, NULL, 1);
     for (i = 0; i < moveCount; i++) {
-        if (lbl_8063CE34.moveData.fn_80392C08(moves[j]) < fn_801C1A40()) {
+        // Does not match yet: the original reads moves[j], with j never set. The compiler warns about it.
+        if (lbl_8063CE34.moveData.fn_80392C08(moves[i]) < fn_801C1A40()) {
             score = fn_8017F244(score, 15);
             break;
         }
