@@ -40,8 +40,8 @@ void fn_8017CC8C(u32 battleType) {
     }
 }
 
-// TODO Called by fn_8016A7E0. Writes back the values that fn_8017CC8C copied from _604.
-void fn_8017CE50() {
+// TODO Called by fn_8016A7E0. Writes back the values that fn_8017CC8C copied from _604. battleSys is not used.
+void fn_8017CE50(BattleSystem *battleSys) {
     u8 trainer;
     u8 i;
 

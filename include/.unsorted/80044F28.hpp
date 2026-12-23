@@ -31,6 +31,8 @@ struct Unk8063EAB8 {
 };
 
 Unk8063EAB8 *fn_80045590();
+void fn_800456BC(Unk8063EAB8 *arg0);
+void fn_8004577C(Unk8063EAB8 *arg0, s32 index, u16 arg2, s32 arg3, s32 arg4, const u16 *arg5);
 Unk80036F88 *fn_80045B00(const Unk8063EAB8 *arg0, s32 arg1, s32 arg2);
 // TODO Name; both give the position and the yaw of a place on the field, or return FALSE
 BOOL fn_80045B88(Unk8063EAB8 *arg0, u32 index, GSvec *position, f32 *yaw);
