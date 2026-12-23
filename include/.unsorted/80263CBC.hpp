@@ -106,7 +106,7 @@ public:
     virtual s32 fn_80264504();
     virtual s32 fn_80264570();
     virtual s32 fn_802645C4();
-    virtual s32 fn_802672E0(s32 idx, u8 *address);
+    virtual s32 fn_802672E0(u16 idx, u8 *address);
     virtual s32 fn_80264614();
     virtual char *fn_80263DB8(u32 runState);
     virtual s32 fn_80266CE0();

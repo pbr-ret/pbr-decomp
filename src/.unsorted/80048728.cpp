@@ -270,7 +270,7 @@ void Unk80048728::fn_8004900C(Unk80048B54 *node) {
     }
 }
 
-// TODO Name: fn_80048208 and fn_8004AB3C take it as a duration
+// TODO Name: fn_80048208 and EftSeqNodeLensFlare::fn_800491FC take it as a duration
 f32 Unk80048728::fn_80049058() {
     return _94->_1c;
 }

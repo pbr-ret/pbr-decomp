@@ -1,8 +1,7 @@
 #include ".unsorted/800478C0.hpp"
 
+#include ".unsorted/80049084.hpp"
+
 #include "common.hpp"
 
-extern "C" {
-
-void fn_8004819C(void) {}
-}
+void eftseq::EftSeqNode::fn_8004819C() {}
