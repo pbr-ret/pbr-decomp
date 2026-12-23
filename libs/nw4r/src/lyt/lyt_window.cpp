@@ -467,10 +467,6 @@ void Window::DrawContent(const math::VEC2& rBase,
 void Window::DrawFrame(const math::VEC2& rBase, const Frame& rFrame,
                        const WindowFrameSize& rFrameSize, u8 alpha) {
 
-    if (rFrame.pMaterial->GetTextureNum() == 0) {
-        return;
-    }
-
     bool useVtxColor = rFrame.pMaterial->SetupGX(
         detail::IsModulateVertexColor(NULL, alpha), alpha);
 
@@ -510,7 +506,7 @@ void Window::DrawFrame4(const math::VEC2& rBase, const Frame* pFrames,
     bool modVtxColor = detail::IsModulateVertexColor(NULL, alpha);
 
 #define DRAW_FRAME(FRAME)                                                      \
-    if (pFrames[WINDOWFRAME_##FRAME].pMaterial->GetTextureNum() > 0) {         \
+    {                                                                          \
         bool useVtxColor = pFrames[WINDOWFRAME_##FRAME].pMaterial->SetupGX(    \
             modVtxColor, alpha);                                               \
                                                                                \
@@ -545,7 +541,7 @@ void Window::DrawFrame8(const math::VEC2& rBase, const Frame* pFrames,
     bool modVtxColor = detail::IsModulateVertexColor(NULL, alpha);
 
 #define DRAW_FRAME_EX(FRAME, TEXCOORD, SIZE, POINT)                            \
-    if (pFrames[WINDOWFRAME_##FRAME].pMaterial->GetTextureNum() > 0) {         \
+    {                                                                          \
         bool useVtxColor = pFrames[WINDOWFRAME_##FRAME].pMaterial->SetupGX(    \
             modVtxColor, alpha);                                               \
                                                                                \
