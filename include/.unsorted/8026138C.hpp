@@ -41,6 +41,7 @@ public:
 
     void fn_802615A0(u32 arg0);
     s32 fn_80261800(s32 arg0);
+    void fn_80261ADC();
     void fn_80262548(u32 arg0);
     s32 fn_80262550(u32 arg0, void *arg1);
 

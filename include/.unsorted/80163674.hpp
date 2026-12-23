@@ -6,6 +6,9 @@
 struct Unk80165894;
 
 void fn_80163674();
+void fn_80163764();
+BOOL fn_80163794();
+BOOL fn_801638B4();
 void fn_80163B7C(MEMHeapHandle heap);
 s32 fn_80163DC4(s32 arg0);
 void fn_80163E78();
