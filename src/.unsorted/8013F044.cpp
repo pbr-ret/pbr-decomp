@@ -84,11 +84,9 @@ u32 fn_801670E4(int);
 u32 *fn_8016722C(int);
 void fn_80253F04(s16, int, int, int);
 int fn_8005AC60(int, int);
-Unk8015F6E0 *fn_8015F6E0();
 Unk8015F690 *fn_8015F690();
 s16 fn_80253C38(void *, void *, void *, void *, int, int, int, int);
 int fn_80253F6C(int, void *, int);
-void fn_80162940(int, int, int);
 }
 
 extern const f32 lbl_8064144C;
