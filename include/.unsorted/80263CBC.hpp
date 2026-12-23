@@ -137,7 +137,7 @@ public:
     void fn_80265714();
     void fn_80265784();
     void fn_802657D8();
-    void fn_80265978(s32 reg, s32 win, s32 dis);
+    s32 fn_80265978(s32 reg, s32 win, s32 dis);
     s32 fn_80265A80(u8 arg0, const char *filter, s32 arg2, u8 arg3);
     s32 fn_80265BB0(u8 arg0);
     s32 fn_80265C1C(s32 idx);
