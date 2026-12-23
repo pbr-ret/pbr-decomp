@@ -5,6 +5,7 @@
 #include ".unsorted/800598F8.hpp"
 #include ".unsorted/8005A588.hpp"
 #include ".unsorted/8011E1FC.hpp"
+#include ".unsorted/8014FEA8.hpp"
 #include ".unsorted/80158E50.hpp"
 #include ".unsorted/8015D390.hpp"
 #include ".unsorted/80162784.hpp"
@@ -54,7 +55,6 @@ void fn_801558F0(void *, void *);
 void fn_800E71B0(int, Unk800E71B0);
 void fn_802504A0(int, int, int, GXColor, int, f32);
 u8 fn_800E5410(int);
-u32 fn_801502A0(void *, int, int);
 }
 
 extern const f32 lbl_8064144C;
