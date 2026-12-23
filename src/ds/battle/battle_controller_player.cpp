@@ -169,8 +169,8 @@ BattleContext *BattleContext_New(BattleSystem *battleSys) {
 }
 
 BOOL BattleContext_Main(BattleSystem *battleSys, BattleContext *battleCtx) {
-    if (battleCtx->battleEndFlag == FALSE && fn_803ADCD8(battleSys) &&
-        (fn_803ADCD8(battleSys) & BATTLE_RESULT_TRY_FLEE_WAIT) == FALSE) {
+    if (battleCtx->battleEndFlag == FALSE && BattleSystem_GetResultMask(battleSys) &&
+        (BattleSystem_GetResultMask(battleSys) & BATTLE_RESULT_TRY_FLEE_WAIT) == FALSE) {
         battleCtx->command = BATTLE_CONTROL_RESULT;
     }
 

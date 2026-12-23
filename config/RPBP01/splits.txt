@@ -2449,6 +2449,9 @@ src/ds/battle/battle_main.cpp:
 
 src/ds/battle/battle_system.cpp:
 	.text       start:0x803AC820 end:0x803AF444
+	.rodata     start:0x80405168 end:0x80405178
+	.data       start:0x804730E8 end:0x80473330
+	.sbss       start:0x806405C8 end:0x806405D0
 
 src/ds/battle/battle_controller.cpp:
 	.text       start:0x803AF444 end:0x803B2AF8
