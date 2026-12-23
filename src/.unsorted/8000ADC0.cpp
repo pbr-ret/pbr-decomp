@@ -2114,8 +2114,8 @@ int fn_80010968(void *p, int *a, int *b, int *c, int k) {
     return *a <= *b;
 }
 
-// TODO Name: appends to arg2 the id that matches the win, loss and draw counts of fn_80010968, or for the fifth battle
-// the points of the league; arg4 is the result of the battle; called by fn_8000EEF4
+// TODO Name: appends to arg2 the id that matches the win, loss and draw counts of fn_80010968, or the league points
+// once the 0x16 count of the fn_8011C974 object is 5; arg4 is the result of the battle; called by fn_8000EEF4
 int fn_80010AF0(Unk8063E970 *arg0, int *arg1, int *arg2, int *arg3, int arg4) {
     int count = fn_8011C974()->_0016;
     if (count <= 4) {
