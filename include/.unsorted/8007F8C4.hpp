@@ -11,6 +11,7 @@ struct Unk8011C974;
 /* 0x8047AA88 */ extern s16 lbl_8047AA88[20];
 /* 0x8047AAC8 */ extern s32 lbl_8047AAC8[12]; // rank of each Pokemon in the order in which the player chose them
 /* 0x8047AAF8 */ extern u8 lbl_8047AAF8[12];  // whether the player chose each Pokemon
+/* 0x8047B018 */ extern s32 lbl_8047B018[18]; // frames since each of the two elements of fn_80094974 began to move
 /* 0x8047B060 */ extern u16 lbl_8047B060[32]; // name of the Pokemon that fn_8008B3FC heals
 /* 0x8047B100 */ extern Unk80058EA0_1FC lbl_8047B100[12];
 /* 0x8063ECE2 */ extern u16 lbl_8063ECE2; // state of scene 0x898
@@ -28,6 +29,7 @@ struct Unk8011C974;
 /* 0x8063ED24 */ extern u8 lbl_8063ED24;
 /* 0x8063ED2C */ extern s32 lbl_8063ED2C;
 /* 0x8063ED31 */ extern u8 lbl_8063ED31;
+/* 0x8063ED32 */ extern u8 lbl_8063ED32;
 /* 0x8063ED34 */ extern s32 lbl_8063ED34;
 /* 0x8063ED38 */ extern s32 lbl_8063ED38; // Unk8015F690::_4c
 /* 0x8063ED3C */ extern s32 lbl_8063ED3C;
@@ -36,6 +38,7 @@ struct Unk8011C974;
 /* 0x8063ED48 */ extern u32 lbl_8063ED48; // Pokemon to choose
 /* 0x8063ED4C */ extern u32 lbl_8063ED4C;
 /* 0x8063ED5C */ extern s32 lbl_8063ED5C;
+/* 0x8063ED88 */ extern u8 lbl_8063ED88;
 /* 0x8063ED90 */ extern Unk8011C974 *lbl_8063ED90;
 /* 0x8063ED9C */ extern s32 lbl_8063ED9C;
 /* 0x8063EDA0 */ extern s32 lbl_8063EDA0;

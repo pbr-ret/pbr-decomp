@@ -7,6 +7,8 @@
 #include <revolution/soex.h>
 #include <revolution/types.h>
 
+struct Unk80424F60;
+
 // State of an RC4 stream.
 // size: 0x104
 struct Unk80300C10 {
@@ -355,12 +357,14 @@ void fn_802EF850(Unk802EF150 *parent, s32 index);
 void fn_802EF9A0(Unk802EF150 *parent, Unk802EF9A0Message *message);
 void fn_802EFCD0(Unk802EF150 *parent, s32 index, const Unk802EF9A0Message *message);
 BOOL fn_802F0418(Unk802EF150 *parent, s32 index, s32 arg2);
+s32 fn_802F0588(Unk80424F60 *arg0);
 s32 fn_802F0760();
 s32 fn_802F1234(const u8 *arg0, u32 size);
 s32 fn_802F1308(BOOL arg0);
 s32 fn_802F1354(BOOL arg0);
 s32 fn_802F13A0(
     const u8 *data, u32 size, u32 entries, s32 arg3, void *arg4, Unk802F13A0Callback callback, Unk802F13A0 *message);
+s32 fn_802F1BB8(u32 arg0);
 s32 fn_802F1CD4();
 s32 fn_802F38A8();
 void *fn_802F4008(void *dest, int value, u32 size);
