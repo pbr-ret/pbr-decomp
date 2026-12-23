@@ -2,4 +2,4 @@
 
 #include <revolution/types.h>
 
-BOOL fn_801E07E8();
+s32 fn_801E07E8();

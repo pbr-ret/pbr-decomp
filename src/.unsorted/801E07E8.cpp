@@ -3,6 +3,6 @@
 #include "common.hpp"
 
 // TODO role: always returns 0
-BOOL fn_801E07E8() {
+s32 fn_801E07E8() {
     return 0;
 }
