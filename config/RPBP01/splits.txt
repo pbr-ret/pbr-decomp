@@ -558,6 +558,9 @@ src/.unsorted/80176EB4.cpp:
 src/.unsorted/80177C24.cpp:
 	.text       start:0x80177C24 end:0x8017B4B8
 	.ctors      start:0x803E2018 end:0x803E201C
+	.rodata     start:0x803FC4D8 end:0x803FC640
+	.data       start:0x80420FB0 end:0x80421000
+	.sbss       start:0x8063F218 end:0x8063F220
 
 src/.unsorted/8017B4B8.cpp:
 	.text       start:0x8017B4B8 end:0x8017C588
