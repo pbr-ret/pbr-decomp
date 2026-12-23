@@ -111,7 +111,7 @@ extern u64 lbl_8041D468[];
 extern u16 lbl_8041D438[];
 extern u16 lbl_8041D450[];
 extern Unk80486D28 lbl_80486D28[];
-extern const u8 lbl_80641478[];
+extern const u8 lbl_80641478[8];
 extern const f32 lbl_80641440;
 extern const f32 lbl_80641460;
 extern const f32 lbl_80641464;
@@ -553,25 +553,25 @@ void fn_8014999C(s16 a, Unk8014FC0C *b) {
             int connected = fn_801650AC() != 0;
             int id;
             switch (lbl_8063D578->_d74) {
-                case 20100: id = 0x5199; break;
+                case 20100:           id = 0x5199; break;
                 case 20102 ... 20107:
                 case 20109:
                 case 20111 ... 20999: id = 0x5191; break;
                 case 20101:
                 case 23000 ... 23999: id = 0x5192; break;
-                case 20108: id = 0x5193; break;
-                case 20110: id = 0x5194; break;
+                case 20108:           id = 0x5193; break;
+                case 20110:           id = 0x5194; break;
                 case 50100 ... 50499:
                 case 51000 ... 51099:
                 case 51300 ... 51499:
                 case 52000 ... 52299: id = 0x5199; break;
-                case 80430: id = 0x519a; break;
+                case 80430:           id = 0x519a; break;
                 case 24000 ... 25999:
                 case 31000 ... 31999:
                 case 54000 ... 54099:
                 case 80000 ... 80429:
                 case 80431 ... 80999:
-                default:    id = connected ? 0x519c : 0x519b; break;
+                default:              id = connected ? 0x519c : 0x519b; break;
             }
             fn_80250134((u16)id, x, y - 9, w, h, color);
             if (!connected && lbl_8063D578->_d74 != 0) {
@@ -2610,17 +2610,20 @@ void fn_8014F748(int x) {
 }
 
 // TODO Selects or unselects entry slot and renumbers the others; returns 1 when it changed.
-// TODO Does not match yet (0x348 bytes instead of 0x344).
+// TODO Does not match yet: the original counts the selected entries from lbl_8063D578 instead of
+// order.
 int fn_8014F8BC(int slot, int b) {
+    u8 cur;
+    u8 *order;
     int ret = 0;
-    u8 cur = *(lbl_8063D578->_df1 + slot);
+    order = lbl_8063D578->_df1;
+    cur = order[slot];
     if (cur != 0 && cur != 7) {
-        *(lbl_8063D578->_df1 + slot) = 0;
+        order[slot] = 0;
         ret = 1;
         for (u8 i = 0; i < 6; i++) {
-            u8 c = lbl_8063D578->_df1[i];
-            if (c != 0 && c != 7 && c >= cur) {
-                lbl_8063D578->_df1[i] = c - 1;
+            if (lbl_8063D578->_df1[i] != 0 && lbl_8063D578->_df1[i] != 7 && lbl_8063D578->_df1[i] >= cur) {
+                lbl_8063D578->_df1[i]--;
             }
         }
         if (b) {
@@ -2629,12 +2632,12 @@ int fn_8014F8BC(int slot, int b) {
     } else if (cur == 0) {
         u8 n = 1;
         for (int k = 0; k < 6; k++) {
-            u8 c = lbl_8063D578->_df1[k];
+            u8 c = order[k];
             if (c != 0 && c != 7) {
                 n++;
             }
         }
-        *(lbl_8063D578->_df1 + slot) = n;
+        order[slot] = n;
         ret = 1;
         if (b) {
             fn_8000B170(0x21f, 0, lbl_80641414);
