@@ -1,4 +1,5 @@
 // Imported from koopthekoopa/wii-ipl (CC0), libs/RVL_SDK/src/mtx/vec.c
+// PSVECMag and PSVECDotProduct from SMGCommunity/Petari (CC0), src/RVL_SDK/mtx/vec.c
 #include <math.h>
 #include <revolution/mtx.h>
 
@@ -43,6 +44,75 @@ void PSVECNormalize(const register Vec* src, register Vec* unit) {
         ps_muls0 v1_z, v1_z, rsqrt
         psq_st v1_z, 0x8(unit), 1, 0
     }
+}
+
+// Not in the imported source: written from the original binary.
+f32 PSVECSquareMag(register Vec* v) {
+    register f32 xy, z;
+
+    asm {
+        psq_l xy, Vec.x(v), 0, 0
+        ps_mul xy, xy, xy
+        lfs z, Vec.z(v)
+        ps_madd z, z, z, xy
+        ps_sum0 z, z, xy, xy
+    }
+
+    return z;
+}
+
+f32 PSVECMag ( const register Vec *v )
+{
+    register f32    vxy, vzz, sqmag;
+    register f32    rmag, nwork0, nwork1;
+    register f32    c_three, c_half, c_zero;
+
+    c_half = 0.5F;
+
+    asm
+    {
+        psq_l       vxy, 0(v), 0, 0
+        ps_mul      vxy, vxy, vxy
+        lfs         vzz, 8(v)
+        fsubs       c_zero, c_half, c_half
+        ps_madd     sqmag, vzz, vzz, vxy
+        ps_sum0     sqmag, sqmag, vxy, vxy
+        fcmpu       cr0, sqmag, c_zero
+        beq-        __exit
+        frsqrte     rmag, sqmag
+    }
+    c_three = 3.0F;
+
+    asm
+    {
+        fmuls       nwork0, rmag, rmag
+        fmuls       nwork1, rmag, c_half
+        fnmsubs     nwork0, nwork0, sqmag, c_three
+        fmuls       rmag, nwork0, nwork1
+        fmuls       sqmag, sqmag, rmag
+
+    __exit:
+    }
+
+    return sqmag;
+}
+
+asm f32 PSVECDotProduct(const register Vec *vec1, const register Vec *vec2)
+{
+    nofralloc;
+
+    psq_l    fp2, 4(vec1), 0, 0;
+    psq_l    fp3, 4(vec2), 0, 0;
+
+    ps_mul   fp2, fp2, fp3;
+
+    psq_l    fp5, 0(vec1), 0, 0;
+    psq_l    fp4, 0(vec2), 0, 0;
+
+    ps_madd  fp3, fp5, fp4, fp2;
+    ps_sum0  fp1, fp3, fp2, fp2;
+
+    blr;
 }
 
 void C_VECCrossProduct(const Vec* a, const Vec* b, Vec* axb) {

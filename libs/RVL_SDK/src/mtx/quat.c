@@ -1,5 +1,4 @@
 // Imported from doldecomp/ogws (CC0), src/revolution/MTX/quat.c
-// TODO Not in this source yet: PSQUATInverse, PSQUATDivide, C_QUATRotAxisRad and C_QUATSquad.
 #include <decomp.h>
 
 #define ASM asm
@@ -103,6 +102,73 @@ void PSQUATNormalize(register const Quaternion *in, register Quaternion *out) {
     // clang-format on
 }
 
+// Not in the imported source: written from the original binary.
+void PSQUATInverse(register const Quaternion *in, register Quaternion *out) {
+    register f32 xy, zw;
+    register f32 work;
+    register f32 c_two, c_zero;
+    register f32 scale, negative;
+
+    // A null quaternion keeps this scale
+    scale = 1.0f;
+
+    // clang-format off
+    ASM (
+        // Compute dot product with self
+        psq_l   xy,   Quaternion.x(in), 0, 0
+        ps_mul  work, xy, xy             // X^2,             Y^2
+        ps_sub  c_zero, scale, scale
+        psq_l   zw,   Quaternion.z(in), 0, 0
+        ps_madd work, zw, zw, work       // Z^2+X^2,         W^2+Y^2
+        ps_add  c_two, scale, scale
+        ps_sum0 work, work, work, work   // Z^2+X^2+W^2+Y^2, junk
+
+        fcmpu   cr0, work, c_zero
+        beq     _scale
+
+        // Reciprocal, refined with the Newton-Raphson method
+        fres     scale, work
+        ps_nmsub work,  work,  scale, c_two // 2 - x * recip
+        ps_mul   scale, scale, work
+
+    _scale:
+        // Negate X, Y and Z only
+        ps_neg   negative, scale
+        ps_muls1 work,  scale, zw
+        ps_muls0 xy,    xy,    negative
+        psq_st   work, Quaternion.w(out), 1, 0
+        ps_muls0 zw,    zw,    negative
+        psq_st   xy,   Quaternion.x(out), 0, 0
+        psq_st   zw,   Quaternion.z(out), 1, 0
+    )
+    // clang-format on
+}
+
+// Not in the imported source: written from the original binary.
+void PSQUATDivide(const Quaternion *a, const Quaternion *b, Quaternion *out) {
+    Quaternion inverse;
+
+    PSQUATInverse(b, &inverse);
+    PSQUATMultiply(&inverse, a, out);
+}
+
+// Not in the imported source: written from the original binary.
+void C_QUATRotAxisRad(Quaternion *out, const Vec *axis, f32 rad) {
+    f32 half, sinHalf, cosHalf;
+    Vec unit;
+
+    PSVECNormalize(axis, &unit);
+
+    half = rad * 0.5f;
+    sinHalf = sinf(half);
+    cosHalf = cosf(half);
+
+    out->x = sinHalf * unit.x;
+    out->y = sinHalf * unit.y;
+    out->z = sinHalf * unit.z;
+    out->w = cosHalf;
+}
+
 void C_QUATMtx(Quaternion *quat, const Mtx mtx) {
     f32 root, trace;
     u32 dmax, dnext, dlast;
@@ -178,4 +244,16 @@ void C_QUATSlerp(const Quaternion *a, const Quaternion *b, Quaternion *out, f32 
     out->y = coeffa * a->y + coeffb * b->y;
     out->z = coeffa * a->z + coeffb * b->z;
     out->w = coeffa * a->w + coeffb * b->w;
+}
+
+// Not in the imported source: written from the original binary.
+void C_QUATSquad(const Quaternion *p, const Quaternion *a, const Quaternion *b, const Quaternion *q, Quaternion *out,
+                 f32 t) {
+    Quaternion pq, ab;
+    f32 blend;
+
+    blend = 2.0f * t * (1.0f - t);
+    C_QUATSlerp(p, q, &pq, t);
+    C_QUATSlerp(a, b, &ab, t);
+    C_QUATSlerp(&pq, &ab, out, blend);
 }

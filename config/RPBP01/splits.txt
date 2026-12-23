@@ -431,6 +431,7 @@ src/.unsorted/801679F8.cpp:
 src/.unsorted/801682D0.cpp:
 	.text       start:0x801682D0 end:0x80168798
 	.ctors      start:0x803E1FF0 end:0x803E1FF4
+	.sbss       start:0x8063F0F8 end:0x8063F100
 
 src/.unsorted/80168798.cpp:
 	.text       start:0x80168798 end:0x80168C1C
@@ -1741,6 +1742,8 @@ src/.unsorted/8027CE24.cpp:
 
 libs/RVL_SDK/src/mtx/quat.c:
 	.text       start:0x8027D024 end:0x8027D5D8
+	.rodata     start:0x803FD9A8 end:0x803FD9B8
+	.sdata2     start:0x806426B8 end:0x806426D0
 
 src/.unsorted/8027D5D8.cpp:
 	.text       start:0x8027D5D8 end:0x8027D624
