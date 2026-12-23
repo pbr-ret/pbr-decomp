@@ -1,5 +1,7 @@
 #include ".unsorted/802ED204.hpp"
 
+#include "decomp.h"
+
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
@@ -9,6 +11,7 @@
 #include <private/os.h>
 #include <revolution/ncd.h>
 #include <revolution/os.h>
+#include <revolution/os/OSCond.h>
 #include <revolution/soex.h>
 
 #include "common.hpp"
@@ -18,7 +21,6 @@ extern "C" {
 extern u32 lbl_8063DEC0;
 extern u32 lbl_8064020C;
 extern u8 lbl_80445BB0[];
-void fn_802F7FC0();
 
 #define NCD_DEVICE "/dev/net/ncd/manage"
 
@@ -1438,46 +1440,1046 @@ int SOSetSockOpt(int s, int level, int optname, const void *optval, int optlen) 
     return result;
 }
 
-void fn_802F7C00(u8 *p, u32 v) {
-    *(u32 *)(p + 0x7d8) = v;
+extern Unk802FEB18 *lbl_80640228;
+
+enum {
+    UNK802F844C_STACK_SIZE  = 0x2000,
+    UNK802FAB38_BUFFER_SIZE = 256,
+};
+
+static BOOL NHTTPi_CheckHeaderEnd(const char *lastBytes, s32 position);
+static Unk802FEB18 *NHTTPi_ControlConnectionList(Unk802FFEEC *lock, void *object, u32 operation);
+
+// TODO: clears the state that NHTTPi_GetBgnEndInfoP returns.
+void fn_802F7B34(Unk802FFED0 *arg0) {
+    arg0->mSslError = 0;
+    arg0->mError = 0;
+    arg0->mAllocate = NULL;
+    arg0->mFree = NULL;
+    arg0->_7CC = 0;
+    arg0->mSocket = -1;
+    arg0->mIsThreadStopped = FALSE;
+    arg0->mThreadStack = NULL;
 }
-void fn_802F7C08(u8 *p, u32 v) {
-    *(u32 *)(p + 0x7d4) = v;
+
+void *NHTTPi_alloc(u32 size, s32 align) {
+    Unk802FFED0 *common = &NHTTPi_GetSystemInfoP()->_000;
+    if (common->mAllocate != NULL) {
+        return common->mAllocate(size, align);
+    }
+    return NULL;
 }
-u32 fn_802F7C10(u8 *p) {
-    return *(u32 *)(p + 0x7d4);
+
+void NHTTPi_free(void *block) {
+    Unk802FFED0 *common = &NHTTPi_GetSystemInfoP()->_000;
+    if (common->mFree != NULL) {
+        common->mFree(block);
+    }
 }
-void fn_802F83F0(void) {
-    fn_802F7FC0();
+
+void NHTTPi_SetError(Unk802FFED0 *arg0, s32 error) {
+    arg0->mError = error;
 }
-void fn_802F8440(void) {}
-u32 fn_802FAA68(u8 *p) {
-    return *(u32 *)(p + 0x348);
+
+void NHTTPi_SetSSLError(Unk802FFED0 *arg0, s32 sslError) {
+    arg0->mSslError = sslError;
 }
-void fn_802FFED0(void) {}
-u8 *fn_802FFED4(u8 *p) {
-    return p + 0x800;
+
+s32 NHTTPi_GetSSLError(Unk802FFED0 *arg0) {
+    return arg0->mSslError;
 }
-u8 *fn_802FFEDC(u8 *p) {
-    return p + 0x808;
+
+// TODO: sets the value of a name in a list, or adds an entry for it.
+BOOL fn_802F7E94(Unk802F7E94 **list, Unk802FFED0 *arg1, const char *name, const char *value) {
+    BOOL isFound = FALSE;
+    Unk802F7E94 *entry = *list;
+
+    if (entry != NULL) {
+        if (NHTTPi_compareToken(name, entry->mName) != 0) {
+            for (entry = entry->mNext; entry != *list; entry = entry->mNext) {
+                if (NHTTPi_compareToken(name, entry->mName) == 0) {
+                    isFound = TRUE;
+                    break;
+                }
+            }
+        } else {
+            isFound = TRUE;
+        }
+    }
+    if (isFound) {
+        entry->mValue = value;
+    } else {
+        entry = static_cast<Unk802F7E94 *>(NHTTPi_alloc(sizeof(Unk802F7E94), 4));
+        if (entry == NULL) {
+            NHTTPi_SetError(arg1, NHTTP_ERROR_ALLOC);
+            return FALSE;
+        }
+        entry->mName = name;
+        entry->mValue = value;
+        entry->_10 = 0;
+        entry->_14 = 0;
+        if (*list != NULL) {
+            entry->mPrev = (*list)->mPrev;
+            entry->mNext = *list;
+            (*list)->mPrev->mNext = entry;
+            (*list)->mPrev = entry;
+        } else {
+            entry->mNext = entry;
+            entry->mPrev = entry;
+            *list = entry;
+        }
+    }
+    return TRUE;
 }
-u8 *fn_802FFEE4(u8 *p) {
-    return p + 0x840;
+
+Unk802F7E94 *NHTTPi_getHdrFromList(Unk802F7E94 **list) {
+    Unk802F7E94 *entry = *list;
+    if (entry != NULL) {
+        if (entry != entry->mPrev) {
+            entry->mPrev->mNext = entry->mNext;
+            entry->mNext->mPrev = entry->mPrev;
+            *list = entry->mNext;
+        } else {
+            *list = NULL;
+        }
+    }
+    return entry;
 }
-u8 *fn_802FFEEC(u8 *p) {
-    return p + 0x80c;
+
+BOOL NHTTP_AddHeaderField(NHTTPRequest *request, Unk802FFED0 *arg1, const char *name, const char *value) {
+    if (request->mIsQueued) {
+        return FALSE;
+    }
+    return fn_802F7E94(&request->mHeaders, arg1, name, value);
 }
-void fn_802F83F4(u8 *p) {
-    *(u32 *)(p + 0x18) = 0x0;
+
+void NHTTPi_InitListInfo(Unk802FFED4 *arg0) {
+    arg0->mFirst = NULL;
+    arg0->mNextId = 0;
 }
-void fn_802F8CB4(u8 *p) {
-    *(u32 *)(p + 0x0) = 0x0;
+
+s32 NHTTPi_setReqQueue(Unk802FFED4 *arg0, NHTTPRequest *request) {
+    s32 id = -1;
+    Unk802F81B4 *entry = static_cast<Unk802F81B4 *>(NHTTPi_alloc(sizeof(Unk802F81B4), 4));
+    if (entry != NULL) {
+        if (arg0->mFirst != NULL) {
+            entry->mPrev = arg0->mFirst->mPrev;
+            entry->mNext = arg0->mFirst;
+            arg0->mFirst->mPrev->mNext = entry;
+            arg0->mFirst->mPrev = entry;
+        } else {
+            entry->mPrev = entry;
+            entry->mNext = entry;
+            arg0->mFirst = entry;
+        }
+        entry->mId = arg0->mNextId++;
+        entry->mRequest = request;
+        entry->mSocket = -1;
+        id = entry->mId;
+        if (arg0->mNextId < 0) {
+            arg0->mNextId = 0;
+        }
+    }
+    return id;
 }
-void fn_802FAA50(u8 *p) {
-    *(u32 *)(p + 0x348) = 0x0;
+
+BOOL NHTTPi_freeReqQueue(Unk802FFED4 *arg0, Unk802FFEEC *lock, s32 id) {
+    Unk802F81B4 *entry;
+    Unk802F81B4 *found = NULL;
+    BOOL isRemoved = FALSE;
+    if (arg0->mFirst != NULL) {
+        if (arg0->mFirst->mId == id) {
+            found = arg0->mFirst;
+        } else {
+            for (entry = arg0->mFirst->mNext; entry != arg0->mFirst; entry = entry->mNext) {
+                if (entry->mId == id) {
+                    found = entry;
+                    break;
+                }
+            }
+        }
+    }
+    if (found != NULL) {
+        if (arg0->mFirst != arg0->mFirst->mPrev) {
+            found->mPrev->mNext = found->mNext;
+            found->mNext->mPrev = found->mPrev;
+            if (arg0->mFirst == found) {
+                arg0->mFirst = found->mNext;
+            }
+        } else {
+            arg0->mFirst = NULL;
+        }
+        Unk802FEB18 *connection = NHTTPi_Request2Connection(lock, found->mRequest);
+        NHTTPi_destroyRequestObject(lock, found->mRequest);
+        NHTTPi_free(found);
+        if (connection != NULL) {
+            connection->mError = NHTTP_ERROR_CANCELED;
+            NHTTPi_CompleteCallback(lock, connection);
+        }
+        isRemoved = TRUE;
+    }
+    return isRemoved;
 }
-void fn_802FAA5C(u8 *p) {
-    *(u32 *)(p + 0x348) = 0x1;
+
+void NHTTPi_allFreeReqQueue(Unk802FFED4 *arg0, Unk802FFEEC *lock) {
+    while (arg0->mFirst != NULL) {
+        NHTTPi_freeReqQueue(arg0, lock, arg0->mFirst->mId);
+    }
+}
+
+Unk802F81B4 *NHTTPi_getReqFromReqQueue(Unk802FFED4 *arg0) {
+    return (Unk802F81B4 *)NHTTPi_getHdrFromList((Unk802F7E94 **)&arg0->mFirst);
+}
+
+void NHTTPi_InitMutexInfo(Unk802FFEEC *lock) {
+    lock->mIsInitialized = FALSE;
+}
+
+void NHTTPi_initLockReqList(Unk802FFEEC *lock) {
+    if (!lock->mIsInitialized) {
+        OSInitMutex(&lock->mMutex);
+        lock->mIsInitialized = TRUE;
+    }
+}
+
+void NHTTPi_exitLockReqList() {}
+
+void NHTTPi_lockReqList(Unk802FFEEC *lock) {
+    OSLockMutex(&lock->mMutex);
+}
+
+void NHTTPi_unlockReqList(Unk802FFEEC *lock) {
+    OSUnlockMutex(&lock->mMutex);
+}
+
+BOOL NHTTPi_createCommThread(Unk802FFEE4 *arg0, OSPriority priority, u8 *stack) {
+    if (!NHTTPi_IsCreateCommThreadMessageQueue(arg0)) {
+        OSInitMessageQueue(&arg0->mQueue, arg0->mMessages, ARRAY_LENGTH(arg0->mMessages));
+        NHTTPi_IsCreateCommThreadMessageQueueOn(arg0);
+    }
+    OSCreateThread(&arg0->mThread,
+                   NHTTPi_CommThreadProc,
+                   NULL,
+                   stack + UNK802F844C_STACK_SIZE,
+                   UNK802F844C_STACK_SIZE,
+                   priority,
+                   0);
+    OSResumeThread(&arg0->mThread);
+    return TRUE;
+}
+
+void NHTTPi_destroyCommThread(Unk802FFEE4 *arg0, Unk802FFED0 *arg1) {
+    arg1->mIsThreadStopped = TRUE;
+    OSSendMessage(&arg0->mQueue, NULL, 0);
+    OSJoinThread(&arg0->mThread, NULL);
+}
+
+void NHTTPi_idleCommThread(Unk802FFEE4 *arg0) {
+    OSMessage message;
+    OSReceiveMessage(&arg0->mQueue, &message, OS_MESSAGE_BLOCK);
+}
+
+void NHTTPi_kickCommThread(Unk802FFEE4 *arg0) {
+    OSSendMessage(&arg0->mQueue, NULL, 0);
+}
+
+void *NHTTPi_CommThreadProc(void *arg) {
+    NHTTPi_CommThreadProcMain();
+    return NULL;
+}
+
+BOOL NHTTPi_isRecvBufFull(NHTTPResponse *response, u32 position) {
+    return position >= response->mBufferSize;
+}
+
+s32 NHTTPi_RecvBuf(NHTTPRequest *request, s32 socket, s32 position, s32 flags) {
+    return fn_802F9D24(request,
+                       socket,
+                       request->mResponse->mBuffer + position,
+                       request->mResponse->mBufferSize - position,
+                       flags);
+}
+
+s32 NHTTPi_RecvBufN(NHTTPRequest *request, s32 socket, u32 position, s32 size, s32 flags) {
+    if (request->mResponse->mBufferSize <= position) {
+        return UNK802F9978_1003;
+    }
+    s32 available = request->mResponse->mBufferSize - position;
+    return fn_802F9D24(request,
+                       socket,
+                       request->mResponse->mBuffer + position,
+                       size > available ? available : size,
+                       flags);
+}
+
+void NHTTPi_InitRequestInfo(Unk802FFEDC *arg0) {
+    arg0->mCurrent = NULL;
+}
+
+static inline void freeHdrList(Unk802F7E94 *first) {
+    while (first != NULL) {
+        Unk802F7E94 *last = first->mPrev;
+        if (first != last) {
+            Unk802F7E94 *previous = last->mPrev;
+            NHTTPi_free(last);
+            first->mPrev = previous;
+        } else {
+            NHTTPi_free(first);
+            first = NULL;
+        }
+    }
+}
+
+static inline void freeRequest(NHTTPRequest *request) {
+    freeHdrList(request->mHeaders);
+    freeHdrList(request->_34);
+    NHTTPi_free(request->mUrl);
+    NHTTPi_free(request->mHostName);
+    NHTTPi_free(request);
+}
+
+void NHTTP_DestroyRequest(Unk8057AAE0 *arg0, NHTTPRequest *request) {
+    Unk802FFEEC *lock = NHTTPi_GetMutexInfoP(arg0);
+    Unk802FEB18 *connection = NHTTPi_Request2Connection(lock, request);
+    if (connection != NULL) {
+        connection->mResponse = NULL;
+    }
+    NHTTPi_free(request->mResponse);
+    connection = NHTTPi_Request2Connection(lock, request);
+    if (connection != NULL) {
+        connection->mRequest = NULL;
+    }
+    freeRequest(request);
+}
+
+BOOL NHTTPi_destroyRequestObject(Unk802FFEEC *lock, NHTTPRequest *request) {
+    Unk802FEB18 *connection = NHTTPi_Request2Connection(lock, request);
+    if (connection != NULL) {
+        connection->mRequest = NULL;
+    }
+    freeRequest(request);
+    return TRUE;
+}
+
+s32 NHTTP_SendRequestAsync(Unk8057AAE0 *arg0, NHTTPRequest *request) {
+    Unk802FFED0 *common = NHTTPi_GetBgnEndInfoP(arg0);
+    Unk802FFEE4 *thread = NHTTPi_GetThreadInfoP(arg0);
+    Unk802FFEEC *lock = NHTTPi_GetMutexInfoP(arg0);
+    if (request->mIsQueued) {
+        NHTTPi_SetError(common, NHTTP_ERROR_UNKNOWN);
+        return -1;
+    }
+    NHTTPi_lockReqList(lock);
+    s32 id = NHTTPi_setReqQueue(NHTTPi_GetListInfoP(arg0), request);
+    if (id >= 0) {
+        request->mIsQueued = TRUE;
+        NHTTPi_kickCommThread(thread);
+    } else {
+        NHTTPi_SetError(common, NHTTP_ERROR_ALLOC);
+    }
+    NHTTPi_unlockReqList(lock);
+    return id;
+}
+
+BOOL NHTTP_CancelRequestAsync(Unk8057AAE0 *arg0, s32 id) {
+    BOOL isFound = FALSE;
+    Unk802FFEDC *current = NHTTPi_GetReqInfoP(arg0);
+    Unk802FFEEC *lock = NHTTPi_GetMutexInfoP(arg0);
+    Unk802F81B4 *entry = current->mCurrent;
+    NHTTPi_lockReqList(lock);
+    if (entry != NULL && entry->mId == id && !entry->mRequest->mIsCanceled) {
+        entry->mRequest->mIsCanceled = TRUE;
+        NHTTPi_SocCancel(lock, entry->mRequest, entry->mSocket);
+        isFound = TRUE;
+    }
+    if (!isFound) {
+        isFound = NHTTPi_freeReqQueue(NHTTPi_GetListInfoP(arg0), lock, id);
+    }
+    NHTTPi_unlockReqList(lock);
+    return isFound;
+}
+
+void NHTTPi_cancelAllRequests(Unk8057AAE0 *arg0) {
+    Unk802FFEDC *current = NHTTPi_GetReqInfoP(arg0);
+    Unk802FFED4 *queue = NHTTPi_GetListInfoP(arg0);
+    Unk802FFEEC *lock = NHTTPi_GetMutexInfoP(arg0);
+    Unk802F81B4 *entry = current->mCurrent;
+    NHTTPi_lockReqList(lock);
+    if (entry != NULL && !entry->mRequest->mIsCanceled) {
+        entry->mRequest->mIsCanceled = TRUE;
+        NHTTPi_SocCancel(lock, entry->mRequest, entry->mSocket);
+    }
+    NHTTPi_allFreeReqQueue(queue, lock);
+    NHTTPi_unlockReqList(lock);
+}
+
+void NHTTP_DestroyResponse(Unk802FFEEC *lock, NHTTPResponse *response) {
+    while (response->mHeaderBlocks != NULL) {
+        Unk802F8AF8 *next = response->mHeaderBlocks->mNext;
+        NHTTPi_free(response->mHeaderBlocks);
+        response->mHeaderBlocks = next;
+    }
+    if (response->_20 != NULL) {
+        NHTTPi_free(response->_20);
+    }
+    if (response->_24 != NULL) {
+        NHTTPi_free(response->_24);
+    }
+    if (response->mRelease != NULL) {
+        response->mRelease(response->mBuffer, NHTTPi_free, response->mUserParam);
+        response->mBuffer = NULL;
+        response->mBufferSize = 0;
+    }
+    Unk802FEB18 *connection = NHTTPi_Response2Connection(lock, response);
+    if (connection != NULL) {
+        connection->mResponse = NULL;
+    }
+    NHTTPi_free(response);
+}
+
+s32 NHTTPi_SocOpen(NHTTPRequest *request) {
+    s32 socket = fn_802F61FC(SO_PF_INET, SO_SOCK_STREAM, 0);
+    int receiveBufferSize = 0;
+    if (request != NULL) {
+        receiveBufferSize = request->mReceiveBufferSize;
+    }
+    if (socket >= 0 && receiveBufferSize != 0) {
+        SOSetSockOpt(socket, SO_SOL_SOCKET, SO_SO_RCVBUF, &receiveBufferSize, sizeof(receiveBufferSize));
+    }
+    return socket;
+}
+
+s32 NHTTPi_SocClose(Unk802FFEEC *lock, NHTTPRequest *request, s32 socket) {
+    NHTTPi_lockReqList(lock);
+    if (request->mSslId > 0) {
+        fn_8030074C(request->mSslId);
+        request->mSslId = -1;
+    }
+    NHTTPi_unlockReqList(lock);
+    return SOClose(socket);
+}
+
+s32 NHTTPi_SocConnect(Unk802FFED0 *arg0, Unk802FFEEC *lock, NHTTPRequest *request, s32 socket, u32 address, s32 port) {
+    SOSockAddrIn sockAddr;
+    sockAddr.len = sizeof(sockAddr);
+    sockAddr.family = SO_PF_INET;
+    sockAddr.port = SOHtoNs(port);
+    sockAddr.addr.addr = address;
+    if (SOConnect(socket, &sockAddr) < 0) {
+        return request->mIsCanceled ? UNK802F9978_CANCELED : UNK802F9978_FAILED;
+    }
+    if (request->mIsHttps && !request->mHasProxy) {
+        return fn_802F9A38(arg0, lock, request, socket);
+    }
+    return 0;
+}
+
+// TODO: starts SSL on a connected socket.
+s32 fn_802F9A38(Unk802FFED0 *arg0, Unk802FFEEC *lock, NHTTPRequest *request, s32 socket) {
+    BOOL isDone = FALSE;
+    request->mSslId = fn_802FFF1C(request->mVerifyOption, request->mHostName);
+    if (request->_C8 == 1) {
+        fn_80300964(request->mSslId);
+    } else if (request->mClientCert != NULL && request->mPrivateKey != NULL) {
+        fn_803007F8(request->mSslId,
+                    request->mClientCert,
+                    request->mClientCertSize,
+                    request->mPrivateKey,
+                    request->mPrivateKeySize);
+    }
+    if (request->mRootCA != NULL) {
+        fn_80300A10(request->mSslId, request->mRootCA, request->mRootCASize);
+    } else {
+        fn_80300B58(request->mSslId);
+    }
+    if (fn_80300058(request->mSslId, socket) < -1) {
+        return UNK802F9978_FAILED;
+    }
+    while (!isDone) {
+        Unk802FEB18 *connection = NHTTPi_Request2Connection(lock, request);
+        s32 result = fn_80300120(request->mSslId);
+        NHTTPi_SetSSLError(arg0, result);
+        if (connection != NULL) {
+            connection->mSslError = result;
+        }
+        switch (result) {
+            case 0:  isDone = TRUE; break;
+            case -2:
+            case -3:
+            case -7: break;
+            default: return UNK802F9978_FAILED;
+        }
+    }
+    return 0;
+}
+
+void NHTTPi_SocCancel(Unk802FFEEC *lock, NHTTPRequest *, s32 socket) {
+    NHTTPi_lockReqList(lock);
+    if (socket >= 0) {
+        SOShutdown(socket, 2);
+    }
+    NHTTPi_unlockReqList(lock);
+}
+
+void NHTTPi_memcpy(void *dest, const void *source, s32 size) {
+    memcpy(dest, source, size);
+}
+
+s32 NHTTPi_strlen(const char *text) {
+    return strlen(text);
+}
+
+int NHTTPi_strcmp(const char *arg0, const char *arg1) {
+    return strcmp(arg0, arg1);
+}
+
+void NHTTPi_memclr(void *dest, s32 size) {
+    memset(dest, 0, size);
+}
+
+s32 NHTTPi_getUrlEncodedSize2(const char *text, s32 textSize) {
+    s32 size = 0;
+    char c = *text++;
+    for (s32 i = 0; i < textSize; i++) {
+        if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == ' ') {
+            size++;
+        } else {
+            size += 3;
+        }
+        c = *text++;
+    }
+    return size;
+}
+
+s32 NHTTPi_encodeUrlChar(char *dest, char c) {
+    if (c == ' ') {
+        dest[0] = '+';
+        return 1;
+    }
+    if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) {
+        dest[0] = c;
+        return 1;
+    }
+    s32 high = (c >> 4) & 0xF;
+    s32 low = c & 0xF;
+    dest[0] = '%';
+    dest[1] = high < 10 ? high + '0' : high + 'A' - 10;
+    dest[2] = low < 10 ? low + '0' : low + 'A' - 10;
+    return 3;
+}
+
+s32 NHTTPi_strToInt(const char *text, s32 size) {
+    if (size > 10) {
+        return -1;
+    }
+    s32 value = 0;
+    BOOL hasDigit = FALSE;
+    for (s32 i = 0; i < size; i++) {
+        char c = text[i];
+        if (hasDigit && (c == ' ' || c == '\0')) {
+            break;
+        }
+        if (hasDigit || c != ' ') {
+            if (c < '0' || c > '9') {
+                return -1;
+            }
+            s32 previous = value;
+            hasDigit = TRUE;
+            value = value * 10 + c - '0';
+            if (previous > value) {
+                return -1;
+            }
+        }
+    }
+    return value;
+}
+
+void NHTTPi_InitThreadInfo(Unk802FFEE4 *arg0) {
+    arg0->mIsQueueInitialized = FALSE;
+}
+
+void NHTTPi_IsCreateCommThreadMessageQueueOn(Unk802FFEE4 *arg0) {
+    arg0->mIsQueueInitialized = TRUE;
+}
+
+BOOL NHTTPi_IsCreateCommThreadMessageQueue(Unk802FFEE4 *arg0) {
+    return arg0->mIsQueueInitialized;
+}
+
+static BOOL NHTTPi_CheckHeaderEnd(const char *lastBytes, s32 position) {
+    if (lastBytes[(position - 2) & 3] == '\r' && lastBytes[(position - 1) & 3] == '\r') {
+        return TRUE;
+    }
+    if (lastBytes[(position - 2) & 3] == '\n' && lastBytes[(position - 1) & 3] == '\n') {
+        return TRUE;
+    }
+    if (lastBytes[(position - 4) & 3] == '\r' && lastBytes[(position - 3) & 3] == '\n' &&
+        lastBytes[(position - 2) & 3] == '\r' && lastBytes[(position - 1) & 3] == '\n') {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// TODO: collects data in a buffer of 256 bytes and sends the buffer when it is full.
+s32 fn_802FAB38(NHTTPRequest *request, char *buffer, s32 socket, s32 *used, const char *data, s32 size) {
+    s32 copySize;
+    s32 remaining = size;
+    while (remaining > 0) {
+        if (request->mIsCanceled) {
+            return -1;
+        }
+        copySize = remaining;
+        if (copySize > UNK802FAB38_BUFFER_SIZE - *used) {
+            copySize = UNK802FAB38_BUFFER_SIZE - *used;
+        }
+        NHTTPi_memcpy(buffer + *used, data, copySize);
+        *used += copySize;
+        data += copySize;
+        remaining -= copySize;
+        if (*used == UNK802FAB38_BUFFER_SIZE) {
+            s32 sent = NHTTPi_SocSend(request, socket, buffer, UNK802FAB38_BUFFER_SIZE, 0);
+            if (sent <= 0) {
+                return sent;
+            }
+            *used -= sent;
+        }
+    }
+    return size;
+}
+
+// TODO: asks for a new buffer when the buffer of the response is full or missing. Returns whether there is room.
+BOOL fn_802FAEAC(Unk802FFEEC *lock, NHTTPResponse *response) {
+    BOOL result = FALSE;
+    BOOL isFull = NHTTPi_isRecvBufFull(response, response->mBodySize);
+    if (response->mBufferSize == 0 || response->mBuffer == NULL || isFull) {
+        Unk802FEB18 *connection = NHTTPi_Response2Connection(lock, response);
+        if (connection != NULL) {
+            NHTTPi_BufferFullCallback(lock, connection);
+            if (response->mBuffer != NULL && response->mBufferSize != 0 &&
+                !NHTTPi_isRecvBufFull(response, response->mBodySize)) {
+                result = TRUE;
+            }
+        }
+    } else if (!isFull) {
+        result = TRUE;
+    }
+    return result;
+}
+
+// TODO: sets the address and the port to connect to: those of the proxy when the request has one.
+BOOL fn_802FD05C(Unk802FE914 *work) {
+    NHTTPRequest *request = NHTTPi_GetReqInfoP(NHTTPi_GetSystemInfoP())->mCurrent->mRequest;
+    const char *hostName = request->mHostName;
+    if (request->mHasProxy) {
+        hostName = request->mProxyHostName;
+    }
+    if (NHTTPi_strlen(hostName) == 0 || NHTTPi_strcmp(hostName, work->mHostName) != 0) {
+        work->mAddress = NHTTPi_resolveHostname(request, hostName);
+        if (work->mAddress == 0) {
+            if (request->mHasProxy) {
+                work->mError = NHTTP_ERROR_DNS_PROXY;
+                return FALSE;
+            }
+            work->mError = NHTTP_ERROR_DNS;
+            return FALSE;
+        }
+    } else {
+        work->mAddress = work->mLastAddress;
+    }
+    NHTTPi_memclr(work->mHostName, sizeof(work->mHostName));
+    NHTTPi_memcpy(work->mHostName, hostName, NHTTPi_strlen(hostName));
+    work->mPort = request->mPort;
+    if (request->mHasProxy) {
+        work->mPort = request->mProxyPort;
+    }
+    if (work->mAddress != work->mLastAddress || work->mPort != work->mLastPort || request->mIsHttps == TRUE) {
+        work->_338 = 0;
+    }
+    work->mLastAddress = work->mAddress;
+    work->mLastPort = work->mPort;
+    return TRUE;
+}
+
+// TODO: receives the header of the response, one byte at a time.
+BOOL fn_802FDE70(Unk802FE914 *work) {
+    Unk8057AAE0 *library = NHTTPi_GetSystemInfoP();
+    NHTTPRequest *request = NHTTPi_GetReqInfoP(library)->mCurrent->mRequest;
+    NHTTPResponse *response = request->mResponse;
+    Unk802FEB18 *connection = NHTTPi_Request2Connection(NHTTPi_GetMutexInfoP(library), request);
+    Unk802FFED0 *common = NHTTPi_GetBgnEndInfoP(library);
+    char lastBytes[4] = {0};
+    if (connection != NULL) {
+        connection->_0 = 3;
+    }
+    response->mHeaderSize = 0;
+    NHTTPi_memclr(work->_304, sizeof(work->_304));
+    Unk802F8AF8 *block = response->mHeaderBlocks;
+    work->mPosition = 0;
+    do {
+        s32 received;
+        if (request->mIsCanceled) {
+            return FALSE;
+        }
+        if (work->mPosition < (s32)sizeof(response->mHeader)) {
+            received = fn_802F9D24(request, common->mSocket, &response->mHeader[work->mPosition], 1, 0);
+            lastBytes[work->mPosition & 3] = response->mHeader[work->mPosition];
+        } else {
+            s32 offset = work->mPosition & (sizeof(block->mData) - 1);
+            if (offset == 0) {
+                if (block != NULL) {
+                    block->mNext = static_cast<Unk802F8AF8 *>(NHTTPi_alloc(sizeof(Unk802F8AF8), 4));
+                    block = block->mNext;
+                } else {
+                    block = static_cast<Unk802F8AF8 *>(NHTTPi_alloc(sizeof(Unk802F8AF8), 4));
+                    response->mHeaderBlocks = block;
+                }
+                if (block == NULL) {
+                    work->mError = NHTTP_ERROR_ALLOC;
+                    return FALSE;
+                }
+                block->mNext = NULL;
+            }
+            received = fn_802F9D24(request, common->mSocket, &block->mData[offset], 1, 0);
+            lastBytes[work->mPosition & 3] = block->mData[offset];
+        }
+        if (received <= 0) {
+            work->mError = NHTTP_ERROR_REVOLUTIONWIFI;
+            return FALSE;
+        }
+        work->mPosition += received;
+    } while (!NHTTPi_CheckHeaderEnd(lastBytes, work->mPosition));
+    response->mHeaderSize = work->mPosition;
+    if (response->mHeaderSize == 0) {
+        work->mError = NHTTP_ERROR_HTTPPARSE;
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// TODO: creates a connection with its request and its response.
+Unk802FEB18 *
+fn_802FEB18(const char *url, s32 method, char *buffer, u32 bufferSize, Unk802FEB18Callback callback, void *userParam) {
+    Unk802FEB18 *connection;
+    Unk8057AAE0 *library = NHTTPi_GetSystemInfoP();
+    Unk802FFED0 *common = NHTTPi_GetBgnEndInfoP(library);
+    Unk802FFEEC *lock = NHTTPi_GetMutexInfoP(library);
+    connection = static_cast<Unk802FEB18 *>(NHTTPi_alloc(sizeof(Unk802FEB18), 4));
+    if (connection == NULL) {
+        NHTTPi_SetError(common, NHTTP_ERROR_ALLOC);
+        return NULL;
+    }
+    connection->mRequest = fn_802F8CC0(common, url, method, buffer, bufferSize, userParam, NULL, NULL);
+    if (connection->mRequest == NULL) {
+        NHTTPi_free(connection);
+        return NULL;
+    }
+    connection->mResponse = connection->mRequest->mResponse;
+    connection->_0 = 0;
+    connection->mCallback = callback;
+    connection->_40 = NULL;
+    connection->_44 = 0;
+    connection->mId = -1;
+    NHTTPi_CommitConnectionList(lock, connection);
+    connection->mError = NHTTP_ERROR_BUSY;
+    OSInitCond(&connection->mCond);
+    OSInitMutex(&connection->mMutex);
+    NHTTPi_SetVirtualContentLength(connection, 0);
+    connection->mRequestCallback = NULL;
+    return connection;
+}
+
+s32 NHTTPStartConnection(Unk802FEB18 *connection) {
+    Unk8057AAE0 *library = NHTTPi_GetSystemInfoP();
+    connection = NHTTPi_GetConnection(NHTTPi_GetMutexInfoP(library), connection);
+    if (connection == NULL) {
+        return -1;
+    }
+    if (connection->mRequest == NULL) {
+        return -1;
+    }
+    connection->mId = NHTTP_SendRequestAsync(library, connection->mRequest);
+    if (connection->mId >= 0) {
+        connection->_0 = 1;
+    }
+    return 0;
+}
+
+s32 NHTTPGetBodyBuffer(Unk802FEB18 *connection, char **buffer, u32 *bufferSize) {
+    Unk802FFEEC *lock = NHTTPi_GetMutexInfoP(NHTTPi_GetSystemInfoP());
+    Unk802FEB18 *found = NHTTPi_GetConnection(lock, connection);
+    if (found != NULL) {
+        NHTTPResponse *response = NHTTPi_Connection2Response(lock, found);
+        if (response != NULL) {
+            *buffer = response->mBuffer;
+            *bufferSize = response->mBufferSize;
+            return response->mBodySize;
+        }
+        return -1;
+    }
+    return -1;
+}
+
+void *NHTTPGetUserParam(Unk802FEB18 *connection) {
+    Unk802FFEEC *lock = NHTTPi_GetMutexInfoP(NHTTPi_GetSystemInfoP());
+    Unk802FEB18 *found = NHTTPi_GetConnection(lock, connection);
+    if (found != NULL) {
+        NHTTPResponse *response = NHTTPi_Connection2Response(lock, found);
+        return response != NULL ? response->mUserParam : NULL;
+    }
+    return NULL;
+}
+
+s32 NHTTPGetConnectionError(Unk802FEB18 *connection) {
+    connection = NHTTPi_GetConnection(NHTTPi_GetMutexInfoP(NHTTPi_GetSystemInfoP()), connection);
+    if (connection != NULL) {
+        return connection->mError;
+    }
+    return -1;
+}
+
+// TODO: calls fn_802F7C18 on the state of the library.
+s32 fn_802FEE28(NHTTPAlloc allocate, NHTTPFree free, OSPriority priority) {
+    return fn_802F7C18(NHTTPi_GetSystemInfoP(), allocate, free, priority) ? 0 : -1;
+}
+
+void NHTTPCleanupAsync(NHTTPCleanupCallback callback) {
+    NHTTPi_CleanupAsync(NHTTPi_GetSystemInfoP(), callback);
+}
+
+int NHTTPGetError() {
+    return NHTTPi_GetSSLError(&NHTTPi_GetSystemInfoP()->_000);
+}
+
+NHTTPRequest *NHTTPCreateRequest(
+    const char *url, s32 method, char *buffer, u32 bufferSize, NHTTPRequestCallback requestCallback, void *userParam) {
+    return NHTTPCreateRequestEx(url, method, buffer, bufferSize, requestCallback, userParam, NULL, NULL);
+}
+
+// TODO: calls NHTTP_AddHeaderField on the request of a connection.
+s32 fn_802FF1A0(void *object, const char *name, const char *value) {
+    Unk8057AAE0 *library = NHTTPi_GetSystemInfoP();
+    NHTTPRequest *request = NHTTPi_GetRequest(NHTTPi_GetMutexInfoP(library), object);
+    if (request != NULL) {
+        return NHTTP_AddHeaderField(request, NHTTPi_GetBgnEndInfoP(library), name, value) ? 0 : -1;
+    }
+    return -1;
+}
+
+// TODO: calls fn_802F8028 on the request of a connection.
+s32 fn_802FF238(void *object, const char *name, const char *value) {
+    Unk8057AAE0 *library = NHTTPi_GetSystemInfoP();
+    NHTTPRequest *request = NHTTPi_GetRequest(NHTTPi_GetMutexInfoP(library), object);
+    if (request != NULL) {
+        return fn_802F8028(request, NHTTPi_GetBgnEndInfoP(library), name, value) ? 0 : -1;
+    }
+    return -1;
+}
+
+NHTTPConnection NHTTPSendRequestAsync(NHTTPRequest *request) {
+    Unk802FEB18 *connection = NHTTPi_Request2Connection(NHTTPi_GetMutexInfoP(NHTTPi_GetSystemInfoP()), request);
+    if (connection != NULL && NHTTPStartConnection(connection) == 0) {
+        return connection->mId;
+    }
+    return -1;
+}
+
+int NHTTPCancelRequestAsync(NHTTPConnection id) {
+    return NHTTP_CancelRequestAsync(NHTTPi_GetSystemInfoP(), id) ? 0 : -1;
+}
+
+void NHTTPDestroyResponse(NHTTPResponse *response) {
+    Unk802FFEEC *lock = NHTTPi_GetMutexInfoP(NHTTPi_GetSystemInfoP());
+    Unk802FEB18 *connection = NHTTPi_Response2Connection(lock, response);
+    if (connection != NULL) {
+        if (NHTTPi_Connection2Response(lock, connection) != NULL) {
+            NHTTP_DestroyResponse(lock, connection->mResponse);
+        }
+        NHTTPi_OmitConnectionList(lock, connection);
+        NHTTPi_free(connection);
+    }
+}
+
+s32 NHTTPGetBodyAll(NHTTPResponse *response, char **buffer) {
+    Unk802FEB18 *connection = NHTTPi_Response2Connection(NHTTPi_GetMutexInfoP(NHTTPi_GetSystemInfoP()), response);
+    if (connection != NULL) {
+        u32 bufferSize = 0;
+        return NHTTPGetBodyBuffer(connection, buffer, &bufferSize);
+    }
+    return -1;
+}
+
+s32 NHTTPGetResultCode(void *object) {
+    NHTTPResponse *response = NHTTPi_GetResponse(NHTTPi_GetMutexInfoP(NHTTPi_GetSystemInfoP()), object);
+    if (response == NULL) {
+        return -1;
+    }
+    if (response->mHasResultCode) {
+        return response->mResultCode;
+    }
+    return -1;
+}
+
+s32 NHTTPSetVerifyOption(void *object, u32 verifyOption) {
+    NHTTPRequest *request = NHTTPi_GetRequest(NHTTPi_GetMutexInfoP(NHTTPi_GetSystemInfoP()), object);
+    if (request == NULL) {
+        return -1;
+    }
+    request->mVerifyOption = verifyOption;
+    return 0;
+}
+
+// TODO: sets _C8 and removes the client certificate of a request.
+s32 fn_802FF798(void *object) {
+    NHTTPRequest *request = NHTTPi_GetRequest(NHTTPi_GetMutexInfoP(NHTTPi_GetSystemInfoP()), object);
+    if (request == NULL) {
+        return -1;
+    }
+    request->_C8 = 1;
+    request->mClientCert = NULL;
+    request->mClientCertSize = 0;
+    request->mPrivateKey = NULL;
+    request->mPrivateKeySize = 0;
+    return 0;
+}
+
+// TODO: removes the root certificate of a request.
+s32 fn_802FF800(void *object) {
+    NHTTPRequest *request = NHTTPi_GetRequest(NHTTPi_GetMutexInfoP(NHTTPi_GetSystemInfoP()), object);
+    if (request == NULL) {
+        return -1;
+    }
+    request->mRootCA = NULL;
+    request->mRootCASize = 0;
+    return 0;
+}
+
+static Unk802FEB18 *NHTTPi_ControlConnectionList(Unk802FFEEC *lock, void *object, u32 operation) {
+    Unk802FEB18 *result = NULL;
+    NHTTPi_lockReqList(lock);
+    if (operation == UNK802FF858_ADD) {
+        result = static_cast<Unk802FEB18 *>(object);
+        result->mNext = lbl_80640228;
+        lbl_80640228 = result;
+    } else {
+        for (Unk802FEB18 **link = &lbl_80640228; *link != NULL; link = &(*link)->mNext) {
+            Unk802FEB18 *connection = *link;
+            switch (operation) {
+                case UNK802FF858_FIND:
+                    if (connection == object) {
+                        result = connection;
+                    }
+                    break;
+                case UNK802FF858_FIND_REQUEST:
+                    if (connection->mRequest == object) {
+                        result = connection;
+                    }
+                    break;
+                case UNK802FF858_FIND_RESPONSE:
+                    if (connection->mResponse == object) {
+                        result = connection;
+                    }
+                    break;
+                case UNK802FF858_REMOVE:
+                    if (connection == object) {
+                        result = connection;
+                        *link = connection->mNext;
+                    }
+                    break;
+            }
+            if (result != NULL) {
+                break;
+            }
+        }
+    }
+    NHTTPi_unlockReqList(lock);
+    return result;
+}
+
+s32 NHTTPi_CommitConnectionList(Unk802FFEEC *lock, Unk802FEB18 *connection) {
+    return NHTTPi_ControlConnectionList(lock, connection, UNK802FF858_ADD) != (void *)NULL ? 0 : -1;
+}
+
+s32 NHTTPi_OmitConnectionList(Unk802FFEEC *lock, Unk802FEB18 *connection) {
+    return NHTTPi_ControlConnectionList(lock, connection, UNK802FF858_REMOVE) != (void *)NULL ? 0 : -1;
+}
+
+NHTTPRequest *NHTTPi_Connection2Request(Unk802FFEEC *lock, Unk802FEB18 *connection) {
+    connection = NHTTPi_ControlConnectionList(lock, connection, UNK802FF858_FIND);
+    return connection != NULL ? connection->mRequest : NULL;
+}
+
+NHTTPResponse *NHTTPi_Connection2Response(Unk802FFEEC *lock, Unk802FEB18 *connection) {
+    connection = NHTTPi_ControlConnectionList(lock, connection, UNK802FF858_FIND);
+    return connection != NULL ? connection->mResponse : NULL;
+}
+
+Unk802FEB18 *NHTTPi_Request2Connection(Unk802FFEEC *lock, NHTTPRequest *request) {
+    return NHTTPi_ControlConnectionList(lock, request, UNK802FF858_FIND_REQUEST);
+}
+
+Unk802FEB18 *NHTTPi_Response2Connection(Unk802FFEEC *lock, NHTTPResponse *response) {
+    return NHTTPi_ControlConnectionList(lock, response, UNK802FF858_FIND_RESPONSE);
+}
+
+Unk802FEB18 *NHTTPi_GetConnection(Unk802FFEEC *lock, Unk802FEB18 *connection) {
+    return NHTTPi_ControlConnectionList(lock, connection, UNK802FF858_FIND);
+}
+
+NHTTPRequest *NHTTPi_GetRequest(Unk802FFEEC *lock, void *object) {
+    Unk802FEB18 *connection = NHTTPi_ControlConnectionList(lock, object, UNK802FF858_FIND);
+    return connection != NULL ? connection->mRequest : static_cast<NHTTPRequest *>(object);
+}
+
+NHTTPResponse *NHTTPi_GetResponse(Unk802FFEEC *lock, void *object) {
+    Unk802FEB18 *connection = NHTTPi_ControlConnectionList(lock, object, UNK802FF858_FIND);
+    return connection != NULL ? connection->mResponse : static_cast<NHTTPResponse *>(object);
+}
+
+s32 NHTTPi_GetConnectionListLength() {
+    s32 count = 0;
+    for (Unk802FEB18 *connection = lbl_80640228; connection != NULL; connection = connection->mNext) {
+        count++;
+    }
+    return count;
+}
+
+void NHTTPi_CompleteCallback(Unk802FFEEC *lock, Unk802FEB18 *connection) {
+    if (NHTTPi_ControlConnectionList(lock, connection, UNK802FF858_FIND) != NULL && connection->mCallback != NULL) {
+        connection->mCallback(connection, UNK802FEB18_END, NULL);
+    }
+}
+
+Unk802FFED0 *NHTTPi_GetBgnEndInfoP(Unk8057AAE0 *arg0) {
+    return &arg0->_000;
+}
+
+Unk802FFED4 *NHTTPi_GetListInfoP(Unk8057AAE0 *arg0) {
+    return &arg0->_800;
+}
+
+Unk802FFEDC *NHTTPi_GetReqInfoP(Unk8057AAE0 *arg0) {
+    return &arg0->_808;
+}
+
+Unk802FFEE4 *NHTTPi_GetThreadInfoP(Unk8057AAE0 *arg0) {
+    return &arg0->_840;
+}
+
+Unk802FFEEC *NHTTPi_GetMutexInfoP(Unk8057AAE0 *arg0) {
+    return &arg0->_80C;
+}
+
+void NHTTPi_SetVirtualContentLength(Unk802FEB18 *connection, s32 virtualContentLength) {
+    if (connection != NULL) {
+        connection->mVirtualContentLength = virtualContentLength;
+    }
+}
+
+s32 NHTTPi_GetVirtualContentLength(Unk802FEB18 *connection) {
+    if (connection != NULL) {
+        return connection->mVirtualContentLength;
+    }
+    return 0;
 }
 
 // TODO: sets the key of an RC4 stream. Only the first 16 bytes of the key are used.
