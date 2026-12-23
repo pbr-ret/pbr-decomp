@@ -13,6 +13,8 @@ struct Unk8000748C {
 };
 
 void fn_800074D4();
+void fn_800074E8();
+void fn_80007500();
 
 extern "C" {
 // TODO Replace with proper imports

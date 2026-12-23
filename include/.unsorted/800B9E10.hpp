@@ -17,6 +17,10 @@ struct Unk800B9E10 {
 
 /* lbl_8063EED8 */ extern Unk800B9E10 *lbl_8063EED8;
 
+void fn_800BA028();
+void fn_800BA2A8();
+void fn_800C2074();
+
 extern "C" {
 u16 fn_800BA578(void);
 u16 fn_800BA5CC(void);

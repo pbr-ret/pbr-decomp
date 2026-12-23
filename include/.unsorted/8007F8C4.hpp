@@ -62,3 +62,8 @@ u8 fn_80082CA0(u8 arg0);
 u8 fn_80083184(u8 arg0);
 void fn_80089C20();
 void fn_80089F50(u32 arg0);
+
+void fn_80080B58();
+void fn_80080F0C();
+void fn_80081268();
+void fn_80081308();
