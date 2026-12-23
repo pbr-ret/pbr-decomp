@@ -76,7 +76,7 @@ void fn_8024F8C8(Unk80249D38 *obj, u32 a);
 
 void fn_8025005C(void *file);
 void fn_8025006C(u32 *file);
-s16 fn_802503D8(u32 key, u16 *out);
 void fn_80250134(u32 message, s32 x, s32 y, s32 arg3, s32 arg4, u32 color);
 const u16 *fn_802502F4(u32 message);
 u32 fn_80250398(u32 key, u8 flag, u8 arg2);
+s16 fn_802503D8(u32 key, u16 *out);

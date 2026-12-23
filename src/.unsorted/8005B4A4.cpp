@@ -2,9 +2,6 @@
 
 #include "common.hpp"
 
-void fn_8005BCA0(void *);
-void fn_8005C5DC(void *);
-
 u8 lbl_80478178[0x10]; // dummy
 
 void fn_8005C9C8() {

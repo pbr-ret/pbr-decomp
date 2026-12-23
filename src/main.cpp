@@ -1,4 +1,5 @@
 #include ".unsorted/8000ADC0.hpp"
+#include ".unsorted/800559D4.hpp"
 #include ".unsorted/80249BA0.hpp"
 #include "gs/GScache.hpp"
 #include "gs/GSfsys.hpp"
@@ -35,11 +36,6 @@ void fn_8000A73C();
 void fn_8000A77C();
 void fn_8000A790();
 void fn_8000AC94();
-void fn_80055D94();
-u8 fn_80058B10(bool);
-void fn_80059208();
-bool fn_8005924C();
-void fn_8005925C(u32);
 void fn_8015D3D0();
 void fn_80162F48(MEMHeapHandle);
 void fn_8021C274(u32);
