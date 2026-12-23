@@ -197,6 +197,24 @@ struct Unk80036F88 {
     ~Unk80036F88();
 };
 
+static inline f32 getWidth(const GSboundingBox *box) {
+    if (box == NULL) {
+        return 0.f;
+    }
+    GSvec size;
+    size = box->mMax - box->mMin;
+    return size.x;
+}
+
+static inline f32 getHeight(const GSboundingBox *box) {
+    if (box == NULL) {
+        return 0.f;
+    }
+    GSvec size;
+    size = box->mMax - box->mMin;
+    return size.y;
+}
+
 void fn_80036F88(u32 fsysId, u32 fileId);
 void fn_80037000(Unk80037000 *arg0);
 void fn_800370F4(Unk800370F4 *arg0);

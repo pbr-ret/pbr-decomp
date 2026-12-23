@@ -115,10 +115,10 @@ extern "C" {
 
 void fn_80253D98(void) {}
 void fn_80253D9C(void) {}
+}
 
 void fn_80253DA0(Unk80250F18Callback callback) {
     fn_80253C08(&lbl_804FDAB0, callback);
-}
 }
 
 void fn_80253DB0(s16 handle, u32 arg1, u32 arg2) {
@@ -137,11 +137,11 @@ void fn_80253DF0(s16 handle, u32 arg1, u32 arg2) {
     fn_80254260(&lbl_804FDAB0, handle, arg1, arg2);
 }
 
-extern "C" {
-
-void fn_80253E4C(u32 arg0, u32 arg1, u32 *arg2) {
-    fn_80254334(&lbl_804FDAB0, arg0, arg1, arg2);
+void fn_80253E4C(s16 handle, u32 arg1, void *value) {
+    fn_80254334(&lbl_804FDAB0, handle, arg1, static_cast<u32 *>(value));
 }
+
+extern "C" {
 
 void fn_80253E6C(u32 arg0, u32 arg1, f32 *arg2) {
     // fn_80254334 returns the f32 values in the bits of a u32.

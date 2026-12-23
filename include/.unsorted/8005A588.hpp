@@ -16,7 +16,11 @@ struct Unk8005AF78 {
 
 void fn_8005A588();
 void fn_8005A994();
+GStexture *fn_8005A9F8(int id);
 GStexture *fn_8005AC60(u32 fsysId, u32 fileId);
+void fn_8005AC64(s16 handle, Unk802540F8 *element, int arg2, u32 hp, u32 maxHp);
+GStexture *fn_8005ADC4(u32 status);
+GStexture *fn_8005AE1C(BoxPokemon *boxMon);
 void fn_8005AF78(GStexture *texture, Unk80058FD4 *quad, u32 color, Unk8005AF78 *texCoords);
 void fn_8005B294(s16 arg0, Unk8025402C *arg1, BoxPokemon *arg2);
 void fn_8005B328(s16 arg0, Unk802540F8 *arg1, BoxPokemon *arg2, int arg3);

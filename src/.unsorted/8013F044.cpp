@@ -2,6 +2,7 @@
 
 #include ".unsorted/8000ADC0.hpp"
 #include ".unsorted/800559D4.hpp"
+#include ".unsorted/800598F8.hpp"
 #include ".unsorted/8005A588.hpp"
 #include ".unsorted/8011E1FC.hpp"
 #include ".unsorted/80158E50.hpp"
@@ -46,23 +47,15 @@ static inline const wchar_t *fn_8014DCF4Inline(void) {
 
 // TODO Replace with proper imports
 extern "C" {
-void fn_80253E4C(s16, int, void *);
-int fn_8005A9F8(int);
-void fn_80059A3C(int, void *);
 void fn_8011F050();
 void fn_800E7044();
 void fn_8009FC9C();
 void fn_802502D4(u16);
-void fn_800598F8(int, int);
 void fn_801558F0(void *, void *);
-u32 fn_80059A6C(int, int, int, int);
 void fn_800E71B0(int, Unk800E71B0);
 void fn_802504A0(int, int, int, GXColor, int, f32);
 u8 fn_800E5410(int);
 u32 fn_801502A0(void *, int, int);
-void fn_800599C8(int, int, int, int, int, int);
-void fn_8015CC78(int, int, int, int);
-void fn_80253F04(s16, Unk802540F8 *, int, int);
 }
 
 extern const f32 lbl_8064144C;
@@ -1488,9 +1481,9 @@ void fn_8014C6A0(s16 a, Unk8025402C *b) {
                 case 0:
                 case 1:
                     switch (lbl_8063D578->_efa) {
-                        case 0: fn_80253EB4(a, b, 1, fn_8005A9F8(0x3d)); break;
-                        case 1: fn_80253EB4(a, b, 1, fn_8005A9F8(0x3e)); break;
-                        case 2: fn_80253EB4(a, b, 1, fn_8005A9F8(0x3c)); break;
+                        case 0: fn_80253EB4(a, b, 1, reinterpret_cast<u32>(fn_8005A9F8(0x3d))); break;
+                        case 1: fn_80253EB4(a, b, 1, reinterpret_cast<u32>(fn_8005A9F8(0x3e))); break;
+                        case 2: fn_80253EB4(a, b, 1, reinterpret_cast<u32>(fn_8005A9F8(0x3c))); break;
                     }
                     break;
             }
@@ -1503,9 +1496,9 @@ void fn_8014C6A0(s16 a, Unk8025402C *b) {
         case 60:
             if (lbl_8063D578->_df1[6] == 1) {
                 switch (lbl_8063D578->_efa) {
-                    case 0:  fn_80253EB4(a, b, 1, fn_8005A9F8(0x3e)); break;
-                    case 1:  fn_80253EB4(a, b, 1, fn_8005A9F8(0x3d)); break;
-                    default: fn_80253EB4(a, b, 1, fn_8005A9F8(0x3b)); break;
+                    case 0:  fn_80253EB4(a, b, 1, reinterpret_cast<u32>(fn_8005A9F8(0x3e))); break;
+                    case 1:  fn_80253EB4(a, b, 1, reinterpret_cast<u32>(fn_8005A9F8(0x3d))); break;
+                    default: fn_80253EB4(a, b, 1, reinterpret_cast<u32>(fn_8005A9F8(0x3b))); break;
                 }
             }
             break;
@@ -2130,7 +2123,7 @@ void fn_8014E730(s16 a, Unk8025402C *b) {
     int v;
     fn_80253E8C(a, b, 3, &v);
     switch (v) {
-        case 1: fn_80253EB4(a, b, 1, fn_8005A9F8(0x1a)); break;
+        case 1: fn_80253EB4(a, b, 1, reinterpret_cast<u32>(fn_8005A9F8(0x1a))); break;
     }
 }
 
