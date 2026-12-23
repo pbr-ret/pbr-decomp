@@ -45,7 +45,9 @@ public:
     s32 fn_80263960();
     s32 fn_80263A70();
 
-    /* 0xF00 */ u8 _unkF00[0x48];
+    /* 0xF00 */ u8 _unkF00[0x40];
+    /* 0xF40 */ s32 _F40; // result of the MP library
+    /* 0xF44 */ u8 _unkF44[0x4];
 };
 
 } // namespace gsapi
