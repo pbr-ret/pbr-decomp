@@ -635,10 +635,10 @@ void fn_8008EFEC(s16 handle, Unk802540F8 *element) {
         }
     }
     if (id == 11) {
-        fn_80090C54(handle, element, obj->_3bac[0][0]._000._004, 0x51, 0x2A8B);
+        fn_80090C54(handle, element, obj->_3bac[0]._000._004, 0x51, 0x2A8B);
     }
     if (id == 12) {
-        fn_80090C54(handle, element, obj->_3bac[1][0]._000._004, 0x51, 0x2A8B);
+        fn_80090C54(handle, element, obj->_4984[0]._000._004, 0x51, 0x2A8B);
     }
     for (s32 i = lbl_8063EDF0; i < lbl_8063EDF0 + 0x10; i += 4) {
         if (id == i) {
@@ -652,7 +652,7 @@ void fn_8008EFEC(s16 handle, Unk802540F8 *element) {
             if (isTwo && index == 3) {
                 break;
             }
-            fn_80090D1C(handle, element, Pokemon_GetBoxPokemon(lbl_8063ED90->_575c[0][0]._004[index].mon()));
+            fn_80090D1C(handle, element, Pokemon_GetBoxPokemon(lbl_8063ED90->_575c[0]._004[index].mon()));
             break;
         }
     }
@@ -668,7 +668,7 @@ void fn_8008EFEC(s16 handle, Unk802540F8 *element) {
             if (isTwo && index == 3) {
                 break;
             }
-            fn_80090D1C(handle, element, Pokemon_GetBoxPokemon(lbl_8063ED90->_575c[1][0]._004[index].mon()));
+            fn_80090D1C(handle, element, Pokemon_GetBoxPokemon(lbl_8063ED90->_61b4[0]._004[index].mon()));
             break;
         }
     }
@@ -684,7 +684,7 @@ void fn_8008EFEC(s16 handle, Unk802540F8 *element) {
             if (isTwo && index == 3) {
                 break;
             }
-            fn_80090DB0(handle, element, Pokemon_GetBoxPokemon(lbl_8063ED90->_575c[0][0]._004[index].mon()), 0);
+            fn_80090DB0(handle, element, Pokemon_GetBoxPokemon(lbl_8063ED90->_575c[0]._004[index].mon()), 0);
             break;
         }
     }
@@ -700,7 +700,7 @@ void fn_8008EFEC(s16 handle, Unk802540F8 *element) {
             if (isTwo && index == 3) {
                 break;
             }
-            fn_80090DB0(handle, element, Pokemon_GetBoxPokemon(lbl_8063ED90->_575c[1][0]._004[index].mon()), 0);
+            fn_80090DB0(handle, element, Pokemon_GetBoxPokemon(lbl_8063ED90->_61b4[0]._004[index].mon()), 0);
             break;
         }
     }
@@ -716,7 +716,7 @@ void fn_8008EFEC(s16 handle, Unk802540F8 *element) {
             if (isTwo && index == 3) {
                 break;
             }
-            fn_80090EF8(handle, element, Pokemon_GetBoxPokemon(lbl_8063ED90->_575c[0][0]._004[index].mon()), 0);
+            fn_80090EF8(handle, element, Pokemon_GetBoxPokemon(lbl_8063ED90->_575c[0]._004[index].mon()), 0);
             break;
         }
     }
@@ -732,7 +732,7 @@ void fn_8008EFEC(s16 handle, Unk802540F8 *element) {
             if (isTwo && index == 3) {
                 break;
             }
-            fn_80090EF8(handle, element, Pokemon_GetBoxPokemon(lbl_8063ED90->_575c[1][0]._004[index].mon()), 0);
+            fn_80090EF8(handle, element, Pokemon_GetBoxPokemon(lbl_8063ED90->_61b4[0]._004[index].mon()), 0);
             break;
         }
     }
@@ -810,7 +810,7 @@ void fn_8008F644(s16 handle, Unk802540F8 *element) {
         }
     }
     switch (id) {
-        case 8: fn_80090C54(handle, element, obj->_3bac[0][0]._000._004, 0x51, 0x2A63); break;
+        case 8: fn_80090C54(handle, element, obj->_3bac[0]._000._004, 0x51, 0x2A63); break;
         case 13:
             if (lbl_8063ED40 >= 1) {
                 fn_80090D1C(handle, element, mons[0].boxMon());
@@ -939,95 +939,95 @@ void fn_8008FA68(s16 handle, Unk802540F8 *element) {
             break;
     }
     switch (id) {
-        case 8: fn_80090C54(handle, element, obj->_3bac[1][0]._000._004, 0x51, 0x2A63); break;
+        case 8: fn_80090C54(handle, element, obj->_4984[0]._000._004, 0x51, 0x2A63); break;
         case 13:
             if (lbl_8063ED44 >= 1) {
-                fn_80090D1C(handle, element, obj->_3bac[1][0]._1fc[0].boxMon());
+                fn_80090D1C(handle, element, obj->_4984[0]._1fc[0].boxMon());
             }
             break;
         case 11:
             if (lbl_8063ED44 >= 1) {
-                fn_80090DB0(handle, element, obj->_3bac[1][0]._1fc[0].boxMon(), 0x80);
+                fn_80090DB0(handle, element, obj->_4984[0]._1fc[0].boxMon(), 0x80);
             }
             break;
         case 10:
             if (lbl_8063ED44 >= 1) {
-                fn_80090EF8(handle, element, obj->_3bac[1][0]._1fc[0].boxMon(), 0);
+                fn_80090EF8(handle, element, obj->_4984[0]._1fc[0].boxMon(), 0);
             }
             break;
         case 19:
             if (lbl_8063ED44 >= 2) {
-                fn_80090D1C(handle, element, obj->_3bac[1][0]._1fc[1].boxMon());
+                fn_80090D1C(handle, element, obj->_4984[0]._1fc[1].boxMon());
             }
             break;
         case 17:
             if (lbl_8063ED44 >= 2) {
-                fn_80090DB0(handle, element, obj->_3bac[1][0]._1fc[1].boxMon(), 0x80);
+                fn_80090DB0(handle, element, obj->_4984[0]._1fc[1].boxMon(), 0x80);
             }
             break;
         case 16:
             if (lbl_8063ED44 >= 2) {
-                fn_80090EF8(handle, element, obj->_3bac[1][0]._1fc[1].boxMon(), 0);
+                fn_80090EF8(handle, element, obj->_4984[0]._1fc[1].boxMon(), 0);
             }
             break;
         case 25:
             if (lbl_8063ED44 >= 3) {
-                fn_80090D1C(handle, element, obj->_3bac[1][0]._1fc[2].boxMon());
+                fn_80090D1C(handle, element, obj->_4984[0]._1fc[2].boxMon());
             }
             break;
         case 23:
             if (lbl_8063ED44 >= 3) {
-                fn_80090DB0(handle, element, obj->_3bac[1][0]._1fc[2].boxMon(), 0x80);
+                fn_80090DB0(handle, element, obj->_4984[0]._1fc[2].boxMon(), 0x80);
             }
             break;
         case 22:
             if (lbl_8063ED44 >= 3) {
-                fn_80090EF8(handle, element, obj->_3bac[1][0]._1fc[2].boxMon(), 0);
+                fn_80090EF8(handle, element, obj->_4984[0]._1fc[2].boxMon(), 0);
             }
             break;
         case 31:
             if (lbl_8063ED44 >= 4) {
-                fn_80090D1C(handle, element, obj->_3bac[1][0]._1fc[3].boxMon());
+                fn_80090D1C(handle, element, obj->_4984[0]._1fc[3].boxMon());
             }
             break;
         case 29:
             if (lbl_8063ED44 >= 4) {
-                fn_80090DB0(handle, element, obj->_3bac[1][0]._1fc[3].boxMon(), 0x80);
+                fn_80090DB0(handle, element, obj->_4984[0]._1fc[3].boxMon(), 0x80);
             }
             break;
         case 28:
             if (lbl_8063ED44 >= 4) {
-                fn_80090EF8(handle, element, obj->_3bac[1][0]._1fc[3].boxMon(), 0);
+                fn_80090EF8(handle, element, obj->_4984[0]._1fc[3].boxMon(), 0);
             }
             break;
         case 37:
             if (lbl_8063ED44 >= 5) {
-                fn_80090D1C(handle, element, obj->_3bac[1][0]._1fc[4].boxMon());
+                fn_80090D1C(handle, element, obj->_4984[0]._1fc[4].boxMon());
             }
             break;
         case 35:
             if (lbl_8063ED44 >= 5) {
-                fn_80090DB0(handle, element, obj->_3bac[1][0]._1fc[4].boxMon(), 0x80);
+                fn_80090DB0(handle, element, obj->_4984[0]._1fc[4].boxMon(), 0x80);
             }
             break;
         case 34:
             if (lbl_8063ED44 >= 5) {
-                fn_80090EF8(handle, element, obj->_3bac[1][0]._1fc[4].boxMon(), 0);
+                fn_80090EF8(handle, element, obj->_4984[0]._1fc[4].boxMon(), 0);
             }
             break;
         case 43:
             if (lbl_8063ED44 >= 6) {
-                fn_80090D1C(handle, element, obj->_3bac[1][0]._1fc[5].boxMon());
+                fn_80090D1C(handle, element, obj->_4984[0]._1fc[5].boxMon());
             }
             break;
         case 41:
             if (lbl_8063ED44 >= 6) {
-                fn_80090DB0(handle, element, obj->_3bac[1][0]._1fc[5].boxMon(), 0x80);
+                fn_80090DB0(handle, element, obj->_4984[0]._1fc[5].boxMon(), 0x80);
             }
             break;
         case 40:
             if (lbl_8063ED44 >= 6) {
-                fn_80090EF8(handle, element, obj->_3bac[1][0]._1fc[5].boxMon(), 0);
+                fn_80090EF8(handle, element, obj->_4984[0]._1fc[5].boxMon(), 0);
             }
             break;
         case 61:
@@ -1129,7 +1129,7 @@ void fn_8008FF00(s16 handle, Unk802540F8 *element) {
             element->_0c._5 = 0xFF;
             break;
         case 13:
-            fn_80253F04(handle, element, 2, fn_8005CB24(lbl_8063ED90->_3bac[0][0]._1fc[0].boxMon(), FALSE, &uv));
+            fn_80253F04(handle, element, 2, fn_8005CB24(lbl_8063ED90->_3bac[0]._1fc[0].boxMon(), FALSE, &uv));
             fn_80253F04(handle, element, 1, &uv);
             break;
         case 14: {
@@ -1142,11 +1142,11 @@ void fn_8008FF00(s16 handle, Unk802540F8 *element) {
             color = element->_0c._5 | 0xFFFFFF00;
             u32 width;
             fn_80250134(0x2A71, x, y + 24, w, h, color);
-            fn_8015C308(0x15, fn_8005697C(lbl_8063ED90->_3bac[0][0]._1fc[0].boxMon()));
+            fn_8015C308(0x15, fn_8005697C(lbl_8063ED90->_3bac[0]._1fc[0].boxMon()));
             fn_80250134(0x2A6D, x, y, w, h, color);
             width = fn_80250398(0x2A6D, 0, 0);
             x += (u16)width;
-            switch (fn_80056A5C(lbl_8063ED90->_3bac[0][0]._1fc[0].boxMon())) {
+            switch (fn_80056A5C(lbl_8063ED90->_3bac[0]._1fc[0].boxMon())) {
                 case 2: break;
                 case 0:
                     fn_80250134(0x2A6E, x, y, w, h, color);
@@ -1160,7 +1160,7 @@ void fn_8008FF00(s16 handle, Unk802540F8 *element) {
             x += (u16)width;
             fn_8015C308(0x1B,
                         reinterpret_cast<const void *>(
-                            BoxPokemon_GetValue(lbl_8063ED90->_3bac[0][0]._1fc[0].boxMon(), MON_DATA_LEVEL, NULL)));
+                            BoxPokemon_GetValue(lbl_8063ED90->_3bac[0]._1fc[0].boxMon(), MON_DATA_LEVEL, NULL)));
             fn_80250134(0x2A70, x, y, w, h, color);
             break;
         }
@@ -1177,7 +1177,7 @@ void fn_80090340(s16 handle, Unk802540F8 *element) {
             fn_80253EDC(handle, element, 6, corners);
             fn_80059A3C(7, corners);
             break;
-        case 0x60: fn_80090C54(handle, element, lbl_8063ED90->_3bac[0][0]._000._004, 0x52, 0x2AB8); break;
+        case 0x60: fn_80090C54(handle, element, lbl_8063ED90->_3bac[0]._000._004, 0x52, 0x2AB8); break;
         case 0x63: fn_80090C54(handle, element, lbl_8063ED90->_6c0c[0]._000._004, 0x51, 0x2AB7); break;
         case 0x66: fn_80090C54(handle, element, lbl_8063ED90->_6c0c[1]._000._004, 0x51, 0x2AB7); break;
         case 0x69: fn_80090C54(handle, element, lbl_8063ED90->_6c0c[2]._000._004, 0x51, 0x2AB7); break;
@@ -1360,9 +1360,9 @@ void fn_80090AA0(s16 handle, Unk802540F8 *element) {
             case 6:
                 element->_0c._24[1] = -100.0f;
                 if (lbl_8063ED5C == 1) {
-                    fn_80090C54(handle, element, lbl_8063ED90->_3bac[0][0]._000._004, 0x51, 0x2AA3);
+                    fn_80090C54(handle, element, lbl_8063ED90->_3bac[0]._000._004, 0x51, 0x2AA3);
                 } else if (lbl_8063ED5C == 2) {
-                    fn_80090C54(handle, element, lbl_8063ED90->_3bac[1][0]._000._004, 0x51, 0x2AA3);
+                    fn_80090C54(handle, element, lbl_8063ED90->_4984[0]._000._004, 0x51, 0x2AA3);
                 }
                 break;
         }
