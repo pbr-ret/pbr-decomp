@@ -4,16 +4,14 @@
 
 #include "common.hpp"
 
-extern "C" {
+using namespace gsapi;
 
-void fn_8025FF0C();
-
-void fn_802604F8(void) {
-    fn_8025FF0C();
-}
+// TODO Cancels the reception id.
+s32 WiFi::fn_802604F8(u16 id) {
+    return fn_8025FF0C(id);
 }
 
-// TODO Name: ends a transfer started by fn_80260678
-s32 gsapi::WiFi::fn_802609BC(u16 arg0) {
-    return fn_8025FDCC(arg0);
+// TODO Cancels the sending id.
+s32 WiFi::fn_802609BC(u16 id) {
+    return fn_8025FDCC(id);
 }

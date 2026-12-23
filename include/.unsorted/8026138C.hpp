@@ -32,9 +32,9 @@ public:
     virtual s32 fn_80267034();
     virtual u16 fn_8026703C();
     virtual u16 fn_802670F8();
-    virtual s32 fn_8026725C(s32 idx);
+    virtual s32 fn_8026725C(u16 idx);
     virtual s32 fn_80267100(void *data, u16 size, u16 idx);
-    virtual s32 fn_802671E4(u32 idx);
+    virtual s32 fn_802671E4(u16 idx);
     virtual s32 fn_80263D18();
     virtual s32 fn_80263D20();
     virtual s32 fn_80263D28();
@@ -45,7 +45,9 @@ public:
     void fn_80262548(u32 arg0);
     s32 fn_80262550(u32 arg0, void *arg1);
 
-    /* 0x0F00 */ u8 _unkF00[0x100];
+    /* 0x0F00 */ u8 _unkF00[0xEC];
+    /* 0x0FEC */ u32 _FEC; // error code, see fn_8025E6C0
+    /* 0x0FF0 */ u8 _unkFF0[0x10];
     /* 0x1000 */ u32 _1000;
     /* 0x1004 */ u32 _1004;
     /* 0x1008 */ u8 _unk1008[0xC];

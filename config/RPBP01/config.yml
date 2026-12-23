@@ -11,6 +11,10 @@ block_relocations:
   - source: .text:0x80268F9C
   # __OSDBJump: a branch of 0x60 bytes into code that is copied to a vector, not a reference to the function there
   - source: .text:0x802694D0
+  # fn_8025E518: result codes from 0x80008000 to 0x80008006, not references to fn_80007FCC
+  - source: .text:0x8025E548
+  - source: .text:0x8025E56C
+  - source: .text:0x8025E580
 
 extract:
   - symbol: DSPInitCode

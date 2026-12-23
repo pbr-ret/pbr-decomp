@@ -6,6 +6,7 @@
 #include ".unsorted/8007F8C4.hpp"
 #include ".unsorted/8011C974.hpp"
 #include ".unsorted/80162784.hpp"
+#include ".unsorted/8016EFCC.hpp"
 #include ".unsorted/80254460.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include "ds/battle/battle_lib.hpp"
@@ -67,7 +68,6 @@ void fn_80255DF0(void *, int, f32, f32, f32, f32, f32, f32);
 void fn_80255F74(void *, int, f32, f32, f32, f32, f32);
 void fn_80256264(void *, int, f32, f32, f32);
 void fn_802560F0(void *, int, f32, f32, f32);
-u8 *fn_8016F3FC(int *);
 }
 
 extern f32 lbl_8063D318;
@@ -4865,7 +4865,7 @@ void fn_80021A0C(Unk8063E970 *arg0) {
 
 // TODO Copies the incoming packet and queues the requests it carries.
 void fn_80021BA8(Unk8063E970 *bp, int x) {
-    int len;
+    u32 len;
     OSMutex *l;
     u8 *data;
     int off;

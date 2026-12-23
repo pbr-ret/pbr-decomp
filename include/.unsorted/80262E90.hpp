@@ -32,9 +32,9 @@ public:
     virtual s32 fn_80267034();
     virtual u16 fn_8026703C();
     virtual u16 fn_802670F8();
-    virtual s32 fn_8026725C(s32 idx);
+    virtual s32 fn_8026725C(u16 idx);
     virtual s32 fn_80267100(void *data, u16 size, u16 idx);
-    virtual s32 fn_802671E4(u32 idx);
+    virtual s32 fn_802671E4(u16 idx);
     virtual s32 fn_80263D18();
     virtual s32 fn_80263D20();
     virtual s32 fn_80263D28();
@@ -45,7 +45,9 @@ public:
     s32 fn_80263960();
     s32 fn_80263A70();
 
-    /* 0xF00 */ u8 _unkF00[0x48];
+    /* 0xF00 */ u8 _unkF00[0x40];
+    /* 0xF40 */ s32 _F40; // result of the MP library
+    /* 0xF44 */ u8 _unkF44[0x4];
 };
 
 } // namespace gsapi

@@ -50,3 +50,7 @@ u32 fn_80228B84(Unk80226364_00 *obj);
 void fn_80228CF8(Unk80226364_00 *obj);
 void fn_80227574();
 }
+
+BOOL fn_80226700(Unk80226364 *arg0, u32 arg1);
+BOOL fn_8022673C(Unk80226364 *arg0);
+void fn_80226A68(Unk80226364 *arg0);

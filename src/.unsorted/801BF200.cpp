@@ -1,5 +1,6 @@
 #include ".unsorted/801BF200.hpp"
 
+#include ".unsorted/8016A25C.hpp"
 #include ".unsorted/8017E954.hpp"
 #include ".unsorted/8018777C.hpp"
 #include ".unsorted/8019BEC4.hpp"
@@ -70,7 +71,6 @@ extern Unk8063F248 *lbl_8063F248;
 extern Unk8063F24C *lbl_8063F24C;
 extern Unk8048DFA8 *lbl_8048DFA8[4];
 extern Unk8048DFB8 *lbl_8048DFB8[4];
-extern Unk8048CD90 lbl_8048CD90;
 extern Unk801C67D8 lbl_804218D8[277];
 extern Unk801C6798 lbl_80421D2C[277];
 extern Unk801C6858 lbl_80422180[278];

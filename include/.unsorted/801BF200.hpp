@@ -15,9 +15,6 @@
 // Another value that is not a move, tested by fn_801A60EC, fn_801C2D80 and fn_801C2DB8.
 #define UNK_801C2D80_INVALID_MOVE 0xFFFF
 
-// In Unk8048CD90::flags
-#define UNK_8048CD90_ENABLED (1 << 31)
-
 enum BattleWeather {
     BATTLE_WEATHER_NONE,
     BATTLE_WEATHER_SUNNY,
@@ -69,41 +66,6 @@ enum Unk801C0AAC {
     UNK_801C0AAC_OTHER_SIDE_FIRST_BATTLER  = 15,
     UNK_801C0AAC_OTHER_SIDE_SECOND_BATTLER = 16,
     UNK_801C0AAC_OWN_TRAINER               = 30,
-};
-
-// size: 0x20
-struct Unk8048CD90 {
-    union {
-        /* 0x00 */ u32 flags;
-        /* 0x00 */ s32 options;
-    };
-    /* 0x04 */ u8 _04_7_4 : 4;
-    /* 0x04 */ u8 _04_3_0 : 4;
-    /* 0x05 */ u8 _05_7_4 : 4;
-    /* 0x05 */ u8 _05_3_0 : 4;
-    /* 0x06 */ u8 _06_7_4 : 4;
-    /* 0x06 */ u8 _06_3_0 : 4;
-    /* 0x07 */ u8 _07_7_4 : 4;
-    /* 0x07 */ u8 _07_3_0 : 4;
-    /* 0x08 */ u8 _08_7_4 : 4;
-    /* 0x08 */ u8 _08_3_0 : 4;
-    /* 0x09 */ u8 _unk9[0x1];
-    /* 0x0A */ u8 _0A_7_4 : 4;
-    /* 0x0A */ u8 _0A_3_0 : 4;
-    /* 0x0B */ u8 _unkB[0x1];
-    /* 0x0C */ u8 _0C;
-    /* 0x0D */ u8 _0D;
-    /* 0x0E */ u8 _0E;
-    /* 0x0F */ u8 _0F;
-    /* 0x10 */ u8 _10;
-    /* 0x11 */ u8 _11;
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-    /* 0x14 */ u8 _14[2];
-    /* 0x16 */ u8 _16[2];
-    /* 0x18 */ u16 _18[2];
-    /* 0x1C */ u8 _1C[2];
-    /* 0x1E */ u8 _1E;
 };
 
 // The score of a move, or the damage it does to a battler

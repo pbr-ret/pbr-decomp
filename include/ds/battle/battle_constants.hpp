@@ -18,6 +18,8 @@
 #define BATTLE_TYPE_UNK_11 (1 << 11)
 // TODO Battle type flag only this game has; with BATTLE_TYPE_UNK_19, BattleDisplay_SetAlertMessage sets lbl_806405C8.
 #define BATTLE_TYPE_UNK_12 (1 << 12)
+// TODO Battle type flag only this game has; fn_8016E72C sets it when fn_80168B14 returns TRUE.
+#define BATTLE_TYPE_UNK_13 (1 << 13)
 // TODO Battle type flag only this game has; with it, the battlers of the enemy side are controlled by the AI.
 #define BATTLE_TYPE_UNK_14 (1 << 14)
 // TODO Battle type flag only this game has; with it, all the battlers are controlled by the player.

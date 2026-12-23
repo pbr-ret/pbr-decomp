@@ -1,11 +1,449 @@
 #pragma once
 
+#include <private/ios/types.h>
+#include <revolution/nhttp.h>
+#include <revolution/os.h>
+#include <revolution/soex.h>
 #include <revolution/types.h>
 
-// The library is C code.
+// State of an RC4 stream.
+// size: 0x104
+struct Unk80300C10 {
+    /* 0x0 */ u8 mI;
+    /* 0x1 */ u8 mJ;
+    /* 0x2 */ u8 _unk2[0x2];
+    /* 0x4 */ u8 mTable[256];
+};
+
+// Buffer of the answer to SOGetHostByName.
+// size: 0x460
+struct SOHostEntBuffer {
+    /* 0x000 */ SOHostEnt mHostEnt;
+    /* 0x010 */ u8 _unk10[0x450];
+};
+
+// State of the socket library.
+// size: 0x18
+struct SOSysWork {
+    /* 0x00 */ SOAlloc mAlloc;
+    /* 0x04 */ SOFree mFree;
+    /* 0x08 */ s32 mRmState; // SO_RM_*
+    /* 0x0C */ IOSFd mFd;    // /dev/net/ip/top
+    /* 0x10 */ SOHostEntBuffer *mHostEnt;
+    /* 0x14 */ s32 mAllocCount;
+};
+
+// Requests to the socket driver.
+// size: 0xC
+struct SOSocketRequest {
+    /* 0x00 */ s32 mFamily;
+    /* 0x04 */ s32 mType;
+    /* 0x08 */ s32 mProtocol;
+};
+
+// size: 0x24
+struct SOAddressRequest {
+    /* 0x00 */ s32 mSocket;
+    /* 0x04 */ BOOL mHasAddress;
+    /* 0x08 */ u8 mAddress[28];
+};
+
+// size: 0x8
+struct SOTwoValueRequest {
+    /* 0x00 */ s32 mSocket;
+    /* 0x04 */ s32 mValue;
+};
+
+// size: 0xC
+struct SOFcntlRequest {
+    /* 0x00 */ s32 mSocket;
+    /* 0x04 */ s32 mCommand;
+    /* 0x08 */ s32 mArgument;
+};
+
+// size: 0x18
+struct SOGetSockOptRequest {
+    /* 0x00 */ s32 mSocket;
+    /* 0x04 */ s32 mLevel;
+    /* 0x08 */ s32 mName;
+    /* 0x0C */ s32 mLength;
+    /* 0x10 */ u8 mValue[8];
+};
+
+// size: 0x24
+struct SOSetSockOptRequest {
+    /* 0x00 */ s32 mSocket;
+    /* 0x04 */ s32 mLevel;
+    /* 0x08 */ s32 mName;
+    /* 0x0C */ s32 mLength;
+    /* 0x10 */ u8 mValue[20];
+};
+
+// The libraries are C code.
 extern "C" {
 s32 NCDSetNwc24Permission(BOOL permission);
+s32 NCDiGetWirelessMacAddress(u8 *macAddress);
+void fn_802EE638(u8 *table, u32 polynomial);
+void fn_802EE6D8(u32 *table, u32 polynomial);
+u32 fn_802EE848(const u32 *table, const u8 *data, u32 size);
 s32 fn_802F4D18();
 s32 fn_802F4FE8(s32 arg0, s32 arg1);
 void fn_802F5198(void *arg0);
+SOSysWork *SOiGetSysWork();
+BOOL SOiIsBufferAddrCheck();
+BOOL SOiIsInitialized();
+void *SOiAlloc(u32 name, s32 size);
+void SOiFree(u32 name, void *buffer, s32 size);
+int SOiPrepare(const char *caller, s32 *fd);
+int SOiConclude(const char *caller, int result);
+int SOiPrepareTempRm(const char *caller, s32 *fd, BOOL *isTemporary);
+int SOiConcludeTempRm(const char *caller, int result, BOOL isTemporary);
+int SOiWaitForDHCPEx(int timeOut);
+int fn_802F61FC(int pf, int type, int protocol);
+int fn_802F6374(int s, int arg1);
+int fn_802F6428(int s, void *sockAddr);
+int fn_802F6D84(const char *caller, int s, void *buf, int len, int flags, void *sockFrom);
+int fn_802F7024(const char *caller, int s, const void *buf, int len, int flags, const void *sockTo);
+void fn_80300C10(Unk80300C10 *state, const u8 *key, u32 keySize);
+void fn_80300E68(Unk80300C10 *state, u8 *dest, const u8 *source, u32 size);
+}
+
+// HTTP client library (NHTTP).
+
+struct Unk802FEB18;
+
+// Results of the functions that connect, receive and send.
+enum {
+    UNK802F9978_FAILED   = -1001,
+    UNK802F9978_CANCELED = -1002, // mIsCanceled of the request is set
+    UNK802F9978_1003     = -1003, // offset past the end of the buffer
+};
+
+// State that NHTTPi_GetBgnEndInfoP returns.
+// size: 0x800
+struct Unk802FFED0 {
+    /* 0x000 */ u8 _unk0[0x7C4];
+    /* 0x7C4 */ NHTTPAlloc mAllocate;
+    /* 0x7C8 */ NHTTPFree mFree;
+    /* 0x7CC */ s32 _7CC;
+    /* 0x7D0 */ s32 mSocket;   // -1 when there is none
+    /* 0x7D4 */ s32 mSslError; // last result of fn_80300120
+    /* 0x7D8 */ s32 mError;    // NHTTPErr
+    /* 0x7DC */ BOOL mIsThreadStopped;
+    /* 0x7E0 */ void *mThreadStack;
+    /* 0x7E4 */ u8 _unk7E4[0x1C];
+};
+
+// Entry of a circular list of names and values.
+// size: 0x18
+struct Unk802F7E94 {
+    /* 0x00 */ Unk802F7E94 *mPrev;
+    /* 0x04 */ Unk802F7E94 *mNext;
+    /* 0x08 */ const char *mName;
+    /* 0x0C */ const char *mValue;
+    /* 0x10 */ s32 _10;
+    /* 0x14 */ s32 _14;
+};
+
+// Entry of the circular list of the requests that wait for the thread.
+// size: 0x14
+struct Unk802F81B4 {
+    /* 0x00 */ Unk802F81B4 *mPrev;
+    /* 0x04 */ Unk802F81B4 *mNext;
+    /* 0x08 */ s32 mId;
+    /* 0x0C */ NHTTPRequest *volatile mRequest;
+    /* 0x10 */ s32 mSocket;
+};
+
+// Queue of the requests, from NHTTPi_GetListInfoP.
+// size: 0x8
+struct Unk802FFED4 {
+    /* 0x0 */ Unk802F81B4 *mFirst;
+    /* 0x4 */ s32 mNextId;
+};
+
+// Request that the thread handles, from NHTTPi_GetReqInfoP.
+// size: 0x4
+struct Unk802FFEDC {
+    /* 0x0 */ Unk802F81B4 *mCurrent;
+};
+
+// Lock of the queue and of the list of connections, from NHTTPi_GetMutexInfoP.
+// size: 0x1C
+struct Unk802FFEEC {
+    /* 0x00 */ OSMutex mMutex;
+    /* 0x18 */ BOOL mIsInitialized;
+};
+
+// Thread of the library, from NHTTPi_GetThreadInfoP.
+// size: 0x460
+struct Unk802FFEE4 {
+    /* 0x000 */ OSMessageQueue mQueue;
+    /* 0x020 */ OSMessage mMessages[3];
+    /* 0x030 */ OSThread mThread;
+    /* 0x348 */ BOOL mIsQueueInitialized;
+    /* 0x34C */ u8 _unk34C[0x14];
+    /* 0x360 */ char mBuffer[256];
+};
+
+// State of the library, from NHTTPi_GetSystemInfoP.
+// size: 0xCA0
+struct Unk8057AAE0 {
+    /* 0x000 */ Unk802FFED0 _000;
+    /* 0x800 */ Unk802FFED4 _800;
+    /* 0x808 */ Unk802FFEDC _808;
+    /* 0x80C */ Unk802FFEEC _80C;
+    /* 0x828 */ u8 _unk828[0x18];
+    /* 0x840 */ Unk802FFEE4 _840;
+};
+
+// Block of the chain that continues mHeader of NHTTPResponse.
+// size: 0x204
+struct Unk802F8AF8 {
+    /* 0x000 */ Unk802F8AF8 *mNext;
+    /* 0x004 */ char mData[512];
+};
+
+// Gives the buffer that replaces *buffer when the data no longer fits, and its size.
+typedef char *(*Unk802F8618Resize)(
+    char **buffer, u32 *size, s32 dataSize, NHTTPAlloc allocate, NHTTPFree free, void *arg);
+typedef void (*Unk802F8618Release)(char *buffer, NHTTPFree free, void *arg);
+
+// Response. The first 1024 bytes of the header are in mHeader, the next ones in mHeaderBlocks.
+// size: 0x43C
+struct NHTTPResponse {
+    /* 0x000 */ volatile s32 mHeaderSize;
+    /* 0x004 */ s32 mBodySize;
+    /* 0x008 */ s32 _8;
+    /* 0x00C */ s32 _C;
+    /* 0x010 */ BOOL _10;
+    /* 0x014 */ BOOL mHasResultCode;
+    /* 0x018 */ s32 mResultCode;
+    /* 0x01C */ volatile u32 mBufferSize;
+    /* 0x020 */ void *_20;
+    /* 0x024 */ void *_24;
+    /* 0x028 */ char *mBuffer;
+    /* 0x02C */ Unk802F8618Resize mResize;
+    /* 0x030 */ Unk802F8618Release mRelease;
+    /* 0x034 */ Unk802F8AF8 *mHeaderBlocks;
+    /* 0x038 */ char mHeader[1024];
+    /* 0x438 */ void *mUserParam;
+};
+
+// Request.
+// size: 0x248
+struct NHTTPRequest {
+    /* 0x000 */ BOOL mIsCanceled;
+    /* 0x004 */ BOOL mIsQueued;
+    /* 0x008 */ BOOL mIsHttps; // the address starts with "https://"
+    /* 0x00C */ BOOL mHasProxy;
+    /* 0x010 */ s32 _10;
+    /* 0x014 */ s32 _14;
+    /* 0x018 */ s32 _18;
+    /* 0x01C */ s32 mMethod;
+    /* 0x020 */ s32 mPort;
+    /* 0x024 */ char *mUrl;
+    /* 0x028 */ char *mHostName;
+    /* 0x02C */ NHTTPResponse *mResponse;
+    /* 0x030 */ Unk802F7E94 *mHeaders;
+    /* 0x034 */ Unk802F7E94 *_34;
+    /* 0x038 */ char _38[20];
+    /* 0x04C */ u8 _unk4C[0x60];
+    /* 0x0AC */ s32 mSslId;
+    /* 0x0B0 */ const char *mClientCert;
+    /* 0x0B4 */ u32 mClientCertSize;
+    /* 0x0B8 */ const char *mPrivateKey;
+    /* 0x0BC */ u32 mPrivateKeySize;
+    /* 0x0C0 */ const char *mRootCA;
+    /* 0x0C4 */ u32 mRootCASize;
+    /* 0x0C8 */ s32 _C8;           // 1: fn_80300964 is called and mClientCert is not used
+    /* 0x0CC */ u32 mVerifyOption; // first argument of fn_802FFF1C
+    /* 0x0D0 */ s32 _D0;
+    /* 0x0D4 */ char mProxyHostName[256];
+    /* 0x1D4 */ s32 mProxyPort;
+    /* 0x1D8 */ char _1D8[92];
+    /* 0x234 */ s32 _234;
+    /* 0x238 */ int mReceiveBufferSize;
+    /* 0x23C */ u8 _unk23C[0xC];
+};
+
+// Events of the callback of a connection.
+enum {
+    UNK802FEB18_END = 4,
+};
+
+typedef s32 (*Unk802FEB18Callback)(Unk802FEB18 *connection, s32 event, void *arg);
+
+// Connection: a request and its response.
+// size: 0x50
+struct Unk802FEB18 {
+    /* 0x00 */ s32 _0;
+    /* 0x04 */ s32 mError;
+    /* 0x08 */ s32 mSslError; // last result of fn_80300120
+    /* 0x0C */ OSCond mCond;
+    /* 0x14 */ OSMutex mMutex;
+    /* 0x2C */ NHTTPRequest *mRequest;
+    /* 0x30 */ NHTTPResponse *mResponse;
+    /* 0x34 */ s32 mId;
+    /* 0x38 */ Unk802FEB18Callback mCallback;
+    /* 0x3C */ Unk802FEB18 *mNext;
+    /* 0x40 */ void *_40;
+    /* 0x44 */ u32 _44;
+    /* 0x48 */ s32 mVirtualContentLength;
+    /* 0x4C */ NHTTPRequestCallback mRequestCallback;
+};
+
+// Operations of NHTTPi_ControlConnectionList.
+enum {
+    UNK802FF858_FIND          = 0,
+    UNK802FF858_FIND_REQUEST  = 1,
+    UNK802FF858_FIND_RESPONSE = 2,
+    UNK802FF858_ADD           = 3,
+    UNK802FF858_REMOVE        = 4,
+};
+
+// Work of NHTTPi_CommThreadProcMain, kept from one request to the next.
+// size: >= 0x340
+struct Unk802FE914 {
+    /* 0x000 */ s32 mId;
+    /* 0x004 */ char mHostName[256];
+    /* 0x104 */ char _104[512];
+    /* 0x304 */ char _304[14];
+    /* 0x312 */ u8 _unk312[0x2];
+    /* 0x314 */ u32 mAddress;
+    /* 0x318 */ u32 mLastAddress;
+    /* 0x31C */ s32 mPort;
+    /* 0x320 */ s32 mLastPort;
+    /* 0x324 */ s32 _324;
+    /* 0x328 */ s32 mPosition;
+    /* 0x32C */ s32 _32C;
+    /* 0x330 */ s32 mError;
+    /* 0x334 */ s32 _334;
+    /* 0x338 */ s32 _338;
+    /* 0x33C */ s32 _33C;
+};
+
+// The library is C code.
+extern "C" {
+void fn_802F7B34(Unk802FFED0 *arg0);
+void *NHTTPi_alloc(u32 size, s32 align);
+void NHTTPi_free(void *block);
+void NHTTPi_SetError(Unk802FFED0 *arg0, s32 error);
+void NHTTPi_SetSSLError(Unk802FFED0 *arg0, s32 sslError);
+s32 NHTTPi_GetSSLError(Unk802FFED0 *arg0);
+BOOL fn_802F7C18(Unk8057AAE0 *arg0, NHTTPAlloc allocate, NHTTPFree free, OSPriority priority);
+void NHTTPi_CleanupAsync(Unk8057AAE0 *arg0, NHTTPCleanupCallback callback);
+BOOL fn_802F7E94(Unk802F7E94 **list, Unk802FFED0 *arg1, const char *name, const char *value);
+Unk802F7E94 *NHTTPi_getHdrFromList(Unk802F7E94 **list);
+BOOL NHTTP_AddHeaderField(NHTTPRequest *request, Unk802FFED0 *arg1, const char *name, const char *value);
+BOOL fn_802F8028(NHTTPRequest *request, Unk802FFED0 *arg1, const char *name, const char *value);
+void NHTTPi_InitListInfo(Unk802FFED4 *arg0);
+s32 NHTTPi_setReqQueue(Unk802FFED4 *arg0, NHTTPRequest *request);
+BOOL NHTTPi_freeReqQueue(Unk802FFED4 *arg0, Unk802FFEEC *lock, s32 id);
+void NHTTPi_allFreeReqQueue(Unk802FFED4 *arg0, Unk802FFEEC *lock);
+Unk802F81B4 *NHTTPi_getReqFromReqQueue(Unk802FFED4 *arg0);
+void NHTTPi_InitMutexInfo(Unk802FFEEC *lock);
+void NHTTPi_initLockReqList(Unk802FFEEC *lock);
+void NHTTPi_exitLockReqList();
+void NHTTPi_lockReqList(Unk802FFEEC *lock);
+void NHTTPi_unlockReqList(Unk802FFEEC *lock);
+BOOL NHTTPi_createCommThread(Unk802FFEE4 *arg0, OSPriority priority, u8 *stack);
+void NHTTPi_destroyCommThread(Unk802FFEE4 *arg0, Unk802FFED0 *arg1);
+void NHTTPi_idleCommThread(Unk802FFEE4 *arg0);
+void NHTTPi_kickCommThread(Unk802FFEE4 *arg0);
+void *NHTTPi_CommThreadProc(void *arg);
+BOOL NHTTPi_isRecvBufFull(NHTTPResponse *response, u32 position);
+s32 NHTTPi_RecvBuf(NHTTPRequest *request, s32 socket, s32 position, s32 flags);
+s32 NHTTPi_RecvBufN(NHTTPRequest *request, s32 socket, u32 position, s32 size, s32 flags);
+void NHTTPi_InitRequestInfo(Unk802FFEDC *arg0);
+NHTTPRequest *fn_802F8CC0(Unk802FFED0 *arg0,
+                          const char *url,
+                          s32 method,
+                          char *buffer,
+                          u32 bufferSize,
+                          void *userParam,
+                          Unk802F8618Resize resize,
+                          Unk802F8618Release release);
+void NHTTP_DestroyRequest(Unk8057AAE0 *arg0, NHTTPRequest *request);
+BOOL NHTTPi_destroyRequestObject(Unk802FFEEC *lock, NHTTPRequest *request);
+s32 NHTTP_SendRequestAsync(Unk8057AAE0 *arg0, NHTTPRequest *request);
+BOOL NHTTP_CancelRequestAsync(Unk8057AAE0 *arg0, s32 id);
+void NHTTPi_cancelAllRequests(Unk8057AAE0 *arg0);
+void NHTTP_DestroyResponse(Unk802FFEEC *lock, NHTTPResponse *response);
+s32 NHTTPi_SocOpen(NHTTPRequest *request);
+s32 NHTTPi_SocClose(Unk802FFEEC *lock, NHTTPRequest *request, s32 socket);
+s32 NHTTPi_SocConnect(Unk802FFED0 *arg0, Unk802FFEEC *lock, NHTTPRequest *request, s32 socket, u32 address, s32 port);
+s32 fn_802F9A38(Unk802FFED0 *arg0, Unk802FFEEC *lock, NHTTPRequest *request, s32 socket);
+s32 fn_802F9D24(NHTTPRequest *request, s32 socket, char *dest, s32 size, s32 flags);
+s32 NHTTPi_SocSend(NHTTPRequest *request, s32 socket, const char *data, s32 size, s32 flags);
+void NHTTPi_SocCancel(Unk802FFEEC *lock, NHTTPRequest *request, s32 socket);
+u32 NHTTPi_resolveHostname(NHTTPRequest *request, const char *name);
+void NHTTPi_memcpy(void *dest, const void *source, s32 size);
+s32 NHTTPi_strlen(const char *text);
+int NHTTPi_strcmp(const char *arg0, const char *arg1);
+void NHTTPi_memclr(void *dest, s32 size);
+s32 NHTTPi_getUrlEncodedSize2(const char *text, s32 size);
+s32 NHTTPi_encodeUrlChar(char *dest, char character);
+s32 NHTTPi_strToInt(const char *text, s32 size);
+s32 NHTTPi_compareToken(const char *arg0, const char *arg1);
+void NHTTPi_InitThreadInfo(Unk802FFEE4 *arg0);
+void NHTTPi_IsCreateCommThreadMessageQueueOn(Unk802FFEE4 *arg0);
+BOOL NHTTPi_IsCreateCommThreadMessageQueue(Unk802FFEE4 *arg0);
+s32 fn_802FAB38(NHTTPRequest *request, char *buffer, s32 socket, s32 *used, const char *data, s32 size);
+BOOL fn_802FAEAC(Unk802FFEEC *lock, NHTTPResponse *response);
+BOOL fn_802FD05C(Unk802FE914 *work);
+BOOL fn_802FDE70(Unk802FE914 *work);
+void NHTTPi_CommThreadProcMain();
+Unk802FEB18 *
+fn_802FEB18(const char *url, s32 method, char *buffer, u32 bufferSize, Unk802FEB18Callback callback, void *userParam);
+s32 NHTTPStartConnection(Unk802FEB18 *connection);
+s32 NHTTPGetBodyBuffer(Unk802FEB18 *connection, char **buffer, u32 *bufferSize);
+void *NHTTPGetUserParam(Unk802FEB18 *connection);
+s32 NHTTPGetConnectionError(Unk802FEB18 *connection);
+s32 fn_802FEE28(NHTTPAlloc allocate, NHTTPFree free, OSPriority priority);
+NHTTPRequest *NHTTPCreateRequest(
+    const char *url, s32 method, char *buffer, u32 bufferSize, NHTTPRequestCallback requestCallback, void *userParam);
+NHTTPRequest *NHTTPCreateRequestEx(const char *url,
+                                   s32 method,
+                                   char *buffer,
+                                   u32 bufferSize,
+                                   NHTTPRequestCallback requestCallback,
+                                   void *userParam,
+                                   Unk802F8618Resize resize,
+                                   Unk802F8618Release release);
+s32 fn_802FF1A0(void *object, const char *name, const char *value);
+s32 fn_802FF238(void *object, const char *name, const char *value);
+s32 NHTTPGetBodyAll(NHTTPResponse *response, char **buffer);
+s32 NHTTPGetResultCode(void *object);
+s32 NHTTPSetVerifyOption(void *object, u32 verifyOption);
+s32 fn_802FF798(void *object);
+s32 fn_802FF800(void *object);
+s32 NHTTPi_CommitConnectionList(Unk802FFEEC *lock, Unk802FEB18 *connection);
+s32 NHTTPi_OmitConnectionList(Unk802FFEEC *lock, Unk802FEB18 *connection);
+NHTTPRequest *NHTTPi_Connection2Request(Unk802FFEEC *lock, Unk802FEB18 *connection);
+NHTTPResponse *NHTTPi_Connection2Response(Unk802FFEEC *lock, Unk802FEB18 *connection);
+Unk802FEB18 *NHTTPi_Request2Connection(Unk802FFEEC *lock, NHTTPRequest *request);
+Unk802FEB18 *NHTTPi_Response2Connection(Unk802FFEEC *lock, NHTTPResponse *response);
+Unk802FEB18 *NHTTPi_GetConnection(Unk802FFEEC *lock, Unk802FEB18 *connection);
+NHTTPRequest *NHTTPi_GetRequest(Unk802FFEEC *lock, void *object);
+NHTTPResponse *NHTTPi_GetResponse(Unk802FFEEC *lock, void *object);
+s32 NHTTPi_GetConnectionListLength();
+void NHTTPi_BufferFullCallback(Unk802FFEEC *lock, Unk802FEB18 *connection);
+void NHTTPi_CompleteCallback(Unk802FFEEC *lock, Unk802FEB18 *connection);
+Unk8057AAE0 *NHTTPi_GetSystemInfoP();
+Unk802FFED0 *NHTTPi_GetBgnEndInfoP(Unk8057AAE0 *arg0);
+Unk802FFED4 *NHTTPi_GetListInfoP(Unk8057AAE0 *arg0);
+Unk802FFEDC *NHTTPi_GetReqInfoP(Unk8057AAE0 *arg0);
+Unk802FFEE4 *NHTTPi_GetThreadInfoP(Unk8057AAE0 *arg0);
+Unk802FFEEC *NHTTPi_GetMutexInfoP(Unk8057AAE0 *arg0);
+void NHTTPi_SetVirtualContentLength(Unk802FEB18 *connection, s32 virtualContentLength);
+s32 NHTTPi_GetVirtualContentLength(Unk802FEB18 *connection);
+s32 fn_802FFF1C(u32 arg0, const char *arg1);
+s32 fn_80300058(s32 arg0, s32 arg1);
+s32 fn_80300120(s32 arg0);
+s32 fn_8030074C(s32 arg0);
+s32 fn_803007F8(s32 arg0, const char *arg1, u32 arg2, const char *arg3, u32 arg4);
+s32 fn_80300964(s32 arg0);
+s32 fn_80300A10(s32 arg0, const char *arg1, u32 arg2);
+s32 fn_80300B58(s32 arg0);
 }

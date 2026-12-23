@@ -1,16 +1,10 @@
 #include "ds/message.hpp"
 
+#include ".unsorted/8016A25C.hpp"
 #include ".unsorted/80176EB4.hpp"
 #include ".unsorted/80249D38.hpp"
 #include "ds/charcode.hpp"
 #include "ds/strbuf.hpp"
-
-// TODO Replace with proper imports
-extern "C" {
-void *fn_8016DF70(u32 heapId, u32 size);
-void fn_8016E0A0(void *ptr);
-void *fn_8016E008(u32 heapId, u32 size);
-}
 
 // TODO Index of an entry of a message bank in the game's text table; 0 for an unknown bank.
 u32 fn_803DFE28(u32 bankID, u32 entryID) {
