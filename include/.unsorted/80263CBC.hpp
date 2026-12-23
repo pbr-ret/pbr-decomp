@@ -1,5 +1,7 @@
 #pragma once
 
+#include ".unsorted/8025E86C.hpp"
+
 #include <revolution/types.h>
 
 namespace gsapi {
@@ -25,95 +27,6 @@ enum WiFiNetworkRunState {
     WIFINETWORK_RUNSTATE_FATAL
 };
 
-// size: 0x74
-struct Unk8026419C {
-    Unk8026419C() {
-        _00 = 0;
-        _01 = 0;
-        _02 = 0;
-        _04 = 0;
-        _06 = 0;
-        _07 = 0;
-        _08 = 0;
-        _0C = 0;
-        _10 = 0;
-        _14 = 0;
-        _18 = 0;
-        _1C = 0;
-        _20 = 0;
-        _24 = 0;
-        _28 = 200;
-        _2C = 50;
-        _30 = 10;
-    }
-
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01;
-    /* 0x02 */ u16 _02;
-    /* 0x04 */ u16 _04;
-    /* 0x06 */ u8 _06;
-    /* 0x07 */ u8 _07;
-    /* 0x08 */ s32 _08;
-    /* 0x0C */ s32 _0C;
-    /* 0x10 */ s32 _10;
-    /* 0x14 */ s32 _14;
-    /* 0x18 */ s32 _18;
-    /* 0x1C */ s32 _1C;
-    /* 0x20 */ s32 _20;
-    /* 0x24 */ s32 _24;
-    /* 0x28 */ s32 _28;
-    /* 0x2C */ s32 _2C;
-    /* 0x30 */ s32 _30;
-    /* 0x34 */ u8 unk34[0x40];
-};
-
-// Name known from RTTI. Every virtual function is pure; the names are those of the WiFiNetwork overrides.
-// size: 0xEF4
-class WiFi {
-public:
-    WiFi() {
-        _EE4 = 0;
-        _EE8 = 0;
-        _EEC = 0;
-        _EF0 = 0;
-    }
-
-    virtual s32 fn_80264414() = 0;
-    virtual s32 fn_8026441C() = 0;
-    virtual s32 fn_80264454() = 0;
-    virtual s32 fn_802644CC() = 0;
-    virtual s32 fn_802644D4() = 0;
-    virtual BOOL fn_802644DC() = 0;
-    virtual s32 fn_80264504() = 0;
-    virtual s32 fn_80264570() = 0;
-    virtual s32 fn_802645C4() = 0;
-    virtual s32 fn_802672E0() = 0;
-    virtual s32 fn_80264614() = 0;
-    virtual char *fn_80263DB8(u32 runState) = 0;
-    virtual s32 fn_80266CE0() = 0;
-    virtual s32 fn_80266EE8() = 0;
-    virtual char *fn_802640DC() = 0;
-    virtual s32 fn_80266F44() = 0;
-    virtual s32 fn_80266FFC() = 0;
-    virtual s32 fn_80267034() = 0;
-    virtual u32 fn_8026703C() = 0;
-    virtual u16 fn_802670F8() = 0;
-    virtual s32 fn_8026725C(s32 idx) = 0;
-    virtual s32 fn_80267100(void *data, u32 size, u8 idx) = 0;
-    virtual s32 fn_802671E4(u32 idx) = 0;
-    virtual s32 fn_80263D18() = 0;
-    virtual s32 fn_80263D20() = 0;
-    virtual s32 fn_80263D28() = 0;
-
-    /* 0x004 */ u8 _004[0x20];
-    /* 0x024 */ Unk8026419C _024[32];
-    /* 0xEA4 */ u8 unkEA4[0x40];
-    /* 0xEE4 */ s32 _EE4;
-    /* 0xEE8 */ s32 _EE8;
-    /* 0xEEC */ s32 _EEC;
-    /* 0xEF0 */ s32 _EF0;
-};
-
 // size: 0xB8
 struct Unk80264F20 {
     /* 0x00 */ s64 _00;
@@ -137,8 +50,7 @@ struct Unk80265074 {
 
 // size: 0x22
 struct Unk80264938 {
-    /* 0x00 */ u8 _00[0x10];
-    /* 0x10 */ u8 unk10[0x10];
+    /* 0x00 */ u16 _00[0x10];
     /* 0x20 */ u16 _20;
 };
 
@@ -183,7 +95,7 @@ public:
     virtual u32 fn_8026703C();
     virtual u16 fn_802670F8();
     virtual s32 fn_8026725C(s32 idx);
-    virtual s32 fn_80267100(void *data, u32 size, u8 idx);
+    virtual s32 fn_80267100(void *data, u32 size, u16 idx);
     virtual s32 fn_802671E4(u32 idx);
     virtual s32 fn_80263D18();
     virtual s32 fn_80263D20();
@@ -221,7 +133,7 @@ public:
     s32 fn_80265C1C(s32 idx);
     s32 fn_80265D2C();
     s32 fn_80265DEC();
-    s32 fn_80265E2C(void *key);
+    s32 fn_80265E2C(u16 *key, s32 length);
     void fn_80266068();
     void fn_80266118();
     void fn_80266274();
@@ -256,7 +168,6 @@ public:
     void *fn_802677F8();
     void fn_8026806C(s32 idx, s64 a, void *b, s32 c, s32 d);
 
-    /* 0x0EF4 */ u8 unkEF4[0xC];
     /* 0x0F00 */ u8 _0F00[0xD28];
     /* 0x1C28 */ u32 _1C28;
     /* 0x1C2C */ s32 _1C2C;

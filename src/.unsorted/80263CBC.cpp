@@ -12,13 +12,10 @@ using namespace gsapi;
 // TODO Replace with proper imports
 extern "C" {
 char *fn_8025E4E8();
-u32 fn_8025E370();
 WiFiNetwork *fn_8025E31C(void *);
 void *fn_8025DFD0();
 s32 fn_8025E80C(const void *a, const void *b, u32 size);
-void fn_8025E7D8(void *dst, const void *src, u32 size);
 u16 fn_8025E78C(const void *data, u32 size);
-void fn_8025E86C();
 s32 fn_8025BDA4();
 void fn_8025BEB4();
 s32 fn_8025BD9C();
@@ -30,7 +27,7 @@ s32 fn_8025CC48();
 s32 fn_8025CC94();
 void fn_8025CCA4(s32, s32);
 void fn_8025EC68(WiFiNetwork *, u32, u16, u8, s32);
-s32 fn_8025ECF8(WiFiNetwork *, void *, u32, s32, u8);
+s32 fn_8025ECF8(WiFiNetwork *, void *, u32, s32, u16);
 void fn_8025EDC8(WiFiNetwork *, u32);
 void fn_8025EE18(WiFiNetwork *);
 s32 fn_8025EF54(WiFiNetwork *);
@@ -580,7 +577,7 @@ void WiFiNetwork::fn_802649E0(void *key) {
         if (_33B4 >= 64) {
             _33B4 = 0;
         }
-        fn_8025E7D8(_33B8[_33B4]._00, key, 0x10);
+        fn_8025E7D8(_33B8[_33B4]._00, static_cast<const u16 *>(key), 0x10);
         _33B8[_33B4]._20 = 1;
         _33B4++;
     }
@@ -1098,7 +1095,7 @@ s32 WiFiNetwork::fn_80265DEC() {
 }
 
 // TODO Checks the key against the known ones and asks for a new login when it is unknown.
-s32 WiFiNetwork::fn_80265E2C(void *key) {
+s32 WiFiNetwork::fn_80265E2C(u16 *key, s32 length) {
     if (_3C58) {
         return -2;
     }
@@ -1110,7 +1107,7 @@ s32 WiFiNetwork::fn_80265E2C(void *key) {
         case WIFINETWORK_RUNSTATE_ONLINE:      break;
         default:                               return -3;
     }
-    fn_8025E86C();
+    fn_8025E86C(key, length);
     if (fn_80264938(key)) {
         return 0;
     }
@@ -1688,7 +1685,7 @@ u16 WiFiNetwork::fn_802670F8() {
 }
 
 // TODO Sends data to player idx; returns the size sent or an error.
-s32 WiFiNetwork::fn_80267100(void *data, u32 size, u8 idx) {
+s32 WiFiNetwork::fn_80267100(void *data, u32 size, u16 idx) {
     if (fn_802645C4() == 0) {
         return -1;
     }
