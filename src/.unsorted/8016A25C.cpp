@@ -140,10 +140,10 @@ void fn_8016A25C() {
     u32 fileId;
     if (settings->_000c == 1) {
         fileId = 0x274C2E00;
-    } else if (settings->_000c == 0 && lbl_8063CE34._60.fn_80398284(settings->_0125) && !settings->_0000_27) {
+    } else if (settings->_000c == 0 && lbl_8063CE34._60.fn_80398284(settings->_0118._0d) && !settings->_0000_27) {
         fileId = 0x274C2E00;
     } else {
-        fileId = lbl_8063CE34._60.fn_803981D4(settings->_0125, settings->_0126);
+        fileId = lbl_8063CE34._60.fn_803981D4(settings->_0118._0d, settings->_0118._0e);
     }
     if (settings->_000c == 1) {
         if (!isDouble) {
@@ -152,7 +152,7 @@ void fn_8016A25C() {
             index = level + 40;
         }
     } else {
-        index = settings->_0118[isDouble];
+        index = settings->_0118._00[isDouble];
     }
     Unk8016A25C *file = (Unk8016A25C *)GScache::getCachedFile(200, fileId);
     if (file != NULL && file->_08 != 0 && file->_08 >= index) {
@@ -184,10 +184,10 @@ void fn_8016A25C() {
     lbl_8063F1B4 = 0;
     lbl_8063F1B8 = FALSE;
     lbl_8063F1BC = FALSE;
-    if (settings->_0092 != 0) {
+    if (settings->_008a._08 != 0) {
         lbl_8063F19C |= 0x1;
     }
-    if (settings->_0094 != 0) {
+    if (settings->_008a._0a != 0) {
         lbl_8063F19C |= 0x4;
     }
 }
@@ -231,9 +231,9 @@ void fn_8016A6BC(s32 arg0) {
     for (s32 i = 0; i < count; i++) {
         Unk80058EA0 *trainer;
         if (i & 1) {
-            trainer = &settings->_044c[1][(i >> 1) & 1];
+            trainer = &settings->_1224[(i >> 1) & 1];
         } else {
-            trainer = &settings->_044c[0][(i >> 1) & 1];
+            trainer = &settings->_044c[(i >> 1) & 1];
         }
         if (!trainer->_545_4) {
             fn_8004577C(field, i, 1, arg0, 0, NULL);
