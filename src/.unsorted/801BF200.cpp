@@ -1517,7 +1517,7 @@ u16 fn_801C15A8(Unk8048DFA8 *trainer, u32 partySize, u32 battlerCount) {
     return available;
 }
 
-u8 fn_801C1688(u32 arg0, u32 arg1) {
+u8 fn_801C1688(u8 arg0, u32 arg1) {
     return lbl_8063CE34._7c.fn_80399C58(arg0, arg1);
 }
 

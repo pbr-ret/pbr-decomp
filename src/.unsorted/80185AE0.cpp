@@ -1198,7 +1198,7 @@ Unk8048DFB8 *fn_80187614(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, s32 arg2) {
 }
 
 // TODO Whether a move can work and hit.
-u32 fn_80187694(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 move, Unk8048DFB8 *target) {
+u32 fn_80187694(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u16 move, Unk8048DFB8 *target) {
     Unk801C67D8 canWork = fn_801C67D8(move);
     if (trainer == NULL) {
         return FALSE;

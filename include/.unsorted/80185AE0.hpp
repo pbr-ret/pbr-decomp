@@ -51,4 +51,4 @@ void fn_80187348(Unk8048DFA8 *trainer, u32 battleType);
 u8 fn_80187570(Unk8063F24C *arg0);
 u16 fn_80187588(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, s32 arg2);
 Unk8048DFB8 *fn_80187614(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, s32 arg2);
-u32 fn_80187694(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 move, Unk8048DFB8 *target);
+u32 fn_80187694(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u16 move, Unk8048DFB8 *target);

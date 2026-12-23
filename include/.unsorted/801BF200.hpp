@@ -107,11 +107,11 @@ struct Unk8048CD90 {
 };
 
 // The score of a move, or the damage it does to a battler
-typedef s32 (*Unk801C6798)(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender);
+typedef s32 (*Unk801C6798)(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender);
 // Whether a move can work against a battler
-typedef u32 (*Unk801C67D8)(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender);
+typedef u32 (*Unk801C67D8)(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender);
 // The damage a move does to a member of a party that is not in battle
-typedef s32 (*Unk801C6858)(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8017CE00 *member);
+typedef s32 (*Unk801C6858)(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8017CE00 *member);
 // Called for the battlers in turn, until it returns FALSE
 typedef BOOL (*Unk801BFAE0)(Unk8048DFB8 *battler, u32 battleType, void *arg);
 typedef BOOL (*Unk801C0420)(Unk8048DFA8 *trainer, u32 battleType, void *arg);
@@ -173,7 +173,7 @@ u16 fn_801C121C(Unk8048DFA8 *trainer, Unk8017CE00 **members);
 Unk8048DFB8 *fn_801C12B0(Unk8048DFA8 *trainer, u16 battler);
 u32 fn_801C133C(Unk8048DFA8 *trainer, void *object, u32 battleType);
 u16 fn_801C15A8(Unk8048DFA8 *trainer, u32 partySize, u32 battlerCount);
-u8 fn_801C1688(u32 arg0, u32 arg1);
+u8 fn_801C1688(u8 arg0, u32 arg1);
 u32 fn_801C16A0();
 u32 fn_801C16C4();
 u32 fn_801C16E8();
