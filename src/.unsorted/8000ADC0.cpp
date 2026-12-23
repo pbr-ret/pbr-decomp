@@ -3587,9 +3587,177 @@ int fn_8001F024(void *arg0, int arg1, int arg2, u8 arg3) {
     return r;
 }
 
+// TODO Name: queues the message (0x189 to 0x19A) of the condition in record for entry arg1; returns 1 when queued. The
+// prints name the cases: SleepBeginMine, MahiMine (paralysis), DokuMine (poison), YakedoMine (burn), KonranMine
+// (confusion)
+int fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
+    u16 move;
+    u8 slot;
+    char *str = lbl_80405FC0;
+    s16 species;
+    Unk8000CC84 *entry;
+    int i;
+    entry = &arg0->_9a58[arg1];
+    slot = entry->_1d;
+    move = entry->_20;
+    for (i = 0; i < 2; i++) {
+        switch (record->_0c[i]) {
+            case 0x2f:
+                if (arg0->_003d == 1 && move == 0x1d0) {
+                    break;
+                }
+                if (record->_00 <= 3) {
+                    int id;
+                    species = entry->_32[record->_00];
+                    if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
+                        id = fn_8000FECC(100) < 50 ? 0x189 : 0x18a;
+                        if (id == 0x189 && arg0->_1170 > 0 &&
+                            (u32)fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
+                            id = 0x18a;
+                        }
+                    } else {
+                        id = 0x18a;
+                    }
+                    if (fn_800210FC(arg0, id, arg1, slot, move, species, 0xff, 1) == 1) {
+                        return 1;
+                    }
+                } else {
+                    fn_8000C52C(str + 0x2208);
+                }
+                break;
+            case 0x78:
+                if (record->_00 <= 3) {
+                    int id;
+                    species = entry->_32[record->_00];
+                    if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
+                        id = fn_8000FECC(100) < 50 ? 0x18b : 0x18c;
+                        if (id == 0x18b && arg0->_1170 > 0 &&
+                            (u32)fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
+                            id = 0x18c;
+                        }
+                    } else {
+                        id = 0x18c;
+                    }
+                    if (fn_800210FC(arg0, id, arg1, slot, move, species, 0xff, 1) == 1) {
+                        return 1;
+                    }
+                } else {
+                    fn_8000C52C(str + 0x223b);
+                }
+                break;
+            case 0x3f:
+                if (record->_00 <= 3) {
+                    int id;
+                    species = entry->_32[record->_00];
+                    if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
+                        id = fn_8000FECC(100) < 50 ? 0x18d : 0x18e;
+                        if (id == 0x18d && arg0->_1170 > 0 &&
+                            (u32)fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
+                            id = 0x18e;
+                        }
+                    } else {
+                        id = 0x18e;
+                    }
+                    if (fn_800210FC(arg0, id, arg1, slot, move, species, 0xff, 1) == 1) {
+                        return 1;
+                    }
+                } else {
+                    fn_8000C52C(str + 0x2268);
+                }
+                break;
+            case 0x4f:
+                if (record->_00 <= 3) {
+                    int id;
+                    species = entry->_32[record->_00];
+                    if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
+                        id = fn_8000FECC(100) < 50 ? 0x18f : 0x190;
+                        if (id == 0x18f && arg0->_1170 > 0 &&
+                            (u32)fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
+                            id = 0x190;
+                        }
+                    } else {
+                        id = 0x190;
+                    }
+                    if (fn_800210FC(arg0, id, arg1, slot, move, species, 0xff, 1) == 1) {
+                        return 1;
+                    }
+                } else {
+                    fn_8000C52C(str + 0x2268);
+                }
+                break;
+            case 0x65:
+                if (record->_00 <= 3) {
+                    int id;
+                    species = entry->_32[record->_00];
+                    if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
+                        id = fn_8000FECC(100) < 50 ? 0x191 : 0x192;
+                        if (id == 0x191 && arg0->_1170 > 0 &&
+                            (u32)fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
+                            id = 0x192;
+                        }
+                    } else {
+                        id = 0x192;
+                    }
+                    if (fn_800210FC(arg0, id, arg1, slot, move, species, 0xff, 1) == 1) {
+                        return 1;
+                    }
+                } else {
+                    fn_8000C52C(str + 0x2295);
+                }
+                break;
+            case 0x55:
+                if (record->_00 <= 3) {
+                    int id;
+                    species = entry->_32[record->_00];
+                    if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
+                        id = fn_8000FECC(100) < 50 ? 0x193 : 0x194;
+                        if (id == 0x193 && arg0->_1170 > 0 &&
+                            (u32)fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
+                            id = 0x194;
+                        }
+                    } else {
+                        id = 0x194;
+                    }
+                    if (fn_800210FC(arg0, id, arg1, slot, move, species, 0xff, 1) == 1) {
+                        return 1;
+                    }
+                } else {
+                    fn_8000C52C(str + 0x22c3);
+                }
+                break;
+            case 0x9c:
+                if (record->_00 <= 3) {
+                    int id;
+                    species = entry->_32[record->_00];
+                    if (species >= 1 && species <= 0x1ed) {
+                        id = fn_8000FECC(100) < 50 ? 0x195 : 0x197;
+                        if (id == 0x195 && arg0->_1170 > 0 &&
+                            (u32)fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
+                            id = 0x197;
+                        }
+                    } else {
+                        id = 0x197;
+                    }
+                    if (fn_800210FC(arg0, id, arg1, slot, move, species, 0xff, 1) == 1) {
+                        return 1;
+                    }
+                } else {
+                    fn_8000C52C(str + 0x22f2);
+                }
+                break;
+            case 0xa2:
+                if (fn_800210FC(arg0, 0x19a, arg1, slot, move, 0, 0xff, 1) == 1) {
+                    return 1;
+                }
+                break;
+            case 0: break;
+        }
+    }
+    return 0;
+}
+
 // TODO Queues message 0x196 or 0x198 for entry idx when s asks for it; returns 1 when queued.
-// TODO Does not match yet (0x13C bytes instead of 0x140).
-int fn_8001FA9C(Unk8063E970 *bp, int idx, Unk8001FA9C *s) {
+int fn_8001FA9C(Unk8063E970 *bp, u8 idx, Unk8000EC58 *s) {
     u16 w;
     u8 b;
     Unk8000CC84 *e;
@@ -3606,18 +3774,13 @@ int fn_8001FA9C(Unk8063E970 *bp, int idx, Unk8001FA9C *s) {
                 if (s->_00 <= 3) {
                     switch (w) {
                         case 0xcf:
-                        case 0x104:
-                            if (fn_800210FC(bp,
-                                            fn_8000FECC(100) < 50 ? 0x196 : 0x198,
-                                            idx,
-                                            b,
-                                            w,
-                                            e->_32[s->_00],
-                                            0xff,
-                                            1) == 1) {
+                        case 0x104: {
+                            u32 roll = fn_8000FECC(100);
+                            if (fn_800210FC(bp, roll < 50 ? 0x196 : 0x198, idx, b, w, e->_32[s->_00], 0xff, 1) == 1) {
                                 return 1;
                             }
                             break;
+                        }
                         default: fn_8000C52C(lbl_804082E1, w); break;
                     }
                 } else {

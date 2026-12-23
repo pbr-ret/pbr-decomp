@@ -229,13 +229,6 @@ struct Unk80045590 {
     /* 0x14 */ u8 unk14[0x30];
 };
 
-// size: unknown
-struct Unk8001FA9C {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 unk01[0xB];
-    /* 0x0C */ int _0c[2];
-};
-
 // Bit view of the message passed to fn_800220F0.
 struct Unk800220F0 {
     u32 b31_28 : 4;
@@ -378,7 +371,8 @@ int fn_8001EBF4(void *p, int k);
 int fn_8001ECE4(void *p, int a, int b);
 int fn_8001EF1C(void *p, int a, int b);
 int fn_8001F024(void *arg0, int arg1, int arg2, u8 arg3);
-int fn_8001FA9C(Unk8063E970 *bp, int idx, Unk8001FA9C *s);
+int fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record);
+int fn_8001FA9C(Unk8063E970 *bp, u8 idx, Unk8000EC58 *s);
 void fn_8001FBDC(Unk8063E970 *bp, u8 start);
 void fn_8001FC94(Unk8063E970 *p);
 void fn_8001FCAC(void *);
