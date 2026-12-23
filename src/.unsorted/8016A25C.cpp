@@ -1395,21 +1395,21 @@ void fn_8016CEB0(Unk8048D068 *mon) {
     }
     Unk80036D14 fieldMon;
     fieldMon._00 = mon->species;
-    fieldMon._02 = mon->_06;
-    fieldMon._04 = mon->_03 != 0;
+    fieldMon._02 = mon->form;
+    fieldMon._04 = mon->isShiny != 0;
     fieldMon._05 = mon->_0F != 0;
-    fieldMon._0C = mon->_08;
-    fieldMon._09 = mon->_0E;
-    fieldMon._06 = mon->_14 == 0;
+    fieldMon._0C = mon->personality;
+    fieldMon._09 = mon->friendship;
+    fieldMon._06 = mon->curHP == 0;
     fieldMon._07 = false;
-    fieldMon._08 = mon->_16;
-    fieldMon._0A = mon->_10;
-    fieldMon._10 = mon->_02;
-    fieldMon._11 = mon->_0C;
+    fieldMon._08 = mon->pokeball;
+    fieldMon._0A = mon->status;
+    fieldMon._10 = mon->partySlot;
+    fieldMon._11 = mon->ability;
     fn_80177080(fieldMon._12, mon->nickname, ARRAY_LENGTH(fieldMon._12));
-    fn_80036B0C(battle, mon->_01, &fieldMon);
+    fn_80036B0C(battle, mon->battler, &fieldMon);
     lbl_8063F174++;
-    fn_8016D1C8(mon->_01, 1);
+    fn_8016D1C8(mon->battler, 1);
 }
 
 // TODO Name: puts a Pokemon on the field.
@@ -1526,7 +1526,7 @@ void fn_8016D360(s32 arg0) {
                 } else if (lbl_8048CDB4._18 == MOVE_PURSUIT) {
                     flags |= 0x4;
                 }
-                fn_8016D1D4(lbl_8048CDB4._22 | flags, species, mon->_08, mon->_06);
+                fn_8016D1D4(lbl_8048CDB4._22 | flags, species, mon->personality, mon->form);
             } else {
                 fn_800217CC(fn_8000C7E8(), 3, (lbl_8048CDB4._22 << 16) | mon->species);
                 lbl_8063F16C->fn_80176C04();
