@@ -18,12 +18,61 @@
 
 extern Unk8063F248 *lbl_8063F248;
 extern Unk8063F24C *lbl_8063F24C;
-extern const u16 lbl_803FC6A0[7];
-extern const u16 lbl_806416D0[4];
-extern u16 lbl_80421808[5];
-extern u16 lbl_80421812[14];
-extern u16 lbl_8042182E[19];
 extern Unk801C6798 lbl_804225D8[198];
+
+// TODO Hold effects of the berries eaten at a quarter of the HP or less
+static const u16 lbl_803FC6A0[7] = {
+    HOLD_EFFECT_PINCH_ATK_UP,
+    HOLD_EFFECT_PINCH_DEF_UP,
+    HOLD_EFFECT_PINCH_SPEED_UP,
+    HOLD_EFFECT_PINCH_SPATK_UP,
+    HOLD_EFFECT_PINCH_SPDEF_UP,
+    HOLD_EFFECT_PINCH_CRITRATE_UP,
+    HOLD_EFFECT_PINCH_RANDOM_UP,
+};
+
+// TODO Abilities that raise the power of the moves of a type when the HP is low
+static const u16 lbl_806416D0[4] = {
+    ABILITY_BLAZE,
+    ABILITY_OVERGROW,
+    ABILITY_SWARM,
+    ABILITY_TORRENT,
+};
+
+// TODO Moves that confuse their target
+u16 lbl_80421808[5] = {
+    MOVE_SUPERSONIC,
+    MOVE_CONFUSE_RAY,
+    MOVE_SWEET_KISS,
+    MOVE_TEETER_DANCE,
+    MOVE_SWAGGER,
+};
+
+// TODO Moves that put their target to sleep, poison, paralyze or burn it
+u16 lbl_80421812[14] = {
+    MOVE_SING,
+    MOVE_SLEEP_POWDER,
+    MOVE_HYPNOSIS,
+    MOVE_LOVELY_KISS,
+    MOVE_SPORE,
+    MOVE_GRASS_WHISTLE,
+    MOVE_DARK_VOID,
+    MOVE_POISON_POWDER,
+    MOVE_POISON_GAS,
+    MOVE_TOXIC,
+    MOVE_STUN_SPORE,
+    MOVE_THUNDER_WAVE,
+    MOVE_GLARE,
+    MOVE_WILL_O_WISP,
+};
+
+// TODO Moves with a high critical-hit ratio
+u16 lbl_8042182E[19] = {
+    MOVE_RAZOR_WIND,  MOVE_KARATE_CHOP, MOVE_RAZOR_LEAF,  MOVE_CRABHAMMER,   MOVE_SLASH,
+    MOVE_AEROBLAST,   MOVE_CROSS_CHOP,  MOVE_AIR_CUTTER,  MOVE_LEAF_BLADE,   MOVE_NIGHT_SLASH,
+    MOVE_SHADOW_CLAW, MOVE_PSYCHO_CUT,  MOVE_STONE_EDGE,  MOVE_ATTACK_ORDER, MOVE_SPACIAL_REND,
+    MOVE_SKY_ATTACK,  MOVE_BLAZE_KICK,  MOVE_POISON_TAIL, MOVE_CROSS_POISON,
+};
 
 u32 fn_801A5A54(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 minStage, u32 maxStage) {
     u8 stages[7];

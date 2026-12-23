@@ -515,9 +515,13 @@ src/.unsorted/8019BEC4.cpp:
 
 src/.unsorted/801A0C34.cpp:
 	.text       start:0x801A0C34 end:0x801A5A54
+	.sdata2     start:0x806416C0 end:0x806416D0
 
 src/.unsorted/801A5A54.cpp:
 	.text       start:0x801A5A54 end:0x801BF200
+	.rodata     start:0x803FC6A0 end:0x803FC6B0
+	.data       start:0x80421808 end:0x80421858
+	.sdata2     start:0x806416D0 end:0x806416F0
 
 src/.unsorted/801BF200.cpp:
 	.text       start:0x801BF200 end:0x801C6B64
