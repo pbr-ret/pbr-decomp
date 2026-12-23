@@ -424,11 +424,12 @@ void fn_8025008C(void *file) {
     fn_8024AFA4(&lbl_80497FEC, file);
 }
 
-extern "C" {
-
-void fn_802502BC(void) {
+// TODO role: fn_8024BC58 on the global instance
+void fn_802502BC() {
     fn_8024BC58(&lbl_80497FEC);
 }
+
+extern "C" {
 
 void fn_802502C8(void) {
     fn_8024B3D4(&lbl_80497FEC);
@@ -454,10 +455,14 @@ void *fn_8025033C(u32 size) {
     }
     return fn_8024FF3C(&lbl_80497FEC, size);
 }
+}
 
+// TODO role: fn_8024FF4C on the global instance
 void fn_80250360(void *block) {
     fn_8024FF4C(&lbl_80497FEC, block);
 }
+
+extern "C" {
 
 void fn_80250370(Unk8015AAF0 *track, u8 index) {
     fn_8024F970(&lbl_80497FEC, track, index);

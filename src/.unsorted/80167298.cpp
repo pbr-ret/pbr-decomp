@@ -128,7 +128,7 @@ static inline s32 compareName(const char *name, const char *const &entryName) {
 }
 
 // TODO Name: gsapi::WiFi callback, set with fn_8025EB58; the size that the receiver accepts, or -1
-s32 fn_801674E4(u8 idx, const char *name, s32 size) {
+s32 fn_801674E4(u16 idx, const char *name, s32 size) {
     if (fn_80162B70() == 1) {
         VIEnableDimming(FALSE);
         GSthreadManager::sInstance->sleepCurrentThread();

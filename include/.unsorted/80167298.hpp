@@ -18,7 +18,7 @@ s32 fn_8016741C(const char *name, s32 size, s32 arg2);
 s32 fn_80167430(const char *name, void *buffer, s32 size, s32 arg3);
 s32 fn_8016747C(const char *name, s32 size, s32 arg2);
 s32 fn_80167490(const char *name, void *buffer, s32 size, s32 arg3);
-s32 fn_801674E4(u8 idx, const char *name, s32 size);
+s32 fn_801674E4(u16 idx, const char *name, s32 size);
 s32 fn_801675B8(u8 idx, const char *name, void *data, s32 size);
 s32 fn_80167670(const char *name, s32 size);
 s32 fn_80167734(const char *name, void *buffer, s32 size);

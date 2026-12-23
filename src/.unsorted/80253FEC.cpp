@@ -38,22 +38,14 @@ void Unk80250F18::fn_802540F8(s32 handle, Unk802540F8 *element, s32 arg2, void *
         case 3: fn_8025402C(handle, &element->_0c, 3, value); break;
         case 4: fn_8025402C(handle, &element->_0c, 4, value); break;
         case 5: *(s32 *)value = element->_08; break;
-        case 6:
-            for (s32 i = 0; i < 8; i++) {
-                ((f32 *)value)[i] = element->_38[i];
-            }
-            break;
+        case 6: *(Unk802540F8_38 *)value = element->_38Corners; break;
     }
 }
 
 // TODO Name: called by fn_80253F04 and fn_80253F2C; sets the texture coordinates (arg2 1) or the texture (arg2 2)
 void Unk80250F18::fn_80254188(s32 handle, Unk802540F8 *element, s32 arg2, void *value) {
     switch (arg2) {
-        case 1:
-            for (s32 i = 0; i < 8; i++) {
-                element->_58[i] = ((f32 *)value)[i];
-            }
-            break;
+        case 1: element->_58 = *(Unk802540F8_38 *)value; break;
         case 2:
             fn_80254080(handle, &element->_0c, 1, (u32)value);
             element->_84 = (GStexture *)value;
