@@ -4,6 +4,7 @@
 #include ".unsorted/8038F424.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_common.hpp"
+#include "ds/battle/battle_display.hpp"
 #include "ds/charcode_util.hpp"
 #include "ds/constants/abilities.hpp"
 #include "ds/constants/items.hpp"

@@ -435,6 +435,8 @@ src/.unsorted/801682D0.cpp:
 src/.unsorted/80168798.cpp:
 	.text       start:0x80168798 end:0x80168C1C
 	.ctors      start:0x803E1FF4 end:0x803E1FF8
+	.bss        start:0x8048CB28 end:0x8048CB48
+	.sbss       start:0x8063F100 end:0x8063F120
 
 src/.unsorted/80168C1C.cpp:
 	.text       start:0x80168C1C end:0x80169268
@@ -479,6 +481,7 @@ src/.unsorted/8017B4B8.cpp:
 src/.unsorted/8017C588.cpp:
 	.text       start:0x8017C588 end:0x8017C980
 	.ctors      start:0x803E2020 end:0x803E2024
+	.sbss       start:0x8063F230 end:0x8063F240
 
 src/.unsorted/8017C980.cpp:
 	.text       start:0x8017C980 end:0x8017CC8C
@@ -1513,6 +1516,11 @@ src/.unsorted/80262E90.cpp:
 src/.unsorted/80263CBC.cpp:
 	.text       start:0x80263CBC end:0x802674CC
 	.ctors      start:0x803E223C end:0x803E2240
+	.data       start:0x80425E60 end:0x804265A4
+	.bss        start:0x80503BF8 end:0x80503C78
+	.sdata      start:0x8063DA18 end:0x8063DA40
+	.sbss       start:0x8063FA08 end:0x8063FA1C
+	.sdata2     start:0x80642608 end:0x80642614
 
 src/.unsorted/802674CC.cpp:
 	.text       start:0x802674CC end:0x80268228
@@ -1524,9 +1532,15 @@ libs/RVL_SDK/src/base/PPCArch.c:
 
 libs/RVL_SDK/src/os/OS.c:
 	.text       start:0x80268398 end:0x802696CC
+	.data       start:0x804265E0 end:0x804269D0
+	.bss        start:0x80503C80 end:0x80503CF0
+	.sdata      start:0x8063DA40 end:0x8063DA68
+	.sbss       start:0x8063FA28 end:0x8063FA70
 
 libs/RVL_SDK/src/os/OSAlarm.c:
 	.text       start:0x802696CC end:0x80269EB0
+	.data       start:0x804269D0 end:0x804269E0
+	.sbss       start:0x8063FA70 end:0x8063FA78
 
 libs/RVL_SDK/src/os/OSAlloc.c:
 	.text       start:0x80269EB0 end:0x8026A0CC
@@ -1585,6 +1599,7 @@ libs/RVL_SDK/src/os/OSMessage.c:
 
 libs/RVL_SDK/src/os/OSMemory.c:
 	.text       start:0x8026F0FC end:0x8026F910
+	.data       start:0x80427D08 end:0x80427D18
 
 libs/RVL_SDK/src/os/OSMutex.c:
 	.text       start:0x8026F910 end:0x8026FC14
@@ -1636,6 +1651,10 @@ libs/RVL_SDK/src/os/OSStateTM.c:
 
 libs/RVL_SDK/src/os/OSPlayRecord.c:
 	.text       start:0x8027380C end:0x80273F04
+	.data       start:0x80433D30 end:0x80433D78
+	.bss        start:0x805152A0 end:0x805154A0
+	.sdata      start:0x8063DAB0 end:0x8063DAB8
+	.sbss       start:0x8063FB28 end:0x8063FB48
 
 libs/RVL_SDK/src/os/OSStateFlags.c:
 	.text       start:0x80273F04 end:0x80274110
@@ -1784,6 +1803,10 @@ libs/RVL_SDK/src/dvd/dvdfs.c:
 
 libs/RVL_SDK/src/dvd/dvd.c:
 	.text       start:0x8028818C end:0x8028C98C
+	.data       start:0x80435EF8 end:0x804361C0
+	.bss        start:0x80516980 end:0x8051B550
+	.sdata      start:0x8063DB78 end:0x8063DB90
+	.sbss       start:0x8063FCD0 end:0x8063FD58
 
 libs/RVL_SDK/src/dvd/dvdqueue.c:
 	.text       start:0x8028C98C end:0x8028CBE4
@@ -1930,18 +1953,23 @@ libs/RVL_SDK/src/cx/CXUncompression.c:
 
 libs/RVL_SDK/src/ipc/ipcMain.c:
 	.text       start:0x802A2880 end:0x802A2904
+	.sbss       start:0x806400A8 end:0x806400C0
 
 src/.unsorted/802A2904.cpp:
 	.text       start:0x802A2904 end:0x802A4004
 
 libs/RVL_SDK/src/ipc/memory.c:
 	.text       start:0x802A4004 end:0x802A4528
+	.bss        start:0x80536BB0 end:0x80536C30
 
 libs/RVL_SDK/src/ipc/ipcProfile.c:
 	.text       start:0x802A4528 end:0x802A46EC
+	.bss        start:0x80536C30 end:0x80536D40
+	.sbss       start:0x806400D0 end:0x806400D8
 
 libs/RVL_SDK/src/ipc/fs.c:
 	.text       start:0x802A46EC end:0x802A5B28
+	.data       start:0x8043BF90 end:0x8043BFB8
 	.sdata      start:0x8063DC50 end:0x8063DC60
 	.sbss       start:0x806400D8 end:0x806400EC
 
@@ -1987,12 +2015,22 @@ libs/RVL_SDK/src/nand/NANDOpenClose.c:
 
 libs/RVL_SDK/src/nand/NANDCore.c:
 	.text       start:0x802E8FE8 end:0x802EA66C
+	.rodata     start:0x803FDF20 end:0x803FE060
+	.data       start:0x80445660 end:0x80445780
+	.bss        start:0x80570E80 end:0x80570EC0
+	.sdata      start:0x8063DD40 end:0x8063DD70
+	.sbss       start:0x806401C8 end:0x806401D0
 
 src/.unsorted/802EA66C.cpp:
 	.text       start:0x802EA66C end:0x802EA94C
 
 libs/RVL_SDK/src/sc/scsystem.c:
 	.text       start:0x802EA94C end:0x802EC320
+	.rodata     start:0x803FE060 end:0x803FE0B8
+	.data       start:0x80445868 end:0x80445A38
+	.bss        start:0x80570EC0 end:0x80579060
+	.sdata      start:0x8063DD80 end:0x8063DE80
+	.sbss       start:0x806401D0 end:0x806401E8
 
 libs/RVL_SDK/src/sc/scapi.c:
 	.text       start:0x802EC320 end:0x802EC78C
@@ -2019,15 +2057,19 @@ libs/RVL_SDK/src/nwc24/NWC24StdApi.c:
 
 libs/RVL_SDK/src/nwc24/NWC24FileApi.c:
 	.text       start:0x80301B48 end:0x80302B58
+	.data       start:0x804462D8 end:0x80446308
+	.sdata      start:0x8063DF40 end:0x8063DF50
 	.sbss       start:0x80640238 end:0x80640248
 
 libs/RVL_SDK/src/nwc24/NWC24Config.c:
 	.text       start:0x80302B58 end:0x80303054
+	.data       start:0x80446308 end:0x80446370
 	.sdata      start:0x8063DF50 end:0x8063DF60
 	.sbss       start:0x80640248 end:0x80640250
 
 libs/RVL_SDK/src/nwc24/NWC24Manage.c:
 	.text       start:0x80303054 end:0x803033AC
+	.data       start:0x80446370 end:0x80446480
 	.sdata      start:0x8063DF60 end:0x8063DF68
 	.sbss       start:0x80640250 end:0x80640268
 
@@ -2040,6 +2082,7 @@ libs/RVL_SDK/src/nwc24/NWC24Mime.c:
 
 libs/RVL_SDK/src/nwc24/NWC24Schedule.c:
 	.text       start:0x803039F4 end:0x80304268
+	.data       start:0x804464C0 end:0x80446508
 	.bss        start:0x8057E7A0 end:0x8057E920
 	.sbss       start:0x80640270 end:0x80640280
 
@@ -2278,26 +2321,61 @@ libs/nw4r/src/ut/ut_TextWriterBase.cpp:
 	.sbss       start:0x80640488 end:0x80640498
 	.sdata2     start:0x80642B30 end:0x80642B48
 
-src/.unsorted/80367FAC.cpp:
-	.text       start:0x80367FAC end:0x8036C6E4
+libs/nw4r/src/snd/snd_AxManager.cpp:
+	.text       start:0x80367FAC end:0x80369634
+	.bss        start:0x80621740 end:0x80621940
+	.sbss       start:0x80640498 end:0x806404A0
+	.sdata2     start:0x80642B48 end:0x80642B60
+
+libs/nw4r/src/snd/snd_AxVoice.cpp:
+	.text       start:0x80369634 end:0x8036BFA4
+	.sdata2     start:0x80642B60 end:0x80642B80
+
+libs/nw4r/src/snd/snd_AxVoiceManager.cpp:
+	.text       start:0x8036BFA4 end:0x8036C6E4
+	.bss        start:0x80621940 end:0x80621978
+	.sbss       start:0x806404A0 end:0x806404A8
 
 libs/nw4r/src/snd/snd_AxfxImpl.cpp:
 	.text       start:0x8036C6E4 end:0x8036C854
 	.sbss       start:0x806404A8 end:0x806404B0
 
-src/.unsorted/8036C854.cpp:
+libs/nw4r/src/snd/snd_Bank.cpp:
 	.text       start:0x8036C854 end:0x8036CA7C
+	.sdata2     start:0x80642B80 end:0x80642BA0
 
 libs/nw4r/src/snd/snd_BankFile.cpp:
 	.text       start:0x8036CA7C end:0x8036CE84
 	.sdata2     start:0x80642BA0 end:0x80642BA8
 
-src/.unsorted/8036CE84.cpp:
-	.text       start:0x8036CE84 end:0x8036E198
-	.ctors      start:0x803E2258 end:0x803E225C
+libs/nw4r/src/snd/snd_BasicPlayer.cpp:
+	.text       start:0x8036CE84 end:0x8036CFE4
+	.data       start:0x8044C908 end:0x8044C930
+	.sdata2     start:0x80642BA8 end:0x80642BB0
 
-src/.unsorted/8036E198.cpp:
-	.text       start:0x8036E198 end:0x8036FC38
+libs/nw4r/src/snd/snd_BasicSound.cpp:
+	.text       start:0x8036CFE4 end:0x8036E198
+	.ctors      start:0x803E2258 end:0x803E225C
+	.data       start:0x8044C930 end:0x8044C9A0
+	.sbss       start:0x806404B0 end:0x806404B8
+	.sdata2     start:0x80642BB0 end:0x80642BC0
+
+libs/nw4r/src/snd/snd_Channel.cpp:
+	.text       start:0x8036E198 end:0x8036F258
+	.bss        start:0x80621978 end:0x806219C0
+	.sbss       start:0x806404B8 end:0x806404C0
+	.sdata2     start:0x80642BC0 end:0x80642BE8
+
+libs/nw4r/src/snd/snd_DisposeCallbackManager.cpp:
+	.text       start:0x8036F258 end:0x8036F688
+	.bss        start:0x806219C0 end:0x806219F0
+	.sbss       start:0x806404C0 end:0x806404C8
+
+libs/nw4r/src/snd/snd_DvdSoundArchive.cpp:
+	.text       start:0x8036F688 end:0x8036FC38
+	.data       start:0x8044C9A0 end:0x8044CA28
+	.sbss       start:0x806404C8 end:0x806404D0
+	.sbss2      start:0x80643040 end:0x80643048
 
 libs/nw4r/src/snd/snd_EnvGenerator.cpp:
 	.text       start:0x8036FC38 end:0x8036FF7C
@@ -2307,8 +2385,11 @@ libs/nw4r/src/snd/snd_EnvGenerator.cpp:
 libs/nw4r/src/snd/snd_ExternalSoundPlayer.cpp:
 	.text       start:0x8036FF7C end:0x8037005C
 
-src/.unsorted/8037005C.cpp:
-	.text       start:0x8037005C end:0x80371944
+libs/nw4r/src/snd/snd_FrameHeap.cpp:
+	.text       start:0x8037005C end:0x80370640
+
+src/.unsorted/80370640.cpp:
+	.text       start:0x80370640 end:0x80371944
 
 libs/nw4r/src/snd/snd_InstancePool.cpp:
 	.text       start:0x80371944 end:0x80371BFC
@@ -2318,20 +2399,63 @@ libs/nw4r/src/snd/snd_Lfo.cpp:
 	.rodata     start:0x804028F8 end:0x80402920
 	.sdata2     start:0x80642C58 end:0x80642C88
 
-src/.unsorted/80371DEC.cpp:
-	.text       start:0x80371DEC end:0x803737A8
+libs/nw4r/src/snd/snd_MemorySoundArchive.cpp:
+	.text       start:0x80371DEC end:0x80371DF8
+
+src/.unsorted/80371DF8.cpp:
+	.text       start:0x80371DF8 end:0x80372F48
+
+libs/nw4r/src/snd/snd_NandSoundArchive.cpp:
+	.text       start:0x80372F48 end:0x80372F94
+
+libs/nw4r/src/snd/snd_RemoteSpeaker.cpp:
+	.text       start:0x80372F94 end:0x803737A8
 
 libs/nw4r/src/snd/snd_RemoteSpeakerManager.cpp:
 	.text       start:0x803737A8 end:0x803739E4
 	.bss        start:0x806219F0 end:0x80621CC8
 	.sbss       start:0x806404D8 end:0x806404E0
 
-src/.unsorted/803739E4.cpp:
-	.text       start:0x803739E4 end:0x8037536C
+libs/nw4r/src/snd/snd_SeqFile.cpp:
+	.text       start:0x803739E4 end:0x80373A60
+
+src/.unsorted/80373A60.cpp:
+	.text       start:0x80373A60 end:0x80376568
 	.ctors      start:0x803E225C end:0x803E2260
 
-src/.unsorted/8037536C.cpp:
-	.text       start:0x8037536C end:0x8037C11C
+libs/nw4r/src/snd/snd_Sound3DListener.cpp:
+	.text       start:0x80376568 end:0x8037657C
+	.sdata2     start:0x80642CF8 end:0x80642D00
+
+libs/nw4r/src/snd/snd_Sound3DManager.cpp:
+	.text       start:0x8037657C end:0x80376F8C
+	.data       start:0x8044CE20 end:0x8044CE48
+	.sbss       start:0x806404E8 end:0x80640528
+	.sdata2     start:0x80642D00 end:0x80642D50
+
+libs/nw4r/src/snd/snd_SoundArchive.cpp:
+	.text       start:0x80376F8C end:0x8037757C
+	.data       start:0x8044CE48 end:0x8044CE68
+
+libs/nw4r/src/snd/snd_SoundArchiveFile.cpp:
+	.text       start:0x8037757C end:0x80378350
+	.sbss       start:0x80640528 end:0x80640530
+
+libs/nw4r/src/snd/snd_SoundArchiveLoader.cpp:
+	.text       start:0x80378350 end:0x803789A0
+
+src/.unsorted/803789A0.cpp:
+	.text       start:0x803789A0 end:0x8037A924
+
+libs/nw4r/src/snd/snd_SoundHandle.cpp:
+	.text       start:0x8037A924 end:0x8037AA3C
+
+libs/nw4r/src/snd/snd_SoundHeap.cpp:
+	.text       start:0x8037AA3C end:0x8037ABDC
+	.data       start:0x8044CEC8 end:0x8044CED8
+
+src/.unsorted/8037ABDC.cpp:
+	.text       start:0x8037ABDC end:0x8037C11C
 
 libs/nw4r/src/snd/snd_SoundStartable.cpp:
 	.text       start:0x8037C11C end:0x8037C1A0
@@ -2344,8 +2468,10 @@ libs/nw4r/src/snd/snd_SoundSystem.cpp:
 	.sdata      start:0x8063E7F0 end:0x8063E7F8
 	.sbss       start:0x80640530 end:0x80640538
 
-src/.unsorted/8037C450.cpp:
+libs/nw4r/src/snd/snd_SoundThread.cpp:
 	.text       start:0x8037C450 end:0x8037CAC4
+	.bss        start:0x806389B0 end:0x80638D60
+	.sbss       start:0x80640538 end:0x80640540
 
 libs/nw4r/src/snd/snd_StrmChannel.cpp:
 	.text       start:0x8037CAC4 end:0x8037CCE4
@@ -2354,17 +2480,24 @@ libs/nw4r/src/snd/snd_StrmFile.cpp:
 	.text       start:0x8037CCE4 end:0x8037D2B0
 
 src/.unsorted/8037D2B0.cpp:
-	.text       start:0x8037D2B0 end:0x8037F908
+	.text       start:0x8037D2B0 end:0x8037F940
 	.ctors      start:0x803E2264 end:0x803E2268
 
-src/.unsorted/8037F908.cpp:
-	.text       start:0x8037F908 end:0x80380008
+libs/nw4r/src/snd/snd_Task.cpp:
+	.text       start:0x8037F940 end:0x8037F980
+
+libs/nw4r/src/snd/snd_TaskManager.cpp:
+	.text       start:0x8037F980 end:0x80380008
+	.bss        start:0x8063CD98 end:0x8063CDE0
+	.sbss       start:0x80640550 end:0x80640558
 
 libs/nw4r/src/snd/snd_TaskThread.cpp:
 	.text       start:0x80380008 end:0x803801CC
 
-src/.unsorted/803801CC.cpp:
+libs/nw4r/src/snd/snd_Voice.cpp:
 	.text       start:0x803801CC end:0x80382900
+	.data       start:0x8044D008 end:0x8044D040
+	.sdata2     start:0x80642D70 end:0x80642DA8
 
 libs/nw4r/src/snd/snd_VoiceManager.cpp:
 	.text       start:0x80382900 end:0x80382FA8
@@ -2480,6 +2613,9 @@ src/ds/battle/battle_main.cpp:
 
 src/ds/battle/battle_system.cpp:
 	.text       start:0x803AC820 end:0x803AF444
+	.rodata     start:0x80405168 end:0x80405178
+	.data       start:0x804730E8 end:0x80473330
+	.sbss       start:0x806405C8 end:0x806405D0
 
 src/ds/battle/battle_controller.cpp:
 	.text       start:0x803AF444 end:0x803B2AF8

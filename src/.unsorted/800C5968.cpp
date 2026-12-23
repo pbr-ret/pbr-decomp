@@ -4,12 +4,14 @@
 #include ".unsorted/800B9E10.hpp"
 #include ".unsorted/8011C974.hpp"
 #include ".unsorted/80158E50.hpp"
+#include ".unsorted/80162784.hpp"
 #include ".unsorted/80249D38.hpp"
 #include ".unsorted/80250F18.hpp"
 #include ".unsorted/80253FEC.hpp"
 #include ".unsorted/8038F600.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/pokemon.hpp"
+#include "gs/GSmath.hpp"
 
 #include "common.hpp"
 
@@ -95,7 +97,6 @@ void fn_800D13FC(void) {
 
 extern "C" {
 
-u32 fn_80162A90(int);
 void fn_80059A6C(void *, void *, int, int);
 
 #pragma optimize_for_size on
@@ -1642,11 +1643,6 @@ void fn_800D2BF4(s16 a, Unk802540F8 *b) {
 #undef DIM
 #undef SETC
 }
-
-class GSmath {
-public:
-    static f32 sin(f32);
-};
 
 extern "C" {
 

@@ -6,8 +6,10 @@
 #include ".unsorted/8011E1FC.hpp"
 #include ".unsorted/80158E50.hpp"
 #include ".unsorted/8015D390.hpp"
+#include ".unsorted/80162784.hpp"
 #include ".unsorted/80164E3C.hpp"
 #include ".unsorted/80164FA0.hpp"
+#include ".unsorted/80168798.hpp"
 #include ".unsorted/80249D38.hpp"
 #include ".unsorted/80250F18.hpp"
 #include ".unsorted/80253FEC.hpp"
@@ -41,7 +43,6 @@ static inline u16 *fn_8014DCF4Inline(void) {
 extern "C" {
 void fn_80253E4C(s16, int, void *);
 void fn_8017714C(void *, void *, int);
-int fn_80162A90(int);
 void fn_80166D6C(void *, int, int, int, int, int);
 int fn_8005A9F8(int);
 void fn_80059A3C(int, void *);
@@ -64,7 +65,6 @@ u8 fn_800E5410(int);
 u32 fn_801502A0(void *, int, int);
 void fn_800599C8(int, int, int, int, int, int);
 int fn_80163434();
-void fn_80168B04(int);
 int fn_80165354();
 void fn_80168100(int, void *);
 int fn_80168148(int, void *);

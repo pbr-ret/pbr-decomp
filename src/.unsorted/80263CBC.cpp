@@ -1,107 +1,28 @@
 #include ".unsorted/80263CBC.hpp"
 
+#include ".unsorted/8025B6E8.hpp"
+#include ".unsorted/8025DF80.hpp"
 #include ".unsorted/8025E348.hpp"
+#include ".unsorted/802ED204.hpp"
+#include ".unsorted/8031C124.hpp"
 
 #include <cstdio>
 #include <cstring>
+#include <revolution/os.h>
 
 #include "common.hpp"
 
 using namespace gsapi;
 
-// TODO Replace with proper imports
-extern "C" {
-char *fn_8025E4E8();
-WiFiNetwork *fn_8025E31C(void *);
-void *fn_8025DFD0();
-s32 fn_8025E80C(const void *a, const void *b, u32 size);
-u16 fn_8025E78C(const void *data, u32 size);
-s32 fn_8025BDA4();
-void fn_8025BEB4();
-s32 fn_8025BD9C();
-void fn_8025BBFC(char *dst, char *src, s32 n);
-void fn_8025CAA8(void *);
-void fn_8025CACC();
-void fn_8025CC38();
-s32 fn_8025CC48();
-s32 fn_8025CC94();
-void fn_8025CCA4(s32, s32);
-void fn_8025EC68(WiFiNetwork *, u32, u16, u8, s32);
-s32 fn_8025ECF8(WiFiNetwork *, void *, u32, s32, u16);
-void fn_8025EDC8(WiFiNetwork *, u32);
-void fn_8025EE18(WiFiNetwork *);
-s32 fn_8025EF54(WiFiNetwork *);
-u32 fn_8025EFA4(WiFiNetwork *, u16 *, u16 *);
-void fn_8025F00C(WiFiNetwork *);
-void fn_8025F4E0();
-void fn_8025F934(WiFiNetwork *, s32);
-s32 fn_802F4D18();
-u32 fn_802F4FE8(s32, s32);
-s32 fn_8031C48C(s32 *);
-s32 fn_8031C4A4(s32 *, s32 *);
-void fn_8031C550();
-void fn_8031C598(s32, char *, u32, void *, void *);
-void fn_8031C890();
-void fn_8031CB2C(s32);
-void fn_8031C2B4(char *, u32, void *, u32);
-void fn_8031D4B0(void *);
-void fn_8031D510(void *);
-void fn_8031D51C(void *);
-void fn_8031D528();
-s32 fn_8031DFFC(u8, void *);
-void fn_8031E014();
-s32 fn_8031E08C();
-s32 fn_8031E0B0(u16, u32, u16, s32);
-u8 fn_8031F198(void *, u8 *, u8 *, s32);
-void fn_8031F2E4(void *, u32);
-void fn_8031F484(void *, void *);
-void fn_80321BFC(void *, void *, s32, char *, char *, s32, s32, void *, s32);
-void fn_80321E84();
-void fn_80321FEC();
-s32 fn_80322260(void *, s32, void *, void *);
-s32 fn_803223C4(s32, void *, void *, void *, void *, void *, void *);
-s32 fn_803224B0(u8, char *, void *, void *, void *, void *);
-s32 fn_803225B8(u8, void *, void *, void *, void *);
-s32 fn_803226C4(s32, void *, void *, void *, void *);
-void fn_80322950(void *, void *);
-s32 fn_80322978();
-s32 fn_80322A70(u8);
-s32 fn_80322B9C();
-s32 fn_80322BF8();
-u32 fn_80322C58();
-s32 fn_80322DC8(u8);
-s32 fn_80322E74();
-void fn_8032432C();
-s32 fn_803243B0();
-u8 fn_80324440(u8, char *, void *);
-s32 fn_80324800(void *, char *, s32);
-void fn_8032488C(s32, void *, s32);
-s32 fn_80330D88(u8, u32, u16);
-void fn_80330E7C(u8, void *, u32);
-void fn_80330EEC(u8);
-void fn_80330F94(void *);
-void fn_80330FB4(void *);
-void fn_80330FD4(void *);
-s32 fn_803331D0(void *);
-s32 fn_80333578(void *);
-void fn_80333584(void *);
-s64 fn_803338A4(void *);
-s32 fn_80335DB4();
-void DCFlushRange(void *, u32);
-}
-
 extern f32 lbl_8063D988;
-extern const f32 lbl_80642608;
-extern const f32 lbl_8064260C;
-extern const f32 lbl_80642610;
 
-/* lbl_8063FA10 */ s32 lbl_8063FA10;
-/* lbl_8063FA14 */ u32 lbl_8063FA14;
-/* lbl_8063FA18 */ s32 lbl_8063FA18;
-/* lbl_80503BF8 */ s32 lbl_80503BF8[32];
+/* 0x8063FA10 */ s32 lbl_8063FA10;
+/* 0x8063FA14 */ u32 lbl_8063FA14;
+/* 0x8063FA18 */ s32 lbl_8063FA18;
+/* 0x80503BF8 */ s32 lbl_80503BF8[32];
 
-void fn_80265FF0(u32 a, u32 idx);
-void fn_80265FF8(u32 idx, u32 a, u32 b);
+void fn_80265FF0(s32 size, u32 idx);
+void fn_80265FF8(u32 idx, void *data, s32 size);
 void fn_80265218();
 void fn_802652A4(s32 idx);
 void fn_802652E8(s32 idx);
@@ -113,23 +34,23 @@ void WiFiNetwork::fn_80263CBC() {
     if (lbl_8063FA10 == 0) {
         fn_8031D4B0(&lbl_8063FA14);
         lbl_8063FA10 = 1;
-        fn_8031D51C((void *)fn_80265FF0);
-        fn_8031D510((void *)fn_80265FF8);
+        fn_8031D51C(fn_80265FF0);
+        fn_8031D510(fn_80265FF8);
     }
 }
 
-// TODO Clears the flag set by fn_80263CBC and stops the local connection library.
+// TODO Stops the local connection library.
 void fn_80263D0C() {
     lbl_8063FA10 = 0;
     fn_8031E014();
 }
 
-// TODO Fixed value 300; the callers are outside this unit.
+// TODO Name
 s32 WiFiNetwork::fn_80263D18() {
     return 300;
 }
 
-// TODO Fixed value 40; the callers are outside this unit.
+// TODO fn_80263D28 never returns more than this value.
 s32 WiFiNetwork::fn_80263D20() {
     return 40;
 }
@@ -231,8 +152,6 @@ char *fn_8026408C(s32 code) {
     return buf;
 }
 
-// The callees are not inlined in the original.
-#pragma dont_inline on
 // TODO Text of the current error as "error.type.code".
 char *WiFiNetwork::fn_802640DC() {
     s32 code;
@@ -249,7 +168,6 @@ char *WiFiNetwork::fn_802640DC() {
     sprintf(buf, "%s.%s.%s", fn_80263EC4(error), fn_80263FD0(type), fn_8026408C(code));
     return buf;
 }
-#pragma dont_inline reset
 
 WiFiNetwork::WiFiNetwork() {
     mRunState = WIFINETWORK_RUNSTATE_INIT;
@@ -299,29 +217,26 @@ void WiFiNetwork::fn_80264348(u8 idx) {
     }
 }
 
-// The callee is not inlined in the original.
-#pragma dont_inline on
 // TODO Clears the connection entries of both players.
 void WiFiNetwork::fn_802643AC() {
     for (u32 i = 0; i < 2; i++) {
         fn_80264348(i);
     }
 }
-#pragma dont_inline reset
 
 // TODO Allocation callback given to the DWC library.
-void fn_802643F8(u32, u32 size) {
-    fn_8025E47C(size);
+void *fn_802643F8(u32, u32 size, s32) {
+    return fn_8025E47C(size);
 }
 
 // TODO Free callback given to the DWC library.
-void fn_80264400(u32, u32 block) {
-    if (block) {
-        fn_8025E4D0((void *)block);
+void fn_80264400(u32, void *block, u32) {
+    if (block != NULL) {
+        fn_8025E4D0(block);
     }
 }
 
-// TODO Always returns 0.
+// TODO Name
 s32 WiFiNetwork::fn_80264414() {
     return 0;
 }
@@ -353,7 +268,7 @@ s32 WiFiNetwork::fn_80264454() {
     return 0;
 }
 
-// TODO Always returns -1.
+// TODO Name
 s32 WiFiNetwork::fn_802644CC() {
     return -1;
 }
@@ -430,13 +345,11 @@ s32 WiFiNetwork::fn_802645EC() {
     return 0;
 }
 
-// TODO Current run state.
+// TODO Name
 s32 WiFiNetwork::fn_80264614() {
     return mRunState;
 }
 
-// The callees are not inlined in the original.
-#pragma dont_inline on
 // TODO Switches to another run state and restarts its step counter.
 void WiFiNetwork::fn_8026461C(s32 runState) {
     fn_80322E74();
@@ -446,7 +359,6 @@ void WiFiNetwork::fn_8026461C(s32 runState) {
     mRunState = runState;
     _3C40 = 0;
 }
-#pragma dont_inline reset
 
 // TODO Shuts the DWC friend matching library down if it was started.
 void WiFiNetwork::fn_80264684() {
@@ -456,18 +368,15 @@ void WiFiNetwork::fn_80264684() {
     }
 }
 
-// The callees are not inlined in the original.
-#pragma dont_inline on
 // TODO Starts the DWC friend matching library for the game code RPBJ.
 void WiFiNetwork::fn_802646A0() {
     if (lbl_8063FA18 == 0) {
         lbl_8063FA18 = 1;
-        fn_8031C598(1, "pokebattlewii", 'RPBJ', (void *)fn_802643F8, (void *)fn_80264400);
+        fn_8031C598(1, "pokebattlewii", 'RPBJ', fn_802643F8, fn_80264400);
         fn_8031CB2C(0);
         fn_802676B4(0);
     }
 }
-#pragma dont_inline reset
 
 // TODO Handler of WIFINETWORK_RUNSTATE_INIT.
 void WiFiNetwork::fn_80264718() {
@@ -552,48 +461,45 @@ s32 WiFiNetwork::fn_802648FC() {
     return -1;
 }
 
-// The callee is not inlined in the original.
-#pragma dont_inline on
-// TODO Whether the key is among the 64 entries of _33B8.
-s32 WiFiNetwork::fn_80264938(void *key) {
+// TODO Whether the player name was already used for a login.
+s32 WiFiNetwork::fn_80264938(const u16 *name) {
     for (s32 i = 0; i < 64; i++) {
-        if (_33B8[i]._20 == 1 && fn_8025E80C(_33B8[i]._00, key, 0x10) == 0) {
+        if (_33B8[i]._20 == 1 && fn_8025E80C(_33B8[i]._00, name, 0x10) == 0) {
             return 1;
         }
     }
     return 0;
 }
-#pragma dont_inline reset
 
-// TODO Clears the table of known keys.
+// TODO Clears the names already used for a login.
 void WiFiNetwork::fn_802649C8() {
     _33B4 = 0;
     memset(_33B8, 0, sizeof(_33B8));
 }
 
-// TODO Adds the key to the 64 entries of _33B8, overwriting the oldest one.
-void WiFiNetwork::fn_802649E0(void *key) {
-    if (fn_80264938(key) == 0) {
+// TODO Remembers a player name used for a login, over the oldest one when the table is full.
+void WiFiNetwork::fn_802649E0(const u16 *name) {
+    if (fn_80264938(name) == 0) {
         if (_33B4 >= 64) {
             _33B4 = 0;
         }
-        fn_8025E7D8(_33B8[_33B4]._00, static_cast<const u16 *>(key), 0x10);
+        fn_8025E7D8(_33B8[_33B4]._00, name, 0x10);
         _33B8[_33B4]._20 = 1;
         _33B4++;
     }
 }
 
-void fn_80264E14(s32 result, s32 a, WiFiNetwork *self);
-void fn_8026560C(s32 result, s32 a, s32 b, u8 idx, s32 id, WiFiNetwork *self);
-void fn_80265EF0(u32 a, u8 idx);
-void fn_80265F6C(u8 idx, u32 a, u32 b);
-void fn_80266000(s32 v, u8 idx);
+void fn_80264E14(s32 result, s32 arg1, void *param);
+void fn_8026560C(s32 result, s32 arg1, s32 arg2, u8 idx, s32 id, void *param);
+void fn_80265EF0(s32 size, u8 idx);
+void fn_80265F6C(u8 idx, void *data, s32 size);
+void fn_80266000(s32 latency, u8 idx);
 
 // TODO Handler of WIFINETWORK_RUNSTATE_LOGIN.
 void WiFiNetwork::fn_80264A70() {
     switch (_3C40) {
         case 0:
-            _3C4C = (s32)(lbl_80642608 + lbl_8064260C * lbl_8063D988);
+            _3C4C = (s32)(0.5f + 60.0f * lbl_8063D988);
             _3C40++;
             break;
         case 1:
@@ -616,13 +522,13 @@ void WiFiNetwork::fn_80264A70() {
             memset(&_1C28, 0, sizeof(_1C28));
             fn_80321BFC(&_1C28, fn_802674DC(), 0x2A93, "pokebattlewii", "TzRgSc", 0, 0, fn_802674E4(0), fn_80267504());
             _339C = 0;
-            if (fn_80322260(_004, 0, (void *)fn_80264E14, this) == 0) {
+            if (fn_80322260(_004, 0, fn_80264E14, this) == 0) {
                 fn_80264DC8();
                 fn_80264454();
                 _3C70 = 0;
                 fn_8026461C(WIFINETWORK_RUNSTATE_DISCONNECT_HOOK);
             } else {
-                _3C4C = (s32)(lbl_80642608 + lbl_80642610 * lbl_8063D988);
+                _3C4C = (s32)(0.5f + 7200.0f * lbl_8063D988);
                 _3C40++;
             }
             break;
@@ -650,10 +556,10 @@ void WiFiNetwork::fn_80264A70() {
                 fn_80267534();
                 _33A0 = 0;
                 _33A4 = 0;
-                fn_80322950((void *)fn_8026560C, this);
-                fn_80330F94((void *)fn_80265EF0);
-                fn_80330FB4((void *)fn_80265F6C);
-                fn_80330FD4((void *)fn_80266000);
+                fn_80322950(fn_8026560C, this);
+                fn_80330F94(fn_80265EF0);
+                fn_80330FB4(fn_80265F6C);
+                fn_80330FD4(fn_80266000);
                 for (u8 i = 0; i < 2; i++) {
                     fn_80330E7C(i, _451C[i], 0x1000);
                 }
@@ -671,7 +577,7 @@ void WiFiNetwork::fn_80264A70() {
     }
 }
 
-// TODO Undoes the login: clears _3390 and, outside local mode, calls fn_80321E84.
+// TODO Undoes the login and shuts the DWC friend matching down, which local mode does not use.
 void WiFiNetwork::fn_80264DC8() {
     _3390 = 0;
     fn_802673B4();
@@ -681,34 +587,36 @@ void WiFiNetwork::fn_80264DC8() {
     fn_802673B8();
 }
 
-void fn_80264ED8(s32 result, s32 a, WiFiNetwork *self);
-void fn_80264F20(s32 idx, s32 a, char *str, WiFiNetwork *self);
-void fn_80265138(s32 a, s32 b, WiFiNetwork *self);
-void fn_80265174(s32 a, WiFiNetwork *self);
+void fn_80264ED8(s32 result, s32 changed, void *param);
+void fn_80264F20(s32 idx, u8 status, const char *statusString, void *param);
+void fn_80265138(s32 arg0, s32 arg1, void *param);
+void fn_80265174(s32 idx, void *param);
 
 // TODO Login callback: stores the result and starts the friend list update.
-void fn_80264E14(s32 result, s32 a, WiFiNetwork *self) {
+void fn_80264E14(s32 result, s32 arg1, void *param) {
+    WiFiNetwork *self = static_cast<WiFiNetwork *>(param);
     if (result) {
         self->_3C70 = 0;
         return;
     }
-    self->_1C4C = a;
+    self->_1C4C = arg1;
     if (fn_80333578(self->fn_802674DC())) {
         fn_80333584(self->fn_802674DC());
         self->fn_80267690();
     }
     self->_3398 = 0;
-    if (fn_803223C4(0, (void *)fn_80264ED8, self, (void *)fn_80264F20, self, (void *)fn_80265138, self) == 0) {
+    if (fn_803223C4(0, fn_80264ED8, self, fn_80264F20, self, fn_80265138, self) == 0) {
         self->_3C70 = 0;
     } else {
-        fn_8031F484((void *)fn_80265174, self);
+        fn_8031F484(fn_80265174, self);
     }
 }
 
 // TODO Callback of the friend list update.
-void fn_80264ED8(s32 result, s32 a, WiFiNetwork *self) {
+void fn_80264ED8(s32 result, s32 changed, void *param) {
+    WiFiNetwork *self = static_cast<WiFiNetwork *>(param);
     if (result == 0) {
-        if (a) {
+        if (changed) {
             self->fn_80267690();
         }
         self->_339C = 1;
@@ -716,22 +624,23 @@ void fn_80264ED8(s32 result, s32 a, WiFiNetwork *self) {
 }
 
 // TODO Callback receiving the status string of friend idx.
-void fn_80264F20(s32 idx, s32, char *str, WiFiNetwork *self) {
+void fn_80264F20(s32 idx, u8, const char *statusString, void *param) {
+    WiFiNetwork *self = static_cast<WiFiNetwork *>(param);
     if (idx >= 0 && idx < 30) {
         Unk80264F20 buf;
-        u8 x9;
-        u8 x8;
+        u8 maxEntry;
+        u8 numEntry;
         memset(&buf, 0, sizeof(buf));
-        fn_8031C2B4(str, strlen(str), &buf, sizeof(buf));
-        if ((u16)fn_8025E78C(&buf, sizeof(buf)) == 0) {
+        fn_8031C2B4(statusString, strlen(statusString), &buf, sizeof(buf));
+        if (fn_8025E78C(&buf, sizeof(buf)) == 0) {
             memcpy(&self->_1D08[idx], &buf, sizeof(buf));
             self->fn_8026806C(idx, buf._00, buf._0C, buf._2C, buf._30);
         } else {
             memset(&self->_1D08[idx], 0, sizeof(Unk80264F20));
         }
-        u8 r = fn_8031F198(self->fn_802674E4(idx), &x9, &x8, 0);
-        self->_3298[idx]._1 = x9;
-        self->_3298[idx]._2 = x8;
+        u8 r = fn_8031F198(self->fn_802674E4(idx), &maxEntry, &numEntry, NULL);
+        self->_3298[idx]._1 = maxEntry;
+        self->_3298[idx]._2 = numEntry;
         self->_3298[idx]._3 = 1;
         if (r != self->_3298[idx]._0) {
             self->_3298[idx]._4 = fn_8025E370();
@@ -758,13 +667,15 @@ void WiFiNetwork::fn_802650EC() {
 }
 
 // TODO Callback counting a friend list change.
-void fn_80265138(s32, s32, WiFiNetwork *self) {
+void fn_80265138(s32, s32, void *param) {
+    WiFiNetwork *self = static_cast<WiFiNetwork *>(param);
     self->fn_80267690();
     self->_3388++;
 }
 
 // TODO Second callback of fn_8031F484; counts a change like fn_80265138.
-void fn_80265174(s32, WiFiNetwork *self) {
+void fn_80265174(s32, void *param) {
+    WiFiNetwork *self = static_cast<WiFiNetwork *>(param);
     self->fn_80267690();
     self->_3388++;
 }
@@ -832,12 +743,13 @@ s32 WiFiNetwork::fn_80265488(s32 *out, s32 max) {
     if (n > max) {
         n = max;
     }
-    memcpy(out, lbl_80503BF8, n * 4);
+    memcpy(out, lbl_80503BF8, n * sizeof(s32));
     return n;
 }
 
 // TODO Callback for a closed connection, handled according to the matchmaking mode.
-void fn_8026560C(s32 result, s32, s32 b, u8 idx, s32 id, WiFiNetwork *self) {
+void fn_8026560C(s32 result, s32, s32 arg2, u8 idx, s32 id, void *param) {
+    WiFiNetwork *self = static_cast<WiFiNetwork *>(param);
     if (id >= 0) {
         fn_802652E8(id);
     }
@@ -850,7 +762,7 @@ void fn_8026560C(s32 result, s32, s32 b, u8 idx, s32 id, WiFiNetwork *self) {
                 }
                 break;
             case 2:
-                if (b) {
+                if (arg2) {
                     self->fn_8026461C(WIFINETWORK_RUNSTATE_ONLINE_HOOK);
                 } else {
                     self->fn_80264348(idx);
@@ -859,7 +771,7 @@ void fn_8026560C(s32 result, s32, s32 b, u8 idx, s32 id, WiFiNetwork *self) {
                 }
                 break;
             case 3:
-                if (b) {
+                if (arg2) {
                     fn_80322978();
                     self->fn_8026461C(WIFINETWORK_RUNSTATE_ONLINE_HOOK);
                 }
@@ -903,7 +815,7 @@ void WiFiNetwork::fn_802657D8() {
     }
     if (_66A0 == 0 && _3398) {
         _3398 = 0;
-        fn_803223C4(0, (void *)fn_80264ED8, this, (void *)fn_80264F20, this, (void *)fn_80265138, this);
+        fn_803223C4(0, fn_80264ED8, this, fn_80264F20, this, fn_80265138, this);
     }
     if (_3C5C) {
         _3C5C = 0;
@@ -939,30 +851,30 @@ void WiFiNetwork::fn_802657D8() {
     }
 }
 
-// TODO Builds the matchmaking filter for version a and region b, then requests a peer match.
-void WiFiNetwork::fn_80265978(u32 a, char *b, s32 c) {
+// TODO Requests a peer match. The range of "win" that fn_8025BBFC allows grows with the time already spent.
+void WiFiNetwork::fn_80265978(s32 reg, s32 win, s32 dis) {
     char buf[0x80];
     s32 n;
     _6540[0]._4 = 2;
-    _6540[1]._4 = a;
-    _6540[2]._4 = (s32)b;
-    _6540[3]._4 = c;
-    sprintf(buf, "ver = %d and reg = %d", 2, a);
+    _6540[1]._4 = reg;
+    _6540[2]._4 = win;
+    _6540[3]._4 = dis;
+    sprintf(buf, "ver = %d and reg = %d", 2, reg);
     if (fn_80266538() <= 30) {
         n = 0;
     } else {
         n = fn_80266538() <= 60 ? 1 : 2;
     }
     strcat(buf, " and ");
-    fn_8025BBFC(buf + strlen(buf), b, n);
-    if (c) {
-        sprintf(buf + strlen(buf), " and dis = %d", c);
+    fn_8025BBFC(buf + strlen(buf), win, n);
+    if (dis) {
+        sprintf(buf + strlen(buf), " and dis = %d", dis);
     }
     fn_80265A80(2, buf, 0, 0);
 }
 
-// TODO Requests a peer match; checks the player counts and copies the filter string.
-s32 WiFiNetwork::fn_80265A80(u8 a, char *str, s32 c, u8 d) {
+// TODO Requests a peer match with a DWC filter string.
+s32 WiFiNetwork::fn_80265A80(u8 arg0, const char *filter, s32 arg2, u8 arg3) {
     if (_3C58) {
         return -2;
     }
@@ -974,24 +886,24 @@ s32 WiFiNetwork::fn_80265A80(u8 a, char *str, s32 c, u8 d) {
         case WIFINETWORK_RUNSTATE_ONLINE:      break;
         default:                               return -3;
     }
-    if (a > 2 || a < 2 || d > 2) {
+    if (arg0 > 2 || arg0 < 2 || arg3 > 2) {
         return -4;
     }
-    if (c) {
-        if (d >= a || d < 2) {
+    if (arg2) {
+        if (arg3 >= arg0 || arg3 < 2) {
             return -5;
         }
-    } else if (d) {
+    } else if (arg3) {
         return -1;
     }
-    _3C88 = a;
-    _3C89 = d;
-    _3C8C = c;
-    if (str) {
-        if (strlen(str) + 1 >= sizeof(_3C90)) {
+    _3C88 = arg0;
+    _3C89 = arg3;
+    _3C8C = arg2;
+    if (filter != NULL) {
+        if (strlen(filter) + 1 >= sizeof(_3C90)) {
             _3C90[0] = 0;
         } else {
-            strcpy(_3C90, str);
+            strcpy(_3C90, filter);
         }
     } else {
         _3C90[0] = 0;
@@ -1000,26 +912,26 @@ s32 WiFiNetwork::fn_80265A80(u8 a, char *str, s32 c, u8 d) {
     return 0;
 }
 
-// TODO Requests to host a match for a players.
-s32 WiFiNetwork::fn_80265BB0(u8 a) {
+// TODO Requests to host a match for arg0 players.
+s32 WiFiNetwork::fn_80265BB0(u8 arg0) {
     if (_3C58) {
         return -2;
     }
     if (_3C60 || _3C64 || _3C68) {
         return -2;
     }
-    if (a <= 1 || a > 2) {
+    if (arg0 <= 1 || arg0 > 2) {
         return -1;
     }
-    _3C88 = a;
+    _3C88 = arg0;
     _3C64 = 1;
     return 0;
 }
 
 // TODO Requests to join the match hosted by friend idx.
 s32 WiFiNetwork::fn_80265C1C(s32 idx) {
-    u8 x9;
-    u8 x8;
+    u8 maxEntry;
+    u8 numEntry;
     if (_3C58) {
         return -2;
     }
@@ -1037,10 +949,10 @@ s32 WiFiNetwork::fn_80265C1C(s32 idx) {
     if (fn_803331D0(fn_802674E4(idx)) == 0) {
         return -5;
     }
-    if (fn_8031F198(fn_802674E4(idx), &x9, &x8, 0) != 6) {
+    if (fn_8031F198(fn_802674E4(idx), &maxEntry, &numEntry, NULL) != 6) {
         return -6;
     }
-    if (x8 >= x9) {
+    if (numEntry >= maxEntry) {
         return -7;
     }
     _3D10 = idx;
@@ -1094,8 +1006,8 @@ s32 WiFiNetwork::fn_80265DEC() {
     return 0;
 }
 
-// TODO Checks the key against the known ones and asks for a new login when it is unknown.
-s32 WiFiNetwork::fn_80265E2C(u16 *key, s32 length) {
+// TODO Sets the player name; asks for a new login when it was not used for one yet.
+s32 WiFiNetwork::fn_80265E2C(const u16 *name, s32 length) {
     if (_3C58) {
         return -2;
     }
@@ -1107,8 +1019,8 @@ s32 WiFiNetwork::fn_80265E2C(u16 *key, s32 length) {
         case WIFINETWORK_RUNSTATE_ONLINE:      break;
         default:                               return -3;
     }
-    fn_8025E86C(key, length);
-    if (fn_80264938(key)) {
+    fn_8025E86C(name, length);
+    if (fn_80264938(name)) {
         return 0;
     }
     _3390 = 0;
@@ -1117,11 +1029,11 @@ s32 WiFiNetwork::fn_80265E2C(u16 *key, s32 length) {
 }
 
 // TODO Callback for a completed send to player idx; frees the packet.
-void fn_80265EF0(u32, u8 idx) {
+void fn_80265EF0(s32, u8 idx) {
     WiFiNetwork *self = fn_8025E31C(fn_8025DFD0());
-    u32 v = self->_3D1C[idx];
+    void *v = self->_3D1C[idx];
     s32 n = 0;
-    if (v) {
+    if (v != NULL) {
         if (self->_3D1C[0] == v) {
             n = 1;
         }
@@ -1129,14 +1041,14 @@ void fn_80265EF0(u32, u8 idx) {
             n++;
         }
         if (n <= 1) {
-            fn_8025EDC8(self, v);
+            self->fn_8025EDC8(v);
         }
-        self->_3D1C[idx] = 0;
+        self->_3D1C[idx] = NULL;
     }
 }
 
 // TODO Callback for data received from player idx.
-void fn_80265F6C(u8 idx, u32 a, u32 b) {
+void fn_80265F6C(u8 idx, void *data, s32 size) {
     WiFiNetwork *self = fn_8025E31C(fn_8025DFD0());
     if (idx < 2) {
         Unk80263D28 *entry = &self->_6520[idx];
@@ -1145,25 +1057,25 @@ void fn_80265F6C(u8 idx, u32 a, u32 b) {
             entry->_C = 1;
         }
     }
-    fn_8025EC68(self, a, b, idx, 1);
+    self->fn_8025EC68(data, size, idx, TRUE);
 }
 
 // TODO Same as fn_80265EF0, for the local connection library.
-void fn_80265FF0(u32 a, u32 idx) {
-    fn_80265EF0(a, idx);
+void fn_80265FF0(s32 size, u32 idx) {
+    fn_80265EF0(size, idx);
 }
 
 // TODO Same as fn_80265F6C, for the local connection library.
-void fn_80265FF8(u32 idx, u32 a, u32 b) {
-    fn_80265F6C(idx, a, b);
+void fn_80265FF8(u32 idx, void *data, s32 size) {
+    fn_80265F6C(idx, data, size);
 }
 
 // TODO Callback storing a value reported for player idx, with the time.
-void fn_80266000(s32 v, u8 idx) {
+void fn_80266000(s32 latency, u8 idx) {
     WiFiNetwork *self = fn_8025E31C(fn_8025DFD0());
     if (idx < 2) {
         Unk80263D28 *entry = &self->_6520[idx];
-        entry->_8 = v;
+        entry->_8 = latency;
         s32 t = fn_8025E370();
         entry->_C = t;
         if (t == 0) {
@@ -1172,8 +1084,8 @@ void fn_80266000(s32 v, u8 idx) {
     }
 }
 
-void fn_802661D0(s32 result, s32 a, s32 b, s32 c, s32 idx, WiFiNetwork *self);
-void fn_80266224(s32 idx);
+void fn_802661D0(s32 result, s32 cancel, s32 arg2, s32 arg3, s32 idx, void *param);
+void fn_80266224(s32 idx, void *param);
 
 // TODO Handler of WIFINETWORK_RUNSTATE_SERVER.
 void WiFiNetwork::fn_80266068() {
@@ -1186,7 +1098,7 @@ void WiFiNetwork::fn_80266068() {
     _33A0 = 0;
     _33A4 = 0;
     fn_80265218();
-    if (fn_803225B8(_3C88, (void *)fn_802661D0, this, (void *)fn_80266224, this) == 0) {
+    if (fn_803225B8(_3C88, fn_802661D0, this, fn_80266224, this) == 0) {
         _3C84 = 0;
         fn_8026461C(WIFINETWORK_RUNSTATE_ONLINE_HOOK);
     } else {
@@ -1206,7 +1118,7 @@ void WiFiNetwork::fn_80266118() {
     _33A4 = 0;
     fn_80265218();
     fn_802652A4(_3D10);
-    if (fn_803226C4(_3D10, (void *)fn_802661D0, this, (void *)fn_80266224, this) == 0) {
+    if (fn_803226C4(_3D10, fn_802661D0, this, fn_80266224, this) == 0) {
         _3C84 = 0;
         fn_8026461C(WIFINETWORK_RUNSTATE_ONLINE_HOOK);
     } else {
@@ -1215,17 +1127,18 @@ void WiFiNetwork::fn_80266118() {
 }
 
 // TODO Callback of the host and join matchmaking.
-void fn_802661D0(s32 result, s32 a, s32 b, s32 c, s32 idx, WiFiNetwork *self) {
+void fn_802661D0(s32 result, s32 cancel, s32 arg2, s32 arg3, s32 idx, void *param) {
+    WiFiNetwork *self = static_cast<WiFiNetwork *>(param);
     if (result) {
         return;
     }
-    if (a == 0) {
+    if (cancel == 0) {
         self->_33A0 = 1;
         if (idx >= 0) {
             fn_802652A4(idx);
         }
     } else {
-        if (b || c) {
+        if (arg2 || arg3) {
             self->_33A4 = 1;
         }
         if (idx >= 0) {
@@ -1235,7 +1148,7 @@ void fn_802661D0(s32 result, s32 a, s32 b, s32 c, s32 idx, WiFiNetwork *self) {
 }
 
 // TODO Callback for a new connection during the host and join matchmaking.
-void fn_80266224(s32 idx) {
+void fn_80266224(s32 idx, void *) {
     if (idx >= 0) {
         fn_802652A4(idx);
     }
@@ -1249,8 +1162,8 @@ void fn_80266234(s32 result) {
     }
 }
 
-void fn_80266464(s32 result, s32 a, WiFiNetwork *self);
-s32 fn_8026648C(void *a, WiFiNetwork *self);
+void fn_80266464(s32 result, s32 cancel, void *param);
+s32 fn_8026648C(s32 idx, void *param);
 
 // TODO Handler of WIFINETWORK_RUNSTATE_PEER.
 void WiFiNetwork::fn_80266274() {
@@ -1265,7 +1178,7 @@ void WiFiNetwork::fn_80266274() {
     fn_80265218();
     if (_66A0) {
         fn_80263CBC();
-        if (fn_8031DFFC(_3C88, (void *)fn_80266234) == 0) {
+        if (fn_8031DFFC(_3C88, fn_80266234) == 0) {
             _3C84 = 0;
             fn_8026461C(WIFINETWORK_RUNSTATE_ONLINE_HOOK);
         } else {
@@ -1281,22 +1194,17 @@ void WiFiNetwork::fn_80266274() {
     _6560[1]._0 = fn_80324440(_6560[1]._0, "reg", &_6560[1]._4);
     _6560[2]._0 = fn_80324440(_6560[2]._0, "win", &_6560[2]._4);
     _6560[3]._0 = fn_80324440(_6560[3]._0, "dis", &_6560[3]._4);
-    u8 buf[8];
-    memset(buf, 0, sizeof(buf));
+    Unk8032488C option;
+    memset(&option, 0, sizeof(option));
     if (_3C8C && _3C89 < _3C88) {
-        buf[0] = 1;
-        buf[1] = _3C89;
-        *(s32 *)(buf + 4) = _3C8C;
+        option._0 = 1;
+        option._1 = _3C89;
+        option._4 = _3C8C;
     } else {
-        buf[0] = 0;
+        option._0 = 0;
     }
-    fn_8032488C(0, buf, sizeof(buf));
-    if (fn_803224B0(_3C88,
-                    ((s8 *)_3C90)[0] ? _3C90 : (char *)NULL,
-                    (void *)fn_80266464,
-                    this,
-                    (void *)fn_8026648C,
-                    this) == 0) {
+    fn_8032488C(0, &option, sizeof(option));
+    if (fn_803224B0(_3C88, _3C90[0] ? _3C90 : NULL, fn_80266464, this, fn_8026648C, this) == 0) {
         _3C84 = 0;
         fn_8026461C(WIFINETWORK_RUNSTATE_ONLINE_HOOK);
     } else {
@@ -1305,11 +1213,12 @@ void WiFiNetwork::fn_80266274() {
 }
 
 // TODO Callback of the peer matchmaking.
-void fn_80266464(s32 result, s32 a, WiFiNetwork *self) {
+void fn_80266464(s32 result, s32 cancel, void *param) {
+    WiFiNetwork *self = static_cast<WiFiNetwork *>(param);
     if (result) {
         return;
     }
-    if (a == 0) {
+    if (cancel == 0) {
         self->_33A0 = 1;
     } else {
         self->_33A4 = 1;
@@ -1317,11 +1226,12 @@ void fn_80266464(s32 result, s32 a, WiFiNetwork *self) {
 }
 
 // TODO Accepts a peer whose "ver" and "reg" match ours.
-s32 fn_8026648C(void *a, WiFiNetwork *self) {
-    s32 ver = fn_80324800(a, "ver", -1);
-    s32 reg = fn_80324800(a, "reg", -1);
-    fn_80324800(a, "win", -1);
-    fn_80324800(a, "dis", -1);
+s32 fn_8026648C(s32 idx, void *param) {
+    WiFiNetwork *self = static_cast<WiFiNetwork *>(param);
+    s32 ver = fn_80324800(idx, "ver", -1);
+    s32 reg = fn_80324800(idx, "reg", -1);
+    fn_80324800(idx, "win", -1);
+    fn_80324800(idx, "dis", -1);
     if (ver != self->_6560[0]._4) {
         return 0;
     }
@@ -1330,7 +1240,7 @@ s32 fn_8026648C(void *a, WiFiNetwork *self) {
 
 // TODO Elapsed matchmaking time divided by 10.
 u32 WiFiNetwork::fn_80266538() {
-    return (u32)_3C80 / 10;
+    return _3C80 / 10;
 }
 
 // TODO Handler of WIFINETWORK_RUNSTATE_MATCHING.
@@ -1359,7 +1269,7 @@ void WiFiNetwork::fn_80266550() {
     if (_3C58) {
         fn_80265DEC();
     }
-    if (_3C84 == 3 && (u32)_3C80 >= 450) {
+    if (_3C84 == 3 && _3C80 >= 450) {
         fn_80265DEC();
     }
     if (_3C5C) {
@@ -1435,7 +1345,7 @@ void WiFiNetwork::fn_802668B0() {
             _651C = t;
         }
     }
-    fn_8025F934(this, 1);
+    fn_8025F934(1);
     for (s32 k = 0; k < 8; k++) {
         if (fn_80266A7C()) {
             break;
@@ -1471,34 +1381,34 @@ void WiFiNetwork::fn_802668B0() {
 
 // TODO Hands the next pending packet to the network library.
 s32 WiFiNetwork::fn_80266A7C() {
-    u16 xa;
-    u16 x8;
-    if (fn_8025EF54(this) == 0) {
+    u16 size;
+    u16 idx;
+    if (fn_8025EF54() == 0) {
         return -1;
     }
-    u32 h = fn_8025EFA4(this, &xa, &x8);
-    if (h == 0) {
+    void *data = fn_8025EFA4(&size, &idx);
+    if (data == NULL) {
         return -1;
     }
-    if (x8 >= 2) {
+    if (idx >= 2) {
         return -1;
     }
-    if (_3D1C[x8]) {
+    if (_3D1C[idx] != NULL) {
         return -1;
     }
-    _3D1C[x8] = h;
+    _3D1C[idx] = data;
     s32 r;
     if (_66A0) {
-        r = fn_8031E0B0(x8, h, xa, 0);
+        r = fn_8031E0B0(idx, data, size, 0);
     } else {
-        r = fn_80330D88(x8, h, xa);
+        r = fn_80330D88(idx, data, size);
     }
     if (r == 0) {
-        _3D1C[x8] = 0;
+        _3D1C[idx] = NULL;
         return -1;
     }
-    _6580[x8] = fn_8025E370();
-    fn_8025F00C(this);
+    _6580[idx] = fn_8025E370();
+    fn_8025F00C();
     return 0;
 }
 
@@ -1527,7 +1437,7 @@ void WiFiNetwork::fn_80266BEC() {
     _3C70 = 0;
     if (_3C54 == 0) {
         fn_8031C4A4(&code, &type);
-        switch ((u32)type) {
+        switch (type) {
             case 0: fn_8026461C(WIFINETWORK_RUNSTATE_DISCONNECT_HOOK); break;
             case 1:
                 fn_80267534();
@@ -1553,7 +1463,7 @@ void WiFiNetwork::fn_80266BEC() {
 s32 WiFiNetwork::fn_80266CE0() {
     u8 changed = FALSE;
     fn_8025F4E0();
-    switch ((u32)mRunState) {
+    switch (mRunState) {
         case WIFINETWORK_RUNSTATE_INIT:            fn_80264718(); break;
         case WIFINETWORK_RUNSTATE_START:           fn_80264764(); break;
         case WIFINETWORK_RUNSTATE_CONNECT:         fn_80264790(); break;
@@ -1588,8 +1498,8 @@ s32 WiFiNetwork::fn_80266CE0() {
     }
     if (mPrevRunState != mRunState) {
         changed = TRUE;
-        mPrevRunState = mRunState;
         _3388++;
+        mPrevRunState = mRunState;
     }
     if (fn_80264504()) {
         fn_8025CACC();
@@ -1610,8 +1520,8 @@ s32 WiFiNetwork::fn_80266EE8() {
 }
 
 // TODO Sets the error code reported by fn_802640DC.
-void WiFiNetwork::fn_80266F3C(u32 v) {
-    _3D18 = v;
+void WiFiNetwork::fn_80266F3C(s32 code) {
+    _3D18 = code;
 }
 
 // TODO Current error, 5 when an error code was set by fn_80266F3C.
@@ -1623,7 +1533,7 @@ s32 WiFiNetwork::fn_80266F44() {
     return fn_8031C48C(&code);
 }
 
-// TODO Current error code as a positive number.
+// TODO Current error code, negated.
 s32 WiFiNetwork::fn_80266F7C() {
     s32 code;
     if (_3D18) {
@@ -1665,7 +1575,7 @@ u32 WiFiNetwork::fn_8026703C() {
         }
         return 0;
     }
-    return (u8)fn_80322BF8();
+    return fn_80322BF8();
 }
 
 // TODO Number of connected players.
@@ -1695,7 +1605,7 @@ s32 WiFiNetwork::fn_80267100(void *data, u32 size, u16 idx) {
     if (fn_8026725C(idx) == 0) {
         return -1;
     }
-    s32 r = fn_8025ECF8(this, data, size, 1, idx);
+    s32 r = fn_8025ECF8(data, size, TRUE, idx);
     if (r < 0) {
         size = r;
     }
@@ -1725,14 +1635,14 @@ s32 WiFiNetwork::fn_8026725C(s32 idx) {
     return fn_80322DC8(idx);
 }
 
-// TODO Always returns -1.
+// TODO Name
 s32 WiFiNetwork::fn_802672E0() {
     return -1;
 }
 
-// TODO Clears the send queue, the friend data and the known keys.
+// TODO Clears the packet queue, the friend data and the names already used for a login.
 void WiFiNetwork::fn_802672E8() {
-    fn_8025EE18(this);
+    fn_8025EE18();
     fn_802650EC();
     fn_802649C8();
 }
@@ -1743,33 +1653,33 @@ void WiFiNetwork::fn_80267324() {
         fn_8025CC38();
         _66A4 = 0;
     }
-    fn_8025EE18(this);
+    fn_8025EE18();
     fn_802650EC();
 }
 
-// TODO Empty.
+// TODO Called by the handler of WIFINETWORK_RUNSTATE_LOGIN_HOOK.
 void fn_80267374() {}
 
 // TODO Clears the send queue and the DWC status data.
 void WiFiNetwork::fn_80267378() {
-    fn_8025EE18(this);
+    fn_8025EE18();
     if (_66A0 == 0) {
         fn_8032432C();
     }
 }
 
-// TODO Empty.
+// TODO Called by fn_80264DC8 before it shuts the DWC friend matching down.
 void fn_802673B4() {}
 
-// TODO Empty.
+// TODO Called by fn_80264DC8 after it shut the DWC friend matching down.
 void WiFiNetwork::fn_802673B8() {}
 
-// TODO Sends a request with a value between 0 and 6 while online.
-s32 WiFiNetwork::fn_802673BC(s32 a, s32 b) {
-    if (b < 0 || b > 6) {
+// TODO Sends up to 6 Pokemon in the request of fn_8025CCA4 while online.
+s32 WiFiNetwork::fn_802673BC(const DSPokemon *pokemon, s32 count) {
+    if (count < 0 || count > 6) {
         return -1;
     }
-    if (a == 0) {
+    if (pokemon == NULL) {
         return -1;
     }
     if (fn_80264504() == 0) {
@@ -1778,7 +1688,7 @@ s32 WiFiNetwork::fn_802673BC(s32 a, s32 b) {
     if (fn_8025CC48() == 0) {
         return -2;
     }
-    fn_8025CCA4(a, b);
+    fn_8025CCA4(pokemon, count);
     return 0;
 }
 

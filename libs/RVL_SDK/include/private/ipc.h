@@ -26,6 +26,7 @@ void IPCSetBufferLo(void* lo);
 
 /* Profile */
 
+s32 IPCGetQueueStatus(u32 i);
 void IPCiProfInit();
 
 void IPCiProfQueueReq(void* req, s32 fd);

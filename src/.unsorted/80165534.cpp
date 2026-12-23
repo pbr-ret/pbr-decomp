@@ -7,18 +7,29 @@ extern "C" {
 u8 *fn_80166AAC(u8 *p) {
     return p + 0x2;
 }
-u32 fn_80166AB4(u8 *p) {
-    return *(u32 *)(p + 0x854);
 }
-u32 fn_80166ABC(u8 *p) {
-    return *(u32 *)(p + 0x84c);
+
+// TODO Name
+u32 fn_80166AB4(Unk80165894 *arg0) {
+    return arg0->_854;
 }
-u32 fn_80166AC4(u8 *p) {
-    return *(u32 *)(p + 0x858);
+
+// TODO Name
+u32 fn_80166ABC(Unk80165894 *arg0) {
+    return arg0->_84C;
 }
-u32 fn_80166ACC(u8 *p) {
-    return *(u32 *)(p + 0x85c);
+
+// TODO Name
+u32 fn_80166AC4(Unk80165894 *arg0) {
+    return arg0->_858;
 }
+
+// TODO Name
+u32 fn_80166ACC(Unk80165894 *arg0) {
+    return arg0->_85C;
+}
+
+extern "C" {
 void fn_80166C14(u8 *p, u32 v) {
     *(u32 *)(p + 0x1968) = v;
 }
@@ -28,9 +39,11 @@ u32 fn_80166C1C(u8 *p) {
 void fn_80166D3C(u8 *p, u32 v) {
     *(u32 *)(p + 0x860) = v;
 }
-u32 fn_80166D44(u8 *p) {
-    return *(u32 *)(p + 0x860);
 }
+
+// TODO Name
+s32 fn_80166D44(Unk80165894 *arg0) {
+    return arg0->_860;
 }
 
 #include "common.hpp"

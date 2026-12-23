@@ -45,7 +45,6 @@ struct Unk803A5C30 {
 };
 
 extern "C" {
-extern BattleSystem *lbl_806405C0;
 extern u8 *lbl_806405A0;
 u8 fn_8039A3FC(void);
 void fn_8039B278(u8 *p, u32 v);
@@ -77,9 +76,6 @@ void fn_803A5418(u8 *p, f32 v);
 void fn_803A576C(void);
 void fn_803A61A8(void);
 void fn_803AA430(void);
-void fn_803AC820(BattleSystem *battleSys);
-BattleSystem *fn_803AC828(void);
-s32 fn_803AC830(void);
 u8 *fn_8038FD10(u8 **h, s32 i);
 u16 fn_8038F804(u8 **h);
 u8 fn_8038FD78(u8 **h, s32 i);
@@ -754,8 +750,6 @@ extern MEMAllocator lbl_8063CEC8;
 extern u8 *lbl_806405B8;
 void fn_8039B474(u8 *p);
 void fn_803A357C(u8 *p);
-void WPADControlMotor(s32 ch, u32 cmd);
-s32 WPADControlSpeaker(s32 ch, u32 cmd, void *cb);
 void fn_803A5D9C(s32 a, s32 b);
 void fn_803A5E90(s32 a, s32 b);
 void fn_8039A22C(void);
@@ -785,11 +779,9 @@ u8 *fn_803A36D4(u8 *p, s32 del);
 u8 *fn_803A4440(u8 *p, s32 del);
 u8 *fn_803A4480(u8 *p, s32 del);
 extern Unk8048CE28 lbl_8048CE28;
-extern u16 lbl_804732E8[];
 void fn_8039BD7C(u8 *p, u32 a);
 s32 fn_8039A258(u32 a);
 void fn_803a6160(u8 *a, u8 *b, s32 c);
-u16 fn_803AF3F0(u32 v);
 u8 fn_80390660(u8 **h, s32 i, u32 j);
 u16 fn_8039229C(u8 **h, s32 i, u32 j);
 u32 fn_80392560(u8 **h, s32 i, u32 j);
@@ -800,14 +792,13 @@ u8 fn_80399C58(u8 **h, s32 i, u32 j);
 u32 fn_80399F64(u8 **h, s32 i, u32 j);
 u32 fn_80399FB8(u8 **h, s32 i, u32 j);
 u32 fn_8039A010(u8 **h, s32 i, u32 j);
-void WPADSetConnectCallback(s32 ch, void *cb);
-void WPADSetExtensionCallback(s32 ch, void *cb);
 void fn_803A61AC(u8 *a, u8 *b);
 struct Inner18 {
     u32 w[6];
 };
 
-void fn_803A5208(s32 *p);
+struct Unk803A50E8;
+void fn_803A5208(Unk803A50E8 *p);
 void fn_803A6314(u8 *a, u8 *b);
 void fn_803A64B0(u8 *a, u8 *b);
 void *memset(void *p, int c, unsigned long n);
@@ -849,7 +840,6 @@ struct VObj3 {
 };
 
 extern "C" {
-s32 WPADIsSpeakerEnabled(s32 ch);
 extern u8 *lbl_8063D070[];
 void fn_803A3E3C(u8 *p);
 void fn_803A41A4(u8 *p);
@@ -863,12 +853,10 @@ void fn_8016E2E4(u32 a);
 void fn_803A6EA0(u8 *a, u8 *b);
 void fn_803A6F14(u8 *a, u8 *b);
 void fn_8017CED8(u8 *a);
-s32 WPADGetInfoAsync(s32 ch, void *info, void *cb);
 extern OSAlarm lbl_8063CEF0[];
 extern OSAlarm lbl_8063CFB0[];
-void fn_8037A9EC(u8 *p);
 s32 fn_803A5804(s32 *p, void *info);
-u8 *fn_803A50E8(u8 *p, s32 del);
+Unk803A50E8 *fn_803A50E8(Unk803A50E8 *p, s32 del);
 void fn_803A9E68(u8 *a, u8 *m);
 extern void (*lbl_80405178[])(u8 *, u8 *);
 extern Unk8048CDE8 lbl_8048CDE8;

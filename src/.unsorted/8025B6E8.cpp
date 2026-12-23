@@ -65,9 +65,11 @@ void fn_8025B9F8(void) {
 void fn_8025B9FC(void) {
     fn_802F1BB8();
 }
-u32 fn_8025BD9C(void) {
+}
+s32 fn_8025BD9C() {
     return lbl_8063F960;
 }
+extern "C" {
 
 void fn_8025BF04(u32 seed) {
     lbl_8063F968 = (seed << 16) | seed;
@@ -85,12 +87,14 @@ u32 fn_8025CA88(void) {
 u32 fn_8025CA98(void) {
     return lbl_80425110._0C;
 }
-void fn_8025CC38(void) {
+}
+void fn_8025CC38() {
     lbl_80502548[0] = 0;
 }
-u32 fn_8025CC94(void) {
+s32 fn_8025CC94() {
     return lbl_80502548[1];
 }
+extern "C" {
 
 void fn_8025CEF8(Unk8025CEF8 *obj) {
     obj->_6050 = 0;

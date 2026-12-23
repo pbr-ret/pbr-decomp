@@ -5,6 +5,13 @@ symbols: config/RPBP01/symbols.txt
 splits: config/RPBP01/splits.txt
 mw_comment_version: 14 # 3.0a3+
 
+block_relocations:
+  # OSInit: the constant 0x80004000, not a reference to memcpy
+  - source: .text:0x80268F24
+  - source: .text:0x80268F9C
+  # __OSDBJump: a branch of 0x60 bytes into code that is copied to a vector, not a reference to the function there
+  - source: .text:0x802694D0
+
 extract:
   - symbol: DSPInitCode
     header: revolution/os/DSPInitCode.inc

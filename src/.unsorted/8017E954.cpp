@@ -2,6 +2,7 @@
 
 #include ".unsorted/8038F600.hpp"
 #include "ds/battle/battle_lib.hpp"
+#include "ds/battle/battle_system.hpp"
 
 #include "common.hpp"
 
@@ -82,8 +83,6 @@ u8 fn_80182848(void *t, void *p, u32 v);
 
 void fn_801C6780(u32 a, u32 b);
 u32 fn_801C65B4(u32 a, u32 b);
-void *fn_803AC848(void *p);
-void *fn_803AC840(void *p);
 void fn_801C3B64(void *p);
 void *fn_801C3AA4(void *p);
 void *fn_8017D100(void *p);
@@ -311,9 +310,9 @@ u16 fn_80180A9C(void *t, void *p) {
     return fn_8017FE7C(fn_801C3AA4(fn_8017F05C(p)));
 }
 
-void fn_8017EC1C(void *p) {
-    fn_803AC848(p);
-    fn_803AC840(p);
+void fn_8017EC1C(BattleSystem *battleSys) {
+    BattleSystem_GetBattleContext(battleSys);
+    BattleSystem_GetBattleType(battleSys);
 }
 
 int fn_801859A8(void *p) {
@@ -957,7 +956,6 @@ u8 fn_801C5AC0(void *p, u32 c);
 u8 fn_801C1AAC(void);
 extern void *lbl_8063F248;
 u32 fn_801BF4C0(void *p, u32 a);
-void *fn_803AC828(void);
 void *fn_801C0AAC(u32 a, u32 k);
 int fn_803BACA4(void *r, u32 idx, u32 a, u32 b);
 void fn_801C2040(void *r, u32 k, u16 v);
@@ -1020,7 +1018,7 @@ void fn_8017FB58(int x, u8 idx) {
     u32 k;
     u16 i;
     void *r;
-    r = fn_803AC848(fn_803AC828());
+    r = BattleSystem_GetBattleContext(fn_803AC828());
     if (idx <= 3) {
         k = lbl_8048DFB8[idx];
         q = fn_801C0AAC(0x1e, k);
@@ -1141,7 +1139,7 @@ void fn_80184014(void *t, Unk82A74 *s) {
         b = (void *)s->b[i];
         if (a != 0 && b != 0) {
             idx = fn_8017E954((u32)a);
-            if (fn_803C93C4((BattleSystem *)fn_803AC828(), idx, 0) == 0xff) {
+            if (fn_803C93C4(fn_803AC828(), idx, 0) == 0xff) {
                 void *n = fn_801C2120(a, (void *)c, x, (void *)fn_8019C6C8, 1, 0, -1);
                 if (n != 0) {
                     b = n;
@@ -1199,11 +1197,11 @@ u8 fn_8017EA60(u32 x) {
 }
 
 void fn_8018273C(u8 idx, u8 arg1, u16 v) {
-    fn_803C92C8(BattleSystem_GetBattleType((BattleSystem *)fn_803AC828()), idx);
+    fn_803C92C8(BattleSystem_GetBattleType(fn_803AC828()), idx);
     u8 a = fn_8017E9A0((u32)fn_801C0AAC(0x1e, lbl_8048DFB8[idx]));
     u8 b = fn_8017E9DC((u32)fn_8017F05C((void *)lbl_8048DFB8[idx]));
     u8 c = fn_803C91C0(a, b);
-    Unk803C940C *r = fn_803C940C((BattleSystem *)fn_803AC828(), 0, a, c);
+    Unk803C940C *r = fn_803C940C(fn_803AC828(), 0, a, c);
     u8 i;
     for (i = 0; i < 4; i++) {
         if (v == r->_04[i]) {
@@ -1254,7 +1252,7 @@ u8 fn_80182624(void *t, u32 x, u16 *out, u8 n) {
     u8 a = fn_8017E9A0((u32)fn_801C0AAC(0x1e, x));
     u8 b = fn_8017E9DC((u32)fn_8017F05C((void *)x));
     u8 c = fn_803C91C0(a, b);
-    Unk803C940C *r = fn_803C940C((BattleSystem *)fn_803AC828(), 0, a, c);
+    Unk803C940C *r = fn_803C940C(fn_803AC828(), 0, a, c);
     if (n < 4) {
         u16 v = r->_04[n];
         *out = v;
@@ -1365,7 +1363,7 @@ void fn_8017EF38(void *p) {
         a = fn_8017E9A0((u32)fn_801C0AAC(0x1e, (u32)e));
         b = fn_8017E9DC((u32)fn_8017F05C(e));
         c = fn_803C91C0(a, b);
-        r = fn_803C940C((BattleSystem *)fn_803AC828(), 0, a, c);
+        r = fn_803C940C(fn_803AC828(), 0, a, c);
         sp = fn_8017EB80(fn_801C3AC8(e));
         for (j = 0; j < 0x1c; j++) {
             v = fn_80399524(lbl_8063CE34 + 0x74, sp, j);
@@ -1410,7 +1408,7 @@ int fn_801824F8(void *t, void *p, u32 v) {
     u8 a = fn_8017E9A0((u32)fn_801C0AAC(0x1e, (u32)p));
     u8 b = fn_8017E9DC((u32)fn_8017F05C(p));
     u8 c = fn_803C91C0(a, b);
-    Unk803C940C *r = fn_803C940C((BattleSystem *)fn_803AC828(), 0, a, c);
+    Unk803C940C *r = fn_803C940C(fn_803AC828(), 0, a, c);
     if (t == 0) {
         return 0;
     }
@@ -1675,7 +1673,7 @@ u8 fn_80182350(void *t, void *p, u32 v) {
     a = fn_8017E9A0((u32)fn_801C0AAC(0x1e, (u32)p));
     b = fn_8017E9DC((u32)fn_8017F05C(p));
     c = fn_803C91C0(a, b);
-    r = fn_803C940C((BattleSystem *)fn_803AC828(), 0, a, c);
+    r = fn_803C940C(fn_803AC828(), 0, a, c);
     if (t == 0) {
         return 0;
     }
@@ -1881,7 +1879,7 @@ u32 fn_80180618(void *t, void *p, u32 v) {
     if (v == 0) {
         return 0;
     }
-    r = fn_803AC848(fn_803AC828());
+    r = BattleSystem_GetBattleContext(fn_803AC828());
     x = fn_8017D100(lbl_8063F24C);
     q = fn_8017F05C(p);
     d = fn_801C3AC8(p);

@@ -52,7 +52,6 @@ u32 fn_80391F60(u8 **file, s32 species);
 u32 fn_80392560(u8 **file, s32 expRate, u32 level);
 u8 fn_80392820(u8 **file, s32 index, u32 slot);
 u16 fn_80392878(u8 **file, s32 index, u32 slot);
-BattleSystem *fn_803AC828();
 
 extern const u8 gGameVersion;
 extern const u8 gGameLanguage;
