@@ -768,10 +768,10 @@ config.libs = [
     RVLSDKLib(
         "ipc",
         [
-            Object(NonMatching, "ipc/ipcMain.c"),
-            Object(NonMatching, "ipc/memory.c"),
-            Object(NonMatching, "ipc/ipcProfile.c"),
-            Object(NonMatching, "ipc/fs.c"),
+            Object(Matching, "ipc/ipcMain.c"),
+            Object(Matching, "ipc/memory.c"),
+            Object(Matching, "ipc/ipcProfile.c"),
+            Object(Matching, "ipc/fs.c"),
         ],
     ),
     RVLSDKLib(
@@ -1045,7 +1045,7 @@ config.libs = [
             Object(Matching, ".unsorted/80167994.cpp"),
             Object(NonMatching, ".unsorted/801679F8.cpp"),
             Object(NonMatching, ".unsorted/801682D0.cpp"),
-            Object(NonMatching, ".unsorted/80168798.cpp"),
+            Object(Matching, ".unsorted/80168798.cpp"),
             Object(NonMatching, ".unsorted/80168C1C.cpp"),
             Object(NonMatching, ".unsorted/80169268.cpp"),
             Object(NonMatching, ".unsorted/801697AC.cpp"),
