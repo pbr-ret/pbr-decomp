@@ -7,6 +7,8 @@
 #include <revolution/soex.h>
 #include <revolution/types.h>
 
+struct Unk80424F60;
+
 // State of an RC4 stream.
 // size: 0x104
 struct Unk80300C10 {
@@ -150,6 +152,9 @@ s32 NCDiGetWirelessMacAddress(u8 *macAddress);
 void fn_802EE638(u8 *table, u32 polynomial);
 void fn_802EE6D8(u32 *table, u32 polynomial);
 u32 fn_802EE848(const u32 *table, const u8 *data, u32 size);
+s32 fn_802F0588(Unk80424F60 *arg0);
+s32 fn_802F0760();
+s32 fn_802F1BB8(u32 arg0);
 s32 fn_802F1CD4();
 s32 fn_802F4650(Unk802F4650 *config);
 s32 fn_802F4910();
