@@ -17,6 +17,7 @@ extern "C" {
 #define QUATRotAxisRad C_QUATRotAxisRad
 
 void PSQUATInverse(const Quaternion *, Quaternion *);
+void PSQUATDivide(const Quaternion *, const Quaternion *, Quaternion *);
 void PSQUATMultiply(const Quaternion *, const Quaternion *, Quaternion *);
 void PSQUATNormalize(const Quaternion *, Quaternion *);
 void C_QUATMtx(Quaternion *, const Mtx);
