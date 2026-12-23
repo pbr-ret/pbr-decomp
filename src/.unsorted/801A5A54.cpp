@@ -44,7 +44,7 @@ u32 fn_801A5A54(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 minStage, u32 ma
 }
 
 // TODO Entry 0 of lbl_804225D8
-s32 fn_801A5B34(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A5B34(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -59,7 +59,7 @@ s32 fn_801A5B34(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 1 of lbl_804225D8
-s32 fn_801A5BD8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A5BD8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     if (fn_801C06CC(NULL, trainer, TRUE, TRUE, MOVE_HELPING_HAND, NULL) == TRUE) {
         score = fn_8017F244(0, 30);
@@ -68,7 +68,7 @@ s32 fn_801A5BD8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 2 of lbl_804225D8
-s32 fn_801A5C38(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A5C38(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     s32 evasionScore;
@@ -93,7 +93,7 @@ s32 fn_801A5C38(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 3 of lbl_804225D8
-s32 fn_801A5D5C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A5D5C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score;
     Unk8017CDD8 *side;
@@ -124,7 +124,7 @@ s32 fn_801A5D5C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 4 of lbl_804225D8
-s32 fn_801A5EDC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A5EDC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score;
     u8 spDefenseStage;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
@@ -152,7 +152,7 @@ s32 fn_801A5EDC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 5 of lbl_804225D8
-s32 fn_801A6044(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A6044(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     if (fn_801C06CC(NULL, trainer, TRUE, TRUE, MOVE_HELPING_HAND, NULL) == TRUE) {
         score = fn_8017F244(0, 30);
@@ -164,12 +164,12 @@ s32 fn_801A6044(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 6 of lbl_804225D8
-s32 fn_801A60E0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A60E0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     return fn_8017F244(0, 5);
 }
 
 // TODO Entry 7 of lbl_804225D8
-s32 fn_801A60EC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A60EC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     u16 attack = fn_801800D0(NULL, defender);
     u16 spAttack = fn_80180190(NULL, defender);
@@ -187,7 +187,7 @@ s32 fn_801A60EC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 8 of lbl_804225D8
-s32 fn_801A61EC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A61EC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     u8 evasionStage = fn_80181878(trainer, defender);
     u8 accuracyStage;
@@ -202,7 +202,7 @@ s32 fn_801A61EC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 9 of lbl_804225D8
-s32 fn_801A6284(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A6284(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     u16 knownMove;
     s32 score = 0;
@@ -258,7 +258,7 @@ s32 fn_801A6284(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 10 of lbl_804225D8
-s32 fn_801A6544(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A6544(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -293,7 +293,7 @@ s32 fn_801A6544(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 11 of lbl_804225D8
-s32 fn_801A66E4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A66E4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = fn_8017F244(0, 5);
     if (fn_801804B8(trainer, attacker) == HOLD_EFFECT_CHARGE_SKIP) {
         score = fn_8017F244(score, 20);
@@ -306,7 +306,7 @@ s32 fn_801A66E4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 12 of lbl_804225D8
-s32 fn_801A678C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A678C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 attackerHP = fn_80180A9C(trainer, attacker);
     s32 score;
     s32 damage = fn_8019C308(trainer, attacker, move, defender, 1);
@@ -324,7 +324,7 @@ s32 fn_801A678C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 13 of lbl_804225D8
-s32 fn_801A6898(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A6898(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     u16 holdEffect;
     if (fn_80180618(trainer, attacker, ABILITY_OWN_TEMPO) == TRUE) {
@@ -341,7 +341,7 @@ s32 fn_801A6898(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 14 of lbl_804225D8
-s32 fn_801A6960(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A6960(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
@@ -452,7 +452,7 @@ s32 fn_801A6960(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 15 of lbl_804225D8
-s32 fn_801A6DA4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A6DA4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
@@ -570,7 +570,7 @@ s32 fn_801A6DA4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 16 of lbl_804225D8
-s32 fn_801A7290(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A7290(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8017CE00 *members[24];
     u16 moves[28];
     Unk8048DFB8 *allies[8];
@@ -652,7 +652,7 @@ s32 fn_801A7290(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 17 of lbl_804225D8
-s32 fn_801A76A0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A76A0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -671,7 +671,7 @@ s32 fn_801A76A0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 18 of lbl_804225D8
-s32 fn_801A7814(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A7814(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     u8 trapped = fn_80181554(trainer, NULL, defender, NULL);
     Unk8048DFA8 *defenderTrainer = fn_801BF694(NULL, defender);
@@ -719,7 +719,7 @@ s32 fn_801A7814(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 19 of lbl_804225D8
-s32 fn_801A7A10(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A7A10(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8017CE00 *members[24];
     u16 moves[28];
     Unk8048DFB8 *allies[8];
@@ -813,7 +813,7 @@ s32 fn_801A7A10(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 20 of lbl_804225D8
-s32 fn_801A7F50(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A7F50(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -865,7 +865,7 @@ s32 fn_801A7F50(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 21 of lbl_804225D8
-s32 fn_801A81DC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A81DC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
     if (fn_80180D1C(trainer, attacker, defender) > 0) {
@@ -902,7 +902,7 @@ s32 fn_801A81DC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 22 of lbl_804225D8
-s32 fn_801A83D8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A83D8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     BattleSystem *battleSys = fn_803AC828();
     BattleContext *battleCtx = BattleSystem_GetBattleContext(fn_803AC828());
@@ -931,7 +931,7 @@ s32 fn_801A83D8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 23 of lbl_804225D8
-s32 fn_801A8568(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A8568(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
     score = fn_8017F244(0, 2);
@@ -957,7 +957,7 @@ s32 fn_801A8568(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 24 of lbl_804225D8
-s32 fn_801A86C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A86C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score;
     s32 x;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
@@ -985,7 +985,7 @@ s32 fn_801A86C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 25 of lbl_804225D8
-s32 fn_801A8868(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A8868(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, TRUE, TRUE);
@@ -1027,7 +1027,7 @@ s32 fn_801A8868(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 26 of lbl_804225D8
-s32 fn_801A8A8C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A8A8C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
@@ -1061,7 +1061,7 @@ s32 fn_801A8A8C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 27 of lbl_804225D8
-s32 fn_801A8C40(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A8C40(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
@@ -1116,7 +1116,7 @@ s32 fn_801A8C40(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 28 of lbl_804225D8
-s32 fn_801A8EFC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A8EFC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
     score = fn_8017F244(0, 10);
@@ -1141,7 +1141,7 @@ s32 fn_801A8EFC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 29 of lbl_804225D8
-s32 fn_801A9040(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A9040(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
     score = fn_8017F244(0, (u8)fn_8017F5C0(trainer, move) / 5);
@@ -1166,7 +1166,7 @@ s32 fn_801A9040(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 30 of lbl_804225D8
-s32 fn_801A919C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A919C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     u16 knownMove;
     s32 score;
@@ -1224,7 +1224,7 @@ s32 fn_801A919C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 31 of lbl_804225D8
-s32 fn_801A94C8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A94C8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     u16 knownMove;
     s32 score;
@@ -1279,7 +1279,7 @@ s32 fn_801A94C8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 32 of lbl_804225D8
-s32 fn_801A97C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A97C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
     score = fn_8017F244(0, (u8)fn_8017F5C0(trainer, move) / 5);
@@ -1304,7 +1304,7 @@ s32 fn_801A97C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 33 of lbl_804225D8
-s32 fn_801A991C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A991C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     u8 weather = fn_80181718(trainer, NULL, 1);
     s32 score;
@@ -1340,7 +1340,7 @@ s32 fn_801A991C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 34 of lbl_804225D8
-s32 fn_801A9B50(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A9B50(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     u8 trapped = fn_80181554(trainer, NULL, defender, NULL);
     Unk8048DFA8 *defenderTrainer = fn_801BF694(NULL, defender);
@@ -1397,7 +1397,7 @@ s32 fn_801A9B50(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 35 of lbl_804225D8
-s32 fn_801A9DC0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801A9DC0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     u8 weather;
     s32 score = 0;
@@ -1438,7 +1438,7 @@ s32 fn_801A9DC0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 36 of lbl_804225D8
-s32 fn_801AA038(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AA038(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u8 weather = fn_80181718(trainer, NULL, 1);
     s32 score;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
@@ -1484,7 +1484,7 @@ s32 fn_801AA038(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 37 of lbl_804225D8
-s32 fn_801AA2FC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AA2FC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8017CE00 *members[24];
     Unk8048DFB8 *battlers[8];
     s32 score;
@@ -1537,7 +1537,7 @@ u32 fn_801AA548(Unk8017CE00 *member) {
 }
 
 // TODO Entry 38 of lbl_804225D8
-s32 fn_801AA57C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AA57C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u8 weather = fn_80181718(trainer, NULL, 1);
     s32 score;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
@@ -1568,7 +1568,7 @@ s32 fn_801AA57C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 39 of lbl_804225D8
-s32 fn_801AA770(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AA770(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
@@ -1645,7 +1645,7 @@ s32 fn_801AA770(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 40 of lbl_804225D8
-s32 fn_801AAB48(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AAB48(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     u8 battler;
     Unk8017CDD8 *side;
@@ -1680,7 +1680,7 @@ s32 fn_801AAB48(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 41 of lbl_804225D8
-s32 fn_801AAD20(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AAD20(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8017CE00 *members[24];
     u16 memberCount = fn_801C05F0(NULL, trainer, members, TRUE, TRUE);
     s32 effectChance = (u8)fn_8017F5C0(trainer, move);
@@ -1701,7 +1701,7 @@ s32 fn_801AAD20(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 42 of lbl_804225D8
-s32 fn_801AAE50(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AAE50(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     if (fn_801C06CC(NULL, trainer, TRUE, TRUE, MOVE_HELPING_HAND, NULL) == TRUE) {
         score = fn_8017F244(0, 30);
@@ -1713,7 +1713,7 @@ s32 fn_801AAE50(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 43 of lbl_804225D8
-s32 fn_801AAEF0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AAEF0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u8 weather = fn_80181718(trainer, NULL, 1);
     s32 score;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
@@ -1744,7 +1744,7 @@ s32 fn_801AAEF0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 44 of lbl_804225D8
-s32 fn_801AB120(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AB120(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u8 weather = fn_80181718(trainer, NULL, 1);
     s32 score;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
@@ -1784,7 +1784,7 @@ s32 fn_801AB120(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 45 of lbl_804225D8
-s32 fn_801AB39C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AB39C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u8 weather = fn_80181718(trainer, NULL, 1);
     s32 score;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
@@ -1815,7 +1815,7 @@ s32 fn_801AB39C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 46 of lbl_804225D8
-s32 fn_801AB5A0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AB5A0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u8 weather = fn_80181718(trainer, NULL, 1);
     s32 score;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
@@ -1843,7 +1843,7 @@ s32 fn_801AB5A0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 47 of lbl_804225D8
-s32 fn_801AB724(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AB724(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     u8 weather = fn_80181718(trainer, NULL, 1);
     if (weather == BATTLE_WEATHER_SUNNY) {
@@ -1865,7 +1865,7 @@ s32 fn_801AB724(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 48 of lbl_804225D8
-s32 fn_801AB820(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AB820(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     u16 attackerItem = fn_80180478(trainer, attacker);
     u16 defenderItem = fn_80180478(trainer, defender);
@@ -1885,7 +1885,7 @@ s32 fn_801AB820(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 49 of lbl_804225D8
-s32 fn_801AB8F8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AB8F8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     if (fn_80180E1C(trainer, defender, 0x3d) == FALSE && fn_80180478(trainer, defender) != 0) {
         score = fn_8017F244(0, 10);
@@ -1898,7 +1898,7 @@ s32 fn_801AB8F8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 50 of lbl_804225D8
-s32 fn_801AB9AC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AB9AC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     u8 spAttackStage;
     if (fn_801804B8(trainer, attacker) == HOLD_EFFECT_STATDOWN_RESTORE) {
@@ -1919,7 +1919,7 @@ s32 fn_801AB9AC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 51 of lbl_804225D8
-s32 fn_801ABA9C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801ABA9C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     u8 attackStage;
     if (fn_801804B8(trainer, attacker) == HOLD_EFFECT_STATDOWN_RESTORE) {
@@ -1937,7 +1937,7 @@ s32 fn_801ABA9C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 52 of lbl_804225D8
-s32 fn_801ABB68(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801ABB68(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     u8 spAttackStage;
     if (fn_801804B8(trainer, attacker) == HOLD_EFFECT_STATDOWN_RESTORE) {
@@ -1955,7 +1955,7 @@ s32 fn_801ABB68(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 53 of lbl_804225D8
-s32 fn_801ABC34(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801ABC34(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = fn_8017F244(0, 4);
     if (fn_801C06CC(NULL, trainer, TRUE, TRUE, MOVE_HELPING_HAND, NULL) == TRUE) {
         score = fn_8017F244(score, 30);
@@ -1967,7 +1967,7 @@ s32 fn_801ABC34(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 54 of lbl_804225D8
-s32 fn_801ABCD8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801ABCD8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = fn_8017F244(0, (u8)fn_8017F5C0(trainer, move) / 5);
     if (fn_801C06CC(NULL, trainer, TRUE, TRUE, MOVE_HELPING_HAND, NULL) == TRUE) {
         score = fn_8017F244(score, 30);
@@ -1979,7 +1979,7 @@ s32 fn_801ABCD8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 55 of lbl_804225D8
-s32 fn_801ABDA4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801ABDA4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = fn_8017F244(0, 10);
     if (fn_801C06CC(NULL, trainer, TRUE, TRUE, MOVE_HELPING_HAND, NULL) == TRUE) {
         score = fn_8017F244(score, 30);
@@ -1988,7 +1988,7 @@ s32 fn_801ABDA4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 56 of lbl_804225D8
-s32 fn_801ABE1C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801ABE1C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = fn_8017F244(0, 10);
     if (fn_80180618(trainer, attacker, ABILITY_NO_GUARD) == TRUE ||
         fn_80180618(trainer, defender, ABILITY_NO_GUARD) == TRUE) {
@@ -2004,7 +2004,7 @@ s32 fn_801ABE1C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 57 of lbl_804225D8
-s32 fn_801ABEF0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801ABEF0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u8 terrain = fn_801ABF54(lbl_8063F24C);
     if (terrain == 8 || terrain == 6 || terrain == 2 || terrain == 3) {
         return fn_8017F244(0, 20);
@@ -2013,7 +2013,7 @@ s32 fn_801ABEF0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 58 of lbl_804225D8
-s32 fn_801ABF6C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801ABF6C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 calledMove = fn_803D5004(fn_801ABF54(lbl_8063F24C));
     if (calledMove != move) {
         return fn_8019BEC4(trainer, attacker, calledMove, defender);
@@ -2022,7 +2022,7 @@ s32 fn_801ABF6C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 59 of lbl_804225D8
-s32 fn_801ABFDC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801ABFDC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     u8 weather = fn_80181718(trainer, NULL, 1);
     if (weather == BATTLE_WEATHER_SUNNY || weather == BATTLE_WEATHER_RAINING) {
@@ -2044,7 +2044,7 @@ s32 fn_801ABFDC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 60 of lbl_804225D8
-s32 fn_801AC0E0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AC0E0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     u16 partySlot;
     s32 score = 0;
@@ -2134,7 +2134,7 @@ s32 fn_801AC0E0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 61 of lbl_804225D8
-s32 fn_801AC504(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AC504(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     if (fn_8017EBC8(defender) & MON_CONDITION_PARALYSIS) {
         score = fn_8017F244(0, 10);
@@ -2146,7 +2146,7 @@ s32 fn_801AC504(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 62 of lbl_804225D8
-s32 fn_801AC590(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AC590(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u8 weather = fn_80181718(trainer, NULL, 1);
@@ -2171,7 +2171,7 @@ s32 fn_801AC590(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 63 of lbl_804225D8
-s32 fn_801AC6B4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AC6B4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -2189,7 +2189,7 @@ s32 fn_801AC6B4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 64 of lbl_804225D8
-s32 fn_801AC78C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AC78C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u8 weather = fn_80181718(trainer, NULL, 0);
@@ -2219,7 +2219,7 @@ s32 fn_801AC78C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 65 of lbl_804225D8
-s32 fn_801AC900(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AC900(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8017CE00 *members[24];
     Unk8017CE00 *opposingMembers[24];
     Unk8048DFB8 *opponents[8];
@@ -2267,7 +2267,7 @@ s32 fn_801AC900(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 66 of lbl_804225D8
-s32 fn_801ACB94(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801ACB94(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8017CE00 *members[24];
     Unk8017CE00 *opposingMembers[24];
     u16 moves[28];
@@ -2342,7 +2342,7 @@ s32 fn_801ACB94(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 67 of lbl_804225D8
-s32 fn_801ACEFC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801ACEFC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8017CE00 *members[24];
     Unk8017CE00 *opposingMembers[24];
     u16 moves[28];
@@ -2418,7 +2418,7 @@ s32 fn_801ACEFC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 68 of lbl_804225D8
-s32 fn_801AD27C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AD27C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8017CE00 *members[24];
     Unk8017CE00 *opposingMembers[24];
     u16 moves[28];
@@ -2497,7 +2497,7 @@ s32 fn_801AD27C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 69 of lbl_804225D8
-s32 fn_801AD604(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AD604(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8017CE00 *members[24];
     Unk8017CE00 *opposingMembers[24];
     u16 moves[28];
@@ -2583,7 +2583,7 @@ s32 fn_801AD604(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 70 of lbl_804225D8
-s32 fn_801AD9E4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AD9E4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u8 weather = fn_80181718(trainer, NULL, TRUE);
@@ -2612,7 +2612,7 @@ s32 fn_801AD9E4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 71 of lbl_804225D8
-s32 fn_801ADB90(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801ADB90(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8017CE00 *members[24];
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
@@ -2634,7 +2634,7 @@ s32 fn_801ADB90(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 72 of lbl_804225D8
-s32 fn_801ADC98(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801ADC98(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -2664,7 +2664,7 @@ s32 fn_801ADC98(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 73 of lbl_804225D8
-s32 fn_801ADE20(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801ADE20(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -2691,14 +2691,14 @@ s32 fn_801ADE20(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 74 of lbl_804225D8
-s32 fn_801ADF78(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801ADF78(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
     return 0;
 }
 
 // TODO Entry 75 of lbl_804225D8
-s32 fn_801ADFB0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801ADFB0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -2723,7 +2723,7 @@ s32 fn_801ADFB0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 
 // TODO Entry 76 of lbl_804225D8. Does not match yet: the second allyKnocksOut and the temporaries of its loops are in
 // other registers.
-s32 fn_801AE0CC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AE0CC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
@@ -2916,12 +2916,12 @@ s32 fn_801AE0CC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 77 of lbl_804225D8
-s32 fn_801AE8B4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AE8B4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     return fn_8017F244(0, 0);
 }
 
 // TODO Entry 78 of lbl_804225D8
-s32 fn_801AE8C0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AE8C0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u32 isGhost = fn_801807FC(trainer, attacker, TYPE_GHOST);
@@ -2957,7 +2957,7 @@ s32 fn_801AE8C0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 79 of lbl_804225D8
-s32 fn_801AEAAC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AEAAC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
@@ -2997,7 +2997,7 @@ s32 fn_801AEAAC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 80 of lbl_804225D8
-s32 fn_801AEC80(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AEC80(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     u8 trapped = fn_80181554(trainer, NULL, defender, NULL);
     if (!(fn_8017EBB0(defender) & VOLATILE_CONDITION_NIGHTMARE)) {
@@ -3016,7 +3016,7 @@ s32 fn_801AEC80(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 81 of lbl_804225D8
-s32 fn_801AED4C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AED4C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -3043,7 +3043,7 @@ s32 fn_801AED4C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 82 of lbl_804225D8
-s32 fn_801AEE94(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AEE94(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 knownMove;
     u16 attackerMaxHP = fn_801C43B8(attacker, 1);
     u16 attackerHP = fn_80180A9C(trainer, attacker);
@@ -3075,7 +3075,7 @@ s32 fn_801AEE94(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 83 of lbl_804225D8
-s32 fn_801AF020(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AF020(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     Unk8048DFB8 *battlers2[8];
     s32 score = 0;
@@ -3105,7 +3105,7 @@ s32 fn_801AF020(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 84 of lbl_804225D8
-s32 fn_801AF164(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AF164(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -3132,7 +3132,7 @@ s32 fn_801AF164(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 85 of lbl_804225D8
-s32 fn_801AF28C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AF28C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -3158,7 +3158,7 @@ s32 fn_801AF28C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 86 of lbl_804225D8
-s32 fn_801AF3BC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AF3BC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -3181,7 +3181,7 @@ s32 fn_801AF3BC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 87 of lbl_804225D8
-s32 fn_801AF4CC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AF4CC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -3203,7 +3203,7 @@ s32 fn_801AF4CC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 88 of lbl_804225D8
-s32 fn_801AF5E0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AF5E0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
@@ -3260,7 +3260,7 @@ s32 fn_801AF5E0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 89 of lbl_804225D8
-s32 fn_801AF834(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AF834(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -3288,7 +3288,7 @@ s32 fn_801AF834(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 90 of lbl_804225D8
-s32 fn_801AF9A0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AF9A0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     if (fn_80180B40(trainer, defender, 0.5f, 1) == TRUE) {
         score = fn_8017F244(0, 10);
@@ -3297,7 +3297,7 @@ s32 fn_801AF9A0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 91 of lbl_804225D8
-s32 fn_801AF9F4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AF9F4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -3344,7 +3344,7 @@ s32 fn_801AF9F4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 92 of lbl_804225D8
-s32 fn_801AFC80(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AFC80(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
@@ -3387,7 +3387,7 @@ s32 fn_801AFC80(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 93 of lbl_804225D8
-s32 fn_801AFE8C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801AFE8C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
@@ -3430,7 +3430,7 @@ s32 fn_801AFE8C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 94 of lbl_804225D8
-s32 fn_801B0098(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B0098(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
@@ -3462,7 +3462,7 @@ s32 fn_801B0098(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 95 of lbl_804225D8
-s32 fn_801B0238(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B0238(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -3484,7 +3484,7 @@ s32 fn_801B0238(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 96 of lbl_804225D8
-s32 fn_801B0370(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B0370(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
@@ -3519,7 +3519,7 @@ s32 fn_801B0370(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 97 of lbl_804225D8
-s32 fn_801B0594(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B0594(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u8 isTrapped = fn_80181554(trainer, NULL, defender, NULL);
@@ -3574,7 +3574,7 @@ s32 fn_801B0594(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 98 of lbl_804225D8
-s32 fn_801B07F4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B07F4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
     u16 knownMove = 0;
@@ -3653,7 +3653,7 @@ s32 fn_801B07F4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 99 of lbl_804225D8
-s32 fn_801B0BB0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B0BB0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 attackerLastMove = fn_80181380(trainer, attacker);
@@ -3684,7 +3684,7 @@ s32 fn_801B0BB0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 100 of lbl_804225D8
-s32 fn_801B0D44(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B0D44(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -3730,7 +3730,7 @@ s8 fn_801B0F30(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
 }
 
 // TODO Entry 101 of lbl_804225D8
-s32 fn_801B0FAC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B0FAC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
@@ -3827,7 +3827,7 @@ u32 fn_801B1318(Unk8048DFA8 *trainer, Unk8048DFB8 **battlers, u32 count, u32 min
 }
 
 // TODO Entry 102 of lbl_804225D8
-s32 fn_801B139C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B139C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
@@ -3868,7 +3868,7 @@ s32 fn_801B139C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 103 of lbl_804225D8
-s32 fn_801B15E0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B15E0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -3895,7 +3895,7 @@ s32 fn_801B15E0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 104 of lbl_804225D8
-s32 fn_801B173C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B173C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
@@ -3927,7 +3927,7 @@ s32 fn_801B173C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 105 of lbl_804225D8
-s32 fn_801B1944(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B1944(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     BattleContext *battleCtx;
@@ -3950,7 +3950,7 @@ s32 fn_801B1944(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 106 of lbl_804225D8
-s32 fn_801B1A38(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B1A38(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -3993,7 +3993,7 @@ s32 fn_801B1A38(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 107 of lbl_804225D8
-s32 fn_801B1C5C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B1C5C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
@@ -4111,7 +4111,7 @@ s32 fn_801B1C5C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 108 of lbl_804225D8
-s32 fn_801B21B8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B21B8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
     s32 score = fn_8017F244(0, (u16)fn_8017E900() % 21);
@@ -4126,7 +4126,7 @@ s32 fn_801B21B8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 109 of lbl_804225D8
-s32 fn_801B2280(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B2280(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 calledMove = fn_80185C5C(trainer, attacker);
     if (calledMove != move && calledMove != 0) {
         return fn_8019BEC4(trainer, attacker, calledMove, defender);
@@ -4135,7 +4135,7 @@ s32 fn_801B2280(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 110 of lbl_804225D8
-s32 fn_801B22EC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B22EC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
@@ -4182,7 +4182,7 @@ s32 fn_801B22EC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 111 of lbl_804225D8
-s32 fn_801B24A0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B24A0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
@@ -4246,7 +4246,7 @@ s32 fn_801B24A0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 112 of lbl_804225D8
-s32 fn_801B27BC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B27BC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     if (fn_8017EBC8(attacker) & MON_CONDITION_SLEEP) {
         if (fn_801B0F30(trainer, attacker) == 0) {
@@ -4260,7 +4260,7 @@ s32 fn_801B27BC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 113 of lbl_804225D8
-s32 fn_801B2854(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B2854(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
@@ -4293,7 +4293,7 @@ s32 fn_801B2854(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 114 of lbl_804225D8
-s32 fn_801B29DC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B29DC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
@@ -4345,7 +4345,7 @@ s32 fn_801B29DC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 115 of lbl_804225D8
-s32 fn_801B2C28(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B2C28(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
     u16 moves[28];
@@ -4579,7 +4579,7 @@ s32 fn_801B2C28(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 116 of lbl_804225D8
-s32 fn_801B3804(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B3804(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
@@ -4608,7 +4608,7 @@ s32 fn_801B3804(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 117 of lbl_804225D8
-s32 fn_801B39C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B39C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
@@ -4683,7 +4683,7 @@ s32 fn_801B39C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 118 of lbl_804225D8
-s32 fn_801B3EA4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B3EA4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -4728,7 +4728,7 @@ s32 fn_801B3EA4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 119 of lbl_804225D8
-s32 fn_801B4094(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B4094(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -4774,7 +4774,7 @@ s32 fn_801B4094(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 120 of lbl_804225D8
-s32 fn_801B4288(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B4288(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -4835,7 +4835,7 @@ s32 fn_801B4288(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 121 of lbl_804225D8
-s32 fn_801B4548(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B4548(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -4881,7 +4881,7 @@ s32 fn_801B4548(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 122 of lbl_804225D8
-s32 fn_801B473C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B473C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -4926,7 +4926,7 @@ s32 fn_801B473C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 123 of lbl_804225D8
-s32 fn_801B492C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B492C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -4976,7 +4976,7 @@ s32 fn_801B492C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 124 of lbl_804225D8
-s32 fn_801B4B44(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B4B44(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -5022,7 +5022,7 @@ s32 fn_801B4B44(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 125 of lbl_804225D8
-s32 fn_801B4D60(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B4D60(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -5067,7 +5067,7 @@ s32 fn_801B4D60(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 126 of lbl_804225D8
-s32 fn_801B4F78(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B4F78(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -5129,7 +5129,7 @@ s32 fn_801B4F78(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 127 of lbl_804225D8
-s32 fn_801B5260(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B5260(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -5174,7 +5174,7 @@ s32 fn_801B5260(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 128 of lbl_804225D8
-s32 fn_801B5478(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B5478(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
@@ -5213,7 +5213,7 @@ s32 fn_801B5478(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 129 of lbl_804225D8
-s32 fn_801B5608(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B5608(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -5249,7 +5249,7 @@ s32 fn_801B5608(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 130 of lbl_804225D8
-s32 fn_801B57A8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B57A8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -5267,7 +5267,7 @@ s32 fn_801B57A8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 131 of lbl_804225D8
-s32 fn_801B5878(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B5878(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u8 weather = fn_80181718(trainer, NULL, TRUE);
@@ -5317,7 +5317,7 @@ s32 fn_801B5878(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 132 of lbl_804225D8
-s32 fn_801B5B28(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B5B28(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u8 weather = fn_80181718(trainer, NULL, TRUE);
@@ -5366,7 +5366,7 @@ s32 fn_801B5B28(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 133 of lbl_804225D8
-s32 fn_801B5DA8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B5DA8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
@@ -5404,7 +5404,7 @@ s32 fn_801B5DA8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 134 of lbl_804225D8
-s32 fn_801B5FA4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B5FA4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
@@ -5442,7 +5442,7 @@ s32 fn_801B5FA4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 135 of lbl_804225D8
-s32 fn_801B61A0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B61A0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     if (fn_80180A4C(trainer, defender) == SPECIES_SHUCKLE) {
         score = fn_8017F244(0, 10);
@@ -5451,7 +5451,7 @@ s32 fn_801B61A0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 136 of lbl_804225D8
-s32 fn_801B61F0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B61F0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
     if (fn_801C0A4C(side, SIDE_CONDITION_LIGHT_SCREEN) != 0 || fn_801C0A4C(side, SIDE_CONDITION_REFLECT) != 0) {
@@ -5464,7 +5464,7 @@ s32 fn_801B61F0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 137 of lbl_804225D8
-s32 fn_801B629C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B629C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score;
     u16 attackerMaxHP;
     s32 damagePercent;
@@ -5482,7 +5482,7 @@ s32 fn_801B629C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 138 of lbl_804225D8
-s32 fn_801B6370(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B6370(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -5507,7 +5507,7 @@ s32 fn_801B6370(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 139 of lbl_804225D8
-s32 fn_801B6494(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B6494(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -5554,7 +5554,7 @@ s32 fn_801B6494(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 140 of lbl_804225D8
-s32 fn_801B66C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B66C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     u16 knownMove;
     s32 score = 0;
@@ -5617,7 +5617,7 @@ s32 fn_801B66C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 141 of lbl_804225D8
-s32 fn_801B696C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B696C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -5635,7 +5635,7 @@ s32 fn_801B696C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 142 of lbl_804225D8
-s32 fn_801B6A48(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B6A48(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -5667,7 +5667,7 @@ s32 fn_801B6A48(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 143 of lbl_804225D8
-s32 fn_801B6BC0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B6BC0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     u16 moves[28];
@@ -5770,7 +5770,7 @@ s32 fn_801B6BC0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 144 of lbl_804225D8
-s32 fn_801B70D8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B70D8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount;
@@ -5796,7 +5796,7 @@ s32 fn_801B70D8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 145 of lbl_804225D8
-s32 fn_801B71FC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B71FC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     if (fn_8017EBC8(defender) & MON_CONDITION_SLEEP) {
         score = fn_8017F244(0, 10);
@@ -5808,7 +5808,7 @@ s32 fn_801B71FC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 146 of lbl_804225D8
-s32 fn_801B7288(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B7288(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     if (fn_801804B8(trainer, attacker) == HOLD_EFFECT_STATDOWN_RESTORE) {
         score = fn_8017F244(0, 10);
@@ -5823,7 +5823,7 @@ s32 fn_801B7288(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 147 of lbl_804225D8
-s32 fn_801B733C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B733C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     u8 weather = fn_80181718(trainer, NULL, 1);
     u8 speedStage;
@@ -5848,7 +5848,7 @@ s32 fn_801B733C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 148 of lbl_804225D8
-s32 fn_801B7494(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B7494(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8017CE00 *members[24];
     s32 score = 0;
     u8 memberCount = fn_801C05F0(NULL, trainer, members, TRUE, TRUE);
@@ -5866,7 +5866,7 @@ s32 fn_801B7494(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 149 of lbl_804225D8
-s32 fn_801B75C0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B75C0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -5885,7 +5885,7 @@ s32 fn_801B75C0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 150 of lbl_804225D8
-s32 fn_801B76C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B76C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -5934,7 +5934,7 @@ s32 fn_801B76C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 151 of lbl_804225D8
-s32 fn_801B78E4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B78E4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     Unk8048DFB8 *battlers2[8];
     s32 score = 0;
@@ -5958,7 +5958,7 @@ s32 fn_801B78E4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 152 of lbl_804225D8
-s32 fn_801B79F0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B79F0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
@@ -5998,7 +5998,7 @@ s32 fn_801B79F0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 153 of lbl_804225D8
-s32 fn_801B7C08(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B7C08(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     u8 trapped = fn_80181554(trainer, NULL, attacker, NULL);
     u16 stages = fn_801818F0(trainer, attacker);
@@ -6037,7 +6037,7 @@ s32 fn_801B7C08(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 154 of lbl_804225D8
-s32 fn_801B7DA0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B7DA0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     if (fn_801804B8(trainer, attacker) == HOLD_EFFECT_STATDOWN_RESTORE) {
         score = fn_8017F244(0, 10);
@@ -6049,7 +6049,7 @@ s32 fn_801B7DA0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 155 of lbl_804225D8
-s32 fn_801B7E34(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B7E34(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -6066,7 +6066,7 @@ s32 fn_801B7E34(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 156 of lbl_804225D8
-s32 fn_801B7F10(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B7F10(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *allies[8];
     s32 score = 0;
     u16 allyCount = fn_801C03A0(lbl_8063F248, trainer, allies, TRUE, TRUE);
@@ -6099,7 +6099,7 @@ s32 fn_801B7F10(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 157 of lbl_804225D8
-s32 fn_801B8074(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B8074(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     u16 item = fn_80180478(trainer, attacker);
     if (lbl_8063CE34.itemData.fn_8038FD78(item)) {
@@ -6112,7 +6112,7 @@ s32 fn_801B8074(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 158 of lbl_804225D8
-s32 fn_801B8114(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B8114(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 attack = fn_801800D0(NULL, defender);
@@ -6154,7 +6154,7 @@ s32 fn_801B8114(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 159 of lbl_804225D8
-s32 fn_801B8354(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B8354(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
@@ -6182,7 +6182,7 @@ s32 fn_801B8354(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 160 of lbl_804225D8
-s32 fn_801B84D8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B84D8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
@@ -6269,7 +6269,7 @@ s32 fn_801B84D8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 161 of lbl_804225D8
-s32 fn_801B8A04(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B8A04(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 attack = fn_801800D0(NULL, defender);
@@ -6316,7 +6316,7 @@ s32 fn_801B8A04(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 162 of lbl_804225D8
-s32 fn_801B8C64(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B8C64(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
@@ -6351,7 +6351,7 @@ s32 fn_801B8C64(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 163 of lbl_804225D8
-s32 fn_801B8E14(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B8E14(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
@@ -6390,7 +6390,7 @@ s32 fn_801B8E14(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 164 of lbl_804225D8
-s32 fn_801B8FD4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B8FD4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -6433,7 +6433,7 @@ s32 fn_801B8FD4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 165 of lbl_804225D8
-s32 fn_801B91C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B91C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
@@ -6492,7 +6492,7 @@ s32 fn_801B91C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 166 of lbl_804225D8
-s32 fn_801B9464(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B9464(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
@@ -6553,7 +6553,7 @@ s32 fn_801B9464(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 167 of lbl_804225D8
-s32 fn_801B96D4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B96D4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
@@ -6646,7 +6646,7 @@ s32 fn_801B96D4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 168 of lbl_804225D8
-s32 fn_801B9B80(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B9B80(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8017CE00 *members[24];
     s32 score = 0;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
@@ -6724,7 +6724,7 @@ s32 fn_801B9B80(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 169 of lbl_804225D8
-s32 fn_801B9F94(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801B9F94(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
     u8 weather = fn_80181718(trainer, NULL, TRUE);
@@ -6799,7 +6799,7 @@ s32 fn_801B9F94(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 170 of lbl_804225D8
-s32 fn_801BA3C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BA3C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
@@ -6849,7 +6849,7 @@ s32 fn_801BA3C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 171 of lbl_804225D8
-s32 fn_801BA634(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BA634(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -6890,7 +6890,7 @@ s32 fn_801BA634(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 172 of lbl_804225D8
-s32 fn_801BA82C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BA82C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
@@ -7078,7 +7078,7 @@ s32 fn_801BA82C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 173 of lbl_804225D8
-s32 fn_801BB1E8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BB1E8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
@@ -7256,7 +7256,7 @@ s32 fn_801BB1E8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 174 of lbl_804225D8
-s32 fn_801BBB10(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BBB10(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 i;
@@ -7303,7 +7303,7 @@ s32 fn_801BBB10(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 175 of lbl_804225D8
-s32 fn_801BBDC4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BBDC4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -7345,7 +7345,7 @@ s32 fn_801BBDC4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 176 of lbl_804225D8
-s32 fn_801BBFD0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BBFD0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
     u16 allyCount = fn_801C03A0(lbl_8063F248, trainer, allies, TRUE, TRUE);
@@ -7382,7 +7382,7 @@ s32 fn_801BBFD0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 177 of lbl_804225D8
-s32 fn_801BC158(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BC158(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
@@ -7476,7 +7476,7 @@ s32 fn_801BC158(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 178 of lbl_804225D8
-s32 fn_801BC524(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BC524(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
@@ -7605,7 +7605,7 @@ s32 fn_801BC524(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 179 of lbl_804225D8
-s32 fn_801BCB1C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BCB1C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -7622,7 +7622,7 @@ s32 fn_801BCB1C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 180 of lbl_804225D8
-s32 fn_801BCBF0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BCBF0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
@@ -7649,7 +7649,7 @@ s32 fn_801BCBF0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 181 of lbl_804225D8
-s32 fn_801BCD60(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BCD60(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
@@ -7673,7 +7673,7 @@ s32 fn_801BCD60(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 182 of lbl_804225D8
-s32 fn_801BCEF8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BCEF8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
     u16 allyCount = fn_801C03A0(lbl_8063F248, trainer, allies, TRUE, TRUE);
@@ -7720,7 +7720,7 @@ s32 fn_801BCEF8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 183 of lbl_804225D8
-s32 fn_801BD134(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BD134(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8017CE00 *members[24];
     s32 score;
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, attacker);
@@ -7759,7 +7759,7 @@ s32 fn_801BD134(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 184 of lbl_804225D8
-s32 fn_801BD37C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BD37C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
@@ -7832,7 +7832,7 @@ s32 fn_801BD37C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 185 of lbl_804225D8
-s32 fn_801BD810(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BD810(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     u16 knownMove;
     s32 score = 0;
@@ -7895,7 +7895,7 @@ s32 fn_801BD810(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 186 of lbl_804225D8
-s32 fn_801BDB48(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BDB48(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     u16 defenderItem = fn_80180478(trainer, defender);
     if (fn_80180618(trainer, defender, ABILITY_GLUTTONY) == TRUE) {
@@ -7912,7 +7912,7 @@ s32 fn_801BDB48(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 187 of lbl_804225D8
-s32 fn_801BDC24(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BDC24(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     Unk8048DFB8 *allies[8];
     s32 score = 0;
@@ -7980,7 +7980,7 @@ s32 fn_801BDC24(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 188 of lbl_804225D8
-s32 fn_801BDF38(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BDF38(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
     s32 score;
@@ -8029,7 +8029,7 @@ s32 fn_801BDF38(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 189 of lbl_804225D8
-s32 fn_801BE174(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BE174(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
@@ -8072,7 +8072,7 @@ s32 fn_801BE174(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 190 of lbl_804225D8
-s32 fn_801BE324(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BE324(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8017CE00 *members[24];
     u16 moves[28];
     Unk8048DFB8 *opponents[8];
@@ -8106,7 +8106,7 @@ s32 fn_801BE324(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 191 of lbl_804225D8
-s32 fn_801BE488(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BE488(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
@@ -8191,7 +8191,7 @@ s32 fn_801BE488(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 192 of lbl_804225D8
-s32 fn_801BE9A4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BE9A4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8017CE00 *members[24];
     u16 moves[28];
     Unk8048DFB8 *opponents[8];
@@ -8259,7 +8259,7 @@ s32 fn_801BE9A4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 193 of lbl_804225D8
-s32 fn_801BEC5C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BEC5C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     Unk8048DFB8 *battlers2[8];
     s32 score = 0;
@@ -8280,7 +8280,7 @@ s32 fn_801BEC5C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 194 of lbl_804225D8
-s32 fn_801BED64(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BED64(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
@@ -8325,7 +8325,7 @@ s32 fn_801BED64(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 195 of lbl_804225D8
-s32 fn_801BEFC8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BEFC8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 score = 0;
     if (fn_80180618(trainer, defender, ABILITY_LIQUID_OOZE) == TRUE ||
         fn_80180618(trainer, defender, ABILITY_MAGIC_GUARD) == TRUE) {
@@ -8335,7 +8335,7 @@ s32 fn_801BEFC8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 196 of lbl_804225D8
-s32 fn_801BF040(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BF040(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
@@ -8352,7 +8352,7 @@ s32 fn_801BF040(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DF
 }
 
 // TODO Entry 197 of lbl_804225D8
-s32 fn_801BF114(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender) {
+s32 fn_801BF114(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8048DFB8 *battlers[8];
     s32 score = 0;
     u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
