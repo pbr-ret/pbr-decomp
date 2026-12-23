@@ -12,6 +12,7 @@ void fn_8025E40C(MEMHeapHandle heap) {
 }
 }
 
+// TODO Name: allocates from the heap set by fn_8025E40C
 void *fn_8025E474(u32 size) {
     return fn_8025E414(size, 0x20);
 }

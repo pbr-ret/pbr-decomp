@@ -3,6 +3,7 @@
 #include ".unsorted/80024914.hpp"
 #include ".unsorted/8007F8C4.hpp"
 #include ".unsorted/8011C974.hpp"
+#include ".unsorted/80162784.hpp"
 #include ".unsorted/80254460.hpp"
 #include ".unsorted/8038F424.hpp"
 #include "ds/battle/battle_system.hpp"
@@ -59,7 +60,6 @@ u32 fn_80256890(void *, int);
 void fn_802567E8(void *);
 void fn_80254AD0(void *, int);
 void fn_80256BC0(void *, int);
-int fn_80162A90(u32);
 void fn_802563D8(void *, int, void *, int);
 void fn_80255C6C(void *, int, f32, f32, f32, f32, f32, f32);
 void fn_80255DF0(void *, int, f32, f32, f32, f32, f32, f32);
@@ -848,7 +848,7 @@ int fn_8000C57C() {
             if (fn_80162A90(0x39) == 0) {
                 id = 0x22;
             } else {
-                id = (q->_0145 < (u32)fn_80162A90(0x249)) ? 0x25c : 0;
+                id = (q->_0145 < fn_80162A90(0x249)) ? 0x25c : 0;
             }
             break;
     }
