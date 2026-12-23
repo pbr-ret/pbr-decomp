@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cwchar>
 #include <private/ios/types.h>
 #include <revolution/nhttp.h>
 #include <revolution/os.h>
@@ -106,6 +107,39 @@ struct Unk802F361C {
     /* 0x20 */ u8 _unk20[0x20];
 };
 
+// Configuration for sending a DS program, kept by fn_802F4650.
+// size: 0x184
+struct Unk802F4650 {
+    /* 0x00 */ void *(*_00)(u32 size);
+    /* 0x04 */ void (*_04)(void *block);
+    /* 0x08 */ s32 _08;
+    /* 0x0C */ u32 _0C;
+    /* 0x10 */ s32 _10;
+    /* 0x14 */ u32 _14;
+    /* 0x18 */ u8 _18;
+    /* 0x1C */ const wchar_t *_1C;
+    /* 0x20 */ const wchar_t *_20;
+    /* 0x24 */ const wchar_t *_24;
+    /* 0x28 */ s32 _28;
+    /* 0x2C */ void *_2C; // program
+    /* 0x30 */ void *_30;
+    /* 0x34 */ void *_34;
+    /* 0x38 */ s32 _38;
+    /* 0x3C */ s32 _3C;
+    /* 0x40 */ u8 _unk40[0x144];
+};
+
+// Station that receives the program.
+// size: 0x28
+struct Unk802F4B30 {
+    /* 0x00 */ u32 _00;
+    /* 0x04 */ u32 _04;
+    /* 0x08 */ u16 _08;
+    /* 0x0A */ u16 _0A[10];
+    /* 0x1E */ u8 _1E[6]; // address
+    /* 0x24 */ u32 _24;
+};
+
 typedef void (*Unk802F0588Callback)(s32 type, Unk802F361C *event);
 typedef void (*Unk802F13A0Callback)(s32 result, Unk802F13A0 *message);
 
@@ -116,6 +150,14 @@ s32 NCDiGetWirelessMacAddress(u8 *macAddress);
 void fn_802EE638(u8 *table, u32 polynomial);
 void fn_802EE6D8(u32 *table, u32 polynomial);
 u32 fn_802EE848(const u32 *table, const u8 *data, u32 size);
+s32 fn_802F1CD4();
+s32 fn_802F4650(Unk802F4650 *config);
+s32 fn_802F4910();
+u32 fn_802F49BC();
+BOOL fn_802F4B30(s32 station, Unk802F4B30 *info);
+u32 fn_802F4C20();
+u32 fn_802F4CF8();
+void fn_802F4D00(s32 arg0, s32 arg1);
 s32 fn_802F4D18();
 s32 fn_802F4FE8(s32 arg0, s32 arg1);
 void fn_802F5198(void *arg0);
@@ -147,6 +189,18 @@ enum {
     UNK802F9978_FAILED   = -1001,
     UNK802F9978_CANCELED = -1002, // mIsCanceled of the request is set
     UNK802F9978_1003     = -1003, // offset past the end of the buffer
+};
+
+// Position from which fn_802F974C looks for the end of the first line. The result code is the 3 characters before it.
+enum {
+    UNK802F974C_START = 12,
+};
+
+// Errors of the socket and SSL functions that fn_802F9D24 and NHTTPi_SocSend report as 0 bytes.
+enum {
+    UNK802F9D24_SOCKET_56 = -56,
+    UNK802F9D24_SSL_7     = -7,
+    UNK802F9D24_SSL_6     = -6,
 };
 
 // State that NHTTPi_GetBgnEndInfoP returns.
@@ -431,9 +485,10 @@ void NHTTPi_destroyCommThread(Unk802FFEE4 *arg0, Unk802FFED0 *arg1);
 void NHTTPi_idleCommThread(Unk802FFEE4 *arg0);
 void NHTTPi_kickCommThread(Unk802FFEE4 *arg0);
 void *NHTTPi_CommThreadProc(void *arg);
-s32 NHTTPi_findNextLineHdrRecvBuf(NHTTPResponse *response, s32 start, s32 end, s32 *colon, s32 *lineEndSize);
-s32 NHTTPi_skipSpaceHdrRecvBuf(NHTTPResponse *response, s32 start, s32 end);
-BOOL NHTTPi_loadFromHdrRecvBuf(NHTTPResponse *response, char *dest, s32 position, s32 size);
+s32 NHTTPi_findNextLineHdrRecvBuf(const NHTTPResponse *response, s32 start, s32 end, s32 *colon, s32 *lineEndSize);
+s32 NHTTPi_skipSpaceHdrRecvBuf(const NHTTPResponse *response, s32 start, s32 end);
+s32 fn_802F8908(const NHTTPResponse *response, s32 start, s32 end, const char *text, char terminator);
+BOOL NHTTPi_loadFromHdrRecvBuf(const NHTTPResponse *response, char *dest, s32 position, s32 size);
 BOOL NHTTPi_isRecvBufFull(NHTTPResponse *response, u32 position);
 s32 NHTTPi_RecvBuf(NHTTPRequest *request, s32 socket, s32 position, s32 flags);
 s32 NHTTPi_RecvBufN(NHTTPRequest *request, s32 socket, u32 position, s32 size, s32 flags);
@@ -452,14 +507,15 @@ s32 NHTTP_SendRequestAsync(Unk8057AAE0 *arg0, NHTTPRequest *request);
 BOOL NHTTP_CancelRequestAsync(Unk8057AAE0 *arg0, s32 id);
 void NHTTPi_cancelAllRequests(Unk8057AAE0 *arg0);
 void NHTTP_DestroyResponse(Unk802FFEEC *lock, NHTTPResponse *response);
+s32 fn_802F974C(const NHTTPResponse *response, const char *name, s32 *position);
 s32 NHTTPi_SocOpen(NHTTPRequest *request);
 s32 NHTTPi_SocClose(Unk802FFEEC *lock, NHTTPRequest *request, s32 socket);
 s32 NHTTPi_SocConnect(Unk802FFED0 *arg0, Unk802FFEEC *lock, NHTTPRequest *request, s32 socket, u32 address, s32 port);
 s32 fn_802F9A38(Unk802FFED0 *arg0, Unk802FFEEC *lock, NHTTPRequest *request, s32 socket);
 s32 fn_802F9B80(s32 socket, char *dest, s32 size, s32 flags);
-s32 fn_802F9D24(NHTTPRequest *request, s32 socket, char *dest, s32 size, s32 flags);
+s32 fn_802F9D24(const NHTTPRequest *request, s32 socket, char *dest, s32 size, s32 flags);
 s32 NHTTPi_SocSend_sub(s32 socket, const char *data, s32 size, s32 flags);
-s32 NHTTPi_SocSend(NHTTPRequest *request, s32 socket, const char *data, s32 size, s32 flags);
+s32 NHTTPi_SocSend(const NHTTPRequest *request, s32 socket, const char *data, s32 size, s32 flags);
 void NHTTPi_SocCancel(Unk802FFEEC *lock, NHTTPRequest *request, s32 socket);
 u32 NHTTPi_resolveHostname(NHTTPRequest *request, const char *name);
 void NHTTPi_memcpy(void *dest, const void *source, s32 size);
@@ -543,6 +599,8 @@ s32 NHTTPi_GetVirtualContentLength(Unk802FEB18 *connection);
 s32 fn_802FFF1C(u32 arg0, const char *arg1);
 s32 fn_80300058(s32 arg0, s32 arg1);
 s32 fn_80300120(s32 arg0);
+s32 fn_803001CC(s32 id, char *dest, s32 size);
+s32 fn_8030048C(s32 id, const char *data, s32 size);
 s32 fn_8030074C(s32 arg0);
 s32 fn_803007F8(s32 arg0, const char *arg1, u32 arg2, const char *arg3, u32 arg4);
 s32 fn_80300964(s32 arg0);
