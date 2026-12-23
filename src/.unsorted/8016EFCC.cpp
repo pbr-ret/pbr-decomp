@@ -5,7 +5,7 @@
 extern "C" {
 
 extern u32 lbl_8063F1E8;
-extern u32 lbl_8063F1EC;
+extern u8 *lbl_8063F1EC;
 extern u32 lbl_8063F1F0;
 extern u32 lbl_8063F1F4;
 extern u32 lbl_8063F1FC;
@@ -26,10 +26,14 @@ u32 fn_8016F40C(u32 *out) {
     *out = lbl_8063F1FC;
     return lbl_8063F1F0;
 }
-
-u32 fn_8016F628(u32 offset) {
-    return lbl_8063F1EC + offset;
 }
+
+const u16 *fn_8016F628(u16 offset) {
+    return (const u16 *)(lbl_8063F1EC + offset);
+}
+
+extern "C" {
+
 void fn_8016FA30(void) {
     lbl_8063F200 = 0;
 }
