@@ -8,14 +8,12 @@
 #include <revolution/types.h>
 
 struct Unk8033D5AC;
-struct Unk8034E5C0;
 struct Unk8035E8B0;
 
 typedef void *(*Unk8033408CAlloc)(u32 arg0, u32 size);
 typedef void *(*Unk8031C598Alloc)(u32 arg0, u32 size, s32 align);
 typedef void (*Unk8031C598Free)(u32 arg0, void *block, u32 size);
 typedef void (*Unk8031D0E8Callback)(const char *data, s32 size, s32 result, void *param);
-typedef BOOL (*Unk80353F74Callback)(s32 arg0, s32 result, const char *data, s32 size, void *param);
 typedef void (*Unk8031D510Callback)(u32 idx, void *data, s32 size);
 typedef void (*Unk8031D51CCallback)(s32 size, u32 idx);
 typedef void (*Unk8031DFFCCallback)(s32 result);
@@ -480,12 +478,6 @@ struct Unk8033D5AC {
     /* 0x208 */ u8 _unk208[0x8];
 };
 
-// QR2 state, which fn_8034DE38 allocates.
-// size: 0x394
-struct Unk8034E5C0 {
-    /* 0x000 */ u8 _unk0[0x394];
-};
-
 // Server in the list of fn_8035E8B0.
 // size: 0x2C
 struct Unk8035D660 {
@@ -531,7 +523,7 @@ void fn_8031CB34(s32 level, const char *format, ...);
 BOOL fn_8031CE5C(void *arg0);
 BOOL fn_8031CEA0();
 BOOL fn_8031CF54();
-BOOL fn_8031CF8C(s32 arg0, s32 result, const char *data, s32 size, void *param);
+BOOL fn_8031CF8C(s32 arg0, Unk80353C6CResult result, const char *data, s32 size, void *param);
 s32 fn_8031D0E8(const char *address, Unk8031D0E8Callback callback, void *param);
 void fn_8031D280(s32 id);
 void fn_8031D2FC(s32 result);
@@ -703,15 +695,15 @@ s32 fn_8032E290(s32 result);
 s32 fn_8032E498(s32 result);
 s32 fn_8032E6C4(s32 error);
 s32 fn_8032E940(s32 result);
-void fn_8032FBE8(s32 keyId, void *arg1);
-void fn_8032FE1C();
-void fn_8032FE20();
-void fn_8032FE24(s32 keyType, void *keys);
-s32 fn_8032FF14();
-void fn_8032FF1C(s32 error, const char *message);
-void fn_8032FF84(u32 address, u16 port);
-void fn_8032FFE4(s32 cookie);
-void fn_803300D0();
+void fn_8032FBE8(s32 keyId, Unk8034E714 *arg1, void *);
+void fn_8032FE1C(s32, s32, Unk8034E714 *, void *);
+void fn_8032FE20(s32, s32, Unk8034E714 *, void *);
+void fn_8032FE24(s32 keyType, Unk8034E6D4 *keys, void *);
+s32 fn_8032FF14(s32, void *);
+void fn_8032FF1C(s32 error, const char *message, void *);
+void fn_8032FF84(u32 address, u16 port, void *);
+void fn_8032FFE4(s32 cookie, void *);
+void fn_803300D0(char *data, s32 length, void *);
 void fn_80330288(s32 state);
 void fn_80330B0C(u16 type, u8 aid, const void *data, s32 size);
 s32 fn_80330D88(u8 aid, void *data, s32 size);
@@ -770,34 +762,6 @@ s32 fn_8033CE38(Unk8033DB54 **arg0);
 s32 fn_8033D13C(Unk8033DB54 **arg0, s32 arg1, s32 arg2, s32 arg3, Unk8033D13CCallback callback, void *param);
 s32 fn_8033D794(Unk8033DB54 **arg0, s32 profileId);
 s32 fn_8033D80C(Unk8033DB54 **arg0, s32 profileId);
-s32 fn_8034DE38(Unk8034E5C0 **arg0,
-                s32 socket,
-                s32 port,
-                const char *arg3,
-                const char *arg4,
-                s32 arg5,
-                s32 arg6,
-                void (*arg7)(s32 keyId, void *arg1),
-                void (*arg8)(),
-                void (*arg9)(),
-                void (*arg10)(s32 keyType, void *arg1),
-                s32 (*arg11)(),
-                void (*arg12)(s32 error, const char *message),
-                void *arg13);
-void fn_8034E2A4(Unk8034E5C0 *arg0, void (*callback)(s32 cookie));
-void fn_8034E2B8(Unk8034E5C0 *arg0, void (*callback)());
-void fn_8034E2CC(Unk8034E5C0 *arg0, void (*callback)(u32 address, u16 port));
-void fn_8034E5C0(Unk8034E5C0 *arg0);
-void fn_8034E634(Unk8034E5C0 *arg0);
-void fn_8034E6D4(void *arg0, s32 keyId);
-void fn_8034E714(void *arg0, s32 value);
-void fn_8034E7B4(void *arg0, const char *value);
-void fn_80353EC8();
-void fn_80353F18();
-s32 fn_80353F74(const char *address, s32 arg1, Unk80353F74Callback callback, void *param);
-void fn_803541D0();
-void fn_803541DC(s32 id);
-void fn_80354208(s32 id, s32 arg1);
 s32 fn_8035858C();
 s32 fn_803585A4();
 s32 fn_8035D660(Unk8035D660 *server, const char *name, s32 defaultValue);
