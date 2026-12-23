@@ -59,12 +59,18 @@ src/.unsorted/8000AAC4.cpp:
 	.sbss       start:0x8063E948 end:0x8063E950
 
 src/.unsorted/8000ADC0.cpp:
-	.text       start:0x8000ADC0 end:0x80024914
+	.text       start:0x8000ADC0 end:0x80024924
 	.ctors      start:0x803E1E7C end:0x803E1E80
 
-src/.unsorted/80024914.cpp:
-	.text       start:0x80024914 end:0x80025390
+src/.unsorted/80024924.cpp:
+	.text       start:0x80024924 end:0x80024DBC
+	.sbss       start:0x8063E980 end:0x8063E9A8
+
+src/.unsorted/80024DBC.cpp:
+	.text       start:0x80024DBC end:0x80025390
 	.ctors      start:0x803E1E80 end:0x803E1E84
+	.sdata      start:0x8063D340 end:0x8063D348
+	.sbss       start:0x8063E9A8 end:0x8063E9B8
 
 src/.unsorted/80025390.cpp:
 	.text       start:0x80025390 end:0x800284B0

@@ -94,6 +94,7 @@ struct Unk80227558 {
 
 extern "C" {
 // TODO Replace with proper imports
+u32 fn_80226868(gsapi::FloorManager *obj);
 u32 fn_80226910(gsapi::FloorManager *obj);
 u32 fn_80228B84(Unk80226364_00 *obj);
 void fn_80228CF8(Unk80226364_00 *obj);
