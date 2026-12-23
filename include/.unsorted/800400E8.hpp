@@ -1,5 +1,6 @@
 #pragma once
 
+#include ".unsorted/80050324.hpp"
 #include "gs/GSmath.hpp"
 
 class GScamera;
@@ -39,35 +40,6 @@ struct Unk800404A8 {
     /* 0x58 */ Unk800404F8 _58[4];
 };
 
-namespace eftseq {
-
-// Name known from RTTI (instances for float, GSvec and GScolor<unsigned char>).
-// size: 0x24
-template <typename T>
-class AnimNode {
-public:
-    /* 0x00 */ u32 _00;
-    /* 0x04 */ T _04;
-    /* 0x08 */ T _08;
-    /* 0x0C */ u32 _0c;
-    /* 0x10 */ f32 _10;
-    /* 0x14 */ f32 _14;
-    /* 0x18 */ u32 _18;
-    /* 0x1C */ u32 _1c;
-
-    // TODO Called once per frame; returns whether the value changed.
-    /* 0x20 */ virtual s32 fn_80050394(f32 arg0);
-};
-
-// Name known from RTTI.
-// size: 0x60
-class AnimNodeShake : public AnimNode<f32> {
-public:
-    /* 0x24 */ u8 unk24[0x3C];
-};
-
-} // namespace eftseq
-
 // size: 0x6FC
 struct Unk80040EA4 {
     /* 0x000 */ u8 _000;
@@ -106,12 +78,16 @@ struct Unk80040EA4 {
     /* 0x6F0 */ f32 _6f0;
     /* 0x6F4 */ f32 _6f4;
     /* 0x6F8 */ u8 _6f8;
+
+    Unk80040EA4();
 };
 
 // size: 0x37E4
 struct Unk80040274 {
     /* 0x0 */ u8 _0;
     /* 0x4 */ Unk80040EA4 _4[8];
+
+    Unk80040274();
 };
 
 void fn_800400E8(Vec *out, Vec *a, Vec *b, f32 t);
@@ -120,7 +96,6 @@ void fn_80040174();
 void fn_800401A0();
 Unk80040274 *fn_800401F4();
 void fn_800401FC(Unk80040274 *p, u32 a);
-Unk80040274 *fn_80040274(Unk80040274 *p);
 u32 fn_800402D4(Unk80040274 *p);
 void fn_80040358(Unk80040274 *p, u32 id);
 Unk80040EA4 *fn_80040384(Unk80040274 *p, u32 id);
@@ -143,7 +118,6 @@ void fn_80040BE4(Unk800404A8 *c, Vec *v);
 f32 fn_80040C38(Unk800404A8 *c);
 void fn_80040CAC(Unk800404A8 *d, Unk800404A8 *a, Unk800404A8 *b, f32 t);
 void fn_80040E48(Unk800404A8 *c, u32 id);
-Unk80040EA4 *fn_80040EA4(Unk80040EA4 *e);
 void fn_80040FA0(Unk80040EA4 *e);
 void fn_80041064(Unk80040EA4 *e);
 void fn_80041070(Unk80040EA4 *e, f32 a, f32 b, u32 x);
@@ -165,11 +139,11 @@ void fn_80041950(Unk80040EA4 *e, f32 a, f32 b, u32 x);
 void fn_8004198C(Unk80040EA4 *e, u32 a, u32 b, Vec *v);
 void fn_800419E4(Unk80040EA4 *e, Vec *v);
 void fn_80041A88(Unk80040EA4 *e, f32 f1, f32 f2, f32 f3);
-void fn_80041AE0(Unk80040EA4 *e, u32 a, u32 b);
-void fn_80041AF8(Unk80040EA4 *e, u32 a, u32 b);
-void fn_80041B10(Unk80040EA4 *e, u32 a, u32 b);
-void fn_80041B28(Unk80040EA4 *e, u32 a, u32 b);
-void fn_80041B40(Unk80040EA4 *e, u32 a, u32 b);
+void fn_80041AE0(Unk80040EA4 *e, s32 arg1, u32 arg2, f32 arg3, f32 arg4);
+void fn_80041AF8(Unk80040EA4 *e, s32 arg1, u32 arg2, f32 arg3, f32 arg4);
+void fn_80041B10(Unk80040EA4 *e, s32 arg1, u32 arg2, f32 arg3, f32 arg4);
+void fn_80041B28(Unk80040EA4 *e, s32 arg1, u32 arg2, f32 arg3, f32 arg4);
+void fn_80041B40(Unk80040EA4 *e, s32 arg1, u32 arg2, f32 arg3, f32 arg4);
 void fn_80041B58(Vec *out, Unk80040EA4 *e, f32 a, f32 b, f32 c);
 void fn_80041ED4(Vec *pos, Vec *center);
 void fn_8004215C(Unk80040EA4 *e, f32 f1, f32 f2, f32 f3);

@@ -17,6 +17,8 @@
 #define MAX_PARTY_SIZE 6
 #define LEARNED_MOVES_MAX 4
 #define MAX_POKEMON_LEVEL 100
+#define MAX_EVS_ALL_STATS 510
+#define MAX_EVS_SINGLE_STAT 255
 #define MON_NAME_LEN 10
 #define TRAINER_NAME_LEN 7
 
@@ -376,6 +378,22 @@ struct Pokemon {
     /* 0x88 */ PartyPokemon party;
 };
 
+enum FriendshipEvent {
+    FRIENDSHIP_EVENT_LEVEL_UP                   = 0,
+    FRIENDSHIP_EVENT_BATTLE_FAINT               = 6,
+    FRIENDSHIP_EVENT_BATTLE_FAINT_HIGH_LVL_DIFF = 8,
+};
+
+enum PokemonStat {
+    STAT_HP = 0,
+    STAT_ATTACK,
+    STAT_DEFENSE,
+    STAT_SPEED,
+    STAT_SPECIAL_ATTACK,
+    STAT_SPECIAL_DEFENSE,
+    STAT_MAX,
+};
+
 // size: 0x2C
 struct SpeciesData {
     /* 0x0 */ u8 baseHP;
@@ -460,7 +478,7 @@ u8 fn_803DC160(u16 species, u8 gender, int face, u8 formNum, u32 personality);
 u32 Pokemon_GetStructSize();
 u8 Pokemon_GetUnownLetterOf(u32 personality);
 BoxPokemon *Pokemon_GetBoxPokemon(Pokemon *mon);
-BOOL Pokemon_ShouldLevelUp(Pokemon *mon);
+u8 Pokemon_ShouldLevelUp(Pokemon *mon);
 void BoxPokemon_SetDefaultMoves(BoxPokemon *boxMon);
 u16 BoxPokemon_AddMove(BoxPokemon *boxMon, u16 move);
 void BoxPokemon_ReplaceMove(BoxPokemon *boxMon, u16 move);
