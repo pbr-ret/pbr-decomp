@@ -5,9 +5,16 @@
 #include <revolution/types.h>
 
 // Object returned by fn_8015F690.
-// size: >= 0x50
+// size: 0x50
 struct Unk8015F690 {
-    /* 0x00 */ u8 _unk00[0x48];
+    /* 0x00 */ u8 _unk00[0x40];
+    /* 0x40 */ u8 _40;
+    /* 0x41 */ u8 _41;
+    /* 0x42 */ u8 _unk42[0x1];
+    /* 0x43 */ u8 _43;
+    /* 0x44 */ u8 _44;
+    /* 0x45 */ u8 _45; // announcer's voice
+    /* 0x46 */ u8 _unk46[0x2];
     /* 0x48 */ s32 _48;
     /* 0x4C */ s32 _4c;
 };
