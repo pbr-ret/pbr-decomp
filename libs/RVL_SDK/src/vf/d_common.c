@@ -67,11 +67,6 @@ u32 dCommon_GetPhysicalOffset(u32 startBlock, u32 BPS, u32 reservedSecNum) {
 enum FatType dCommon_GetNiceFatType(u32 *spf, u32 SPU, u32 SPC, u32 BPS) {
     u32 SPU_div_SPC;
 
-    // TODO: dumb hack to prevent inlining
-    // This prevents dCommon_GetNiceFatType from being inlined in dCommon_MakeBootSector.
-    int i;
-    for (i = 0; i < 1; i++) {}
-
     SPU_div_SPC = SPU / SPC;
     if (SPU_div_SPC < 0xff5) {
         if (spf != NULL) {
@@ -363,16 +358,16 @@ void dCommon_setRootEntNumToDisk(struct PDM_DISK *p_disk, u32 i_rootEntNum) {
     }
 }
 
-s32 dCommon_flush_from_handle_p(struct VF_HANDLE_TYPE *i_handle_p, int i_setLastDeviceError) {
-    struct VF_HANDLE_DRIVE *vol; // Extra variable. Not in DWARF.
+s32 dCommon_flush_from_handle_p(struct PF_VOLUME *i_vol_p, int i_setLastDeviceError) {
+    struct VF_HANDLE_TYPE *handle_p;
     s32 err;
     s32 handle_idx;
 
-    vol = (struct VF_HANDLE_DRIVE *)VFSysVol2HandleP((struct PF_VOLUME *)i_handle_p);
+    handle_p = VFSysVol2HandleP(i_vol_p);
     err = -1;
-    if (vol != NULL && vol->file_p != NULL) {
-        if (((u32 *)vol->file_p)[2] == 0) {
-            handle_idx = VFSysHandleP2Idx((struct VF_HANDLE_TYPE *)vol);
+    if (handle_p != NULL && handle_p->device_p != NULL) {
+        if (handle_p->device_p->type == 0) {
+            handle_idx = VFSysHandleP2Idx(handle_p);
             if (handle_idx != -1) {
                 err = VFi_NandFlushNANDFromHandleIdx(handle_idx, i_setLastDeviceError);
             }

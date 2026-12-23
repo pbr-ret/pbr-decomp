@@ -157,9 +157,10 @@ u32 VFiPFDRV_IsWProtected(struct PF_VOLUME *p_vol) {
 }
 
 s32 VFiPFDRV_init(struct PF_VOLUME *p_vol) {
-    u32 r0 = __cntlzw((u32)p_vol);
-    r0 = (r0 << 26) >> 31;
-    return -r0 & 0xa;
+    if (p_vol == NULL) {
+        return 10;
+    }
+    return 0;
 }
 
 s32 VFiPFDRV_finalize(struct PF_VOLUME *p_vol) {

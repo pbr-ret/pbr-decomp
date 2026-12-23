@@ -21,6 +21,14 @@ static s32 VFipdm_part_search_handle(struct PDM_PARTITION *p_part, struct PDM_PA
     }
 }
 
+static s32 VFipdm_part_release_handle(struct PDM_PARTITION *p_part) {
+    if (p_part->open_part_cnt == 1) {
+        p_part->status &= ~1;
+        VFipdm_disk_set.num_partition--;
+    }
+    return 0;
+}
+
 static s32 VFipdm_part_check_partition_handle(struct PDM_PARTITION *p_part) {
     s32 err;
     u32 part_no;
@@ -257,9 +265,9 @@ s32 VFipdm_part_close_partition(struct PDM_PARTITION *p_part) {
         return err;
     }
 
-    if (lp_part->open_part_cnt == 1) {
-        lp_part->status &= ~1;
-        VFipdm_disk_set.num_partition--;
+    err = VFipdm_part_release_handle(lp_part);
+    if (err != 0) {
+        return err;
     }
 
     lp_part->open_part_cnt--;
@@ -381,10 +389,10 @@ s32 VFipdm_part_format(struct PDM_PARTITION *p_part, const u8 *param) {
     }
 
     err = VFipdm_disk_format(lp_part->p_disk, param);
-    {
-        s32 mask = (-err | err) >> 31;
-        return err & mask;
+    if (err != 0) {
+        return err;
     }
+    return 0;
 }
 
 s32 VFipdm_part_logical_read(
@@ -484,10 +492,10 @@ s32 VFipdm_part_get_media_information(struct PDM_PARTITION *p_part, struct PDM_D
 
     lp_part = &VFipdm_disk_set.partition[(u32)p_part & 0xFF];
     err = VFipdm_disk_get_media_information(lp_part->p_disk, p_disk_info);
-    {
-        s32 mask = (-err | err) >> 31;
-        return err & mask;
+    if (err != 0) {
+        return err;
     }
+    return 0;
 }
 
 s32 VFipdm_part_check_media_write_protect(struct PDM_PARTITION *p_part, u32 *is_wprotect) {
@@ -567,14 +575,14 @@ void VFipdm_part_set_change_media_state(struct PDM_DISK *p_disk, u32 event) {
     struct PDM_PARTITION *p_part;
 
     for (part_cnt = 0; part_cnt < 26; part_cnt++) {
-        if (((&VFipdm_disk_set.partition[part_cnt])->status & 1) &&
-            ((&VFipdm_disk_set.partition[part_cnt])->p_disk == p_disk)) {
+        if ((VFipdm_disk_set.partition[part_cnt].status & 1) && VFipdm_disk_set.partition[part_cnt].p_disk == p_disk) {
+            p_part = &VFipdm_disk_set.partition[part_cnt];
             if (event == 0) {
-                (&VFipdm_disk_set.partition[part_cnt])->status &= ~4;
+                p_part->status &= ~4;
             } else {
-                (&VFipdm_disk_set.partition[part_cnt])->status |= 4;
+                p_part->status |= 4;
             }
-            (&VFipdm_disk_set.partition[part_cnt])->status |= 8;
+            p_part->status |= 8;
         }
     }
 }
