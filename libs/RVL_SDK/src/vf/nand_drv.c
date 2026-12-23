@@ -14,15 +14,14 @@ static struct {
     s32 (*delete)(const char *);
 } l_nandFunc[26];
 
-static const struct PDM_FUNCTBL l_nand_func = {
-    nanddrv_init,
-    nanddrv_finalize,
-    nanddrv_mount,
-    nanddrv_unmount,
-    (s32 (*)(struct PDM_DISK *, u8 *))nanddrv_format,
-    nanddrv_pread,
-    (s32 (*)(struct PDM_DISK *, u8 *, u32, u32, u32 *))nanddrv_pwrite,
-    (s32 (*)(struct PDM_DISK *, struct PDM_DISK_INFO *))nanddrv_get_disk_info};
+static const struct PDM_FUNCTBL l_nand_func = {nanddrv_init,
+                                               nanddrv_finalize,
+                                               nanddrv_mount,
+                                               nanddrv_unmount,
+                                               (s32 (*)(struct PDM_DISK *, u8 *))nanddrv_format,
+                                               nanddrv_pread,
+                                               (s32 (*)(struct PDM_DISK *, u8 *, u32, u32, u32 *))nanddrv_pwrite,
+                                               nanddrv_get_disk_info};
 
 static inline void _SleepAfewMiliSec(void) {
     OSSleepMilliseconds(VF_nand_sleep_msec);
@@ -205,7 +204,7 @@ s32 VFi_NandOpenSp(const char *path, void *info, u8 accType, u32 i_handleIdx) {
     info_p = (struct NANDFileInfo *)info;
 
     if (i_handleIdx < 26) {
-        tmpOpen = (s32 (*)(const char *, struct NANDFileInfo *, u8))l_nandFunc[i_handleIdx].open;
+        tmpOpen = l_nandFunc[i_handleIdx].open;
         if (tmpOpen != NULL) {
             return tmpOpen(path, info_p, accType);
         }
@@ -290,7 +289,7 @@ s32 A32_NANDWrite(struct NANDFileInfo *i_fileInfo_p, void *i_buf, u32 i_size, st
     struct VF_HANDLE_TYPE *handle_p;
 
     handleIdx = dCommon_getHandleIdxFromDisk(p_disk);
-    handle_p = (struct VF_HANDLE_TYPE *)VFSysGetHandleP(handleIdx);
+    handle_p = VFSysGetHandleP(handleIdx);
 
     if ((i_size & 0x1F) != 0) {
         return 0;
@@ -327,8 +326,8 @@ s32 VFi_NandFlushNANDFromHandleIdx(s32 i_handleIdx, int i_setLastDeviceError) {
     const char *sys_name_p;
     struct NANDFileInfo *fileInfo_p;
 
-    drive_p = (struct VF_HANDLE_DRIVE *)VFSysGetDriveP(i_handleIdx);
-    handle_p = (struct VF_HANDLE_TYPE *)VFSysGetHandleP(i_handleIdx);
+    drive_p = VFSysGetDriveP(i_handleIdx);
+    handle_p = VFSysGetHandleP(i_handleIdx);
 
     if (handle_p != NULL && handle_p->device_p != NULL && handle_p->device_p->sync_mode == 1) {
         return 0;
@@ -346,18 +345,7 @@ s32 VFi_NandFlushNANDFromHandleIdx(s32 i_handleIdx, int i_setLastDeviceError) {
             return NANDError;
         }
 
-        if ((u32)i_handleIdx < 26) {
-            s32 (*tmpOpen)(const char *, struct NANDFileInfo *, u8) = l_nandFunc[i_handleIdx].open;
-            if (tmpOpen != NULL) {
-                NANDError = tmpOpen(sys_name_p, fileInfo_p, 3);
-            } else {
-                NANDError = VFi_NandOpen(sys_name_p, fileInfo_p, 3);
-            }
-        } else if (i_handleIdx == 0xFFFFFFF6) {
-            NANDError = VFi_NandOpen(sys_name_p, fileInfo_p, 3);
-        } else {
-            NANDError = VFi_NANDPrivateOpen(sys_name_p, fileInfo_p, 3);
-        }
+        NANDError = VFi_NandOpenSp(sys_name_p, fileInfo_p, 3, i_handleIdx);
 
         if (NANDError < 0) {
             if (i_setLastDeviceError != 0) {
@@ -380,7 +368,7 @@ static s32 _MountPrfFile(struct PDM_DISK *p_disk, s8 *i_fullpath_p) {
     u32 SPU; // Present in DWARF but unused here.
     enum FatType fatType;
 
-    drive_p = (struct VF_HANDLE_DRIVE *)VFSysPDMDisk2DriveP(p_disk);
+    drive_p = VFSysPDMDisk2DriveP(p_disk);
     handleIdx = dCommon_getHandleIdxFromDisk(p_disk);
 
     if (drive_p == NULL) {
@@ -435,7 +423,7 @@ static u16 _UnmountPrfFile(struct PDM_DISK *p_disk) {
     s32 nandError;
     struct NANDFileInfo *fileInfo_p;
 
-    drive_p = (struct VF_HANDLE_DRIVE *)VFSysPDMDisk2DriveP(p_disk);
+    drive_p = VFSysPDMDisk2DriveP(p_disk);
     if (drive_p != NULL) {
         fileInfo_p = drive_p->file_p;
         nandError = VFi_NandClose(fileInfo_p);
@@ -489,7 +477,7 @@ static s32 nanddrv_mount(struct PDM_DISK *p_disk) {
     if (p_disk == NULL) {
         return -20;
     }
-    drive_p = (struct VF_HANDLE_DRIVE *)VFSysPDMDisk2DriveP(p_disk);
+    drive_p = VFSysPDMDisk2DriveP(p_disk);
     if (drive_p == NULL) {
         return -20;
     }
@@ -578,7 +566,7 @@ nanddrv_physical_read(u32 num_blocks, u8 *buf, u32 block, u32 bps, u32 *p_num_su
     struct NANDFileInfo *fileInfo_p;
 
     fileSize = dCommon_getFileSizeFromDisk(p_disk);
-    drive_p = (struct VF_HANDLE_DRIVE *)VFSysPDMDisk2DriveP(p_disk);
+    drive_p = VFSysPDMDisk2DriveP(p_disk);
 
     if (drive_p == NULL) {
         return -20;
@@ -629,7 +617,7 @@ nanddrv_physical_write(u32 num_blocks, const u8 *buf, u32 block, u32 bps, u32 *p
     s32 err;
 
     fileSize = dCommon_getFileSizeFromDisk(p_disk);
-    drive_p = (struct VF_HANDLE_DRIVE *)VFSysPDMDisk2DriveP(p_disk);
+    drive_p = VFSysPDMDisk2DriveP(p_disk);
     err = 0;
 
     if (drive_p == NULL) {

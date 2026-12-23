@@ -34,8 +34,6 @@ s32 VFiPFSEC_ReadData(
     u32 rest_sector;
     s32 err;
 
-    u32 cache_remaining_sectors; // Extra variable. Not in DWARF.
-
     *p_success_size = 0;
     if (!p_vol) {
         return 10;
@@ -67,15 +65,14 @@ s32 VFiPFSEC_ReadData(
         if (offset == 0) {
             p_page = VFiPFCACHE_SearchDataCache(p_vol, sector);
             if (p_page) {
-                cache_remaining_sectors = p_page->sector + p_page->size - sector;
-                num_sector = size >> p_vol->bpb.log2_bytes_per_sector;
-                if (cache_remaining_sectors <= num_sector) {
-                    VFipf_memcpy(p_buf, p_page->p_buf, cache_remaining_sectors << p_vol->bpb.log2_bytes_per_sector);
-                    *p_success_size += cache_remaining_sectors << p_vol->bpb.log2_bytes_per_sector;
-                    sector += cache_remaining_sectors;
-                    size -= cache_remaining_sectors << p_vol->bpb.log2_bytes_per_sector;
+                num_sector = p_page->sector + p_page->size - sector;
+                if (num_sector <= (size >> p_vol->bpb.log2_bytes_per_sector)) {
+                    VFipf_memcpy(p_buf, p_page->p_buf, num_sector << p_vol->bpb.log2_bytes_per_sector);
+                    *p_success_size += num_sector << p_vol->bpb.log2_bytes_per_sector;
+                    sector += num_sector;
+                    size -= num_sector << p_vol->bpb.log2_bytes_per_sector;
                 } else {
-                    if (cache_remaining_sectors > num_sector) {
+                    if (num_sector > (size >> p_vol->bpb.log2_bytes_per_sector)) {
                         VFipf_memcpy(p_buf, p_page->p_buf, size);
                         *p_success_size += size;
                         size = 0;
@@ -113,11 +110,10 @@ s32 VFiPFSEC_ReadData(
                     *p_success_size += num_sector << p_vol->bpb.log2_bytes_per_sector;
                 }
             }
-            goto end;
+        } else {
+            return 10;
         }
-        return 10;
     }
-end:
     return 0;
 }
 
@@ -198,11 +194,11 @@ s32 VFiPFSEC_WriteData(
             }
         } else {
             if (offset == 0) {
-                u32 num_sector = size >> p_vol->bpb.log2_bytes_per_sector;
-                u32 rest_sector = (sector + num_sector) % p_vol->cache.data_buff_size;
+                num_sector = size >> p_vol->bpb.log2_bytes_per_sector;
+                rest_sector = (sector + num_sector) % p_vol->cache.data_buff_size;
 
                 if (num_sector > rest_sector) {
-                    u32 adjust_sector = num_sector - rest_sector;
+                    adjust_sector = num_sector - rest_sector;
                     err =
                         VFiPFCACHE_WriteDataNumSectorAndFreeIfNeeded(p_vol, p_buf, sector, adjust_sector, &num_success);
                     if (err) {
@@ -236,11 +232,10 @@ s32 VFiPFSEC_WriteData(
 
                     *p_success_size += num_sector << p_vol->bpb.log2_bytes_per_sector;
                 }
-                goto end;
+            } else {
+                return 10;
             }
-            return 10;
         }
     }
-end:
     return 0;
 }

@@ -19,9 +19,9 @@ s32 VFiPFFAT16_ReadFATEntry(struct PF_VOLUME *p_vol, u32 cluster, u32 *p_value) 
         return 14;
     }
 
-    fat_offset = (s64)(cluster << 1);
+    fat_offset = cluster << 1;
 
-    fat_sector = (u16)(p_vol->bpb.active_FAT_sector + (fat_offset >> p_vol->bpb.log2_bytes_per_sector));
+    fat_sector = (u16)(p_vol->bpb.active_FAT_sector + ((cluster << 1) >> p_vol->bpb.log2_bytes_per_sector));
     offset_in_sector = fat_offset & (p_vol->bpb.bytes_per_sector - 1);
 
     if ((p_vol->bpb.ext_flags & 0x80) == 0) {
@@ -32,23 +32,21 @@ s32 VFiPFFAT16_ReadFATEntry(struct PF_VOLUME *p_vol, u32 cluster, u32 *p_value) 
 
     do {
         err = VFiPFSEC_ReadFAT(p_vol, buf, fat_sector, offset_in_sector, 2);
-
-        if (err != 0x1000 || p_vol->p_callback == 0) {
-            goto check;
-        }
-
-        result = ((s32 (*)(s32))p_vol->p_callback)(p_vol->last_driver_error);
-        if (result != 0) {
+        if (err == 0x1000 && p_vol->p_callback != 0) {
+            result = p_vol->p_callback(p_vol->last_driver_error);
+            if (result == 0) {
+                continue;
+            }
             if (result == 1 && p_vol->bpb.num_active_FATs >= 2 && current_fat < (u32)p_vol->bpb.num_active_FATs) {
                 current_fat++;
                 fat_sector += p_vol->bpb.sectors_per_FAT;
-            } else {
-check:;
-                if (err != 0) {
-                    *p_value = -1;
-                    return err;
-                }
+                continue;
             }
+        }
+
+        if (err != 0) {
+            *p_value = -1;
+            return err;
         }
     } while (err != 0);
 
@@ -91,21 +89,20 @@ s32 VFiPFFAT16_ReadFATEntryPage(struct PF_VOLUME *p_vol, u32 cluster, u32 *p_val
 
         do {
             err = VFiPFCACHE_ReadFATPage(p_vol, sector, pp_page);
-            if (err != 0x1000 || p_vol->p_callback == 0) {
-                goto check;
-            }
-
-            result = ((s32 (*)(s32))p_vol->p_callback)(p_vol->last_driver_error);
-            if (result != 0) {
+            if (err == 0x1000 && p_vol->p_callback != 0) {
+                result = p_vol->p_callback(p_vol->last_driver_error);
+                if (result == 0) {
+                    continue;
+                }
                 if (result == 1 && p_vol->bpb.num_active_FATs >= 2 && current_fat < p_vol->bpb.num_active_FATs) {
                     current_fat++;
                     sector += p_vol->bpb.sectors_per_FAT;
-                } else {
-check:;
-                    if (err != 0) {
-                        return err;
-                    }
+                    continue;
                 }
+            }
+
+            if (err != 0) {
+                return err;
             }
         } while (err != 0);
 
@@ -163,8 +160,8 @@ s32 VFiPFFAT16_WriteFATEntryPage(struct PF_VOLUME *p_vol, u32 cluster, u32 value
         return 14;
     }
 
-    fat_offset = (s64)(cluster << 1);
-    fat_sector = (u16)(p_vol->bpb.active_FAT_sector + (fat_offset >> p_vol->bpb.log2_bytes_per_sector));
+    fat_offset = cluster << 1;
+    fat_sector = (u16)(p_vol->bpb.active_FAT_sector + ((cluster << 1) >> p_vol->bpb.log2_bytes_per_sector));
     offset_in_sector = (unsigned short)(fat_offset & (p_vol->bpb.bytes_per_sector - 1));
 
     if ((*pp_page)->sector > fat_sector || (*pp_page)->sector + p_vol->cache.fat_buff_size <= fat_sector) {
@@ -181,21 +178,20 @@ s32 VFiPFFAT16_WriteFATEntryPage(struct PF_VOLUME *p_vol, u32 cluster, u32 value
 
         do {
             err = VFiPFCACHE_ReadFATPage(p_vol, fat_sector, pp_page);
-            if (err != 0x1000 || p_vol->p_callback == 0) {
-                goto check;
-            }
-
-            result = ((s32 (*)(s32))p_vol->p_callback)(p_vol->last_driver_error);
-            if (result != 0) {
+            if (err == 0x1000 && p_vol->p_callback != 0) {
+                result = p_vol->p_callback(p_vol->last_driver_error);
+                if (result == 0) {
+                    continue;
+                }
                 if (result == 1 && p_vol->bpb.num_active_FATs >= 2 && current_fat < p_vol->bpb.num_active_FATs) {
                     current_fat++;
                     fat_sector += p_vol->bpb.sectors_per_FAT;
-                } else {
-check:;
-                    if (err != 0) {
-                        return err;
-                    }
+                    continue;
                 }
+            }
+
+            if (err != 0) {
+                return err;
             }
         } while (err != 0);
 

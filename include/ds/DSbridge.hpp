@@ -250,21 +250,6 @@ union Unk8048CDE8 {
     /* 0x0 */ u32 args[0x10];
 };
 
-// TODO Table of the game data files; each field is a handle read by the getters in 8038F424.
-// size: 0x84
-struct Unk8063CE34 {
-    /* 0x0 */ u8 *_0;
-    /* 0x4 */ u8 _unk4[0x8];
-    /* 0xC */ u8 *itemData;
-    /* 0x10 */ u8 *speciesData;
-    /* 0x14 */ u8 unk14[0x4];
-    /* 0x18 */ u8 *moveData;
-    /* 0x1C */ u8 *expData;
-    /* 0x20 */ u8 unk20[0x28];
-    /* 0x48 */ u8 *levelUpMoveData;
-    /* 0x4C */ u8 unk4C[0x38];
-};
-
 s32 Item_LoadParam(u16 item, ItemDataParam param, u32 heapId);
 s32 Item_Get(ItemData *itemData, ItemDataParam param);
 u8 Item_IsMail(u16 item);

@@ -3,6 +3,7 @@
 #include ".unsorted/80032E60.hpp"
 #include ".unsorted/8003E03C.hpp"
 #include ".unsorted/800400E8.hpp"
+#include ".unsorted/8038F1CC.hpp"
 #include "gs/GShierarchyModule.hpp"
 #include "gs/GSsceneData.hpp"
 
@@ -433,10 +434,8 @@ extern const f32 lbl_80640878;
 extern const f32 lbl_80640848;
 extern const f32 lbl_80640838;
 extern const f32 lbl_806408AC;
-extern u8 lbl_8063CE34[];
 
 void fn_8003ADC8(void *p, u32 a, f32 x, f32 y);
-u32 fn_80395E00(void *a, u16 b);
 void fn_8003F6F4(void *a, GSobject *o, u32 b);
 u32 fn_8003E7C4(void *r, u16 a, u32 b, u8 c, u8 d);
 u32 fn_8003E750(void *r, u16 a, u32 b, u8 c, u8 d);
@@ -475,7 +474,7 @@ void fn_8003C91C(void *p) {
 }
 
 void fn_8003D434(void *p) {
-    if (fn_80395E00(lbl_8063CE34 + 0x28, U16(p, 0x51c))) {
+    if (lbl_8063CE34._28.fn_80395E00(U16(p, 0x51c))) {
         fn_8003F6F4((u8 *)p + 0x524, OBJ(p), (U32(p, 0) >> 11) & 1);
     }
 }
@@ -515,7 +514,6 @@ extern const f32 lbl_80640830;
 u32 fn_800399C8(void *p, int a, f32 x, f32 y);
 void fn_8003E94C(void *p, s32 a);
 u32 fn_8003E544(void *r, u16 a, u8 b, u32 c);
-f32 fn_803913B4(void *a, u32 b);
 
 void fn_80036F88(u32 a, u32 b) {
     if (GScache::getCachedFile(a, b) == NULL) {
@@ -562,7 +560,7 @@ f32 fn_8003D2A0(void *p) {
     } else {
         return lbl_80640820;
     }
-    return fn_803913B4(lbl_8063CE34, x);
+    return lbl_8063CE34._00.fn_803913B4(x);
 }
 
 f32 fn_8003B794(void *p) {
@@ -597,7 +595,7 @@ u32 fn_8003F604(void *a, u32 b);
 
 u32 fn_8003D3B8(void *p, u32 a) {
     u32 r = 0;
-    if (fn_80395E00(lbl_8063CE34 + 0x28, U16(p, 0x51c))) {
+    if (lbl_8063CE34._28.fn_80395E00(U16(p, 0x51c))) {
         r = fn_8003F604((u8 *)p + 0x524, a);
         U32(p, 0) |= 0x200;
     }
@@ -800,7 +798,7 @@ u32 fn_800399C8(void *p, int a, f32 x, f32 y) {
 
 u32 fn_8003D32C(void *p, u32 a, u32 b) {
     u32 r = 0;
-    if (fn_80395E00(lbl_8063CE34 + 0x28, U16(p, 0x51c))) {
+    if (lbl_8063CE34._28.fn_80395E00(U16(p, 0x51c))) {
         r = fn_8003F528((u8 *)p + 0x524, a, b);
         U32(p, 0) |= 0x200;
     }
@@ -1294,13 +1292,13 @@ u32 fn_8003D9FC(void *p, GStexture *a, GScamera *b, GSscene *c, const GXColor &d
         return 0;
     }
     h->fn_80200C54(OBJ(p));
-    if (U16(p, 0x50c) == 2 && fn_80395E00(lbl_8063CE34 + 0x28, U16(p, 0x51c))) {
+    if (U16(p, 0x50c) == 2 && lbl_8063CE34._28.fn_80395E00(U16(p, 0x51c))) {
         fn_8003FD78((u8 *)p + 0x524, h, 1);
     }
     GSthreadManager::sInstance->sleepCurrentThread();
     GSthreadManager::sInstance->sleepCurrentThread();
     h->fn_80200D08(OBJ(p));
-    if (U16(p, 0x50c) == 2 && fn_80395E00(lbl_8063CE34 + 0x28, U16(p, 0x51c))) {
+    if (U16(p, 0x50c) == 2 && lbl_8063CE34._28.fn_80395E00(U16(p, 0x51c))) {
         fn_8003FD78((u8 *)p + 0x524, h, 0);
     }
     h->fn_80200D78();
@@ -1803,27 +1801,21 @@ GSvec fn_8003A270(void *p, u32 a, u32 b, f32 t) {
 
 extern "C" {
 
-u32 fn_80395DE4(void *a);
-u32 fn_80395ED8(void *a, u16 id);
-u32 fn_80395F0C(void *a, u16 id);
-u32 fn_80395E70(void *a, u16 id);
-u32 fn_80395EA4(void *a, u16 id);
-u16 fn_80395E38(void *a, u16 id);
 void fn_8003F29C(void *a, u16 id, u32 b, s8 c, u16 *d, u32 e);
 void fn_8003E9A0(void *a);
 
 u32 fn_8003D0C0(void *p, u16 id, u32 b, s8 c, u16 *d) {
     u32 fs;
     u32 fi;
-    if (id >= fn_80395DE4(lbl_8063CE34 + 0x28)) {
+    if (id >= lbl_8063CE34._28.fn_80395DE4()) {
         return 0;
     }
     if (b) {
-        fs = fn_80395ED8(lbl_8063CE34 + 0x28, id);
-        fi = fn_80395F0C(lbl_8063CE34 + 0x28, id);
+        fs = lbl_8063CE34._28.fn_80395ED8(id);
+        fi = lbl_8063CE34._28.fn_80395F0C(id);
     } else {
-        fs = fn_80395E70(lbl_8063CE34 + 0x28, id);
-        fi = fn_80395EA4(lbl_8063CE34 + 0x28, id);
+        fs = lbl_8063CE34._28.fn_80395E70(id);
+        fi = lbl_8063CE34._28.fn_80395EA4(id);
     }
     if (fs == 0 || fi == 0) {
         return 0;
@@ -1839,8 +1831,8 @@ u32 fn_8003D0C0(void *p, u16 id, u32 b, s8 c, u16 *d) {
     if (c >= 0) {
         U8(p, 0x521) = c;
     }
-    if (fn_80395E00(lbl_8063CE34 + 0x28, id)) {
-        U16(p, 0x51e) = fn_80395E38(lbl_8063CE34 + 0x28, id);
+    if (lbl_8063CE34._28.fn_80395E00(id)) {
+        U16(p, 0x51e) = lbl_8063CE34._28.fn_80395E38(id);
         fn_8003F29C((u8 *)p + 0x524, id, b, c, d, 1);
     } else {
         U16(p, 0x51e) = -1;

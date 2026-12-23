@@ -1,6 +1,6 @@
 // 803AB534-803AC820 (part of battle_main.c): creation and teardown of the battle.
 
-#include ".unsorted/8038F424.hpp"
+#include ".unsorted/8039A068.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_common.hpp"
 #include "ds/battle/battle_constants.hpp"

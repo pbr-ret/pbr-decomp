@@ -5,6 +5,7 @@
 static OSMutex l_Mutex;
 static s32 l_InitedMutex;
 static s32 l_vf_init;
+static u8 l_vf_drive_work[0x68000] ALIGN32;
 
 #define VF_ERROR_B001 0xB001
 #define VF_ERR_GENERIC 0xB002
@@ -45,6 +46,22 @@ void VFInitEx(void *i_heap_start_address_p, u32 i_size) {
         VFipdm_init_diskmanager(0, 0);
         VFipf2_init_prfile2(0, 0);
         dHash_InitHashTable();
+    }
+
+    _VFUnlockMutex();
+}
+
+void VFInit(void) {
+    VFInitEx(l_vf_drive_work, sizeof(l_vf_drive_work));
+}
+
+// TODO probably VFFinalize: the wrapper of VFSysFinalize, called to undo VFInit
+void fn_8031A564(void) {
+    _VFLockMutex();
+
+    if (l_vf_init != 0) {
+        VFSysFinalize();
+        l_vf_init = 0;
     }
 
     _VFUnlockMutex();
@@ -101,7 +118,7 @@ static s32 VF_activate_drive_common(s32 i_handle_idx, const char *i_sys_file_nam
         return err;
     }
 
-    drive_p = (void *)VFSysGetDriveP(i_handle_idx);
+    drive_p = VFSysGetDriveP(i_handle_idx);
 
     if (drive_p == 0) {
         VFSysSetLastError(0xb002);
