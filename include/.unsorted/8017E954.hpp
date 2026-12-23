@@ -24,6 +24,15 @@ struct Unk80182A74 {
     /* 0x28 */ u16 _28;
 };
 
+// TODO The number of battlers fn_80183720 last worked out pairs of moves for. Nothing reads past the first byte, but
+// the data of the next unit starts too late for a single byte. size: >= 0x3
+struct Unk8063F266 {
+    /* 0x0 */ u8 _0;
+    /* 0x1 */ u8 _unk1[0x2];
+};
+
+extern Unk8063F266 lbl_8063F266;
+
 u8 fn_8017E954(Unk8048DFB8 *battler);
 u8 fn_8017E9A0(Unk8048DFA8 *trainer);
 u8 fn_8017E9DC(Unk8017CE00 *member);
