@@ -147,6 +147,16 @@ u32 fn_8017EBB0(void *p) {
     }
     return F32(p, 0x790);
 }
+}
+
+// TODO Called by the player battle controller before the pre-move checks; nothing here uses battlerActions.
+void fn_8017EC1C(BattleSystem *battleSys, u32 *battlerActions) {
+    BattleSystem_GetBattleContext(battleSys);
+    BattleSystem_GetBattleType(battleSys);
+}
+
+extern "C" {
+
 void *fn_8017F05C(void *p) {
     if (p == 0) {
         return 0;
@@ -308,16 +318,6 @@ u32 fn_80180A74(void *t, void *p) {
 u16 fn_80180A9C(void *t, void *p) {
     return fn_8017FE7C(fn_801C3AA4(fn_8017F05C(p)));
 }
-}
-
-// TODO Called by the player battle controller before the pre-move checks; nothing here uses battlerActions.
-void fn_8017EC1C(BattleSystem *battleSys, u32 *battlerActions) {
-    BattleSystem_GetBattleContext(battleSys);
-    BattleSystem_GetBattleType(battleSys);
-}
-
-extern "C" {
-
 int fn_801859A8(void *p) {
     if (p == 0) {
         return 0;
