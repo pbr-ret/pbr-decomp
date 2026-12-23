@@ -10,16 +10,21 @@ void fn_802265D4(u32, u32 v) {
     lbl_8063F644 = v;
 }
 
-u32 fn_80226868(Unk80226364 *obj) {
+u32 fn_80226868(gsapi::FloorManager *obj) {
     return obj->_04->_00[obj->_04->_04]._00;
 }
-u8 fn_802268D8(Unk80226364 *obj) {
-    return obj->_04->_00[obj->_04->_04]._10;
 }
-u8 fn_802268F4(Unk80226364 *obj) {
-    return obj->_04->_00[obj->_04->_04]._11;
+
+BOOL gsapi::FloorManager::fn_802268D8() {
+    return _04->_00[_04->_04]._10;
 }
-u32 fn_80226910(Unk80226364 *obj) {
+
+BOOL gsapi::FloorManager::fn_802268F4() {
+    return _04->_00[_04->_04]._11;
+}
+
+extern "C" {
+u32 fn_80226910(gsapi::FloorManager *obj) {
     return fn_80228B84(&obj->_04->_00[obj->_04->_04]);
 }
 
@@ -34,14 +39,14 @@ void fn_802275F8(void) {
     fn_80227574();
 }
 
-void fn_80227620(Unk80226364 *obj) {
+void fn_80227620(gsapi::FloorManager *obj) {
     Unk80226364_00 *elem = &obj->_04->_00[obj->_04->_04];
     if (elem != NULL) {
         fn_80228CF8(elem);
     }
 }
 
-void fn_80227640(Unk80226364 *) {}
+void fn_80227640(gsapi::FloorManager *) {}
 
 void fn_80227644(void) {
     if (lbl_8063F640 != NULL) {
