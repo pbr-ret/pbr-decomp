@@ -72,8 +72,6 @@ void fn_8015CC78(int, int, int, int);
 u32 fn_801670E4(int);
 u32 *fn_8016722C(int);
 void fn_80253F04(s16, Unk802540F8 *, int, int);
-Unk8015F6E0 *fn_8015F6E0();
-void fn_80162940(int, int, int);
 }
 
 extern const f32 lbl_8064144C;

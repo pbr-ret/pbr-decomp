@@ -1,5 +1,6 @@
 #include "ds/pokemon.hpp"
 
+#include ".unsorted/8016A25C.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_system.hpp"
@@ -15,9 +16,6 @@
 
 // TODO Replace with proper imports
 extern "C" {
-void *fn_8016DF70(u32 heapId, u32 size);
-void fn_8016E0A0(void *ptr);
-
 extern const u8 gGameVersion;
 extern const u8 gGameLanguage;
 }

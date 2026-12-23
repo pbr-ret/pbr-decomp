@@ -101,7 +101,7 @@ void fn_80059A6C(void *, void *, int, int);
 void fn_800D7BF8(void *a, void *b) {
     Unk8011C974 *f = fn_8011C974();
     int r = 0;
-    if (fn_80162A90(0x261) == 2 && f->_0000_b24 && fn_80162A90(0x265) != 0) {
+    if (fn_80162A90(0x261) == 2 && f->_0000_24 && fn_80162A90(0x265) != 0) {
         r = 1;
     }
     fn_80059A6C(a, b, r, 1);

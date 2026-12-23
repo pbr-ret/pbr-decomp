@@ -70,8 +70,6 @@ void *List_GetNth(const List *pList, u16 n);
 } // namespace nw4r
 
 extern "C" {
-void fn_8016E0A0(void *ptr);
-void *fn_8016DF70(u32 a, u32 b);
 extern MEMAllocator *lbl_8063E80C;
 extern const f32 lbl_80642FC4;
 void fn_803A3078(u8 *p);

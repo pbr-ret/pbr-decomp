@@ -1,6 +1,7 @@
 #pragma once
 
 #include ".unsorted/8011C974.hpp"
+#include ".unsorted/8015D390.hpp"
 #include "ds/pokemon.hpp"
 
 #include <revolution/types.h>
@@ -17,14 +18,6 @@ struct Unk8014F2CC {
     /* 0x0C */ u8 _0c[0xE];
     /* 0x1A */ u16 _1a;
     /* 0x1C */ u16 _1c[20];
-};
-
-// Object returned by fn_8015F6E0.
-// size: unknown
-struct Unk8015F6E0 {
-    /* 0x00000 */ u8 unk00000[0x10];
-    /* 0x00010 */ u8 _00010[0x660D2];
-    /* 0x660E2 */ u8 _660e2[0x48];
 };
 
 // size: >= 0xF28
