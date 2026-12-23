@@ -2,8 +2,6 @@
 
 #include <revolution/types.h>
 
-extern "C" {
-// TODO Replace with proper imports
-void *fn_80164C2C(void *);
-void fn_80166C3C(void *, u32);
-}
+void fn_80167994(u8 idx, void *data, u16 size);
+void fn_801679D0(u8 idx, void *data, u16 size);
+void fn_801679D4(u8 idx, void *data, u16 size);

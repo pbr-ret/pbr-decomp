@@ -15,6 +15,8 @@ struct Unk800097D8 {
     // size: unknown
 };
 
+u32 fn_80009838();
+
 extern "C" {
 void fn_80009808(u8 v);
 

@@ -1,5 +1,6 @@
 #include ".unsorted/8000ADC0.hpp"
 
+#include ".unsorted/800097D8.hpp"
 #include ".unsorted/80024914.hpp"
 #include ".unsorted/8007F8C4.hpp"
 #include ".unsorted/8011C974.hpp"
@@ -44,7 +45,6 @@ int fn_80254E70(void *, int, int, int, int);
 int fn_802550F8(void *, int, int, int, int);
 void fn_80254460(void *, void *, int, Unk8000ADC0 *, int);
 u8 fn_80024B50(int, int);
-u32 fn_80009838();
 u32 fn_80256E24(void *);
 void fn_802565C0(void *, int, int, int, int, int);
 void fn_80256850(void *, int, int, int);

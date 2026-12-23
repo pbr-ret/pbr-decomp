@@ -118,7 +118,7 @@ Unk80058EA0 *fn_80168900(void) {
 // TODO Name: fn_80140068 passes records of the fn_8011C974 object (_c608)
 void fn_8016894C(Unk80058EA0 *arg0) {
     if (lbl_8063F114 == NULL) {
-        lbl_8063F114 = (Unk80058EA0 *)fn_8025DFC0(fn_8025DFD0(), sizeof(Unk80058EA0));
+        lbl_8063F114 = (Unk80058EA0 *)Unk8025DF80::fn_8025DFD0()->fn_8025DFC0(sizeof(Unk80058EA0));
     }
     memcpy(lbl_8063F114, arg0, sizeof(Unk80058EA0));
 }

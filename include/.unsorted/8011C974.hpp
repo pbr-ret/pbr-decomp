@@ -1,9 +1,11 @@
 #pragma once
 
+#include ".unsorted/800559D4.hpp"
+
 #include <revolution/types.h>
 
 // The object returned by fn_8011C974.
-// size: unknown
+// size: >= 0xDACC
 struct Unk8011C974 {
     /* 0x0000 */ u8 unk0000[0x4];
     /* 0x0004 */ u32 _0004;
@@ -26,7 +28,8 @@ struct Unk8011C974 {
     /* 0x009A */ u16 _009a;
     /* 0x009C */ u8 unk009c[0xA9];
     /* 0x0145 */ u8 _0145;
-    /* 0x0146 */ u8 unk0146[0x1EB6];
+    /* 0x0146 */ u8 unk0146[0x306];
+    /* 0x044C */ Unk80058EA0 _044c[4];
     /* 0x1FFC */ u8 _1ffc[0x1FC];
     /* 0x21F8 */ u8 _21f8[0x2CD4];
     /* 0x4ECC */ u8 _4ecc[0x4];

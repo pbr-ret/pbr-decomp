@@ -37,13 +37,17 @@ u8 fn_8000981C(void) {
     }
     return 0;
 }
+}
 
-u8 fn_80009838(void) {
+// TODO Name: 8000ADC0, 80162B70 and main branch on the result
+u32 fn_80009838() {
     if (lbl_8063E930 != NULL) {
         return lbl_8063E930->_01;
     }
     return 0;
 }
+
+extern "C" {
 
 u8 fn_80009D78(Unk800097D8 *obj) {
     u8 flag = obj->_03;

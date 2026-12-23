@@ -5,9 +5,11 @@
 #include ".unsorted/8005A588.hpp"
 #include ".unsorted/8011E1FC.hpp"
 #include ".unsorted/80162784.hpp"
+#include ".unsorted/80162B70.hpp"
 #include ".unsorted/80164E3C.hpp"
 #include ".unsorted/80164FA0.hpp"
 #include ".unsorted/80168798.hpp"
+#include ".unsorted/80249D38.hpp"
 #include "gs/GScache.hpp"
 #include "gs/GSfsys.hpp"
 #include "gs/GSrender.hpp"
@@ -51,7 +53,6 @@ u16 fn_80253DD0(s16);
 void fn_80059A3C(int, void *);
 void fn_80253CCC(u16);
 void fn_80253F8C(int);
-int fn_802502F4(int);
 void fn_8015C308(int, int);
 u16 fn_80250398(int, int, int);
 void fn_80250134(int, int, int, int, int, u32);
@@ -66,7 +67,6 @@ f64 fn_8015F7A0();
 u32 fn_80059A6C(int, int, int, int);
 void fn_800E71B0(int, Unk800E71B0);
 void fn_802504A0(int, int, int, GXColor, int, f32);
-void fn_802503D8(int, void *);
 int fn_80166FB0(int);
 int fn_8016704C(int);
 int fn_80167098(int);
@@ -89,7 +89,6 @@ Unk8015F6E0 *fn_8015F6E0();
 Unk8015F690 *fn_8015F690();
 s16 fn_80253C38(void *, void *, void *, void *, int, int, int, int);
 int fn_80253F6C(int, void *, int);
-void fn_80162FD4();
 void fn_8016532C();
 void fn_80162940(int, int, int);
 }
@@ -762,7 +761,7 @@ void fn_8014A2C0(s16 a, Unk8014FC0C *b) {
                 }
                 if (id != 0) {
                     fn_8015C308(0xe, lbl_8063D578->_17c[lbl_8063D578->_d20]);
-                    fn_8015C308(0x10, fn_802502F4(id));
+                    fn_8015C308(0x10, (int)fn_802502F4(id));
                     fn_80250134(0x50dc, x + lbl_8063D578->_d22, y, w, h, color);
                 }
                 if (!GSrender::sInstance->_unkCondition1()) {
@@ -883,7 +882,7 @@ void fn_8014A71C(s16 a, Unk8014FC0C *b) {
                         id = 0x3f9;
                         break;
                 }
-                fn_802503D8(id, lbl_8063D578->_efe);
+                fn_802503D8(id, (s16 *)lbl_8063D578->_efe);
                 fn_8015C308(0xe, (int)(lbl_8063D578->_efe));
                 fn_80250134(0x50dd, x, y, w, h, color);
             }
@@ -1444,7 +1443,7 @@ void fn_8014C3EC(s16 a, u8 *b) {
         case 4: fn_80253EB4(a, (int)b, 2, 0x5237); break;
     }
     if (id != 0) {
-        fn_802503D8(id, *(void **)p);
+        fn_802503D8(id, (s16 *)*(void **)p);
         p[4] = b[2];
         p[5] = b[3];
         p[6] = b[4];
@@ -2121,7 +2120,7 @@ void fn_8014E3F0(s16 a, Unk8014FC0C *b) {
                 case 10:
                     fn_8015CC78(lbl_8063D578->_d48 + 1, 2, 0xe, 1);
                     if (lbl_8063D578->_104[lbl_8063D578->_d48] == 0) {
-                        fn_8015C308(0xf, fn_802502F4(0x50f0));
+                        fn_8015C308(0xf, (int)fn_802502F4(0x50f0));
                     } else {
                         fn_8015C308(0xf, lbl_8063D578->_17c[lbl_8063D578->_d48]);
                     }
@@ -2433,7 +2432,7 @@ void fn_8014F164() {
         case 1009: id = 0x29cf; break;
         default:   id = 0x29d0; break;
     }
-    fn_8015C308(0xe, fn_802502F4(id));
+    fn_8015C308(0xe, (int)fn_802502F4(id));
 }
 
 // TODO Calls fn_80166D6C with mode 1 on the buffer of the 0xD24 object.
@@ -2474,7 +2473,7 @@ int fn_8014F2F8() {
             id = 0x3f9;
             break;
     }
-    fn_802503D8(id, lbl_8063D578->_d88._1c);
+    fn_802503D8(id, (s16 *)lbl_8063D578->_d88._1c);
     lbl_8063D578->_d88._00 = fn_80163434();
     if (lbl_8063D578->_d88._00 == 0) {
         (lbl_8063D578->_d88._00)++;
