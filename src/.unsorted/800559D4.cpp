@@ -5,6 +5,7 @@
 #include ".unsorted/80163674.hpp"
 #include ".unsorted/80164CE8.hpp"
 #include ".unsorted/80176EB4.hpp"
+#include ".unsorted/801E07E8.hpp"
 #include ".unsorted/80249D38.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include "gs/GScache.hpp"
@@ -59,9 +60,7 @@ Unk8015F690 *fn_8015F690();
 double fn_8015F7A0();
 void fn_8015F758(double);
 int fn_8000708C();
-void fn_80177080(u16 *, u16 *, int);
 void fn_80253EB4(s16, int, int, int);
-int fn_801E07E8();
 int fn_80007084();
 void fn_80253DF0(s16, int, int);
 void fn_80253E10(s16, int, f32);

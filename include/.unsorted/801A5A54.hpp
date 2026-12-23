@@ -1,6 +1,7 @@
 #pragma once
 
 #include ".unsorted/8017CC8C.hpp"
+#include ".unsorted/8017E954.hpp"
 #include "ds/battle/battle_context.hpp"
 
 #include <revolution/types.h>
@@ -48,7 +49,6 @@ s32 fn_801A9B50(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
 s32 fn_801A9DC0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender);
 s32 fn_801AA038(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender);
 s32 fn_801AA2FC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender);
-u32 fn_801AA548(Unk8017CE00 *member);
 s32 fn_801AA57C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender);
 s32 fn_801AA770(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender);
 s32 fn_801AAB48(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender);
@@ -280,4 +280,11 @@ inline u8 fn_801B8C44(Unk8048DFB8 *battler) {
         return 0;
     }
     return battler->moveEffectsData->tauntedTurns;
+}
+
+inline u32 fn_801AA548(Unk8017CE00 *member) {
+    if (member == NULL) {
+        return 0;
+    }
+    return fn_801800B8(fn_8017D118(member));
 }

@@ -1,6 +1,7 @@
 #include "ds/DSbridge.hpp"
 
 #include ".unsorted/80035CB0.hpp"
+#include ".unsorted/8017CC8C.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include ".unsorted/803DEEA4.hpp"
 #include "ds/battle/battle_system.hpp"
@@ -24,7 +25,6 @@ void fn_8016ECC0(Unk806405F4 *params);
 void fn_8016EEC8(Unk806405F4 *params);
 void *fn_8016F0F4(void *archive, u32 narcId, u32 memberIndex, u32 *size);
 void fn_8016FA4C(u32 command, Unk8048CDE8 *args);
-void fn_8017CC8C(u32 battleType);
 BOOL fn_803AB534(ApplicationManager *appMan, s32 *state);
 
 extern void *lbl_8063F1D8;

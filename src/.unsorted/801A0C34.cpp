@@ -25,13 +25,6 @@ inline Unk8017DB9C *Unk8017CE00_Get004(Unk8017CE00 *member) {
     return &member->_004;
 }
 
-inline Unk8017CE00 *Unk8048DFB8_Get008(Unk8048DFB8 *battler) {
-    if (battler == NULL) {
-        return NULL;
-    }
-    return battler->_008;
-}
-
 inline u32 Unk8048DFB8_GetStatus(Unk8048DFB8 *battler) {
     Unk8017DB9C *mon;
     if (battler == NULL) {

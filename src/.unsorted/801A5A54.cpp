@@ -1,5 +1,6 @@
 #include ".unsorted/801A5A54.hpp"
 
+#include ".unsorted/8017E3F4.hpp"
 #include ".unsorted/8017E954.hpp"
 #include ".unsorted/80185AE0.hpp"
 #include ".unsorted/8018777C.hpp"
@@ -1527,13 +1528,6 @@ s32 fn_801AA2FC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
         score = fn_8017F244(score, -2);
     }
     return score;
-}
-
-u32 fn_801AA548(Unk8017CE00 *member) {
-    if (member == 0) {
-        return 0;
-    }
-    return fn_801800B8(fn_8017D118(member));
 }
 
 // TODO Entry 38 of lbl_804225D8

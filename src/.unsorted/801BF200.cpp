@@ -306,13 +306,6 @@ inline u8 Unk8017DB9C_GetLevel(Unk8017DB9C *mon) {
     return mon->level;
 }
 
-inline Unk8017CE00 *Unk8048DFB8_Get008(Unk8048DFB8 *battler) {
-    if (battler == NULL) {
-        return NULL;
-    }
-    return battler->_008;
-}
-
 inline Unk8017CE00 *Unk8048DFB8_Get00C(Unk8048DFB8 *battler) {
     if (battler == NULL) {
         return NULL;

@@ -63,11 +63,6 @@ struct Unk8042163C {
 extern Unk8063F248 *lbl_8063F248;
 extern Unk8063F24C *lbl_8063F24C;
 
-// TODO Move to the header of 8017E3F4 once that unit has C++ linkage
-extern "C" {
-u16 fn_8017E900(void);
-}
-
 // Advances the random seed and returns its high half.
 inline u16 randomNumber() {
     u32 *seed = GSmath::getRandSeed();

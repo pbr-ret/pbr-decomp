@@ -216,21 +216,6 @@ struct Unk800137EC {
     /* 0x7 */ u8 unk7;
 };
 
-// The object reached through an entry of the table returned by fn_80045590.
-// size: unknown
-struct Unk8000BCB0 {
-    /* 0x000 */ u8 unk000[0x51C];
-    /* 0x51C */ u16 _51c;
-};
-
-// An entry of the table returned by fn_80045590.
-// size: 0x44
-struct Unk80045590 {
-    /* 0x00 */ u8 unk00[0x10];
-    /* 0x10 */ Unk8000BCB0 *_10;
-    /* 0x14 */ u8 unk14[0x30];
-};
-
 // Bit view of the message passed to fn_800220F0.
 struct Unk800220F0 {
     u32 b31_28 : 4;

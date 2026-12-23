@@ -124,6 +124,9 @@ src/.unsorted/80032FE8.cpp:
 src/.unsorted/80035CB0.cpp:
 	.text       start:0x80035CB0 end:0x80036F88
 	.ctors      start:0x803E1EC8 end:0x803E1ECC
+	.data       start:0x8040A298 end:0x8040A3F0
+	.sbss       start:0x8063EA60 end:0x8063EA70
+	.sdata2     start:0x80640818 end:0x80640820
 
 src/.unsorted/80036F88.cpp:
 	.text       start:0x80036F88 end:0x8003E03C
@@ -505,10 +508,12 @@ src/.unsorted/8017C980.cpp:
 src/.unsorted/8017CC8C.cpp:
 	.text       start:0x8017CC8C end:0x8017E3F4
 	.ctors      start:0x803E2028 end:0x803E202C
+	.sbss       start:0x8063F250 end:0x8063F258
 
 src/.unsorted/8017E3F4.cpp:
 	.text       start:0x8017E3F4 end:0x8017E954
 	.ctors      start:0x803E202C end:0x803E2030
+	.sbss       start:0x8063F258 end:0x8063F260
 
 src/.unsorted/8017E954.cpp:
 	.text       start:0x8017E954 end:0x80185AE0
@@ -1514,6 +1519,8 @@ src/.unsorted/8025D7CC.cpp:
 src/.unsorted/8025DCC0.cpp:
 	.text       start:0x8025DCC0 end:0x8025DF80
 	.ctors      start:0x803E2210 end:0x803E2214
+	.data       start:0x804255A8 end:0x804255C8
+	.sbss       start:0x8063F988 end:0x8063F990
 
 src/.unsorted/8025DF80.cpp:
 	.text       start:0x8025DF80 end:0x8025E348
@@ -1532,6 +1539,7 @@ src/.unsorted/8025E86C.cpp:
 src/.unsorted/8025EC68.cpp:
 	.text       start:0x8025EC68 end:0x8025F07C
 	.ctors      start:0x803E2220 end:0x803E2224
+	.sbss       start:0x8063F9C8 end:0x8063F9D0
 
 src/.unsorted/8025F07C.cpp:
 	.text       start:0x8025F07C end:0x8025FFF8
