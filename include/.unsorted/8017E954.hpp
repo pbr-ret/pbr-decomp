@@ -263,9 +263,6 @@ inline u8 fn_801818D8(Unk8048DFB8 *battler) {
     return battler->evasionStage;
 }
 
-// The compiler inlines an accessor with a single caller in the file. TODO Remove NO_INLINE once its other caller is
-// written.
-u32 fn_80181D7C(Unk8048DFB8 *battler) NO_INLINE;
 inline u32 fn_80181D7C(Unk8048DFB8 *battler) {
     if (battler == NULL) {
         return 0;
