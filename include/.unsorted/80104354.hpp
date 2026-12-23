@@ -11,3 +11,4 @@ struct Unk80104354 {
 /* lbl_8063D540 */ extern Unk80104354 *lbl_8063D540;
 
 void fn_80104354();
+void fn_80115F6C();

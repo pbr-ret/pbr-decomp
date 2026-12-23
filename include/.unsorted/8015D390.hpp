@@ -24,12 +24,15 @@ struct Unk8015F690 {
 // One of the four objects behind the first 0x380 bytes of the buffer that lbl_80488300 points to.
 // size: 0x6FF00
 struct Unk8015F6E0 {
-    /* 0x00000 */ u8 _unk0[0x10];
+    /* 0x00000 */ u8 _unk0[0x8];
+    /* 0x00008 */ f64 _8;
     /* 0x00010 */ u16 _00010[0x10]; // name that fn_80166D6C takes
     // The digits of a month and of a day, that fn_8017B378 compares with the current date.
     /* 0x00030 */ u16 _00030[4];
     /* 0x00038 */ u16 _00038[4];
-    /* 0x00040 */ u8 _unk40[0x5B8];
+    /* 0x00040 */ u8 _unk40[0x70];
+    /* 0x000B0 */ u32 _000b0; // number of battles, copy of the variable 10 of fn_80162A90
+    /* 0x000B4 */ u8 _unkB4[0x544];
     /* 0x005F8 */ BoxPokemon _005f8[540]; // the storage
     // Bit fields that the rows of lbl_8063CE34._44 describe. The length is the largest possible one: the entries of
     // 0x6EC bytes that fn_800E4234 fills start at 0x134D8.
@@ -44,9 +47,11 @@ struct Unk8015F6E0 {
 int fn_8015E610();
 void fn_8015E634(int arg0, int arg1);
 int fn_8015E784();
+u32 fn_8015F660();
 Unk8015F690 *fn_8015F690();
 Unk8015F6E0 *fn_8015F6B0(u8 arg0);
 Unk8015F6E0 *fn_8015F6E0();
+u32 fn_8015F748();
 void fn_8015F758(f64 arg0);
 f64 fn_8015F7A0();
 void fn_80161164();

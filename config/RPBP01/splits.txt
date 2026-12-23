@@ -288,6 +288,11 @@ src/.unsorted/8006A878.cpp:
 src/.unsorted/8006E554.cpp:
 	.text       start:0x8006E554 end:0x8007CFB0
 	.ctors      start:0x803E1F2C end:0x803E1F30
+	.data       start:0x8040C6A8 end:0x8040CE78
+	.bss        start:0x80479F10 end:0x8047A948
+	.sdata      start:0x8063D4D0 end:0x8063D4F0
+	.sbss       start:0x8063EC68 end:0x8063ECB0
+	.sdata2     start:0x80640C80 end:0x80640CD0
 
 src/.unsorted/8007CFB0.cpp:
 	.text       start:0x8007CFB0 end:0x8007F8C4
