@@ -1,5 +1,7 @@
 #include "ds/message.hpp"
 
+#include ".unsorted/80176EB4.hpp"
+#include ".unsorted/80249D38.hpp"
 #include "ds/charcode.hpp"
 #include "ds/strbuf.hpp"
 
@@ -7,8 +9,6 @@
 extern "C" {
 void *fn_8016DF70(u32 heapId, u32 size);
 void fn_8016E0A0(void *ptr);
-const u16 *fn_802502F4(u32 textID);
-s32 fn_80176EB4(u16 *dst, const u16 *src, u32 maxLength);
 void *fn_8016E008(u32 heapId, u32 size);
 }
 

@@ -475,6 +475,7 @@ src/.unsorted/8017B4B8.cpp:
 src/.unsorted/8017C588.cpp:
 	.text       start:0x8017C588 end:0x8017C980
 	.ctors      start:0x803E2020 end:0x803E2024
+	.sbss       start:0x8063F230 end:0x8063F240
 
 src/.unsorted/8017C980.cpp:
 	.text       start:0x8017C980 end:0x8017CC8C
