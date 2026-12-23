@@ -661,6 +661,7 @@ int fn_8019C6E8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 battleType) {
     if (battlerCount == 0) {
         return 0;
     }
+    // Left as soon as the target and the move are known.
     do {
         if (choice != 6 && move != 0 && move != UNK_8019BEC4_NO_MOVE && plannedTarget != NULL) {
             if (fn_80187694(trainer, battler, move, plannedTarget) == TRUE) {
@@ -706,6 +707,7 @@ int fn_8019C6E8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 battleType) {
                     moveSlot = choice - 1;
                     break;
                 }
+                // Never true: the original compares a battler to a trainer.
                 if (plannedTarget == fn_801C0AAC(UNK_801C0AAC_PARTNER_TRAINER, battler)) {
                     Unk8048DFB8_Set84D(battler, 6);
                 } else {

@@ -11,6 +11,7 @@
  */
 
 // Value that these functions take for a slot without a move.
+// Many functions compare a move to it twice, as the original does.
 #define UNK_8019BEC4_NO_MOVE 468
 // Another value that is not a move, tested by fn_801A60EC, fn_801C2D80 and fn_801C2DB8.
 #define UNK_801C2D80_INVALID_MOVE 0xFFFF

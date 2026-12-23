@@ -163,7 +163,8 @@ u8 fn_80183638(u32 move, u8 arg1);
 void fn_80183720(Unk8048DFA8 *trainer, Unk8048DFB8 **battlers, u8 count);
 void fn_80184014(Unk8048DFA8 *trainer, Unk80182A74 *arg1);
 void fn_80184108(Unk8048DFA8 *trainer, Unk80182A74 *arg1, u8 *count, u8 kind0, int value0, u8 kind1, int value1);
-void fn_801843B0(Unk8048DFA8 *trainer, Unk80182A74 *arg1, u8 *count, u8 arg3, int arg4, u8 arg5, int arg6, u8 arg7);
+void fn_801843B0(
+    Unk8048DFA8 *trainer, Unk80182A74 *arg1, u8 *count, u8 kind0, int value0, u8 kind1, int value1, u8 arg7);
 u32 fn_801846D4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, Unk8048DFB8 *defender, u32 move);
 s16 fn_801848F4(
     Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, Unk8048DFB8 *defender, s32 arg3, BOOL arg4, s8 arg5, s8 arg6);

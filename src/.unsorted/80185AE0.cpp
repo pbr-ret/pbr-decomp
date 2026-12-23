@@ -232,7 +232,7 @@ u16 fn_80185C5C(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
     u16 moves[4];
     u32 count;
     u16 move = Unk8048DFB8_GetMoveCopied(battler);
-    if (move != MOVE_NONE && move != MAX_MOVES && move != 0xFFFF) {
+    if (move != MOVE_NONE && move != MAX_MOVES && move != UNK_801C2D80_INVALID_MOVE) {
         return move;
     }
     count = fn_801C46C0(battler, moves);

@@ -899,6 +899,7 @@ s32 fn_801A7F50(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
         if (fn_8017EBB0(defender) & VOLATILE_CONDITION_SUBSTITUTE) {
             score = fn_8017F244(score, -5);
         }
+        // The original tests Steadfast twice
         if (fn_80180618(trainer, defender, ABILITY_STEADFAST) == TRUE ||
             fn_80180618(trainer, defender, ABILITY_STEADFAST) == TRUE ||
             fn_80180618(trainer, defender, ABILITY_INNER_FOCUS) == TRUE) {
@@ -2249,7 +2250,7 @@ s32 fn_801AC78C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     if (fn_80180B9C(trainer, attacker) == FALSE) {
         score = fn_8017F244(score, 5);
     }
-    if (fn_80180618(trainer, attacker, ABILITY_HYDRATION) == TRUE && (weather & 2)) {
+    if (fn_80180618(trainer, attacker, ABILITY_HYDRATION) == TRUE && (weather & BATTLE_WEATHER_RAINING)) {
         score = fn_8017F244(score, 20);
     }
     for (i = 0; i < battlerCount; i++) {
@@ -3119,15 +3120,15 @@ s32 fn_801AEE94(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
 
 // TODO Entry 83 of lbl_804225D8
 s32 fn_801AF020(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
-    Unk8048DFB8 *battlers[8];
-    Unk8048DFB8 *battlers2[8];
+    Unk8048DFB8 *allies[8];
+    Unk8048DFB8 *opponents[8];
     s32 score = 0;
     u32 found = 0;
-    u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers2, FALSE, TRUE);
-    u16 n2 = fn_801C03A0(lbl_8063F248, trainer, battlers, TRUE, TRUE);
+    u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
+    u16 allyCount = fn_801C03A0(lbl_8063F248, trainer, allies, TRUE, TRUE);
     u16 i;
-    for (i = 0; i < n2; i++) {
-        if (fn_80180D1C(trainer, defender, battlers[i]) > 0) {
+    for (i = 0; i < allyCount; i++) {
+        if (fn_80180D1C(trainer, defender, allies[i]) > 0) {
             found = 1;
             break;
         }
@@ -3135,8 +3136,8 @@ s32 fn_801AF020(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     if (found == 1) {
         score = fn_8017F244(0, 10);
     }
-    for (i = 0; i < battlerCount; i++) {
-        if (fn_801824F8(trainer, battlers2[i], MOVE_SUCKER_PUNCH) == 1) {
+    for (i = 0; i < opponentCount; i++) {
+        if (fn_801824F8(trainer, opponents[i], MOVE_SUCKER_PUNCH) == 1) {
             score = fn_8017F244(score, 10);
             break;
         }
@@ -3348,7 +3349,7 @@ s32 fn_801AF9F4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     u16 allyCount = fn_801C03A0(lbl_8063F248, trainer, allies, TRUE, TRUE);
     u16 lastMove = fn_80181398(trainer, defender);
     u16 i;
-    if (fn_80180D1C(trainer, attacker, defender) > 0 && lastMove != 0 && lastMove != 0xffff &&
+    if (fn_80180D1C(trainer, attacker, defender) > 0 && lastMove != 0 && lastMove != UNK_801C2D80_INVALID_MOVE &&
         lastMove != UNK_8019BEC4_NO_MOVE && lastMove != UNK_8019BEC4_NO_MOVE &&
         fn_8017F630(trainer, lastMove, 1) == FALSE) {
         score = fn_8017F244(score, 20);
@@ -3480,8 +3481,8 @@ s32 fn_801B0098(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     u16 lastMove = fn_80181380(trainer, defender);
     u16 attackerLastMove = fn_80181380(trainer, attacker);
     u16 i;
-    if (lastMove != 0 && lastMove != 0xffff && lastMove != UNK_8019BEC4_NO_MOVE && lastMove != UNK_8019BEC4_NO_MOVE &&
-        fn_80180D1C(trainer, attacker, defender) > 0) {
+    if (lastMove != 0 && lastMove != UNK_801C2D80_INVALID_MOVE && lastMove != UNK_8019BEC4_NO_MOVE &&
+        lastMove != UNK_8019BEC4_NO_MOVE && fn_80180D1C(trainer, attacker, defender) > 0) {
         u8 pp = fn_8017F6E8(trainer, lastMove);
         if (pp <= 5) {
             score = fn_8017F244(score, 20);
@@ -3533,7 +3534,7 @@ s32 fn_801B0370(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
     u16 lastMove = fn_80181380(trainer, defender);
     u16 i;
-    if (fn_80180D1C(trainer, attacker, defender) > 0 && lastMove != 0 && lastMove != 0xffff &&
+    if (fn_80180D1C(trainer, attacker, defender) > 0 && lastMove != 0 && lastMove != UNK_801C2D80_INVALID_MOVE &&
         lastMove != UNK_8019BEC4_NO_MOVE && lastMove != UNK_8019BEC4_NO_MOVE &&
         fn_8017F630(trainer, lastMove, 1) == TRUE) {
         score = fn_8017F244(score, 10);
@@ -3704,8 +3705,8 @@ s32 fn_801B0BB0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     u16 lastMove = fn_80181380(trainer, defender);
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
     u16 i;
-    if (lastMove != 0 && lastMove != 0xffff && lastMove != UNK_8019BEC4_NO_MOVE && lastMove != UNK_8019BEC4_NO_MOVE &&
-        fn_8017F630(trainer, lastMove, 4) == TRUE) {
+    if (lastMove != 0 && lastMove != UNK_801C2D80_INVALID_MOVE && lastMove != UNK_8019BEC4_NO_MOVE &&
+        lastMove != UNK_8019BEC4_NO_MOVE && fn_8017F630(trainer, lastMove, 4) == TRUE) {
         score = fn_8017F244(score, 20);
     }
     for (i = 0; i < opponentCount; i++) {
@@ -3945,7 +3946,7 @@ s32 fn_801B173C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     u16 i;
     for (i = 0; i < opponentCount; i++) {
         u16 lastMove = fn_80181380(trainer, opponents[i]);
-        if (lastMove != 0 && lastMove != 0xffff && lastMove != UNK_8019BEC4_NO_MOVE &&
+        if (lastMove != 0 && lastMove != UNK_801C2D80_INVALID_MOVE && lastMove != UNK_8019BEC4_NO_MOVE &&
             lastMove != UNK_8019BEC4_NO_MOVE &&
             (lbl_8063CE34._58.fn_803975B4(lastMove) == 83 || lbl_8063CE34._58.fn_803975B4(lastMove) == 84 ||
              lbl_8063CE34._58.fn_803975B4(lastMove) == 85 || lbl_8063CE34._58.fn_803975B4(lastMove) == 86 ||
@@ -4657,6 +4658,7 @@ s32 fn_801B39C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
     u16 holdEffect = fn_801804B8(trainer, attacker);
     u16 i;
+    // The original tests the first two twice
     if (holdEffect == HOLD_EFFECT_CHOICE_ATK || holdEffect == HOLD_EFFECT_EVS_UP_SPEED_DOWN ||
         holdEffect == HOLD_EFFECT_CHOICE_ATK || holdEffect == HOLD_EFFECT_EVS_UP_SPEED_DOWN ||
         holdEffect == HOLD_EFFECT_SPEED_DOWN_GROUNDED || holdEffect == HOLD_EFFECT_LVLUP_ATK_EV_UP ||
@@ -5978,18 +5980,18 @@ s32 fn_801B76C4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
 
 // TODO Entry 151 of lbl_804225D8
 s32 fn_801B78E4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
-    Unk8048DFB8 *battlers[8];
-    Unk8048DFB8 *battlers2[8];
+    Unk8048DFB8 *opponents[8];
+    Unk8048DFB8 *allies[8];
     s32 score = 0;
-    u16 battlerCount;
+    u16 opponentCount;
     u16 i;
-    fn_801C03A0(lbl_8063F248, trainer, battlers2, TRUE, TRUE);
-    battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
+    fn_801C03A0(lbl_8063F248, trainer, allies, TRUE, TRUE);
+    opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
     if (fn_801818F8(trainer, attacker) == 0) {
         score = fn_8017F244(0, 20);
     }
-    for (i = 0; i < battlerCount; i++) {
-        if (fn_801824F8(trainer, battlers[i], MOVE_SUCKER_PUNCH) == 1) {
+    for (i = 0; i < opponentCount; i++) {
+        if (fn_801824F8(trainer, opponents[i], MOVE_SUCKER_PUNCH) == 1) {
             score = fn_8017F244(score, 10);
             break;
         }
@@ -6205,7 +6207,7 @@ s32 fn_801B8354(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     for (i = 0; i < opponentCount; i++) {
         u16 lastMove = fn_80181380(trainer, opponents[i]);
         // Entries 62 and 63 of lbl_804225D8 are fn_801AC590 and fn_801AC6B4
-        if (lastMove != 0 && lastMove != 0xffff && lastMove != UNK_8019BEC4_NO_MOVE &&
+        if (lastMove != 0 && lastMove != UNK_801C2D80_INVALID_MOVE && lastMove != UNK_8019BEC4_NO_MOVE &&
             lastMove != UNK_8019BEC4_NO_MOVE &&
             (lbl_8063CE34._58.fn_803975B4(lastMove) == 62 || lbl_8063CE34._58.fn_803975B4(lastMove) == 63 ||
              lastMove == MOVE_REST || lastMove == MOVE_ROOST)) {
@@ -8303,19 +8305,19 @@ s32 fn_801BE9A4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
 
 // TODO Entry 193 of lbl_804225D8
 s32 fn_801BEC5C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
-    Unk8048DFB8 *battlers[8];
-    Unk8048DFB8 *battlers2[8];
+    Unk8048DFB8 *opponents[8];
+    Unk8048DFB8 *allies[8];
     s32 score = 0;
-    u16 battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers2, TRUE, TRUE);
-    u16 n2 = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
+    u16 allyCount = fn_801C03A0(lbl_8063F248, trainer, allies, TRUE, TRUE);
+    u16 opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
     u16 i;
-    for (i = 0; i < battlerCount; i++) {
-        if (fn_80180618(trainer, battlers2[i], ABILITY_SOUNDPROOF) == TRUE) {
+    for (i = 0; i < allyCount; i++) {
+        if (fn_80180618(trainer, allies[i], ABILITY_SOUNDPROOF) == TRUE) {
             score = fn_8017F244(score, 10);
         }
     }
-    for (i = 0; i < n2; i++) {
-        if (fn_80180618(trainer, battlers[i], ABILITY_SOUNDPROOF) == TRUE) {
+    for (i = 0; i < opponentCount; i++) {
+        if (fn_80180618(trainer, opponents[i], ABILITY_SOUNDPROOF) == TRUE) {
             score = fn_8017F244(score, -10);
         }
     }

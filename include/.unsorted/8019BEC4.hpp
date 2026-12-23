@@ -176,7 +176,6 @@ s32 fn_8019E804(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
 s32 fn_8019E80C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender);
 s32 fn_8019E81C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender);
 s32 fn_8019E824(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender);
-s32 fn_8019E824(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender);
 s32 fn_8019E8BC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender);
 s32 fn_8019E944(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender);
 s32 fn_8019E94C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender);

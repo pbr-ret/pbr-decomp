@@ -1358,12 +1358,11 @@ BOOL fn_801813C8(void *object, u32 battleType, void *arg) {
 Unk8048DFB8 *fn_80181504(
     Unk8048DFA8 *trainer, Unk8063F248 *field, u32 ability, BOOL onlyActive, u32 relation, Unk8048DFB8 *reference) {
     Unk801813C8 search;
-    Unk8048DFA8 *searchTrainer = trainer;
     search.ability = ability;
     search.battler = NULL;
     search.relation = relation;
     search.reference = reference;
-    search.trainer = searchTrainer;
+    search.trainer = trainer;
     fn_801BFAE0(field, fn_801813C8, &search, onlyActive);
     return search.battler;
 }
@@ -1469,15 +1468,15 @@ s32 fn_801818F0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
 }
 
 u32 fn_801818F8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
-    s32 percent = fn_801C4618(battler);
+    s32 stageSum = fn_801C4618(battler);
     u8 threshold = fn_801C19D4();
-    return threshold <= (u16)percent;
+    return threshold <= (u16)stageSum;
 }
 
 u32 fn_80181944(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
-    s32 percent = fn_801C4618(battler);
+    s32 stageSum = fn_801C4618(battler);
     u8 threshold = fn_801C19F8();
-    return threshold >= (u16)percent;
+    return threshold >= (u16)stageSum;
 }
 
 u32 fn_80181990(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
@@ -2181,7 +2180,7 @@ void fn_80183720(Unk8048DFA8 *trainer, Unk8048DFB8 **battlers, u8 count) {
     u16 damageByTarget[2][4][2];
     s16 moveSlots[2][4];
     u16 moves[2][4];
-    Unk8048DFB8 *opponents[2];
+    Unk8048DFB8 *opponents[2]; // Too small in the original too: fn_801C03A0 clears 8 entries
     Unk8048DFB8 *targets[2];
     s16 moveSlots1[4];
     s16 moveSlots2[4];
@@ -2397,7 +2396,7 @@ void fn_80183720(Unk8048DFA8 *trainer, Unk8048DFB8 **battlers, u8 count) {
     }
 }
 
-// TODO Sets the targets of a pair of moves.
+// TODO Makes two battlers use the moves of a pair.
 void fn_80184014(Unk8048DFA8 *trainer, Unk80182A74 *arg1) {
     u8 battlerId;
     u8 i;
@@ -2678,6 +2677,7 @@ u32 fn_801846D4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, Unk8048DFB8 *defend
     if (fn_801C1898() == TRUE) {
         if (!(fn_80181700(defender) & MOVE_EFFECT_LOCK_ON) && move != MOVE_PERISH_SONG &&
             fn_80185540(battlers, defender) != 1) {
+            // The tests of the moves are always true: the original has || where && was meant. fn_801833DC has &&.
             if ((fn_80181700(defender) & MOVE_EFFECT_AIRBORNE) &&
                 (move != MOVE_THUNDER || move != MOVE_SKY_UPPERCUT || move != MOVE_GUST || move != MOVE_TWISTER)) {
                 return 0;
@@ -2719,7 +2719,7 @@ s16 fn_801848F4(
     Unk8048DFB8 *ownBattlers[8];
     Unk8048DFB8 *otherBattlers[8];
     u16 move;
-    Unk8048DFB8 **own = ownBattlers;
+    Unk8048DFB8 **own = ownBattlers; // The original keeps this address for the loop over the levels
     u8 i;
     s16 score = 0;
     u8 maxLevel = 0;
@@ -2736,7 +2736,7 @@ s16 fn_801848F4(
     u16 defenderSpeed;
     u16 ownCount;
     u16 curHP;
-    s32 percent;
+    s32 stageSum;
     s16 change;
     if (attacker == NULL) {
         return 0;
@@ -2800,7 +2800,7 @@ s16 fn_801848F4(
         move = fn_8017F7B0(attackerMon, i);
         if (move != MOVE_NONE &&
             fn_801853F0(attacker, defender, fn_801851A0(move, (u16)arg3)) == TYPE_EFFECTIVENESS_NONE) {
-            score = score - 0;
+            score = score - 0; // The original has this adjustment of 0
         }
     }
     score += (s16)((defenderLevel - maxLevel) * lbl_8063CE34._08.fn_8038F86C(1177));
@@ -2810,7 +2810,7 @@ s16 fn_801848F4(
             score = addScore(score, 5);
         }
         if (move == MOVE_EARTHQUAKE) {
-            score = score - 0;
+            score = score - 0; // The original has this adjustment of 0
         }
         if (move == MOVE_SPORE) {
             score = addScore(score, 10);
@@ -2856,8 +2856,8 @@ s16 fn_801848F4(
     if (attackerSpeed < defenderSpeed) {
         score = addScore(score, 5);
     }
-    percent = fn_801C4618(defender);
-    change = ((u16)percent - 42) * lbl_8063CE34._08.fn_8038F86C(1184);
+    stageSum = fn_801C4618(defender);
+    change = ((u16)stageSum - 42) * lbl_8063CE34._08.fn_8038F86C(1184);
     if (change > 0) {
         score += change;
     }

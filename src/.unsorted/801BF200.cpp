@@ -190,6 +190,7 @@ inline u8 Unk8048DFB8_GetStage(Unk8048DFB8 *battler, u32 stat) {
     if (battler == NULL) {
         return 0;
     }
+    // The seven stages are read by index here and by name elsewhere.
     return (&battler->attackStage)[stat];
 }
 
@@ -3045,8 +3046,8 @@ u8 fn_801C4858(Unk8048DFB8 *battler, u16 moveSlot, u32 arg2, u16 *arg3) {
     if (holdEffect == HOLD_EFFECT_CHOICE_ATK || holdEffect == HOLD_EFFECT_CHOICE_SPEED ||
         holdEffect == HOLD_EFFECT_CHOICE_SPATK) {
         u16 choiceLockedMove = Unk8048DFB8_GetChoiceLockedMove(battler);
-        if (choiceLockedMove != MOVE_NONE && choiceLockedMove != UNK_8019BEC4_NO_MOVE && choiceLockedMove != 0xffff &&
-            choiceLockedMove != move) {
+        if (choiceLockedMove != MOVE_NONE && choiceLockedMove != UNK_8019BEC4_NO_MOVE &&
+            choiceLockedMove != UNK_801C2D80_INVALID_MOVE && choiceLockedMove != move) {
             reason = 5;
         }
         if (arg3 != NULL) {
@@ -3506,6 +3507,7 @@ u8 fn_801C655C(u32 move, s32 ppUps) {
 // TODO Whether one of the three values that _58 has for a move is arg1.
 u32 fn_801C65B4(u32 move, u32 arg1) {
     u32 i;
+    // Never true: the original has && where || was meant.
     if (move == 0 && move == UNK_8019BEC4_NO_MOVE && move == UNK_8019BEC4_NO_MOVE) {
         return FALSE;
     }

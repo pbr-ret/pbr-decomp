@@ -108,8 +108,9 @@ s32 fn_801A0C34(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
         }
     }
     first = attackerIndex < defenderIndex;
-    if (effectMask == 0xFFFE || effectMask == 0xFFFF) {
-        if (effectMask == 0xFFFF && (fn_80181700(defender) & MOVE_EFFECT_LOCK_ON) && battler == fn_801AAB28(defender)) {
+    if (effectMask == UNK_801A0C34_NO_LOCK_ON || effectMask == UNK_801A0C34_LOCK_ON) {
+        if (effectMask == UNK_801A0C34_LOCK_ON && (fn_80181700(defender) & MOVE_EFFECT_LOCK_ON) &&
+            battler == fn_801AAB28(defender)) {
             return -1;
         }
         if (fn_80180BD8(trainer, attacker) == TRUE && first == TRUE) {
@@ -599,7 +600,7 @@ u32 fn_801A1EE8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     if (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_CONFUSION) {
         return 0;
     }
-    if (fn_801A1040(trainer, defender, MON_CONDITION_SLEEP) == 0) {
+    if (fn_801A1040(trainer, defender, VOLATILE_CONDITION_CONFUSION) == 0) {
         return 0;
     }
     result = fn_801A0C34(trainer, attacker, move, defender, 0);
@@ -816,7 +817,7 @@ u32 fn_801A25E0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     if (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_SUBSTITUTE) {
         return 0;
     }
-    result = fn_801A0C34(trainer, attacker, move, defender, 0xFFFF);
+    result = fn_801A0C34(trainer, attacker, move, defender, UNK_801A0C34_LOCK_ON);
     if (Unk8048DFB8_GetVolatileStatus(attacker) & VOLATILE_CONDITION_TRANSFORM) {
         return 0;
     }
@@ -829,7 +830,7 @@ u32 fn_801A25E0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     if (Move_CanBeMimicked(lastMove) == FALSE) {
         return 0;
     }
-    if (lastMove == 0 || lastMove == 0xFFFF || lastMove == UNK_8019BEC4_NO_MOVE) {
+    if (lastMove == 0 || lastMove == UNK_801C2D80_INVALID_MOVE || lastMove == UNK_8019BEC4_NO_MOVE) {
         return 0;
     }
     for (i = 0; i < moveCount; i++) {
@@ -869,16 +870,16 @@ u32 fn_801A2840(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
 u32 fn_801A2848(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     s16 moveSlots[28];
-    u16 encoredMove;
+    u16 lastMove;
     s32 result;
     BattleSystem *battleSys = fn_803AC828();
     BattleContext *battleCtx = BattleSystem_GetBattleContext(fn_803AC828());
     fn_801810F4(trainer, defender, moves, moveSlots, 0);
-    encoredMove = fn_80181398(trainer, defender);
+    lastMove = fn_80181398(trainer, defender);
     result = fn_801A0C34(trainer, attacker, move, defender, 0);
     if (fn_801A854C(attacker) !=
             BattleContext_Get(battleSys, battleCtx, BATTLECTX_TOTAL_TURNS, fn_8017E954(attacker)) &&
-        encoredMove == 0) {
+        lastMove == 0) {
         return 0;
     }
     if (fn_801AC4E8(defender) != 0) {
@@ -1049,13 +1050,13 @@ u32 fn_801A2F60(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     s16 moveSlots[28];
     BattleSystem *battleSys = fn_803AC828();
     BattleContext *battleCtx = BattleSystem_GetBattleContext(fn_803AC828());
-    s32 result = fn_801A0C34(trainer, attacker, move, defender, 0xFFFF);
+    s32 result = fn_801A0C34(trainer, attacker, move, defender, UNK_801A0C34_LOCK_ON);
     u16 lastMove;
     fn_801810F4(trainer, defender, moves, moveSlots, 0);
     lastMove = fn_80181398(trainer, defender);
     if (fn_801A854C(attacker) !=
             BattleContext_Get(battleSys, battleCtx, BATTLECTX_TOTAL_TURNS, fn_8017E954(attacker)) &&
-        (lastMove == 0 || lastMove == UNK_8019BEC4_NO_MOVE || lastMove == 0xFFFF ||
+        (lastMove == 0 || lastMove == UNK_8019BEC4_NO_MOVE || lastMove == UNK_801C2D80_INVALID_MOVE ||
          fn_80180BD8(trainer, defender) == TRUE)) {
         return 0;
     }
@@ -1261,8 +1262,8 @@ u32 fn_801A36FC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
         return 0;
     }
     if (attackerGender == defenderGender || fn_80180BD8(trainer, defender) == TRUE ||
-        (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_ATTRACT) || attackerGender == 2 ||
-        defenderGender == 2) {
+        (Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_ATTRACT) || attackerGender == GENDER_NONE ||
+        defenderGender == GENDER_NONE) {
         result = 0;
     }
     if (result == 0) {
@@ -1553,9 +1554,10 @@ u32 fn_801A3EE8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
 // TODO BATTLE_EFFECT_SP_ATK_UP_CAUSE_CONFUSION
 u32 fn_801A3F48(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk8017CDD8 *side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OWN_SIDE, defender);
-    u8 spAttackStage = fn_80181850(trainer, defender);
+    // The original tests the Speed, not the Sp. Atk that the move raises.
+    u8 speedStage = fn_80181850(trainer, defender);
     s32 result = fn_801A0C34(trainer, attacker, move, defender, 0);
-    if ((Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_CONFUSION) && spAttackStage >= 12 &&
+    if ((Unk8048DFB8_GetVolatileStatus(defender) & VOLATILE_CONDITION_CONFUSION) && speedStage >= 12 &&
         fn_80185D28(trainer, attacker, defender, move, 16, 4, 1) == 0) {
         return 0;
     }
@@ -1692,7 +1694,7 @@ u32 fn_801A44F8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
 
 // TODO BATTLE_EFFECT_COPY_ABILITY
 u32 fn_801A45D4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
-    s32 result = fn_801A0C34(trainer, attacker, move, defender, 0xFFFF);
+    s32 result = fn_801A0C34(trainer, attacker, move, defender, UNK_801A0C34_LOCK_ON);
     if (fn_80180618(trainer, defender, ABILITY_WONDER_GUARD) == TRUE) {
         return 0;
     }
@@ -2244,7 +2246,7 @@ u32 fn_801A55F8(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
 
 // TODO BATTLE_EFFECT_SET_ABILITY_TO_INSOMNIA
 u32 fn_801A569C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
-    s32 result = fn_801A0C34(trainer, attacker, move, defender, 0xFFFF);
+    s32 result = fn_801A0C34(trainer, attacker, move, defender, UNK_801A0C34_LOCK_ON);
     if (fn_80180618(trainer, defender, ABILITY_TRUANT) == TRUE) {
         return 0;
     }

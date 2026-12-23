@@ -730,7 +730,7 @@ u32 fn_80189294(Unk8048DFA8 *trainer,
     return FALSE;
 }
 
-// TODO Sandstorm, then Weather Ball
+// TODO Sandstorm, then Weather Ball. The original tests for sun, not for this weather.
 u32 fn_80189648(Unk8048DFA8 *trainer,
                 Unk8048DFB8 **battlers,
                 u16 count,
@@ -798,7 +798,7 @@ u32 fn_80189648(Unk8048DFA8 *trainer,
     return FALSE;
 }
 
-// TODO Hail, then Weather Ball
+// TODO Hail, then Weather Ball. The original tests for sun, not for this weather.
 u32 fn_80189978(Unk8048DFA8 *trainer,
                 Unk8048DFB8 **battlers,
                 u16 count,
