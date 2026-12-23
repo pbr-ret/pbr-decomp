@@ -377,6 +377,12 @@ src/.unsorted/800AA470.cpp:
 src/.unsorted/800B9E10.cpp:
 	.text       start:0x800B9E10 end:0x800C5968
 	.ctors      start:0x803E1F60 end:0x803E1F64
+	.rodata     start:0x803FBD28 end:0x803FBE98
+	.data       start:0x80415F50 end:0x80416AB8
+	.bss        start:0x8047CB90 end:0x8047D0D8
+	.sdata      start:0x8063D518 end:0x8063D528
+	.sbss       start:0x8063EEC8 end:0x8063EEE8
+	.sdata2     start:0x80640F78 end:0x80641038
 
 src/.unsorted/800C5968.cpp:
 	.text       start:0x800C5968 end:0x800D7C90
