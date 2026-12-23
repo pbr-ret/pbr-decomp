@@ -15,6 +15,10 @@ struct Unk8034E6D4;
 struct Unk8034E714;
 struct Unk80350C2C;
 struct Unk80351284;
+struct Unk8035CC1C;
+struct Unk8035D660;
+struct Unk8035E8B0;
+struct Unk8035F028;
 
 // Errors of fn_80337FA8. After the first three, the data is sent or read later.
 enum Unk80337FA8Error {
@@ -229,6 +233,121 @@ enum Unk803567B0Kind {
     UNK_803567B0_GIVE = 2  // only given to the callback at 0x40
 };
 
+// How a server is asked for its keys.
+enum Unk8035CC1CKind {
+    UNK_8035CC1C_TEXT   = 0, // with "\basic\\info\" or "\status\"
+    UNK_8035CC1C_BINARY = 1  // with bytes that start with 0xFE and 0xFD
+};
+
+// What the function at 0x44 of a Unk8035CC1C is called for.
+enum Unk8035CC1CEvent {
+    UNK_8035CC1C_ANSWER    = 0,
+    UNK_8035CC1C_NO_ANSWER = 1,
+    UNK_8035CC1C_END       = 2, // no server is left to ask
+    UNK_8035CC1C_NUMBER    = 3  // the number that UNK_8035D660_NUMBER_FIRST stands for came
+};
+
+// What fn_8035CD38 asks a server for.
+enum Unk8035CD38Type {
+    UNK_8035CD38_SOME_KEYS = 0,
+    UNK_8035CD38_ALL_KEYS  = 1,
+    UNK_8035CD38_NOTHING   = 2 // fn_8035C99C sends no packet for it
+};
+
+// Bits at 0x14 of a server.
+enum Unk8035D660State {
+    UNK_8035D660_SOME_KEYS     = 0x01, // some keys are known
+    UNK_8035D660_ALL_KEYS      = 0x02, // all keys are known
+    UNK_8035D660_ASK_SOME_KEYS = 0x04, // UNK_8035CD38_SOME_KEYS
+    UNK_8035D660_ASK_ALL_KEYS  = 0x08, // UNK_8035CD38_ALL_KEYS
+    UNK_8035D660_NO_ANSWER     = 0x10, // fn_8035D1E8 sets it, but at 0x15
+    UNK_8035D660_ASK_NOTHING   = 0x20, // UNK_8035CD38_NOTHING
+    UNK_8035D660_ANSWERED      = 0x40, // the server itself sent the keys
+    UNK_8035D660_NUMBER_FIRST  = 0x80, // the server is first asked for the number at 0x20
+    UNK_8035D660_ASK           = UNK_8035D660_ASK_SOME_KEYS | UNK_8035D660_ASK_ALL_KEYS,
+    UNK_8035D660_ANY_ASK       = UNK_8035D660_ASK | UNK_8035D660_ASK_NOTHING,
+    UNK_8035D660_KEYS          = UNK_8035D660_SOME_KEYS | UNK_8035D660_ALL_KEYS
+};
+
+// Bits at 0x15 of a server: the first byte of the server in the list, which tells fn_803605F0 what follows.
+enum Unk803605F0Flag {
+    UNK_803605F0_1               = 0x01, // without it, fn_8035E084 calls fn_8035CD38 with UNK_8035CD38_NOTHING
+    UNK_803605F0_PRIVATE_ADDRESS = 0x02,
+    UNK_803605F0_ADDRESS_10      = 0x08, // address at 0x10 of the server
+    UNK_803605F0_PORT            = 0x10,
+    UNK_803605F0_PRIVATE_PORT    = 0x20,
+    UNK_803605F0_SOME_KEYS       = 0x40, // value of each key of Unk8035F028::_008
+    UNK_803605F0_ALL_KEYS        = 0x80  // names and values
+};
+
+// What the function of fn_8035E3B8 is called for.
+enum Unk8035E3B8Event {
+    UNK_8035E3B8_ADDED   = 0,
+    UNK_8035E3B8_KEYS    = 1, // keys of the server came
+    UNK_8035E3B8_NO_KEYS = 2, // no keys came
+    UNK_8035E3B8_REMOVED = 3,
+    UNK_8035E3B8_END     = 4, // the list is complete and no server is left to ask
+    UNK_8035E3B8_ERROR   = 5, // 0x6B0 of the list is the text of the error
+    UNK_8035E3B8_NUMBER  = 6
+};
+
+// Bits of the options of fn_8035E4DC.
+enum Unk8035E4DCOption {
+    UNK_8035E4DC_LIMIT = 0x80 // fn_8035F880 sends the limit
+};
+
+// What fn_8035E86C returns.
+enum Unk8035E86CState {
+    UNK_8035E86C_CLOSED  = 0,
+    UNK_8035E86C_LIST    = 1, // the list is read
+    UNK_8035E86C_SERVERS = 2, // servers are asked for their keys
+    UNK_8035E86C_OPEN    = 3
+};
+
+// How fn_8035E948 compares the values of two servers.
+enum Unk8035ED94Type {
+    UNK_8035ED94_INTEGER                 = 0,
+    UNK_8035ED94_FLOAT                   = 1,
+    UNK_8035ED94_STRING                  = 2,
+    UNK_8035ED94_STRING_CASE_INSENSITIVE = 3
+};
+
+// State of a list of servers.
+enum Unk8035F028State {
+    UNK_8035F028_LOCAL  = 0, // servers of the local network are searched
+    UNK_8035F028_CLOSED = 1,
+    UNK_8035F028_OPEN   = 2, // the list is complete and the connection is kept
+    UNK_8035F028_LIST   = 3  // the list is read
+};
+
+// Bits at 0x7D0 of a list of servers.
+enum Unk8035F028Flag {
+    UNK_8035F028_NUMBER_FIRST = 0x80 // UNK_8035D660_NUMBER_FIRST for each server
+};
+
+// What the function at 0x488 of a list of servers is called for.
+enum Unk8035F028Event {
+    UNK_8035F028_ADDED        = 0,
+    UNK_8035F028_UPDATED      = 1,
+    UNK_8035F028_REMOVED      = 2,
+    UNK_8035F028_END          = 3,
+    UNK_8035F028_DISCONNECTED = 4,
+    UNK_8035F028_ERROR        = 5, // 0x6B0 of the list is the text of the error
+    UNK_8035F028_OWN_ADDRESS  = 6, // 0x6A4 of the list is set
+    UNK_8035F028_7            = 7  // fn_8035E084 takes it, but no code passes it
+};
+
+// Result of the functions of a list of servers.
+enum Unk8035F028Result {
+    UNK_8035F028_SUCCESS           = 0,
+    UNK_8035F028_NO_SOCKET         = 1,
+    UNK_8035F028_NO_HOST           = 2, // fn_803380D8 does not find the host
+    UNK_8035F028_CONNECTION_FAILED = 3,
+    UNK_8035F028_BAD_DATA          = 4,
+    UNK_8035F028_OUT_OF_MEMORY     = 5,
+    UNK_8035F028_TOO_LONG          = 6 // a parameter of fn_8035F880 has more than 256 characters
+};
+
 typedef void (*Unk80335DB8FreeCallback)(void *element);
 typedef int (*Unk80336430CompareCallback)(const void *element0, const void *element1);
 typedef void (*Unk803365C8Callback)(void *element, void *param);
@@ -280,6 +399,9 @@ typedef void (*Unk8035124CCallback)(
     s32 index, Unk80353D2CState state, const char *data, s32 length, s32 received, s32 total, void *param);
 typedef void (*Unk80351284Callback)(s32 index, s32 sent, s32 total, s32 element, s32 elementCount, void *param);
 typedef BOOL (*Unk80351C08Callback)(Unk80351284 *request);
+typedef void (*Unk8035CC1CCallback)(Unk8035CC1C *query, Unk8035CC1CEvent event, Unk8035D660 *server, void *param);
+typedef void (*Unk8035E3B8Callback)(Unk8035E8B0 *browser, Unk8035E3B8Event event, Unk8035D660 *server, void *param);
+typedef void (*Unk8035F028Callback)(Unk8035F028 *list, Unk8035F028Event event, Unk8035D660 *server, void *param);
 
 // Array of elements of any type.
 // size: 0x18
@@ -859,6 +981,136 @@ struct Unk80351284 {
     /* 0x1B0 */ void *_1B0; // fn_80338C14 stores it, for fn_80338E10
 };
 
+// State of a stream cipher: a permutation of the 256 values of a byte and five indices in it.
+// size: 0x105
+struct Unk8035C848 {
+    /* 0x000 */ u8 _000[256];
+    /* 0x100 */ u8 _100;
+    /* 0x101 */ u8 _101;
+    /* 0x102 */ u8 _102;
+    /* 0x103 */ u8 _103; // last byte that was decrypted
+    /* 0x104 */ u8 _104; // last byte before it was decrypted
+};
+
+// Linked list of servers. fn_8035CC1C and fn_8035CCC4 empty it without freeing them.
+// size: 0xC
+struct Unk8035C928 {
+    /* 0x0 */ Unk8035D660 *mFirst;
+    /* 0x4 */ Unk8035D660 *mLast;
+    /* 0x8 */ s32 mCount;
+};
+
+// What asks servers for their keys.
+// size: 0x4C
+struct Unk8035CC1C {
+    /* 0x00 */ Unk8035CC1CKind _00;
+    /* 0x04 */ s32 _04;         // largest number of servers in _08
+    /* 0x08 */ Unk8035C928 _08; // servers that were asked
+    /* 0x14 */ Unk8035C928 _14; // servers to ask
+    /* 0x20 */ s32 _20;         // socket
+    /* 0x24 */ u8 _unk24[0x4];
+    /* 0x28 */ u32 _28;    // own IP address, from fn_8035CCBC
+    /* 0x2C */ u8 _2C[20]; // keys to ask for, as indices in lbl_8044BB78
+    /* 0x40 */ s32 _40;    // number of elements of _2C
+    /* 0x44 */ Unk8035CC1CCallback _44;
+    /* 0x48 */ void *_48; // last parameter of _44
+};
+
+// String that is shared, and the number of its uses.
+// size: 0x8
+struct Unk8035F12C {
+    /* 0x0 */ const char *_0;
+    /* 0x4 */ s32 _4;
+};
+
+// Key of a server and its value.
+// size: 0x8
+struct Unk8035D538 {
+    /* 0x0 */ const char *_0;
+    /* 0x4 */ const char *_4;
+};
+
+// Server in the list of fn_8035E8B0. The addresses and ports are in network order; fn_8032F5D0 prints what each is.
+// size: 0x2C
+struct Unk8035D660 {
+    /* 0x00 */ u32 _00; // public IP address
+    /* 0x04 */ u16 _04; // public port
+    /* 0x08 */ u32 _08; // private IP address
+    /* 0x0C */ u16 _0C; // private port
+    /* 0x10 */ u32 _10; // another IP address. Only fn_8035D00C with discard compares it, and then drops the answer
+    /* 0x14 */ u8 _14;  // Unk8035D660State
+    /* 0x15 */ u8 _15;  // Unk803605F0Flag
+    /* 0x18 */ Unk80336828 *_18; // Unk8035D538
+    /* 0x1C */ u32 _1C;          // time at which it was asked, then time it took to answer: the key "ping"
+    /* 0x20 */ u32 _20;          // number that the server sent for UNK_8035D660_NUMBER_FIRST
+    /* 0x24 */ Unk8035D660 *_24; // next server of a linked list
+    /* 0x28 */ u8 _28;           // bit of each part of the answer that came, for "splitnum"
+};
+
+// Key by which servers are sorted.
+// size: 0x104
+struct Unk8035ED94 {
+    /* 0x000 */ char _000[0x100];
+    /* 0x100 */ Unk8035ED94Type _100;
+};
+
+// List of servers.
+// size: 0x7DC
+struct Unk8035F028 {
+    /* 0x000 */ Unk8035F028State _000;
+    /* 0x004 */ Unk80335EE8 *_004; // pointers to Unk8035D660
+    /* 0x008 */ Unk80335EE8 *_008; // Unk8035F028Key
+    /* 0x00C */ char _00C[0x24];   // name in the host, "%s.ms%d.gs.nintendowifi.net"
+    /* 0x030 */ char _030[0x24];
+    /* 0x054 */ char _054[0x20]; // mixed with the data that sets up _6C0
+    /* 0x074 */ char _074[8];    // random characters, mixed with the data that sets up _6C0
+    /* 0x07C */ char *_07C;      // data that was received
+    /* 0x080 */ s32 _080;        // length of _07C
+    /* 0x084 */ const char *_084[255];
+    /* 0x480 */ s32 _480; // number of elements of _084
+    /* 0x484 */ s32 _484; // number of elements to read for _008 or _084, -1 until it is known
+    /* 0x488 */ Unk8035F028Callback _488;
+    /* 0x48C */ void *_48C; // function that fn_8036173C calls
+    /* 0x490 */ void *_490; // function that fn_80361578 calls
+    /* 0x494 */ void *_494; // last parameter of _488, _48C and _490
+    /* 0x498 */ Unk8035ED94 _498;
+    /* 0x59C */ Unk8035ED94 _59C; // for servers that _498 finds equal
+    /* 0x6A0 */ BOOL _6A0;        // whether the order is ascending
+    /* 0x6A4 */ u32 _6A4;         // own IP address, as the other side sees it
+    /* 0x6A8 */ u32 _6A8;
+    /* 0x6AC */ u16 _6AC;         // port of the servers that come without one
+    /* 0x6B0 */ const char *_6B0; // text of the last error
+    /* 0x6B4 */ s32 _6B4;         // socket
+    /* 0x6B8 */ u32 _6B8;         // time at which fn_8035FD80 was called
+    /* 0x6BC */ s32 _6BC;
+    /* 0x6C0 */ Unk8035C848 _6C0;  // decrypts what comes from the socket
+    /* 0x7C8 */ s32 _7C8;          // seventh parameter of fn_8035E4DC
+    /* 0x7CC */ s32 _7CC;          // part of the list that is read next
+    /* 0x7D0 */ u16 _7D0;          // Unk8035F028Flag. fn_8035F24C sets it, then fn_80360A7C reads it from the socket
+    /* 0x7D4 */ const char *_7D4;  // own address to bind the socket to
+    /* 0x7D8 */ Unk8035D660 *_7D8; // removed servers, which are freed later
+};
+
+// Element of Unk8035F028::_008.
+// size: 0x8
+struct Unk8035F028Key {
+    /* 0x0 */ const char *_0;
+    /* 0x4 */ s32 _4; // 1: the value is a byte, 2: a u16, 0: a string or an index in Unk8035F028::_084
+};
+
+// Search for servers.
+// size: 0x840
+struct Unk8035E8B0 {
+    /* 0x000 */ Unk8035CC1C _000;
+    /* 0x04C */ Unk8035F028 _04C;
+    /* 0x828 */ BOOL _828; // whether the connection is closed when the list is complete
+    /* 0x82C */ BOOL _82C; // whether fn_8035E084 does not ask new servers for their keys
+    /* 0x830 */ u32 _830;  // IP address, cleared when fn_8035E084 or fn_8035E2BC is called for its server
+    /* 0x834 */ u16 _834;  // port that goes with _830
+    /* 0x838 */ Unk8035E3B8Callback _838;
+    /* 0x83C */ void *_83C; // last parameter of _838
+};
+
 // The library is C code.
 extern "C" {
 
@@ -874,6 +1126,7 @@ s32 fn_80336430(
     Unk80335EE8 *array, const void *element, Unk80336430CompareCallback compareCallback, s32 arg3, s32 arg4);
 void fn_803365C8(Unk80335EE8 *array, Unk803365C8Callback callback, void *param);
 void *fn_80336664(Unk80335EE8 *array, Unk80336664Callback callback, void *param);
+void fn_80336708(Unk80335EE8 *array);
 Unk80336828 *fn_8033680C(s32 elementSize,
                          s32 bucketCount,
                          Unk80336828HashCallback hashCallback,
@@ -916,9 +1169,11 @@ s64 fn_80338B08(s64 *time);
 s32 fn_80338C14(const char *name, void **lookup);
 void fn_80338D48(void *lookup);
 u32 fn_80338E10(void *lookup);
+char *fn_80338F04(const char *string);
 void fn_80338FD0();
 void fn_80338FD4();
 u32 fn_80338FD8();
+void fn_80339024(u32 time);
 void fn_80339060(u32 seed);
 s32 fn_80339078(s32 low, s32 high);
 void fn_803390EC(const char *source, char *destination, s32 length, s32 alphabet);
@@ -1206,5 +1461,123 @@ BOOL fn_803567B0(Unk80351284 *request, const char *data, s32 length);
 BOOL fn_80356894(Unk80351284 *request, const char *data, s32 length);
 void fn_80356B00(Unk80351284 *request);
 void fn_80357074(Unk80351284 *request);
+void fn_8035C848(Unk8035C848 *cipher, u8 *data, s32 length);
+BOOL fn_8035C928(Unk8035C928 *servers, Unk8035D660 *server);
+void fn_8035C99C(Unk8035CC1C *query, Unk8035D660 *server);
+void fn_8035CC1C(
+    Unk8035CC1C *query, s32 limit, Unk8035CC1CKind kind, BOOL noCheck, Unk8035CC1CCallback callback, void *param);
+void fn_8035CCBC(Unk8035CC1C *query, u32 ownAddress);
+void fn_8035CCC4(Unk8035CC1C *query);
+void fn_8035CCE4(Unk8035CC1C *query);
+void fn_8035CD38(Unk8035CC1C *query, Unk8035D660 *server, BOOL first, Unk8035CD38Type type, BOOL numberFirst);
+void fn_8035CE34(Unk8035CC1C *query, Unk8035D660 *server, const char *data, s32 length);
+void fn_8035D00C(Unk8035CC1C *query, BOOL discard);
+void fn_8035D1E8(Unk8035CC1C *query);
+void fn_8035D364(Unk8035CC1C *query, u8 key);
+void fn_8035D384(Unk8035CC1C *query, Unk8035D660 *server);
+s32 fn_8035D3D4(const void *element, s32 bucketCount);
+int fn_8035D448(const void *element0, const void *element1);
 void fn_8035D454(void *element);
+Unk80336828 *fn_8035D45C(Unk8035F028 *);
+void fn_8035D4B4(Unk8035F028 *);
+void fn_8035D4F8(Unk8035D660 **element);
+void fn_8035D538(Unk8035D660 *server, const char *name, const char *value);
+void fn_8035D594(Unk8035D660 *server, const char *name, s32 value);
+const char *fn_8035D604(Unk8035D660 *server, const char *name, const char *defaultValue);
+s32 fn_8035D660(Unk8035D660 *server, const char *name, s32 defaultValue);
+f64 fn_8035D784(Unk8035D660 *server, const char *name, f64 defaultValue);
+char *fn_8035D7F8(const Unk8035D660 *server);
+u32 fn_8035D824(const Unk8035D660 *server);
+u16 fn_8035D82C(const Unk8035D660 *server);
+u16 fn_8035D834(const Unk8035D660 *server);
+BOOL fn_8035D83C(const Unk8035D660 *server);
+char *fn_8035D848(const Unk8035D660 *server);
+u32 fn_8035D874(const Unk8035D660 *server);
+u16 fn_8035D87C(const Unk8035D660 *server);
+void fn_8035D884(Unk8035D660 *server, Unk8035D660 *next);
+Unk8035D660 *fn_8035D88C(const Unk8035D660 *server);
+void fn_8035D894(Unk8035D660 *server, char *data);
+void fn_8035DA50(Unk8035D660 *server, const char *data, s32 length);
+void fn_8035DC34(Unk8035D660 *server, const char *data, s32 length);
+void fn_8035DEA0(void *element);
+s32 fn_8035DEE0(const void *element, s32 bucketCount);
+int fn_8035DF54(const void *element0, const void *element1);
+Unk8035D660 *fn_8035DF7C(Unk8035F028 *, u32 address, u16 port);
+void fn_8035E044(Unk8035D660 *server, u8 flags);
+void fn_8035E04C(Unk8035D660 *server, u32 address, u16 port);
+void fn_8035E058(Unk8035D660 *server, u32 address);
+void fn_8035E060(Unk8035D660 *server, u8 state);
+u8 fn_8035E068(const Unk8035D660 *server);
+BOOL fn_8035E070(const Unk8035D660 *server);
+void fn_8035E084(Unk8035F028 *list, Unk8035F028Event event, Unk8035D660 *server, void *param);
+void fn_8035E2BC(Unk8035CC1C *, Unk8035CC1CEvent event, Unk8035D660 *server, void *param);
+Unk8035E8B0 *fn_8035E3B8(const char *arg0,
+                         const char *arg1,
+                         const char *arg2,
+                         s32 arg3,
+                         s32 limit,
+                         Unk8035CC1CKind kind,
+                         BOOL noCheck,
+                         Unk8035E3B8Callback callback,
+                         void *param);
+void fn_8035E49C(Unk8035E8B0 *browser);
+Unk8035F028Result fn_8035E4DC(Unk8035E8B0 *browser,
+                              BOOL async,
+                              BOOL disconnect,
+                              const u8 *keys,
+                              s32 keyCount,
+                              const char *filter,
+                              s32 options,
+                              s32 limit);
+Unk8035F028Result fn_8035E620(
+    Unk8035E8B0 *browser, BOOL async, BOOL disconnect, const u8 *keys, s32 keyCount, const char *filter, s32 limit);
+Unk8035F028Result fn_8035E62C(Unk8035E8B0 *browser, BOOL async, u16 firstPort, u16 lastPort);
+Unk8035F028Result fn_8035E6DC(Unk8035E8B0 *browser, const char *address, u16 port, const void *data, s32 size);
+Unk8035F028Result fn_8035E744(Unk8035E8B0 *browser, const char *address, u16 port, u32 cookie);
+void fn_8035E7B4(Unk8035E8B0 *browser, Unk8035D660 *server);
+Unk8035F028Result fn_8035E7F8(Unk8035E8B0 *browser);
+void fn_8035E82C(Unk8035E8B0 *browser);
+Unk8035E86CState fn_8035E86C(Unk8035E8B0 *browser);
+Unk8035D660 *fn_8035E8B0(Unk8035E8B0 *browser, s32 index);
+s32 fn_8035E8B8(Unk8035E8B0 *browser);
+void fn_8035E8C0(Unk8035E8B0 *browser, BOOL ascending, const char *name, Unk8035ED94Type type);
+u32 fn_8035E940(Unk8035E8B0 *browser);
+s32 fn_8035E948(Unk8035D660 *server0, Unk8035D660 *server1);
+int fn_8035EAD8(const void *element0, const void *element1);
+int fn_8035EB74(const void *element0, const void *element1);
+int fn_8035EC4C(const void *element0, const void *element1);
+int fn_8035ECF0(const void *element0, const void *element1);
+void fn_8035ED94(Unk8035F028 *list, BOOL ascending, Unk8035ED94 key);
+s32 fn_8035EF00(Unk8035F028 *list, const Unk8035D660 *server);
+void fn_8035EF88(Unk8035F028 *list, s32 index);
+s32 fn_8035F020(Unk8035F028 *list);
+Unk8035D660 *fn_8035F028(Unk8035F028 *list, s32 index);
+void fn_8035F050(Unk8035F028 *list);
+const char *fn_8035F12C(Unk8035F028 *list, const char *string);
+void fn_8035F1B4(Unk8035F028 *list, const char *string);
+s32 fn_8035F214(const char *data, s32 length);
+void fn_8035F24C(Unk8035F028 *list,
+                 const char *arg1,
+                 const char *arg2,
+                 const char *arg3,
+                 s32 arg4,
+                 BOOL noCheck,
+                 Unk8035F028Callback callback,
+                 void *param);
+Unk8035F028Result fn_8035F364(Unk8035F028 *list);
+Unk8035F028Result fn_8035F4F0(Unk8035F028 *list, const char *data, s32 length);
+Unk8035F028Result fn_8035F880(Unk8035F028 *list, const char *keys, const char *filter, s32 options, s32 limit);
+Unk8035F028Result fn_8035FD80(Unk8035F028 *list, u16 firstPort, u16 lastPort, Unk8035CC1CKind kind);
+void fn_80360044(Unk8035F028 *list);
+void fn_803601B0(Unk8035F028 *list);
+BOOL fn_803603E0(const char *data, s32 length);
+BOOL fn_803604B8(Unk8035F028 *list, const char *data, s32 length);
+s32 fn_803605F0(Unk8035F028 *list, Unk8035D660 *server, const char *data, s32 length, BOOL indexed);
+s32 fn_803608C0(Unk8035F028 *list, const char *data, s32 length);
+Unk8035F028Result fn_8036190C(Unk8035F028 *list, const char *data, s32 length);
+Unk8035F028Result fn_80361F0C(Unk8035F028 *list);
+Unk8035F028Result fn_803621E4(Unk8035F028 *list, u32 address, u16 port, const void *data, s32 size);
+Unk8035F028Result fn_803622E8(Unk8035F028 *list, u32 address, u16 port, u32 cookie);
+Unk8035F028Result fn_80362390(Unk8035F028 *list);
+Unk8035F028Result fn_80362518(Unk8035F028 *list);
 }
