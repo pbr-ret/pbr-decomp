@@ -55,15 +55,15 @@ public:
     virtual void Pause(bool flag); // at 0x14
 
     virtual bool IsActive() const {
-        return mActiveFlag;
+        return mActiveFlag != 0;
     } // at 0x18
 
     virtual bool IsStarted() const {
-        return mStartedFlag;
+        return mStartedFlag != 0;
     } // at 0x1C
 
     virtual bool IsPause() const {
-        return mPauseFlag;
+        return mPauseFlag != 0;
     } // at 0x20
 
     virtual void InvalidateData(const void* pStart,
@@ -131,11 +131,6 @@ public:
         return mPanRange;
     }
 
-    f32 GetBaseTempo() const {
-        return mTempoRatio * (mParserParam.timebase * mParserParam.tempo) /
-               60000.0f;
-    }
-
     int GetVoiceOutCount() const {
         return mVoiceOutCount;
     }
@@ -152,7 +147,15 @@ private:
 
     static const int MAX_SKIP_TICK_PER_FRAME = 768;
 
+    static const int MSEC_PER_MINUTE = 60000;
+    static const int UPDATE_INTERVAL_MSEC = 3;
+
 private:
+    // Tempo counter value, in beats per minute, that one tick takes.
+    int GetTempoCountPerTick() const {
+        return MSEC_PER_MINUTE / mParserParam.timebase / UPDATE_INTERVAL_MSEC;
+    }
+
     void CloseTrack(int idx);
     void SetPlayerTrack(int idx, SeqTrack* pTrack);
 
@@ -160,8 +163,7 @@ private:
     void UpdateChannelParam();
     int ParseNextTick(bool doNoteOn);
 
-    void UpdateTick(int msec);
-    void SkipTick();
+    void UpdateTick();
 
     static void InitGlobalVariable();
 
@@ -173,7 +175,7 @@ private:
 
     f32 mPanRange;                                   // at 0x90
     f32 mTempoRatio;                                 // at 0x94
-    f32 mTickFraction;                               // at 0x98
+    u16 mTempoCounter;                               // at 0x98
     u32 mSkipTickCounter;                            // at 0x9C
     f32 mSkipTimeCounter;                            // at 0xA0
     int mVoiceOutCount;                              // at 0xA4
@@ -182,6 +184,7 @@ private:
     SeqTrack* mTracks[TRACK_NUM];                    // at 0xB8
     volatile s16 mLocalVariable[LOCAL_VARIABLE_NUM]; // at 0xF8
     u32 mTickCounter;                                // at 0x118
+    OSMutex mMutex;                                  // at 0x11C
 
     static volatile s16 mGlobalVariable[LOCAL_VARIABLE_NUM];
     static bool mGobalVariableInitialized; // @typo

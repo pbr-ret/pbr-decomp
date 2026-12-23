@@ -849,7 +849,6 @@ void fn_803A420C(u8 *p);
 void fn_803A4FC0(OSAlarm *alarm, OSContext *context);
 void fn_803A66C8(u8 *a, u8 *b);
 extern u8 lbl_8063CED8[];
-void fn_80379514(u32 a);
 void fn_803A5524(u32 a);
 void fn_8016E2E4(u32 a);
 void fn_803A6EA0(u8 *a, u8 *b);
