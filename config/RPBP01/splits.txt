@@ -553,6 +553,8 @@ src/.unsorted/8019A8B0.cpp:
 
 src/.unsorted/8019BEC4.cpp:
 	.text       start:0x8019BEC4 end:0x801A0C34
+	.rodata     start:0x803FC688 end:0x803FC6A0
+	.sdata2     start:0x806416B8 end:0x806416C0
 
 src/.unsorted/801A0C34.cpp:
 	.text       start:0x801A0C34 end:0x801A5A54

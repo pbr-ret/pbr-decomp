@@ -470,10 +470,10 @@ chooseMove(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, Unk8048DFB8 *target, u16 
     s32 hits[28];
     s16 moveSlot;
     Unk8017CDD8 *side;
-    u32 trainerCount;
+    u8 trainerCount;
     Unk8017DB9C *mon;
-    u32 partySize;
-    u32 battlerCount;
+    u16 partySize;
+    u8 battlerCount;
     u16 hp;
     u8 spread;
     s32 index;
@@ -486,9 +486,9 @@ chooseMove(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, Unk8048DFB8 *target, u16 
     s32 bestRemainingHP;
     s32 bestHit;
     side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, trainer);
-    trainerCount = (u8)fn_801C083C(NULL);
+    trainerCount = fn_801C083C(NULL);
     partySize = fn_801C0860(NULL);
-    battlerCount = (u8)fn_801C087C(NULL);
+    battlerCount = fn_801C087C(NULL);
     spread = fn_801C1B78();
     fn_801BF694(NULL, battler);
     mon = fn_8017D118(fn_8017F05C(battler));
