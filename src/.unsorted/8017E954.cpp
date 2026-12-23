@@ -638,7 +638,7 @@ u16 fn_8017FC90(Unk8048DFA8 *trainer, Unk8017CE00 *member, u16 *types) {
 }
 
 // TODO Returns the effectiveness of a type against a member (enum TypeEffectiveness).
-u16 fn_8017FD08(Unk8048DFA8 *trainer, Unk8017CE00 *member, u32 moveType, s32 power) {
+u32 fn_8017FD08(Unk8048DFA8 *trainer, Unk8017CE00 *member, u32 moveType, s32 power) {
     u16 types[2];
     if (moveType == TYPE_MYSTERY) {
         return TYPE_EFFECTIVENESS_NORMAL;
@@ -708,7 +708,7 @@ u16 fn_8017FE94(Unk8048DFA8 *trainer, Unk8017CE00 *member) {
 }
 
 // TODO Whether a member has few HP left.
-int fn_8017FEE0(Unk8048DFA8 *trainer, Unk8017CE00 *member) {
+u32 fn_8017FEE0(Unk8048DFA8 *trainer, Unk8017CE00 *member) {
     u16 curHP = fn_8017FE7C(fn_801C3AA4(member));
     u16 maxHP = fn_8017FE94(trainer, member);
     u8 lowHPPercent = fn_801C1A88();
