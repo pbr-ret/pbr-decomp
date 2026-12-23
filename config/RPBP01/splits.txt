@@ -2198,6 +2198,7 @@ libs/RVL_SDK/src/vf/pf_sector.c:
 
 libs/RVL_SDK/src/vf/pf_volume.c:
 	.text       start:0x80319060 end:0x8031A024
+	.bss        start:0x8057F5C8 end:0x805A7580
 
 libs/RVL_SDK/src/vf/pf_cp932.c:
 	.text       start:0x8031A024 end:0x8031A110
