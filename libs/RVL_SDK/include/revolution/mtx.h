@@ -117,6 +117,7 @@ f32 PSVECSquareMag(Vec *vec);
 f32 PSVECMag(const Vec *v);
 f32 PSVECDotProduct(const Vec *a, const Vec *b);
 f32 PSVECSquareDistance(const Vec *a, const Vec *b);
+f32 PSVECDistance(const Vec *a, const Vec *b);
 void PSVECSubtract(const Vec *a, const Vec *b, Vec *ab);
 
 void C_VECAdd(const Vec *a, const Vec *b, Vec *ab);

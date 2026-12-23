@@ -34,8 +34,8 @@ public:
     }
 
 private:
-    const MmlParser* mParser;       // at 0xC0
-    MmlParserParam mMmlParserParam; // at 0xC4
+    const MmlParser* mParser;       // at 0xD8
+    MmlParserParam mMmlParserParam; // at 0xDC
 };
 
 } // namespace detail

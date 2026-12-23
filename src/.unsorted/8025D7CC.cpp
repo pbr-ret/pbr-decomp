@@ -2,12 +2,12 @@
 
 #include "common.hpp"
 
-extern "C" {
+// TODO Name; packets not yet disposed of
+s32 Unk8025D7CC::fn_8025D7F8() {
+    return _1C;
+}
 
-u32 fn_8025D7F8(u8 *p) {
-    return *(u32 *)(p + 0x1c);
-}
-u32 fn_8025D800(u8 *p) {
-    return *(u32 *)(p + 0x18);
-}
+// TODO Name; packets not yet passed by Next
+s32 Unk8025D7CC::fn_8025D800() {
+    return _18;
 }

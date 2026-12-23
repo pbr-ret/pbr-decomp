@@ -1,5 +1,7 @@
 #pragma once
 
+#include ".unsorted/8025D7CC.hpp"
+
 #include <revolution/types.h>
 
 struct DSPokemon;
@@ -29,7 +31,8 @@ struct Unk80425110 {
 };
 
 struct Unk8025CEF8 {
-    /* 0x0000 */ u8 unk0000[0x6050];
+    /* 0x0000 */ u8 unk0000[0x6030];
+    /* 0x6030 */ Unk8025D7CC _6030;
     /* 0x6050 */ u32 _6050;
     /* 0x6054 */ u32 _6054;
     /* 0x6058 */ u32 _6058;
