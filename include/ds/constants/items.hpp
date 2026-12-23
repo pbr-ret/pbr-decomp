@@ -35,3 +35,4 @@
 #define ITEM_TM01 328
 #define ITEM_TM26 353
 #define ITEM_TM44 371
+#define ITEM_ENIGMA_BERRY 208
