@@ -1,5 +1,6 @@
 // Imported from SMGCommunity/Petari (CC0), src/MSL_C/string.c
 #include "cstring"
+#pragma exceptions on
 
 #define K1 0x80808080 
 #define K2 0xfefefeff
@@ -272,8 +273,8 @@ size_t strcspn(const char *str, const char *set) {
 }
 
 // Not in the imported source: written from the original binary.
-static char *strtok_null;
-static char *strtok_next;
+static char *strtok_null = "";
+static char *strtok_next = "";
 
 char* strtok(char *str, const char *set) {
     const unsigned char *p;
