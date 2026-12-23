@@ -1083,7 +1083,7 @@ config.libs = [
             Object(NonMatching, ".unsorted/8013A930.cpp", extra_cflags=["-O4,s"]),
             Object(NonMatching, ".unsorted/8013F044.cpp"),
             Object(Matching, ".unsorted/8014FEA8.cpp"),
-            Object(NonMatching, ".unsorted/80151474.cpp"),
+            Object(Matching, ".unsorted/80151474.cpp"),
             Object(NonMatching, ".unsorted/80155B50.cpp"),
             Object(NonMatching, ".unsorted/80157854.cpp"),
             Object(NonMatching, ".unsorted/801581B8.cpp"),
