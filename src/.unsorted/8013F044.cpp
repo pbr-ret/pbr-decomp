@@ -46,7 +46,6 @@ static inline const wchar_t *fn_8014DCF4Inline(void) {
 
 // TODO Replace with proper imports
 extern "C" {
-void fn_80253E4C(s16, int, void *);
 int fn_8005A9F8(int);
 void fn_80059A3C(int, void *);
 void fn_8011F050();
@@ -62,7 +61,6 @@ u8 fn_800E5410(int);
 u32 fn_801502A0(void *, int, int);
 void fn_800599C8(int, int, int, int, int, int);
 void fn_8015CC78(int, int, int, int);
-void fn_80253F04(s16, Unk802540F8 *, int, int);
 }
 
 extern const f32 lbl_8064144C;

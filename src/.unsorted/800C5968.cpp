@@ -224,7 +224,6 @@ void *fn_800D75FC(void *self, u32 *idx, int dir) {
 
 extern Float8 lbl_80416B58;
 extern f32 lbl_806410C4;
-void fn_80253F04(s16, Unk802540F8 *, int, void *);
 void *fn_8005CB24(void *, int, void *);
 struct Buf28 {
     u8 b[0x24];
@@ -450,7 +449,6 @@ extern f32 lbl_80641070;
 extern f32 lbl_80641038;
 extern f32 lbl_8064107C;
 extern Rect8 lbl_8047D5D8;
-void fn_80253E4C(s16, int, void *);
 s16 fn_800BA98C(int);
 void fn_80059A54(int, Rect8 *);
 double cos(double);
