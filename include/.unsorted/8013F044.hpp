@@ -131,7 +131,7 @@ struct Unk8063D578 {
     /* 0xEFE */ u8 _efe[0x28];
 };
 
-// Copy of an entry of the 0xD28 object, that fn_80140068 changes.
+// Starts with a copy of a BoxPokemon of the 0xD28 object, that fn_80140068 changes.
 // size: 0xDC
 struct Unk80486D28 {
     /* 0x00 */ BoxPokemon _00;
@@ -157,7 +157,7 @@ void fn_801498EC(s16 a, int b);
 void fn_80149918(s16 a, int b);
 void fn_80149944(s16 a, int b);
 void fn_80149970(s16 a, int b);
-void fn_8014999C(s16 a, Unk8014FC0C *b);
+void fn_8014999C(s16 arg0, Unk8014FC0C *arg1);
 void fn_80149C0C(s16 a, u8 *b);
 void fn_80149E18(s16 a, Unk8014FC0C *b);
 void fn_8014A1E8(s16 a, int b);
@@ -167,7 +167,7 @@ void fn_8014A71C(s16 a, Unk8014FC0C *b);
 void fn_8014AAA4(s16 a, int b);
 void fn_8014AB70(int a, Unk8014FC0C *b);
 void fn_8014AC84(s16 a, u8 *b);
-void fn_8014AE08(s16 a, Unk8014FC0C *b);
+void fn_8014AE08(s16 arg0, Unk8014FC0C *arg1);
 void fn_8014B41C(s16 a, u8 *b);
 void fn_8014B634(s16 a, Unk8014FC0C *b);
 void fn_8014BCA0(s16 a, int b);
@@ -180,16 +180,16 @@ void fn_8014BDA8(s16 a);
 void fn_8014BDB8(s16 a, u8 *b);
 void fn_8014BEE4(s16 a, Unk8014FC0C *b);
 void fn_8014C074();
-void fn_8014C078(s16 a, Unk8014FC0C *b);
+void fn_8014C078(s16 arg0, Unk8014FC0C *arg1);
 void fn_8014C2B8(s16 a, int b);
 void fn_8014C34C(s16 a, int b);
 void fn_8014C3EC(s16 a, u8 *b);
 void fn_8014C50C(s16 a, int b);
 void fn_8014C598(s16 a);
-void fn_8014C6A0(s16 a, int b);
+void fn_8014C6A0(s16 a, u8 *b);
 void fn_8014CD2C(s16 a, Unk8014FC0C *b);
-void fn_8014D148(s16 a, int b);
-void fn_8014D370(s16 a, Unk8014FC0C *b);
+void fn_8014D148(s16 a, u8 *b);
+void fn_8014D370(s16 arg0, Unk8014FC0C *arg1);
 void fn_8014D8EC(int a, u8 *b);
 void fn_8014D9E4(s16 a, int b);
 void fn_8014DA84(s16 a, int b);

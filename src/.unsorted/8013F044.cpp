@@ -536,17 +536,17 @@ void fn_80149970(s16 a, int b) {
 // TODO Second element callback of layout 6; draws the message of the network error code at 0xD74.
 // The code only proves that the ranges left to the default text exist: it does not show the starts
 // 31000, 54000 and 80000, nor the end 80999.
-void fn_8014999C(s16 a, Unk8014FC0C *b) {
+void fn_8014999C(s16 arg0, Unk8014FC0C *arg1) {
     int v;
     f32 buf[8];
-    fn_80253EDC(a, (int)b, 3, &v);
-    fn_80253EDC(a, (int)b, 6, buf);
+    fn_80253EDC(arg0, (int)arg1, 3, &v);
+    fn_80253EDC(arg0, (int)arg1, 6, buf);
     u32 color;
     int x = buf[0];
     int y = buf[4];
     s16 w = buf[1] - buf[0];
     s16 h = buf[6] - buf[4];
-    color = b->_11 | 0xFFFFFF00;
+    color = arg1->_11 | 0xFFFFFF00;
     switch (v) {
         case 2: break;
         case 3: {
@@ -986,24 +986,24 @@ void fn_8014AC84(s16 a, u8 *b) {
 }
 
 // TODO Second element callback of layout 12; draws the texts of the entry selected at 0xD48.
-void fn_8014AE08(s16 a, Unk8014FC0C *b) {
+void fn_8014AE08(s16 arg0, Unk8014FC0C *arg1) {
     u32 v;
     f32 buf[8];
-    fn_80253EDC(a, (int)b, 3, &v);
-    fn_80253EDC(a, (int)b, 6, buf);
+    fn_80253EDC(arg0, (int)arg1, 3, &v);
+    fn_80253EDC(arg0, (int)arg1, 6, buf);
     u32 color;
     int x = buf[0];
     int y = buf[4];
     s16 w = buf[1] - buf[0];
     s16 h = buf[6] - buf[4];
-    color = b->_11 | 0xFFFFFF00;
+    color = arg1->_11 | 0xFFFFFF00;
     switch (v) {
         case 0: break;
         case 9:
-            b->_48 -= 15.0f;
-            b->_4c -= 15.0f;
-            b->_50 -= 15.0f;
-            b->_54 -= 15.0f;
+            arg1->_48 -= 15.0f;
+            arg1->_4c -= 15.0f;
+            arg1->_50 -= 15.0f;
+            arg1->_54 -= 15.0f;
             break;
         case 1: fn_80059A3C(1, buf); break;
         case 2: fn_80059A3C(2, buf); break;
@@ -1363,33 +1363,33 @@ void fn_8014BEE4(s16 a, Unk8014FC0C *b) {
 void fn_8014C074() {}
 
 // TODO Second element callback of layout 18; draws the two texts of its buttons centred.
-void fn_8014C078(s16 a, Unk8014FC0C *b) {
+void fn_8014C078(s16 arg0, Unk8014FC0C *arg1) {
     int v;
     f32 buf[8];
-    fn_80253EDC(a, (int)b, 3, &v);
+    fn_80253EDC(arg0, (int)arg1, 3, &v);
     switch (v) {
         case 1:
-            fn_80253EDC(a, (int)b, 6, buf);
+            fn_80253EDC(arg0, (int)arg1, 6, buf);
             fn_80059A3C(1, buf);
             break;
         case 0:
-            fn_80253EDC(a, (int)b, 6, buf);
+            fn_80253EDC(arg0, (int)arg1, 6, buf);
             fn_80059A3C(2, buf);
             break;
         case 3: {
-            fn_80253EDC(a, (int)b, 6, buf);
+            fn_80253EDC(arg0, (int)arg1, 6, buf);
             int textWidth = fn_80250398(0x2a3b, 1, 0);
             s16 w = buf[1] - buf[0];
             s16 h = buf[6] - buf[4];
-            fn_80250134(0x2a3b, buf[0] + (w - (s16)textWidth) / 2, buf[4], w, h, b->_11 | 0xFFFFFF00);
+            fn_80250134(0x2a3b, buf[0] + (w - (s16)textWidth) / 2, buf[4], w, h, arg1->_11 | 0xFFFFFF00);
             break;
         }
         case 5: {
-            fn_80253EDC(a, (int)b, 6, buf);
+            fn_80253EDC(arg0, (int)arg1, 6, buf);
             int textWidth = fn_80250398(0x2a3c, 1, 0);
             s16 w = buf[1] - buf[0];
             s16 h = buf[6] - buf[4];
-            fn_80250134(0x2a3c, buf[0] + (w - (s16)textWidth) / 2, buf[4], w, h, b->_11 | 0xFFFFFF00);
+            fn_80250134(0x2a3c, buf[0] + (w - (s16)textWidth) / 2, buf[4], w, h, arg1->_11 | 0xFFFFFF00);
             break;
         }
     }
@@ -1486,44 +1486,44 @@ void fn_8014C598(s16 a) {
 #pragma dont_inline reset
 
 // TODO First element callback of layout 23; sets the names and the order numbers of the selected entries.
-void fn_8014C6A0(s16 a, int b) {
+void fn_8014C6A0(s16 a, u8 *b) {
     u32 v;
-    fn_80253E8C(a, b, 3, &v);
+    fn_80253E8C(a, (int)b, 3, &v);
     switch (v) {
-        case 2: fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[0]]); break;
-        case 3: fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[1]]); break;
-        case 4: fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[2]]); break;
-        case 5: fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[3]]); break;
-        case 6: fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[4]]); break;
-        case 7: fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[5]]); break;
+        case 2: fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[0]]); break;
+        case 3: fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[1]]); break;
+        case 4: fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[2]]); break;
+        case 5: fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[3]]); break;
+        case 6: fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[4]]); break;
+        case 7: fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_edc[5]]); break;
         case 45:
             if (lbl_8063D578->_df1[0] == 0 || lbl_8063D578->_df1[0] == 7) {
-                fn_80253EB4(a, b, 1, 0);
+                fn_80253EB4(a, (int)b, 1, 0);
             }
             break;
         case 46:
             if (lbl_8063D578->_df1[1] == 0 || lbl_8063D578->_df1[1] == 7) {
-                fn_80253EB4(a, b, 1, 0);
+                fn_80253EB4(a, (int)b, 1, 0);
             }
             break;
         case 47:
             if (lbl_8063D578->_df1[2] == 0 || lbl_8063D578->_df1[2] == 7) {
-                fn_80253EB4(a, b, 1, 0);
+                fn_80253EB4(a, (int)b, 1, 0);
             }
             break;
         case 48:
             if (lbl_8063D578->_df1[3] == 0 || lbl_8063D578->_df1[3] == 7) {
-                fn_80253EB4(a, b, 1, 0);
+                fn_80253EB4(a, (int)b, 1, 0);
             }
             break;
         case 49:
             if (lbl_8063D578->_df1[4] == 0 || lbl_8063D578->_df1[4] == 7) {
-                fn_80253EB4(a, b, 1, 0);
+                fn_80253EB4(a, (int)b, 1, 0);
             }
             break;
         case 50:
             if (lbl_8063D578->_df1[5] == 0 || lbl_8063D578->_df1[5] == 7) {
-                fn_80253EB4(a, b, 1, 0);
+                fn_80253EB4(a, (int)b, 1, 0);
             }
             break;
         case 57: {
@@ -1538,7 +1538,7 @@ void fn_8014C6A0(s16 a, int b) {
                     }
                     break;
             }
-            fn_80253EB4(a, b, 2, id);
+            fn_80253EB4(a, (int)b, 2, id);
             break;
         }
         case 58:
@@ -1546,66 +1546,66 @@ void fn_8014C6A0(s16 a, int b) {
                 case 0:
                 case 1:
                     switch (lbl_8063D578->_efa) {
-                        case 0: fn_80253EB4(a, b, 1, fn_8005A9F8(0x3d)); break;
-                        case 1: fn_80253EB4(a, b, 1, fn_8005A9F8(0x3e)); break;
-                        case 2: fn_80253EB4(a, b, 1, fn_8005A9F8(0x3c)); break;
+                        case 0: fn_80253EB4(a, (int)b, 1, fn_8005A9F8(0x3d)); break;
+                        case 1: fn_80253EB4(a, (int)b, 1, fn_8005A9F8(0x3e)); break;
+                        case 2: fn_80253EB4(a, (int)b, 1, fn_8005A9F8(0x3c)); break;
                     }
                     break;
             }
             break;
         case 59:
             if (lbl_8063D578->_df1[6] == 1) {
-                fn_80253EB4(a, b, 2, 0x2a6b);
+                fn_80253EB4(a, (int)b, 2, 0x2a6b);
             }
             break;
         case 60:
             if (lbl_8063D578->_df1[6] == 1) {
                 switch (lbl_8063D578->_efa) {
-                    case 0:  fn_80253EB4(a, b, 1, fn_8005A9F8(0x3e)); break;
-                    case 1:  fn_80253EB4(a, b, 1, fn_8005A9F8(0x3d)); break;
-                    default: fn_80253EB4(a, b, 1, fn_8005A9F8(0x3b)); break;
+                    case 0:  fn_80253EB4(a, (int)b, 1, fn_8005A9F8(0x3e)); break;
+                    case 1:  fn_80253EB4(a, (int)b, 1, fn_8005A9F8(0x3d)); break;
+                    default: fn_80253EB4(a, (int)b, 1, fn_8005A9F8(0x3b)); break;
                 }
             }
             break;
         case 12: {
             u8 c = lbl_8063D578->_df1[0];
             if (c != 0 && c != 7) {
-                fn_80253EB4(a, b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
+                fn_80253EB4(a, (int)b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
             }
             break;
         }
         case 18: {
             u8 c = lbl_8063D578->_df1[1];
             if (c != 0 && c != 7) {
-                fn_80253EB4(a, b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
+                fn_80253EB4(a, (int)b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
             }
             break;
         }
         case 24: {
             u8 c = lbl_8063D578->_df1[2];
             if (c != 0 && c != 7) {
-                fn_80253EB4(a, b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
+                fn_80253EB4(a, (int)b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
             }
             break;
         }
         case 30: {
             u8 c = lbl_8063D578->_df1[3];
             if (c != 0 && c != 7) {
-                fn_80253EB4(a, b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
+                fn_80253EB4(a, (int)b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
             }
             break;
         }
         case 36: {
             u8 c = lbl_8063D578->_df1[4];
             if (c != 0 && c != 7) {
-                fn_80253EB4(a, b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
+                fn_80253EB4(a, (int)b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
             }
             break;
         }
         case 42: {
             u8 c = lbl_8063D578->_df1[5];
             if (c != 0 && c != 7) {
-                fn_80253EB4(a, b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
+                fn_80253EB4(a, (int)b, 1, fn_8005AC60(0x405, lbl_8041DC78[c - 1]));
             }
             break;
         }
@@ -1703,24 +1703,24 @@ void fn_8014CD2C(s16 a, Unk8014FC0C *b) {
 #pragma dont_inline reset
 
 // TODO First element callback of layout 24; sets the texts of its elements or dims them.
-void fn_8014D148(s16 a, int b) {
+void fn_8014D148(s16 a, u8 *b) {
     int v;
-    fn_80253E8C(a, b, 3, &v);
+    fn_80253E8C(a, (int)b, 3, &v);
     switch (v) {
-        case 2:  fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[0]]); break;
-        case 3:  fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[1]]); break;
-        case 4:  fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[2]]); break;
-        case 5:  fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[3]]); break;
-        case 6:  fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[4]]); break;
-        case 7:  fn_80253EB4(a, b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[5]]); break;
+        case 2:  fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[0]]); break;
+        case 3:  fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[1]]); break;
+        case 4:  fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[2]]); break;
+        case 5:  fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[3]]); break;
+        case 6:  fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[4]]); break;
+        case 7:  fn_80253EB4(a, (int)b, 1, lbl_8063D578->_ee8[lbl_8063D578->_ee2[5]]); break;
         case 45:
         case 46:
         case 47:
         case 48:
         case 49:
-        case 50: fn_80253EB4(a, b, 1, 0); break;
-        case 57: fn_80253EB4(a, b, 2, 0); break;
-        case 61: fn_80253EB4(a, b, 2, 0); break;
+        case 50: fn_80253EB4(a, (int)b, 1, 0); break;
+        case 57: fn_80253EB4(a, (int)b, 2, 0); break;
+        case 61: fn_80253EB4(a, (int)b, 2, 0); break;
         case 14: fn_8005B294(a, b, lbl_8063D578->_e8c[6]); break;
         case 20: fn_8005B294(a, b, lbl_8063D578->_e8c[7]); break;
         case 26: fn_8005B294(a, b, lbl_8063D578->_e8c[8]); break;
@@ -1734,7 +1734,7 @@ void fn_8014D148(s16 a, int b) {
 // icons and the seconds left.
 // TODO Does not match yet: in the two centred texts, the text id and the int to float constant are
 // loaded in another order.
-void fn_8014D370(s16 a, Unk8014FC0C *b) {
+void fn_8014D370(s16 arg0, Unk8014FC0C *arg1) {
     u8 c;
     u32 color;
     int x;
@@ -1743,7 +1743,7 @@ void fn_8014D370(s16 a, Unk8014FC0C *b) {
     s16 h;
     int v;
     f32 buf[8];
-    fn_80253EDC(a, (int)b, 3, &v);
+    fn_80253EDC(arg0, (int)arg1, 3, &v);
     switch (v) {
         case 14:
         case 20:
@@ -1751,20 +1751,20 @@ void fn_8014D370(s16 a, Unk8014FC0C *b) {
         case 32:
         case 38:
         case 44:
-            b->_38 -= 2.0f;
-            b->_44 -= 2.0f;
-            b->_3c -= 5.0f;
-            b->_40 -= 5.0f;
-            b->_48 += 4.0f;
-            b->_4c += 4.0f;
+            arg1->_38 -= 2.0f;
+            arg1->_44 -= 2.0f;
+            arg1->_3c -= 5.0f;
+            arg1->_40 -= 5.0f;
+            arg1->_48 += 4.0f;
+            arg1->_4c += 4.0f;
             break;
     }
-    fn_80253EDC(a, (int)b, 6, buf);
+    fn_80253EDC(arg0, (int)arg1, 6, buf);
     x = buf[0];
     y = buf[4];
     w = buf[1] - buf[0];
     h = buf[6] - buf[4];
-    c = b->_11;
+    c = arg1->_11;
     color = c | 0xFFFFFF00;
     switch (v) {
         case 8:
@@ -1783,17 +1783,17 @@ void fn_8014D370(s16 a, Unk8014FC0C *b) {
         case 29: fn_8012D640(lbl_8063D578->_e8c[9], buf, c, 0); break;
         case 35: fn_8012D640(lbl_8063D578->_e8c[10], buf, c, 0); break;
         case 41: fn_8012D640(lbl_8063D578->_e8c[11], buf, c, 0); break;
-        case 13: fn_8005B328(a, b, lbl_8063D578->_e8c[6], 0); break;
-        case 19: fn_8005B328(a, b, lbl_8063D578->_e8c[7], 0); break;
-        case 25: fn_8005B328(a, b, lbl_8063D578->_e8c[8], 0); break;
-        case 31: fn_8005B328(a, b, lbl_8063D578->_e8c[9], 0); break;
-        case 37: fn_8005B328(a, b, lbl_8063D578->_e8c[10], 0); break;
+        case 13: fn_8005B328(arg0, arg1, lbl_8063D578->_e8c[6], 0); break;
+        case 19: fn_8005B328(arg0, arg1, lbl_8063D578->_e8c[7], 0); break;
+        case 25: fn_8005B328(arg0, arg1, lbl_8063D578->_e8c[8], 0); break;
+        case 31: fn_8005B328(arg0, arg1, lbl_8063D578->_e8c[9], 0); break;
+        case 37: fn_8005B328(arg0, arg1, lbl_8063D578->_e8c[10], 0); break;
         case 43:
-            fn_8005B328(a, b, lbl_8063D578->_e8c[11], 0);
+            fn_8005B328(arg0, arg1, lbl_8063D578->_e8c[11], 0);
             if (fn_80162A90(0x268) == 0) {
                 f32 left;
                 u16 seconds;
-                color = b->_11 | 0xFFFFFF00;
+                color = arg1->_11 | 0xFFFFFF00;
                 if (fn_8015F7A0() - lbl_8063D578->_d38 >= 60.0) {
                     left = 0.0f;
                 } else {
@@ -1809,7 +1809,7 @@ void fn_8014D370(s16 a, Unk8014FC0C *b) {
             }
             break;
         case 61:
-            fn_80253EDC(a, (int)b, 6, buf);
+            fn_80253EDC(arg0, (int)arg1, 6, buf);
             if (lbl_8063D578->_dfd[6] == 3) {
                 int textWidth = fn_80250398(0x5239, 1, 0);
                 w = buf[1] - buf[0];
