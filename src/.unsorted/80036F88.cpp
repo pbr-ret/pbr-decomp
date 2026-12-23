@@ -97,15 +97,6 @@ static inline GSboundingBox *getBoundingBox(GSobject *object) {
     return &engineMember<GSboundingBox>(object, 0x120);
 }
 
-static inline f32 getHeight(const GSboundingBox *box) {
-    if (box == NULL) {
-        return 0.f;
-    }
-    GSvec size;
-    size = box->mMax - box->mMin;
-    return size.y;
-}
-
 static inline GSobjectData *getObjectData(GSobject *object) {
     return engineMember<GSobjectData *>(object, 0x4);
 }
