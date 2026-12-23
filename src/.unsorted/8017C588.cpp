@@ -44,7 +44,7 @@ Unk8017C604::Unk8017C604() {
 }
 
 // TODO Name
-u8 Unk8017C604::fn_8017C648() {
+BOOL Unk8017C604::fn_8017C648() {
     return _00;
 }
 
