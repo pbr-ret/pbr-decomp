@@ -252,7 +252,6 @@ void fn_8017EF38(Unk8048DFA8 *trainer) {
 }
 
 // TODO Works out the damage each move of the battlers of the other side does to each member of the party.
-// TODO Does not match yet: register allocation
 void fn_8017F074(Unk8048DFA8 *trainer) {
     Unk8048DFB8 *battlers[8];
     u16 moves[28];
@@ -264,11 +263,11 @@ void fn_8017F074(Unk8048DFA8 *trainer) {
     u16 j;
     u16 k;
     int score;
-    u16 maxHP;
+    int maxHP;
     u16 move;
     u16 memberCount;
     u16 moveCount;
-    u16 index;
+    int index;
     battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
     memberCount = fn_801C05F0(lbl_8063F248, trainer, members, TRUE, TRUE);
     for (i = 0; i < memberCount; i++) {
@@ -312,20 +311,20 @@ void fn_8017F224(Unk8017CE00 *member, u16 arg1, u16 arg2, u32 arg3) {
 }
 
 // TODO Adds to a score and keeps the result from -200 to 200.
-// TODO Does not match yet: the shape of the end
 s32 fn_8017F244(s32 score, s32 delta) {
     if (delta > 0) {
         score += delta;
         if (score > 200) {
             score = 200;
+        } else {
+            return score;
         }
-        return score;
     } else if (delta < 0) {
-        int newScore = score + delta;
-        if (newScore < -200) {
+        s32 sum = score + delta;
+        if (sum < -200) {
             return -200;
         }
-        return newScore;
+        return sum;
     }
     return score;
 }
@@ -903,44 +902,34 @@ u16 fn_801805A0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 typeIdx) {
     return TYPE_MYSTERY;
 }
 
-// TODO Whether a battler has an ability, as far as the trainer knows.
-// TODO Does not match yet: the last comparison and registers
-u32 fn_80180618(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 ability) {
+// Returns the ability of a battler, as far as the trainer knows, unless something suppresses it.
+inline u16 getKnownAbility(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
+    BattleContext *battleCtx = BattleSystem_GetBattleContext(fn_803AC828());
+    u32 battleType = fn_8017D100(lbl_8063F24C);
+    Unk8017CE00 *member = fn_8017F05C(battler);
+    Unk8017DB9C *mon = fn_801C3AC8(battler);
+    u16 ability1 = lbl_8063CE34.speciesData.fn_80391D84(fn_8017EB80(mon));
+    u16 ability2 = lbl_8063CE34.speciesData.fn_80391DB8(fn_8017EB80(mon));
     u16 battlerAbility;
-    u16 ability2;
-    u16 ability1;
-    Unk8017DB9C *mon;
-    Unk8017CE00 *member;
-    u32 battleType;
-    BattleContext *battleCtx;
-    if (ability == 0) {
-        return 0;
-    }
-    battleCtx = BattleSystem_GetBattleContext(fn_803AC828());
-    battleType = fn_8017D100(lbl_8063F24C);
-    member = fn_8017F05C(battler);
-    mon = fn_801C3AC8(battler);
-    ability1 = lbl_8063CE34.speciesData.fn_80391D84(fn_8017EB80(mon));
-    ability2 = lbl_8063CE34.speciesData.fn_80391DB8(fn_8017EB80(mon));
     if (fn_801C1778() == 1) {
         if (fn_801C133C(trainer, battler, battleType) == 0) {
             u16 noted = fn_801C1EB0(trainer, member);
             if (noted != 0) {
                 battlerAbility = (u8)noted;
             } else {
+                u16 speciesAbility;
                 switch (lbl_8063CE34._74.fn_80399578(fn_8017EB80(mon))) {
-                    case 1:  noted = ability1; break;
-                    case 2:  noted = ability2; break;
-                    default: noted = 0; break;
+                    case 1:  speciesAbility = ability1; break;
+                    case 2:  speciesAbility = ability2; break;
+                    default: speciesAbility = 0; break;
                 }
-                battlerAbility = (u8)noted;
+                battlerAbility = (u8)speciesAbility;
             }
         } else {
             battlerAbility = (u8)fn_801C2E3C(battler);
         }
     } else {
-        battlerAbility = 0;
-        goto done; // Without it, the code of this branch is not where the original has it
+        return 0;
     }
     if (battlerAbility == ABILITY_LEVITATE) {
         if (((lbl_8063F248 == NULL ? 0 : lbl_8063F248->fieldConditionsMask) & FIELD_CONDITION_GRAVITY) ||
@@ -953,11 +942,18 @@ u32 fn_80180618(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 ability) {
         battlerAbility != ABILITY_MULTITYPE) {
         battlerAbility = 0;
     }
-done:
-    if (ability != battlerAbility) {
+    return battlerAbility;
+}
+
+// TODO Whether a battler has an ability, as far as the trainer knows.
+u32 fn_80180618(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 ability) {
+    if (ability == 0) {
         return 0;
     }
-    return 1;
+    if (ability == getKnownAbility(trainer, battler)) {
+        return 1;
+    }
+    return 0;
 }
 
 // TODO Whether a battler has a type.
