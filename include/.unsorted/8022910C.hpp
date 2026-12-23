@@ -2,11 +2,63 @@
 
 #include <revolution/types.h>
 
-// Argument of a script function.
+// Types of a script value, which Unk8022898C::_00 holds.
+enum {
+    SCRIPT_VALUE_INT    = 1,
+    SCRIPT_VALUE_FLOAT  = 2,
+    SCRIPT_VALUE_STRING = 3
+};
+
+// What a function called by a script returns.
+enum {
+    SCRIPT_CALL_DONE = 1,
+    SCRIPT_CALL_WAIT = 2
+};
+
+// Value of a script: an argument or the result of a function.
 // size: 0x8
 struct Unk8022898C {
-    /* 0x0 */ u16 _00;
-    /* 0x4 */ u32 _04;
+    /* 0x0 */ s16 _00; // type
+    /* 0x2 */ s16 _02;
+    /* 0x4 */ union {
+        u32 _04;
+        s32 asInt;
+        f32 asFloat;
+        const char *asString;
+    };
+
+    s32 fn_8022DD34(); // converts a string
+    f32 fn_8022DD78(); // converts a string
+
+    s32 toInt() {
+        if (_00 == SCRIPT_VALUE_INT) {
+            return asInt;
+        }
+        if (_00 == SCRIPT_VALUE_FLOAT) {
+            return asFloat;
+        }
+        return fn_8022DD34();
+    }
+
+    f32 toFloat() {
+        if (_00 == SCRIPT_VALUE_INT) {
+            return asInt;
+        }
+        if (_00 == SCRIPT_VALUE_FLOAT) {
+            return asFloat;
+        }
+        return fn_8022DD78();
+    }
+
+    void setInt(s32 value) {
+        _00 = SCRIPT_VALUE_INT;
+        asInt = value;
+    }
+
+    void setFloat(f32 value) {
+        _00 = SCRIPT_VALUE_FLOAT;
+        asFloat = value;
+    }
 };
 
 // Runs the functions of a script file.
