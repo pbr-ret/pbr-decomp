@@ -1,4 +1,4 @@
-#include ".unsorted/803739E4.hpp"
+#include ".unsorted/80373A60.hpp"
 
 #include "common.hpp"
 
@@ -40,5 +40,11 @@ u8 fn_80375350(u8 *p) {
 }
 u32 *fn_80375358(void) {
     return &lbl_806404E0;
+}
+void fn_803753A4(u8 *p, u8 v) {
+    *(u8 *)(p + 0x4) = v;
+}
+void fn_80375670(u8 *p) {
+    *(u8 *)(p + 0x5) = 0x1;
 }
 }

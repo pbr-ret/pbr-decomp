@@ -183,6 +183,7 @@ public:
     f32 GetRemoteOutVolume(int remote) const;
     void SetRemoteOutVolume(int remote, f32 vol);
 
+    void SetMainSend(f32 send);
     void SetFxSend(AuxBus bus, f32 send);
 
     int CalcCurrentPlayerPriority() const {

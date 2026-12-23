@@ -8,7 +8,8 @@
 #define ARRAY_SIZE(x) (sizeof((x)) / sizeof((x)[0]))
 
 // Product info block in low memory (ogws: OS_DEF_GLOBAL_ARR(u8, SC_PRDINFO, [0x100], 0x80003800))
-#define OS_SC_PRDINFO (*(u8(*)[0x100])0x80003800)
+#define SC_PRDINFO_SIZE 0x100
+#define OS_SC_PRDINFO ((u8*)OSPhysicalToCached(0x3800))
 
 #define SC_CONF_MIN_SIZE (sizeof(SCConfHeader) + sizeof(u32))
 #define SC_CONF_MAX_SIZE 0x4000
@@ -273,7 +274,7 @@ static s32 SCReloadConfFileAsync(u8 *buf, u32 size, SCAsyncCallback callback) {
     Control.fileBuffers[SC_CONF_FILE_PRODUCT] = OS_SC_PRDINFO;
 
     Control.bufferSizes[SC_CONF_FILE_SYSTEM] = __SCGetConfBufSize();
-    Control.bufferSizes[SC_CONF_FILE_PRODUCT] = ARRAY_SIZE(OS_SC_PRDINFO);
+    Control.bufferSizes[SC_CONF_FILE_PRODUCT] = SC_PRDINFO_SIZE;
 
     ClearConfBuf(buf);
 
@@ -364,7 +365,7 @@ _openFile:
             break;
     }
 
-    OS_SC_PRDINFO[ARRAY_SIZE(OS_SC_PRDINFO) - 1] = '\0';
+    OS_SC_PRDINFO[SC_PRDINFO_SIZE - 1] = '\0';
 
     if (Control.asyncCallback != NULL) {
         Control.asyncCallback(Control.asyncResult);
