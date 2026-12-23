@@ -157,7 +157,7 @@ void fn_80182A74(Unk80182A74 *arg0);
 void fn_80182AF4(void);
 u8 fn_80182B50(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, Unk8048DFB8 **battlers, u32 move);
 u8 fn_80182D00(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 move);
-u8 fn_8018316C(Unk80182A74 *arg0, u16 *arg1, u8 *arg2);
+u8 fn_8018316C(Unk8048DFB8 **battlers, u16 (*damages)[2], u8 *accuracies);
 u8 fn_801833DC(Unk8048DFA8 *trainer, Unk8048DFB8 *defender, u32 move1, u32 move2, u32 damage);
 u8 fn_80183638(u32 move, u8 arg1);
 void fn_80183720(Unk8048DFA8 *trainer, Unk8048DFB8 **battlers, u8 count);

@@ -241,7 +241,7 @@ s32 fn_801C2984(Unk8048DFB8 *attacker, Unk8017CE00 *member, Unk8017CDD8 *side, u
 s32 fn_801C298C(Unk8048DFB8 *attacker, Unk8048DFB8 *defender, Unk8017CDD8 *side, u32 move, u16 power, u8 type);
 s8 fn_801C2994(u32 arg0);
 u32 fn_801C29EC(Unk8048DFB8 *battler, s32 *types);
-int fn_801C2B04(Unk8048DFA8 *trainer, u16 *moves, u32 count, Unk8048DFB8 *battler);
+int fn_801C2B04(Unk8048DFA8 *trainer, u16 *moves, u16 count, Unk8048DFB8 *battler);
 BOOL fn_801C2CDC(u32 move);
 BOOL fn_801C2D3C(u16 move);
 u32 fn_801C2D80(u32 move);
@@ -314,7 +314,7 @@ BOOL fn_801C5A60(Unk8017DB9C *mon);
 u8 fn_801C5AC0(Unk8017DB9C *mon, u16 moveSlot);
 void fn_801C5B4C();
 u32 fn_801C5B50(Unk8017DB9C *mon, u16 moveSlot);
-s32 fn_801C5BFC(Unk8017DB9C *mon, u32 move);
+s8 fn_801C5BFC(Unk8017DB9C *mon, u32 move);
 BOOL fn_801C5CC4(Unk8017DB9C *mon);
 s8 fn_801C5D88(Unk8017DB9C *mon);
 u8 fn_801C5E08(Unk8017DB9C *mon, u32 personality);
