@@ -242,7 +242,7 @@ static void cbForStateBusy(u32 intType);
 
 static void cbForCancelSync(s32 result, DVDCommandBlock* block);
 
-inline void StampCommand(u32 command, u32 param1, u32 param2) {
+__declspec(weak) void StampCommand(u32 command, u32 param1, u32 param2) {
     BOOL enabled = OSDisableInterrupts();
 
     if (CommandInfoCounter >= DVD_ERROR_CMD_MAX) {
@@ -257,8 +257,6 @@ inline void StampCommand(u32 command, u32 param1, u32 param2) {
     CommandInfoCounter++;
     OSRestoreInterrupts(enabled);
 }
-
-DECOMP_FORCE_ACTIVE(dvd_c, StampCommand);
 
 inline void StampIntType(u32 intType) {
     BOOL enabled = OSDisableInterrupts();
@@ -1976,6 +1974,92 @@ u32 __DVDGetCoverStatus(void) {
     }
 
     return DVD_COVER_CLOSED;
+}
+
+// Not in the imported source: from SMGCommunity/Petari (CC0), src/RVL_SDK/dvd/dvd.c
+BOOL DVDCheckDiskAsync(DVDCommandBlock* block, DVDCommandCallback callback) {
+    BOOL enabled;
+    s32 result;
+    s32 state;
+
+    enabled = OSDisableInterrupts();
+
+    if (FatalErrorFlag) {
+        state = DVD_STATE_FATAL;
+    } else if (PausingFlag) {
+        state = DVD_STATE_PAUSED;
+    } else {
+        // Without an else, the state set here is always overwritten below.
+        if (WaitingForCoverOpen) {
+            state = DVD_STATE_MOTOR_STOPPED;
+        }
+        if (WaitingForCoverClose) {
+            state = DVD_STATE_COVER_OPEN;
+        } else if (executing == NULL) {
+            switch (ResumeFromHere) {
+            case RESUME_POINT_NO_DISK:
+                state = DVD_STATE_NO_DISK;
+                break;
+            case RESUME_POINT_COVER_OPENED:
+                state = DVD_STATE_COVER_OPEN;
+                break;
+            case RESUME_POINT_WRONG_DISK_ID:
+                state = DVD_STATE_WRONG_DISK;
+                break;
+            case RESUME_POINT_DISK_ERROR:
+                state = DVD_STATE_RETRY;
+                break;
+            case RESUME_POINT_7:
+                state = DVD_STATE_MOTOR_STOPPED;
+                break;
+            default:
+                state = DVD_STATE_IDLE;
+                break;
+            }
+        } else if (executing == &DummyCommandBlock) {
+            state = DVD_STATE_IDLE;
+        } else {
+            state = executing->state;
+        }
+    }
+
+    result = TRUE;
+
+    switch (state) {
+    case DVD_STATE_BUSY:
+    case DVD_STATE_WAITING:
+    case DVD_STATE_IGNORED:
+    case DVD_STATE_CANCELED:
+        block->state = DVD_STATE_IDLE;
+        if (callback != NULL) {
+            callback(TRUE, block);
+        }
+        OSRestoreInterrupts(enabled);
+        break;
+    case DVD_STATE_FATAL:
+    case DVD_STATE_COVER_CLOSED:
+    case DVD_STATE_NO_DISK:
+    case DVD_STATE_COVER_OPEN:
+    case DVD_STATE_WRONG_DISK:
+    case DVD_STATE_MOTOR_STOPPED:
+    case DVD_STATE_RETRY:
+    case DVD_STATE_NO_INPUT:
+        block->state = DVD_STATE_IDLE;
+        if (callback != NULL) {
+            callback(FALSE, block);
+        }
+        OSRestoreInterrupts(enabled);
+        break;
+    case DVD_STATE_IDLE:
+    case DVD_STATE_PAUSED:
+        OSRestoreInterrupts(enabled);
+        block->command = COMMAND_GET_COVER_READY;
+        block->callback = callback;
+        result = issueCommand(DVD_PRIO_MEDIUM, block);
+        break;
+    }
+
+    return result;
 }
 
 void __DVDPrepareResetAsync(DVDCommandCallback callback) {
