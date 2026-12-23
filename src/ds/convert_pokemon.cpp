@@ -9,7 +9,6 @@
 
 // TODO Replace with proper imports
 extern "C" {
-void fn_8017714C(u16 *dst, u16 *src, u32 size);
 }
 
 static u32 Swap16(u16 value);
@@ -442,7 +441,7 @@ void Party_FromDS(DSParty *src, Party *dst) {
     s32 slot;
     s32 i;
     u16 nickname[32];
-    u16 unused[32];
+    char unused[0x40];
     dst->capacity = Swap32(src->capacity);
     dst->currentCount = Swap32(src->currentCount);
     if (dst->currentCount <= MAX_PARTY_SIZE) {
@@ -459,7 +458,7 @@ void Party_FromDS(DSParty *src, Party *dst) {
             fn_80177080(nickname,
                         BoxPokemon_GetDataBlock(&dst->pokemon[i].box, dst->pokemon[i].box.personality, DATA_BLOCK_C),
                         MON_NAME_LEN + 1);
-            fn_8017714C(unused, nickname, 0x40);
+            fn_8017714C(unused, nickname, sizeof(unused));
         }
         DSPokemon_ExitDecryptionContext(&src->pokemon[i], reencrypt);
     }

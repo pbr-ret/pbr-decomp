@@ -26,7 +26,13 @@ static inline void GXSetTexCoordGen(GXTexCoordID dst_coord, GXTexGenType func, G
 void GXBegin(GXPrimitive type, GXVtxFmt vtxfmt, u16 nverts);
 
 void GXDrawCylinder(u8 sides);
+void GXDrawTorus(f32 rc, u8 numc, u8 numt);
 void GXDrawSphere(u32 stacks, u32 sectors);
+void GXDrawCube(void);
+void GXDrawDodeca(void);
+void GXDrawOctahedron(void);
+void GXDrawIcosahedron(void);
+void GXDrawSphere1(u8 depth);
 
 static inline void GXEnd(void) {
 }
