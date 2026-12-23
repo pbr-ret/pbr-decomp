@@ -1,5 +1,7 @@
 #include ".unsorted/8017E954.hpp"
 
+#include ".unsorted/8038F600.hpp"
+
 #include "common.hpp"
 
 extern "C" {
@@ -1231,26 +1233,23 @@ void fn_8018273C(u8 idx, u32 unused, u16 v) {
     }
 }
 
-int fn_803919C4(void *p, u16 a);
-int fn_803919F8(void *p, u16 a);
-
 u16 fn_8017F8DC(void *t, void *p, u8 i) {
     void *x = fn_8017D100(lbl_8063F24C);
     u16 sp = fn_8017EB80(fn_801C3AA4(p));
     if (fn_801C1754() == 1) {
         if (fn_801C133C(t, p, x) == 0) {
             if (i == 0) {
-                return (u8)fn_803919C4(lbl_8063CE34 + 0x10, sp);
+                return (u8)fn_803919C4(reinterpret_cast<u8 **>(lbl_8063CE34 + 0x10), sp);
             }
             if (i == 1) {
-                return (u8)fn_803919F8(lbl_8063CE34 + 0x10, sp);
+                return (u8)fn_803919F8(reinterpret_cast<u8 **>(lbl_8063CE34 + 0x10), sp);
             }
         } else {
             if (i == 0) {
-                return (u8)fn_803919C4(lbl_8063CE34 + 0x10, sp);
+                return (u8)fn_803919C4(reinterpret_cast<u8 **>(lbl_8063CE34 + 0x10), sp);
             }
             if (i == 1) {
-                return (u8)fn_803919F8(lbl_8063CE34 + 0x10, sp);
+                return (u8)fn_803919F8(reinterpret_cast<u8 **>(lbl_8063CE34 + 0x10), sp);
             }
         }
         return 9;
