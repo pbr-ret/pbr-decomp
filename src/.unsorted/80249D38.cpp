@@ -9,13 +9,13 @@
 extern "C" {
 
 /* lbl_803FD8C8 */ extern s16 lbl_803FD8C8[10];
-/* lbl_80424A80 */ extern s16 lbl_80424A80[4][6][8];
+/* lbl_80424A80 */ extern u16 lbl_80424A80[4][6][8];
 /* lbl_804FD4A0 */ extern u16 lbl_804FD4A0[256];
 extern f32 lbl_8063F8D8;
 extern u8 lbl_8063F8CE;
 extern u8 lbl_8063F8D6;
 extern u8 lbl_8063D9B8;
-extern s16 *lbl_8063F8D0;
+extern u16 *lbl_8063F8D0;
 extern s16 lbl_8063F8D4;
 
 // TODO role: registers a blob in the first free entry of the three tables at 0x64F34, 0x64F54 and 0x64F74; returns the
@@ -135,7 +135,7 @@ u32 fn_8024B180(Unk80249D38 *obj, Unk8015AAF0 *track, u8 a, s16 b, u8 c, u8 d, u
 
 // TODO role: runs fn_8024B084 with the globals at 0x8063F8CE to 0x8063F8D4 set up, then clears the output; returns the
 // incremented counter
-s16 fn_8024B364(Unk80249D38 *obj, u32 key, s16 *out) {
+s16 fn_8024B364(Unk80249D38 *obj, u32 key, u16 *out) {
     lbl_8063F8D0 = out;
     lbl_8063F8CE = 1;
     lbl_8063F8D4 = 0;
@@ -337,7 +337,7 @@ void fn_8024FA74(Unk80249D38 *obj, Unk8015AAF0 *track) {
 // TODO role: asks the callback at 0x64DC8 for 24 values and starts each through fn_802503D8, writing into the table
 // lbl_80424A80
 void fn_8024FC4C(Unk80249D38 *obj) {
-    s16(*g)[8];
+    u16(*g)[8];
     g = lbl_80424A80[1];
     fn_802503D8(obj->_64DC8(0xC), g[0]);
     fn_802503D8(obj->_64DC8(0xD), g[1]);
@@ -406,14 +406,17 @@ void fn_8024FF60(Unk80249D38 *, const u16 *src, u16 *dst) {
 void fn_8025004C(u32 a) {
     fn_8024A464(&lbl_80497FEC, a);
 }
-
-void fn_8025005C(u32 a) {
-    fn_8024A758(&lbl_80497FEC, a);
 }
 
-void fn_8025006C(u32 *blob) {
-    fn_8024AE58(&lbl_80497FEC, blob);
+void fn_8025005C(void *file) {
+    fn_8024A758(&lbl_80497FEC, file);
 }
+
+void fn_8025006C(u32 *file) {
+    fn_8024AE58(&lbl_80497FEC, file);
+}
+
+extern "C" {
 
 void fn_8025007C(u32 a) {
     fn_8024AB50(&lbl_80497FEC, a);
@@ -463,18 +466,24 @@ void fn_80250370(Unk8015AAF0 *track, u8 index) {
 void fn_80250388(Unk8015AAF0 *track) {
     fn_8024C440(&lbl_80497FEC, track);
 }
-
-u32 fn_80250398(u32 key, u8 flag, u8 c) {
-    return fn_8024B084(&lbl_80497FEC, key, flag, c);
 }
+
+u32 fn_80250398(u32 key, u8 flag, u8 arg2) {
+    return fn_8024B084(&lbl_80497FEC, key, flag, arg2);
+}
+
+extern "C" {
 
 u32 fn_802503B8(void *table, u8 flag, u8 c) {
     return fn_8024B11C(&lbl_80497FEC, table, flag, c);
 }
+}
 
-s16 fn_802503D8(u32 key, s16 *out) {
+s16 fn_802503D8(u32 key, u16 *out) {
     return fn_8024B364(&lbl_80497FEC, key, out);
 }
+
+extern "C" {
 
 void fn_802503F0(Unk8015AAF0 *track) {
     fn_8024FA74(&lbl_80497FEC, track);

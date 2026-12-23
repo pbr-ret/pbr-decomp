@@ -9,3 +9,6 @@ struct Unk800F8AC4 {
 };
 
 /* lbl_8063D530 */ extern Unk800F8AC4 *lbl_8063D530;
+
+void fn_800F8B04();
+void fn_80101C18();
