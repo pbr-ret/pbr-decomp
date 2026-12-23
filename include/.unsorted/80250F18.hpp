@@ -85,13 +85,13 @@ s16 fn_80253C38(void *layout,
                 BOOL arg6,
                 u8 arg7);
 void fn_80253CCC(u16 handle);
-void fn_80253DB0(s32 handle, u32 arg1, u32 arg2);
+void fn_80253DB0(s16 handle, u32 arg1, u32 arg2);
 u16 fn_80253DD0(s16 handle);
 u16 fn_80253DE0(s16 handle);
-void fn_80253DF0(s32 handle, u32 arg1, u32 arg2);
-void fn_80253E10(s32 handle, u32 arg1, f32 arg2);
-void fn_80253E8C(s32 handle, const Unk8025402C *element, s32 arg2, void *value);
-void fn_80253EB4(s32 handle, Unk8025402C *element, s32 arg2, u32 value);
-void fn_80253EDC(s32 handle, const Unk802540F8 *element, s32 arg2, void *value);
+void fn_80253DF0(s16 handle, u32 arg1, u32 arg2);
+void fn_80253E10(s16 handle, u32 arg1, f32 arg2);
+void fn_80253E8C(s16 handle, const Unk8025402C *element, s32 arg2, void *value);
+void fn_80253EB4(s16 handle, Unk8025402C *element, s32 arg2, u32 value);
+void fn_80253EDC(s16 handle, const Unk802540F8 *element, s32 arg2, void *value);
 s32 fn_80253F6C(Unk80253F6CCallback0 callback0, Unk80253F6CCallback1 callback1, s32 index);
 void fn_80253F8C(s32 index);

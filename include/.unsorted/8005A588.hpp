@@ -6,7 +6,8 @@
 
 class GStexture;
 struct Unk80058FD4;
-struct Unk8014FC0C;
+struct Unk8025402C;
+struct Unk802540F8;
 
 // size: 0x20
 struct Unk8005AF78 {
@@ -17,5 +18,5 @@ void fn_8005A588();
 void fn_8005A994();
 GStexture *fn_8005AC60(u32 fsysId, u32 fileId);
 void fn_8005AF78(GStexture *texture, Unk80058FD4 *quad, u32 color, Unk8005AF78 *texCoords);
-void fn_8005B294(s16 arg0, u8 *arg1, BoxPokemon *arg2);
-void fn_8005B328(s16 arg0, Unk8014FC0C *arg1, BoxPokemon *arg2, int arg3);
+void fn_8005B294(s16 arg0, Unk8025402C *arg1, BoxPokemon *arg2);
+void fn_8005B328(s16 arg0, Unk802540F8 *arg1, BoxPokemon *arg2, int arg3);

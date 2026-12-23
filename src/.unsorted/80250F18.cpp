@@ -121,7 +121,7 @@ void fn_80253DA0(Unk80250F18Callback callback) {
 }
 }
 
-void fn_80253DB0(s32 handle, u32 arg1, u32 arg2) {
+void fn_80253DB0(s16 handle, u32 arg1, u32 arg2) {
     fn_80253A74(&lbl_804FDAB0, handle, arg1, arg2);
 }
 
@@ -133,7 +133,7 @@ u16 fn_80253DE0(s16 handle) {
     return fn_80253AEC(&lbl_804FDAB0, handle);
 }
 
-void fn_80253DF0(s32 handle, u32 arg1, u32 arg2) {
+void fn_80253DF0(s16 handle, u32 arg1, u32 arg2) {
     fn_80254260(&lbl_804FDAB0, handle, arg1, arg2);
 }
 
