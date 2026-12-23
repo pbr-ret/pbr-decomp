@@ -30,7 +30,6 @@ typedef enum NWC24iMsgArrivedFlags {
     NWC24_MSG_ARRIVED_FOR_MENU = 1 << 1,
 } NWC24iMsgArrivedFlags;
 
-#define ROUND_UP(x, align) (((x) + (align) - 1) & (-(align)))
 #define WORK_SIZE(x) (ROUND_UP(sizeof(x), 0x100))
 typedef struct NWC24iWork {
     char stringWork[NWC24i_STRING_WORK_SIZE]; // at 0x0
