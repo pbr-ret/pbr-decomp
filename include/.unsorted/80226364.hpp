@@ -77,6 +77,7 @@ public:
     BOOL fn_802265DC(u32 floorId);
     BOOL fn_802267A8(u32 floorId);
     u32 fn_8022683C();
+    u32 fn_80226880();
     BOOL fn_802268D8();
     BOOL fn_802268F4();
     void fn_80226928(void *script);

@@ -30,8 +30,14 @@ public:
     Unk801763E4();
     ~Unk801763E4();
 
+    BOOL fn_801764BC(u32 fsysId);
     BOOL fn_80176508();
     void fn_801765D0(BOOL arg0);
+    // TODO Name; starts the function of the floor's script that runs the battle
+    void fn_80176770(u32 floorId, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+    s32 fn_801767CC(const char *name, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+    // TODO Name; waits for the function that fn_80176770 started
+    void fn_801768AC();
 
 private:
     /* 0x00 */ bool _00; // An archive is loaded

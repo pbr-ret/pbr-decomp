@@ -1,21 +1,8 @@
-#include "common.hpp"
+#include "gs/fsys/80247038.hpp"
+
 #include "gs/GScache.hpp"
 
-
-class UnkClass1 {
-public:
-    /* 0x0 */ s32 mCapacity;
-    /* 0x4 */ u32 *mFileIds;
-
-    UnkClass1(u32 param1);
-    ~UnkClass1();
-
-    bool fn_802470E8();
-    bool fn_80247110(u32 param1);
-    u32 *fn_80247180();
-    void fn_80247188(u32 param1);
-    void fn_802471F4(u32 param1);
-};
+#include "common.hpp"
 
 UnkClass1::UnkClass1(u32 capacity) {
     mCapacity = capacity;

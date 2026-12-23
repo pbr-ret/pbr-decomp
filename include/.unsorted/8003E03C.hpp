@@ -12,6 +12,7 @@ struct Unk8063EA80 {
     /* 0x10 */ u8 _unk10[0x80];
 };
 
+void fn_8003E0A0();
 void fn_8003E158();
 Unk8063EA80 *fn_8003E15C();
 // TODO Name; creates a model in a free entry of _10, or returns NULL
