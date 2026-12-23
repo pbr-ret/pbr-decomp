@@ -2292,6 +2292,7 @@ libs/nw4r/src/lyt/lyt_material.cpp:
 	.text       start:0x8038A3D8 end:0x8038D388
 	.data       start:0x8044E4E8 end:0x8044E550
 	.sdata2     start:0x80642EA0 end:0x80642EC0
+	.sbss2      start:0x80643048 end:0x80643050
 
 libs/nw4r/src/lyt/lyt_texMap.cpp:
 	.text       start:0x8038D388 end:0x8038D688
