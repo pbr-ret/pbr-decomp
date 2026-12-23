@@ -12,6 +12,8 @@ struct Unk8000748C {
     // size: unknown
 };
 
+void fn_800074D4();
+
 extern "C" {
 // TODO Replace with proper imports
 void fn_8000764C(Unk8000748C *obj);

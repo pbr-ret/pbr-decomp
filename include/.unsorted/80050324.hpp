@@ -1,8 +1,11 @@
 #pragma once
 
 #include "gs/GScolor.hpp"
+#include "gs/GSmath.hpp"
 
 #include <revolution.h>
+
+struct Unk80058FD4;
 
 namespace eftseq {
 
@@ -76,3 +79,47 @@ public:
 };
 
 } // namespace eftseq
+
+// The buttons to go to from a button of Unk800513B8, by id. 0 is none.
+// size: 0x8
+struct Unk80051FB4 {
+    /* 0x0 */ u16 mUp;
+    /* 0x2 */ u16 mLeft;
+    /* 0x4 */ u16 mRight;
+    /* 0x6 */ u16 mDown;
+};
+
+// size: 0x28
+struct Unk800513B8_228 {
+    Unk800513B8_228() {}
+
+    /* 0x00 */ GSvec2 mCorners[4];
+    /* 0x20 */ Unk80051FB4 mLinks;
+};
+
+// TODO The buttons of a menu, by id, with the pointers of the Wii Remotes.
+// size: 0x11C8
+class Unk800513B8 {
+public:
+    Unk800513B8();
+    ~Unk800513B8();
+
+    // TODO Name: draws the pointers and their trails.
+    void fn_800514A8();
+    // TODO Name: sets the corners of a button.
+    void fn_80051AC0(u32 id, Unk80058FD4 *quad);
+    // TODO Name: gives the corners of a button.
+    void fn_80051B14(u32 id, Unk80058FD4 *quad);
+    // TODO Name: returns the id of the button under the pointer of a Wii Remote, or 0.
+    int fn_80051B68(int channel);
+    // TODO Name: sets the links of a button.
+    void fn_80051F90(u32 id, int up, int left, int right, int down);
+    // TODO Name: returns the links of a button.
+    Unk80051FB4 *fn_80051FB4(u32 id);
+
+private:
+    /* 0x000 */ GSvec2 _000[2];
+    /* 0x010 */ s32 _010;
+    /* 0x014 */ u8 _unk014[0x214];
+    /* 0x228 */ Unk800513B8_228 mButtons[100];
+};
