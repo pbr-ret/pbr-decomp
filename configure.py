@@ -920,7 +920,7 @@ config.libs = [
             Object(Matching, "ds/DSbridge.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
             Object(NonMatching, ".unsorted/800559D4.cpp"),
             Object(NonMatching, ".unsorted/8005B4A4.cpp"),
-            Object(NonMatching, ".unsorted/80177C24.cpp"),
+            Object(Matching, ".unsorted/80177C24.cpp"),
         ],
     },
     {
@@ -1049,7 +1049,7 @@ config.libs = [
             Object(Matching, ".unsorted/8005018C.cpp"),
             Object(NonMatching, ".unsorted/80050324.cpp"),
             Object(NonMatching, ".unsorted/80055504.cpp"),
-            Object(NonMatching, ".unsorted/800598F8.cpp"),
+            Object(Matching, ".unsorted/800598F8.cpp"),
             Object(NonMatching, ".unsorted/8005A588.cpp"),
             Object(NonMatching, ".unsorted/8005CEAC.cpp"),
             Object(NonMatching, ".unsorted/8006A878.cpp"),
