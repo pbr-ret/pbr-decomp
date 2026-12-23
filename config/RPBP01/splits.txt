@@ -428,14 +428,21 @@ src/.unsorted/80165534.cpp:
 src/.unsorted/80166D6C.cpp:
 	.text       start:0x80166D6C end:0x80167298
 	.ctors      start:0x803E1FDC end:0x803E1FE0
+	.sdata      start:0x8063D610 end:0x8063D618
+	.sbss       start:0x8063F0C8 end:0x8063F0D0
 
 src/.unsorted/80167298.cpp:
 	.text       start:0x80167298 end:0x80167820
 	.ctors      start:0x803E1FE0 end:0x803E1FE4
+	.data       start:0x8041F390 end:0x8041F550
+	.bss        start:0x8048C928 end:0x8048CB28
+	.sdata      start:0x8063D618 end:0x8063D620
+	.sbss       start:0x8063F0D0 end:0x8063F0D8
 
 src/.unsorted/80167820.cpp:
 	.text       start:0x80167820 end:0x80167994
 	.ctors      start:0x803E1FE4 end:0x803E1FE8
+	.sbss       start:0x8063F0D8 end:0x8063F0E0
 
 src/.unsorted/80167994.cpp:
 	.text       start:0x80167994 end:0x801679F8
