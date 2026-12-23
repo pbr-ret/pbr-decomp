@@ -6,7 +6,41 @@
 
 namespace gsapi {
 
-class FloorModuleList;
+// Name known from RTTI. Called when a floor starts and ends; a module can also keep data in the save data.
+// size: 0x4
+class FloorModuleInterface {
+public:
+    // vtable pointer: 0x0
+    /* 0x08 */ virtual ~FloorModuleInterface() {}
+    /* 0x0C */ virtual void fn_8000A810(u32 floorId, u32) = 0;
+    /* 0x10 */ virtual void fn_8000A814(u32 floorId, u32) = 0;
+    /* 0x14 */ virtual void fn_8000A91C(u32 floorId, u32) = 0;
+    /* 0x18 */ virtual void fn_8000A95C(u32 floorId, u32) = 0;
+    /* 0x1C */ virtual void fn_8000A9B4(u32 floorId, u32) = 0;
+
+    // Writes the data to the buffer.
+    /* 0x20 */ virtual void fn_8000AA94(u32, void *buffer, u32 size) {}
+
+    // Reads the data from the buffer.
+    /* 0x24 */ virtual void fn_8000AA90(u32, const void *buffer, u32 size) {}
+
+    // Size of the data.
+    /* 0x28 */ virtual u32 fn_8000AA88(u32) {
+        return 0;
+    }
+
+    // Id of the module, stored before its data.
+    /* 0x2C */ virtual u32 fn_8000AA80() {
+        return 0;
+    }
+
+    /* 0x30 */ virtual const char *fn_8000AA98() = 0;
+};
+
+class FloorModuleList {
+public:
+    void *fn_802280E8(u8 arg0, u32 arg1, FloorModuleInterface *module);
+};
 
 // Name known from RTTI. Every virtual function is pure; the names are those of the PBRFloor overrides.
 // size: 0x4
