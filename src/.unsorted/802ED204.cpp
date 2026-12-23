@@ -9,7 +9,7 @@ extern u32 lbl_8063DECC;
 extern u32 lbl_8064020C;
 extern u8 lbl_80445BB0[];
 extern u8 lbl_8057AAB8[];
-void fn_802ED628();
+void fn_802ED628(void *arg0);
 void fn_802F7FC0();
 
 u8 *fn_802EDD5C(void) {
@@ -25,8 +25,8 @@ u32 fn_802F4CF8(void) {
 u32 fn_802F5190(void) {
     return lbl_8063DEC0;
 }
-void fn_802F5198(void) {
-    fn_802ED628();
+void fn_802F5198(void *arg0) {
+    fn_802ED628(arg0);
 }
 u8 *fn_802F5A44(void) {
     return lbl_8057AAB8;

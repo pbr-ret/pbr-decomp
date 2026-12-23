@@ -1,5 +1,6 @@
 #include ".unsorted/8017E954.hpp"
 
+#include ".unsorted/8017E3F4.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include "ds/battle/battle_lib.hpp"
 #include "ds/battle/battle_system.hpp"
@@ -567,7 +568,6 @@ int fn_801C66F4(u32 c);
 u32 fn_8017FF5C(void *t, void *p, s8 c, float f);
 u8 fn_801C4858(void *p, u32 a, u32 b, u32 c);
 u8 fn_801C1A1C(void *p);
-u16 fn_8017E900(void);
 struct Unk82A74;
 void fn_80182A74(Unk82A74 *p);
 extern u8 lbl_8063F266;
