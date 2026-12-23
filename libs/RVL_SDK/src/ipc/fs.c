@@ -117,7 +117,7 @@ typedef struct FSCommandBlock {
     union {
         FSFileIoctl fileIoctl;
         FSRenameIoctl renameIoctl;
-        u8 ioctlWork[0x100];
+        u8 ioctlWork[0x100] ALIGN32;
     }; // at 0x0
 
     // User callback settings
@@ -132,7 +132,6 @@ typedef struct FSCommandBlock {
         FSGetAttrAsyncCtx getAttrCtx;
         FSGetUsageAsyncCtx getUsageCtx;
         FSGetFileStatsAsyncCtx getFileStatsCtx;
-        u8 forceUnionSize[0x140 - 0x10C];
     }; // at 0x10C
 } FSCommandBlock;
 
@@ -398,9 +397,9 @@ static s32 _FSReadDirCb(s32 result, FSCommandBlock *block) {
 }
 
 s32 ISFS_ReadDirAsync(const char *path, char *filesOut, u32 *fileCountOut, ISFSCallback callback, void *callbackArg) {
+    IOSIoVector *vectors;
     FSCommandBlock *block;
     char *pathWork;
-    IOSIoVector *vectors;
     size_t len;
     u32 *countWork;
     u32 inCount;
@@ -429,7 +428,6 @@ s32 ISFS_ReadDirAsync(const char *path, char *filesOut, u32 *fileCountOut, ISFSC
     memcpy(pathWork, path, len + 1);
 
     // Input: Directory path
-    vectors = (IOSIoVector *)block->ioctlWork; // Second cast is required
     vectors[0].base = (u8 *)pathWork;
     vectors[0].length = FS_MAX_PATH;
     // Input: Max file count
