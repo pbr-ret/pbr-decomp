@@ -1003,7 +1003,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "unsorted",
         "objects": [
-            Object(NonMatching, ".unsorted/8000748C.cpp"),
+            Object(Matching, ".unsorted/8000748C.cpp"),
             Object(Matching, ".unsorted/80007940.cpp"),
             Object(Matching, ".unsorted/800079C0.cpp"),
             Object(Matching, ".unsorted/80007A40.cpp"),

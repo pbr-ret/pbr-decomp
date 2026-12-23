@@ -17,7 +17,9 @@ struct Unk800097D8 {
 
 u8 fn_800097D8();
 u8 fn_800097F0();
+u32 fn_8000981C();
 u32 fn_80009838();
+BOOL fn_80009854();
 
 extern "C" {
 void fn_80009808(u8 v);

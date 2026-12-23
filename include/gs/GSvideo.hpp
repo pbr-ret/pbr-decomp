@@ -147,6 +147,10 @@ public:
         return _7a;
     }
 
+    void set_83(bool value) {
+        _83 = value;
+    }
+
     bool _unkCondition1() {
         return mHomeMenuActive || _83;
     }

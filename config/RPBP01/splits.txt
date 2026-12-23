@@ -18,12 +18,15 @@ src/main.cpp:
 	.ctors      start:0x803E1E64 end:0x803E1E68
 	.data       start:0x80405D60 end:0x80405D88
 	.sdata      start:0x8063D2C0 end:0x8063D2D0
-	.sbss       start:0x8063E8E8 end:0x8063E918
+	.sbss       start:0x8063E8E0 end:0x8063E910
 	.sdata2     start:0x80640600 end:0x80640610
 
 src/.unsorted/8000748C.cpp:
 	.text       start:0x8000748C end:0x80007940
 	.ctors      start:0x803E1E68 end:0x803E1E6C
+	.rodata     start:0x803E22D8 end:0x803E22E8
+	.sbss       start:0x8063E910 end:0x8063E920
+	.sdata2     start:0x80640620 end:0x80640628
 
 src/.unsorted/80007940.cpp:
 	.text       start:0x80007940 end:0x800079C0
