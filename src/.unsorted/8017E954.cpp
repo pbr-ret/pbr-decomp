@@ -7,6 +7,98 @@
 #include "common.hpp"
 
 extern "C" {
+void fn_8017EF38(void *p);
+void fn_8017F074(void *p);
+u32 fn_80181B88(void *p);
+void **fn_80181BE4(void *t, void **arr, u16 *cnt);
+u16 fn_801C03A0(void *a, void *p, void **buf, u32 b, u32 c);
+u8 fn_801C20F0(void);
+void *fn_801C0F7C(void *p, u8 i);
+void fn_801C39A8(void *e, u32 a);
+void fn_80187348(void *p, u32 battleType);
+void fn_80183720(void *p, void **list, u8 n);
+void *fn_801C12B0(void *p, u8 i);
+void fn_801861E0(void *p, void *e, u32 battleType);
+void fn_80181DF4(void *p, u32 a);
+u8 fn_801BFFB4(void *a, void *e, u32 b);
+void fn_8019BE08(void *p, void *e, u32 battleType);
+void fn_801862C4(void *p, void **list, u8 m, u32 battleType);
+u8 fn_801C4D0C(void *e, u32 a);
+void fn_801BF868(void *a, void **list, u32 n, u32 b);
+void fn_8019C6E8(void *p, void *e, u32 battleType);
+extern void *lbl_8063F248;
+}
+
+#pragma optimize_for_size on
+
+void fn_8017EC74(Unk8048DFA8 *arg0, u32 battleType) {
+    u16 cnt;
+    void *list[8];
+    int n;
+    u8 m;
+    u8 i;
+    void *e;
+    fn_8017EF38(arg0);
+    fn_8017F074(arg0);
+    n = fn_801C20F0();
+    for (i = 0; i < n; i++) {
+        e = fn_801C0F7C(arg0, i);
+        if (e != 0) {
+            fn_801C39A8(e, 0);
+        }
+    }
+    fn_80187348(arg0, battleType);
+    cnt = fn_801C03A0(lbl_8063F248, arg0, list, 1, 1);
+    fn_80183720(arg0, fn_80181BE4(arg0, list, &cnt), cnt);
+    for (i = 0; i < n; i++) {
+        e = fn_801C12B0(arg0, i);
+        if (e != 0) {
+            fn_801861E0(arg0, e, battleType);
+        }
+    }
+    fn_80181DF4(arg0, 0);
+    if (fn_80181B88(arg0) == 1) {
+        for (i = 0; i < n; i++) {
+            e = fn_801C12B0(arg0, i);
+            if (e != 0 && fn_801BFFB4(lbl_8063F248, e, 0) == 0) {
+                fn_8019BE08(arg0, e, battleType);
+            }
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        list[i] = 0;
+    }
+    m = 0;
+    for (i = 0; i < n; i++) {
+        e = fn_801C12B0(arg0, i);
+        if (e != 0) {
+            list[m++] = e;
+        }
+    }
+    if (m != 0) {
+        fn_801862C4(arg0, list, m, battleType);
+    }
+    for (i = 0; i < 8; i++) {
+        list[i] = 0;
+    }
+    m = 0;
+    for (i = 0; i < n; i++) {
+        e = fn_801C12B0(arg0, i);
+        if (e != 0 && fn_801C4D0C(e, 1) == 0) {
+            list[m++] = e;
+        }
+    }
+    if (m != 0) {
+        fn_801BF868(lbl_8063F248, list, 8, 0);
+        for (i = 0; i < m; i++) {
+            if (list[i] != 0) {
+                fn_8019C6E8(arg0, list[i], battleType);
+            }
+        }
+    }
+}
+
+extern "C" {
 
 u8 fn_801817D8(void *p);
 u8 fn_801817F8(void *p);
@@ -67,7 +159,6 @@ void fn_801818F0(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)
 extern "C" {
 
 #pragma dont_inline on
-#pragma optimize_for_size on
 
 #pragma dont_inline off
 static inline u16 inl_sel(u8 kind, u16 a, u16 c) {
@@ -954,7 +1045,6 @@ int fn_8017FDD8(void *t, void *p, u32 c) {
 
 u8 fn_801C5AC0(void *p, u32 c);
 u8 fn_801C1AAC(void);
-extern void *lbl_8063F248;
 u32 fn_801BF4C0(void *p, u32 a);
 void *fn_801C0AAC(u32 a, u32 k);
 int fn_803BACA4(void *r, u32 idx, u32 a, u32 b);
@@ -1334,8 +1424,6 @@ u16 fn_8017F9F0(void *t, void *p, int unused) {
     return 0;
 }
 #pragma dont_inline on
-
-u16 fn_801C03A0(void *a, void *p, void **buf, u32 b, u32 c);
 
 void fn_8017EF38(void *p) {
     void *buf[8];
@@ -2304,88 +2392,6 @@ void fn_80184108(void *t, Unk82A74 *out, u8 *count, u8 k0, int v0, u8 k1, int v1
         }
     }
     *count = n;
-}
-
-u8 fn_801C20F0(void);
-void *fn_801C0F7C(void *p, u8 i);
-void fn_801C39A8(void *e, u32 a);
-void fn_80187348(void *p, void *q);
-void fn_80183720(void *p, void **list, u8 n);
-void *fn_801C12B0(void *p, u8 i);
-void fn_801861E0(void *p, void *e, void *q);
-void fn_80181DF4(void *p, u32 a);
-u8 fn_801BFFB4(void *a, void *e, u32 b);
-void fn_8019BE08(void *p, void *e, void *q);
-void fn_801862C4(void *p, void **list, u8 m, void *q);
-u8 fn_801C4D0C(void *e, u32 a);
-void fn_801BF868(void *a, void **list, u32 n, u32 b);
-void fn_8019C6E8(void *p, void *e, void *q);
-
-void fn_8017EC74(void *p, void *q) {
-    u16 cnt;
-    void *list[8];
-    int n;
-    u8 m;
-    u8 i;
-    void *e;
-    fn_8017EF38(p);
-    fn_8017F074(p);
-    n = fn_801C20F0();
-    for (i = 0; i < n; i++) {
-        e = fn_801C0F7C(p, i);
-        if (e != 0) {
-            fn_801C39A8(e, 0);
-        }
-    }
-    fn_80187348(p, q);
-    cnt = fn_801C03A0(lbl_8063F248, p, list, 1, 1);
-    fn_80183720(p, fn_80181BE4(p, list, &cnt), cnt);
-    for (i = 0; i < n; i++) {
-        e = fn_801C12B0(p, i);
-        if (e != 0) {
-            fn_801861E0(p, e, q);
-        }
-    }
-    fn_80181DF4(p, 0);
-    if (fn_80181B88(p) == 1) {
-        for (i = 0; i < n; i++) {
-            e = fn_801C12B0(p, i);
-            if (e != 0 && fn_801BFFB4(lbl_8063F248, e, 0) == 0) {
-                fn_8019BE08(p, e, q);
-            }
-        }
-    }
-    for (i = 0; i < 8; i++) {
-        list[i] = 0;
-    }
-    m = 0;
-    for (i = 0; i < n; i++) {
-        e = fn_801C12B0(p, i);
-        if (e != 0) {
-            list[m++] = e;
-        }
-    }
-    if (m != 0) {
-        fn_801862C4(p, list, m, q);
-    }
-    for (i = 0; i < 8; i++) {
-        list[i] = 0;
-    }
-    m = 0;
-    for (i = 0; i < n; i++) {
-        e = fn_801C12B0(p, i);
-        if (e != 0 && fn_801C4D0C(e, 1) == 0) {
-            list[m++] = e;
-        }
-    }
-    if (m != 0) {
-        fn_801BF868(lbl_8063F248, list, 8, 0);
-        for (i = 0; i < m; i++) {
-            if (list[i] != 0) {
-                fn_8019C6E8(p, list[i], q);
-            }
-        }
-    }
 }
 
 #pragma optimize_for_size reset
