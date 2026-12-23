@@ -260,6 +260,10 @@ src/.unsorted/8005CEAC.cpp:
 src/.unsorted/8006A878.cpp:
 	.text       start:0x8006A878 end:0x8006E554
 	.ctors      start:0x803E1F28 end:0x803E1F2C
+	.data       start:0x8040C3F8 end:0x8040C6A8
+	.bss        start:0x804799C0 end:0x80479F10
+	.sbss       start:0x8063EC60 end:0x8063EC68
+	.sdata2     start:0x80640C68 end:0x80640C80
 
 src/.unsorted/8006E554.cpp:
 	.text       start:0x8006E554 end:0x8007CFB0

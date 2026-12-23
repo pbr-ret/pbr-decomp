@@ -48,7 +48,7 @@ struct Unk8025402C {
 // The text of an element, returned by fn_8025402C and fn_80253E8C for id 5.
 // size: 0xC
 struct Unk80250F18_88 {
-    /* 0x0 */ const u16 *_0;
+    /* 0x0 */ u16 *_0;
     /* 0x4 */ GScolor<u8> _4;
     /* 0x8 */ u8 _8;
     /* 0x9 */ u8 _9;
