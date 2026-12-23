@@ -919,7 +919,7 @@ config.libs = [
             Object(Matching, "ds/battle/battle_script.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
             Object(Matching, "ds/DSbridge.cpp", extra_cflags=["-O4,s", "-inline noauto"]),
             Object(NonMatching, ".unsorted/800559D4.cpp"),
-            Object(NonMatching, ".unsorted/8005B4A4.cpp"),
+            Object(Matching, ".unsorted/8005B4A4.cpp"),
             Object(Matching, ".unsorted/80177C24.cpp"),
         ],
     },
