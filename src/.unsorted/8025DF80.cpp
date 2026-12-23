@@ -4,11 +4,11 @@
 
 #include "common.hpp"
 
-extern "C" {
-
-Unk8025DF80 *fn_8025DFD0(void) {
+Unk8025DF80 *fn_8025DFD0() {
     return lbl_8063F998;
 }
+
+extern "C" {
 u32 fn_8025E0A8(Unk8025DF80 *obj) {
     return obj->_04;
 }
@@ -24,9 +24,11 @@ u32 fn_8025E30C(Unk8025DF80 *obj) {
 u32 fn_8025E314(Unk8025DF80 *obj) {
     return obj->_0C;
 }
-u8 *fn_8025E31C(Unk8025DF80 *obj) {
+}
+gsapi::WiFiNetwork *fn_8025E31C(Unk8025DF80 *obj) {
     return obj->_10;
 }
+extern "C" {
 void fn_8025E324(void) {
     fn_8025E370();
 }

@@ -2,6 +2,8 @@
 
 #include <revolution/types.h>
 
+struct DSPokemon;
+
 struct Unk80424F60 {
     /* 0x00 */ u8 unk00[0x10];
     /* 0x10 */ u32 _10;
@@ -33,3 +35,14 @@ struct Unk8025CEF8 {
     /* 0x6058 */ u32 _6058;
     // size: unknown
 };
+
+s32 fn_8025BBFC(char *dst, s32 arg1, s32 arg2);
+s32 fn_8025BD9C();
+BOOL fn_8025BDA4();
+void fn_8025BEB4();
+void fn_8025CAA8(u64 arg0);
+void fn_8025CACC();
+void fn_8025CC38();
+BOOL fn_8025CC48();
+s32 fn_8025CC94();
+void fn_8025CCA4(const DSPokemon *pokemon, s32 count);
