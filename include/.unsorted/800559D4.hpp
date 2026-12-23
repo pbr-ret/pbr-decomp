@@ -302,7 +302,7 @@ u8 fn_80058BA4();
 u16 fn_80058BCC(u32 month);
 u16 fn_80058BFC(s32 x, s32 y, u32 color);
 void fn_80058CBC(Unk80058EA0 *arg0);
-void fn_80058E34(u16 *arg0);
+void fn_80058E34(Unk80058EA0 *arg0);
 void fn_80058EA0(Unk80058EA0 *arg0);
 void fn_80058FD4(u8 alpha, BOOL arg1);
 void fn_80059208();
