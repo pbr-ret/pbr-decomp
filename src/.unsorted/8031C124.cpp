@@ -24,6 +24,9 @@
 
 #define LOCAL_ADDRESS 0x7F000001 // 127.0.0.1
 
+#define LOCAL_TIME_LIMIT 2000  // time in ms during which servers of the local network are searched
+#define ANSWER_TIME_LIMIT 2500 // time in ms that a server has to send its keys
+
 #define KEY_COUNT 154
 #define CRC32_POLYNOMIAL 0xEDB88320
 // Version of the SBCM commands ("Got different version SBcommand."), also the value of the keys VER and dwc_mver.
@@ -81,8 +84,14 @@ extern s32 lbl_8064038C;   // number of requests in use
 extern s32 lbl_80640390;   // number of elements of lbl_80640394
 extern Unk80351284 **lbl_80640394;
 extern s32 lbl_80640398; // number of calls of fn_80353EC8 minus those of fn_80353F18
+// 0 until fn_803394D4 ends. It stores 2 if bit 0 of the answer is set, else 3 if bit 1 is set, else 1. It also stores 1
+// when it has no socket, or no answer 2000 ms after it sent its packet again.
+extern s32 lbl_80640368;
+extern Unk80336828 *lbl_80640440; // Unk8035F12C
+extern Unk8035D660 *lbl_80640448;
+extern char *lbl_80640450;        // host to connect to in place of "%s.ms%d.gs.nintendowifi.net"
+extern Unk8035F028 *lbl_80640454; // list that fn_8035ED94 sorts
 void fn_801CA0F4(FILE *stream);
-void fn_8035F020(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7);
 
 // TODO Encodes data in base64 with the alphabet of lbl_8063DFE8 and '*' as padding; returns the length.
 s32 fn_8031C124(const u8 *src, u32 srcSize, char *dst, u32 dstSize) {
@@ -6445,8 +6454,310 @@ void fn_8035A8F0(void) {
     fn_8035A5CC();
 }
 
-void fn_8035CCBC(u8 *p, u32 v) {
-    *(u32 *)(p + 0x28) = v;
+// TODO Name: decrypts data in place
+void fn_8035C848(Unk8035C848 *cipher, u8 *data, s32 length) {
+    for (s32 i = 0; i < length; i++, data++) {
+        u8 encrypted = *data;
+        cipher->_101 += cipher->_000[cipher->_100];
+        cipher->_100++;
+        u8 value = cipher->_000[cipher->_104];
+        cipher->_000[cipher->_104] = cipher->_000[cipher->_101];
+        cipher->_000[cipher->_101] = cipher->_000[cipher->_103];
+        cipher->_000[cipher->_103] = cipher->_000[cipher->_100];
+        cipher->_000[cipher->_100] = value;
+        cipher->_102 += cipher->_000[value];
+        cipher->_103 = encrypted ^ cipher->_000[(u8)(cipher->_000[cipher->_102] + cipher->_000[cipher->_100])] ^
+                       cipher->_000[cipher->_000[(u8)(cipher->_000[cipher->_101] +
+                                                      (cipher->_000[cipher->_103] + cipher->_000[cipher->_104]))]];
+        cipher->_104 = encrypted;
+        *data = cipher->_103;
+    }
+}
+
+// TODO Name: takes a server out of a linked list; returns whether it was there
+BOOL fn_8035C928(Unk8035C928 *servers, Unk8035D660 *server) {
+    Unk8035D660 *current;
+    Unk8035D660 *previous;
+
+    for (current = servers->mFirst, previous = NULL; current != NULL; current = current->_24) {
+        if (current == server) {
+            if (previous != NULL) {
+                previous->_24 = current->_24;
+            }
+            if (servers->mFirst == current) {
+                servers->mFirst = current->_24;
+            }
+            if (servers->mLast == current) {
+                servers->mLast = previous;
+            }
+            servers->mCount--;
+            return TRUE;
+        }
+        previous = current;
+    }
+    return FALSE;
+}
+
+// Adds a server at the end of a linked list.
+static inline void appendServer(Unk8035C928 *servers, Unk8035D660 *server) {
+    if (servers->mLast != NULL) {
+        servers->mLast->_24 = server;
+    }
+    servers->mLast = server;
+    server->_24 = NULL;
+    if (servers->mFirst == NULL) {
+        servers->mFirst = server;
+    }
+    servers->mCount++;
+}
+
+// Empties a linked list without freeing its servers.
+static inline void emptyServers(Unk8035C928 *servers) {
+    servers->mLast = NULL;
+    servers->mFirst = NULL;
+    servers->mCount = 0;
+}
+
+// TODO Name: does nothing unless lbl_80640368 is 1 or noCheck is set
+void fn_8035CC1C(
+    Unk8035CC1C *query, s32 limit, Unk8035CC1CKind kind, BOOL noCheck, Unk8035CC1CCallback callback, void *param) {
+    if (!noCheck && lbl_80640368 != 1) {
+        return;
+    }
+    fn_80338FD0();
+    query->_00 = kind;
+    query->_04 = limit;
+    query->_40 = 0;
+    query->_44 = callback;
+    query->_48 = param;
+    query->_28 = 0;
+    query->_20 = fn_80337BC4(SO_PF_INET, SO_SOCK_DGRAM, SO_IPPROTO_UDP);
+    emptyServers(&query->_14);
+    emptyServers(&query->_08);
+}
+
+// TODO
+void fn_8035CCBC(Unk8035CC1C *query, u32 ownAddress) {
+    query->_28 = ownAddress;
+}
+
+// TODO Name: forgets all servers
+void fn_8035CCC4(Unk8035CC1C *query) {
+    emptyServers(&query->_14);
+    emptyServers(&query->_08);
+}
+
+// TODO Name: closes the socket and forgets all servers
+void fn_8035CCE4(Unk8035CC1C *query) {
+    fn_80337BFC(query->_20);
+    query->_20 = -1;
+    emptyServers(&query->_14);
+    emptyServers(&query->_08);
+}
+
+// TODO Name: asks a server for its keys now, or later if too many servers were asked
+void fn_8035CD38(Unk8035CC1C *query, Unk8035D660 *server, BOOL first, Unk8035CD38Type type, BOOL numberFirst) {
+    server->_14 &= UNK_8035D660_KEYS | UNK_8035D660_ANSWERED;
+    server->_28 = 0;
+    server->_20 = 0;
+    if (type == UNK_8035CD38_NOTHING) {
+        return;
+    }
+    if (type == UNK_8035CD38_SOME_KEYS) {
+        server->_14 |= UNK_8035D660_ASK_SOME_KEYS;
+    } else if (type == UNK_8035CD38_ALL_KEYS) {
+        server->_14 |= UNK_8035D660_ASK_ALL_KEYS;
+    } else if (type == UNK_8035CD38_NOTHING) {
+        server->_14 |= UNK_8035D660_ASK_NOTHING;
+    } else {
+        return;
+    }
+    if (numberFirst && (type == UNK_8035CD38_SOME_KEYS || type == UNK_8035CD38_ALL_KEYS)) {
+        server->_14 |= UNK_8035D660_NUMBER_FIRST;
+    }
+    if (query->_08.mCount < query->_04) {
+        fn_8035C99C(query, server);
+        return;
+    }
+    if (first) {
+        server->_24 = query->_14.mFirst;
+        query->_14.mFirst = server;
+        if (query->_14.mLast == NULL) {
+            query->_14.mLast = server;
+        }
+        query->_14.mCount++;
+    } else {
+        appendServer(&query->_14, server);
+    }
+}
+
+// Calls the function of a query for a server that answered.
+static inline void endQuery(Unk8035CC1C *query, Unk8035D660 *server) {
+    server->_14 &= (u8)~UNK_8035D660_ASK;
+    server->_1C = fn_80338FD8() - server->_1C;
+    fn_8035C928(&query->_08, server);
+    query->_44(query, UNK_8035CC1C_ANSWER, server, query->_48);
+}
+
+// TODO Name: reads the answer of a server for UNK_8035CC1C_BINARY
+void fn_8035CE34(Unk8035CC1C *query, Unk8035D660 *server, const char *data, s32 length) {
+    if (data[0] != 0 && data[0] != 9) {
+        return;
+    }
+    data += 5;
+    length -= 5;
+    if (server->_14 & UNK_8035D660_NUMBER_FIRST) {
+        server->_14 &= ~UNK_8035D660_NUMBER_FIRST;
+        if (length > 0) {
+            server->_20 = atoi(data);
+            fn_8035C928(&query->_08, server);
+            fn_8035C99C(query, server);
+            query->_44(query, UNK_8035CC1C_NUMBER, server, query->_48);
+            return;
+        }
+    } else if (server->_14 & UNK_8035D660_ASK_SOME_KEYS) {
+        for (s32 i = 0; i < query->_40; i++) {
+            s32 valueLength = fn_8035F214(data, length);
+            if (valueLength < 0) {
+                break;
+            }
+            fn_8035D538(server, lbl_8044BB78[query->_2C[i]], data);
+            data += valueLength;
+            length -= valueLength;
+        }
+        server->_14 |= UNK_8035D660_SOME_KEYS | UNK_8035D660_ANSWERED;
+    } else if (data[0] != '\0' && strncmp("splitnum", data, 8) == 0) {
+        fn_8035DC34(server, data, length);
+        if (server->_28 != 0xFF) {
+            return;
+        }
+        server->_14 |= UNK_8035D660_KEYS | UNK_8035D660_ANSWERED;
+    } else {
+        fn_8035DA50(server, data, length);
+        server->_14 |= UNK_8035D660_KEYS | UNK_8035D660_ANSWERED;
+    }
+    endQuery(query, server);
+}
+
+// TODO Name: reads the answers that came. With discard, reads socket 0 in place of the socket of the query and does not
+// use what it reads. The only caller does not set it.
+void fn_8035D00C(Unk8035CC1C *query, BOOL discard) {
+    SOSockAddrIn address;
+    s32 addressLength = sizeof(address);
+    char data[2048];
+    Unk8035D660 *server;
+    s32 length;
+    s32 socket = 0;
+
+    if (!discard) {
+        socket = query->_20;
+    }
+    while (fn_8033884C(socket)) {
+        length = fn_80337E04(socket, data, sizeof(data) - 1, 0, &address, &addressLength);
+        if (length == -1) {
+            break;
+        }
+        data[length] = '\0';
+        for (server = query->_08.mFirst; server != NULL; server = server->_24) {
+            if ((discard && (server->_15 & UNK_803605F0_ADDRESS_10) && server->_10 == address.addr.addr) ||
+                (server->_00 == address.addr.addr && (server->_04 == address.port || discard)) ||
+                (server->_00 == query->_28 && (server->_15 & UNK_803605F0_PRIVATE_ADDRESS) &&
+                 server->_08 == address.addr.addr && server->_0C == address.port)) {
+                if (!discard) {
+                    if (query->_00 == UNK_8035CC1C_BINARY) {
+                        fn_8035CE34(query, server, data, length);
+                    } else {
+                        BOOL final = strstr(data, "\\final\\") != NULL;
+                        fn_8035D894(server, data);
+                        if (final) {
+                            if (server->_14 & UNK_8035D660_ASK_SOME_KEYS) {
+                                server->_14 |= UNK_8035D660_SOME_KEYS | UNK_8035D660_ANSWERED;
+                            } else {
+                                server->_14 |= UNK_8035D660_ALL_KEYS | UNK_8035D660_ANSWERED;
+                            }
+                            endQuery(query, server);
+                        }
+                    }
+                }
+                break;
+            }
+        }
+    }
+}
+
+// Takes the first server out of a linked list.
+static inline Unk8035D660 *removeFirstServer(Unk8035C928 *servers) {
+    Unk8035D660 *server = servers->mFirst;
+    if (server != NULL) {
+        servers->mFirst = server->_24;
+        if (servers->mFirst == NULL) {
+            servers->mLast = NULL;
+        }
+        servers->mCount--;
+    }
+    return server;
+}
+
+// TODO Name: reads the answers, gives up the servers that did not answer and asks the next ones
+void fn_8035D1E8(Unk8035CC1C *query) {
+    if (query->_08.mCount == 0) {
+        return;
+    }
+    fn_8035D00C(query, FALSE);
+    u32 now = fn_80338FD8();
+    while (query->_08.mFirst != NULL) {
+        if (now <= query->_08.mFirst->_1C + ANSWER_TIME_LIMIT) {
+            break;
+        }
+        query->_08.mFirst->_15 |= UNK_8035D660_NO_ANSWER;
+        query->_08.mFirst->_1C = ANSWER_TIME_LIMIT;
+        query->_08.mFirst->_15 &= (u8)~UNK_8035D660_ANY_ASK;
+        query->_44(query, UNK_8035CC1C_NO_ANSWER, query->_08.mFirst, query->_48);
+        removeFirstServer(&query->_08);
+    }
+    if (query->_14.mCount > 0) {
+        while (query->_08.mCount < query->_04 && query->_14.mCount > 0) {
+            fn_8035C99C(query, removeFirstServer(&query->_14));
+        }
+    }
+    if (query->_08.mCount == 0) {
+        query->_44(query, UNK_8035CC1C_END, NULL, query->_48);
+    }
+}
+
+// TODO Name: adds a key to ask for
+void fn_8035D364(Unk8035CC1C *query, u8 key) {
+    if (query->_40 >= 20) {
+        return;
+    }
+    query->_2C[query->_40++] = key;
+}
+
+// TODO Name: stops asking a server
+void fn_8035D384(Unk8035CC1C *query, Unk8035D660 *server) {
+    if (!fn_8035C928(&query->_08, server)) {
+        fn_8035C928(&query->_14, server);
+    }
+}
+
+// Hash of a text, without regard to case.
+static inline u32 hashText(const char *text) {
+    u32 hash = 0;
+    while (*text != '\0') {
+        hash = hash * 0x9CCF9319 + tolower(*text);
+        text++;
+    }
+    return hash;
+}
+
+// TODO Name: hash of a string, whatever the case of its letters
+s32 fn_8035D3D4(const void *element, s32 bucketCount) {
+    return hashText(((const Unk8035F12C *)element)->_0) % bucketCount;
+}
+
+// TODO
+int fn_8035D448(const void *element0, const void *element1) {
+    return strcmpi(((const Unk8035F12C *)element0)->_0, ((const Unk8035F12C *)element1)->_0);
 }
 
 // TODO Name: frees the string that an element points to
@@ -6454,61 +6765,993 @@ void fn_8035D454(void *element) {
     fn_80339338(*(char **)element);
 }
 
-u32 fn_8035D824(u8 *p) {
-    return *(u32 *)(p + 0x0);
+// TODO Name: table of the strings that are shared, created at the first call
+Unk80336828 *fn_8035D45C(Unk8035F028 *) {
+    if (lbl_80640440 == NULL) {
+        lbl_80640440 = fn_80336828(sizeof(Unk8035F12C), 500, 4, fn_8035D3D4, fn_8035D448, fn_8035D454);
+    }
+    return lbl_80640440;
 }
 
-u16 fn_8035D834(u8 *p) {
-    return *(u16 *)(p + 0x4);
+// TODO Name: frees the table of the strings that are shared if it is empty
+void fn_8035D4B4(Unk8035F028 *) {
+    if (lbl_80640440 != NULL && fn_80336948(lbl_80640440) == 0) {
+        fn_803368CC(lbl_80640440);
+        lbl_80640440 = NULL;
+    }
 }
 
-u32 fn_8035D83C(u8 *p) {
-    return (*(u8 *)(p + 0x15) >> 1) & 0x1;
+// TODO Name: frees a server
+void fn_8035D4F8(Unk8035D660 **element) {
+    Unk8035D660 *server = *element;
+    fn_803368CC(server->_18);
+    server->_18 = NULL;
+    fn_80339338(server);
 }
 
-u32 fn_8035D874(u8 *p) {
-    return *(u32 *)(p + 0x8);
+// TODO Name: sets the value of a key
+void fn_8035D538(Unk8035D660 *server, const char *name, const char *value) {
+    Unk8035D538 key;
+    key._0 = fn_8035F12C(NULL, name);
+    key._4 = fn_8035F12C(NULL, value);
+    fn_803369D0(server->_18, &key);
 }
 
-void fn_8035D884(u8 *p, u32 v) {
-    *(u32 *)(p + 0x24) = v;
+// TODO Name: value of a key
+const char *fn_8035D604(Unk8035D660 *server, const char *name, const char *defaultValue) {
+    Unk8035D538 key;
+    const Unk8035D538 *found;
+
+    if (server == NULL) {
+        return NULL;
+    }
+    key._0 = name;
+    found = (const Unk8035D538 *)fn_80336B1C(server->_18, &key);
+    if (found == NULL) {
+        return defaultValue;
+    }
+    return found->_4;
 }
 
-u32 fn_8035D88C(u8 *p) {
-    return *(u32 *)(p + 0x24);
+// TODO fn_8032F5D0 prints the result with "SBServerGetPublicAddress      = %s".
+char *fn_8035D7F8(const Unk8035D660 *server) {
+    SOInAddr address;
+    address.addr = server->_00;
+    return SOInetNtoA(address);
 }
 
-void fn_8035E044(u8 *p, u8 v) {
-    *(u8 *)(p + 0x15) = v;
+// TODO fn_8032F5D0 prints the result with "SBServerGetPublicInetAddres   = %x".
+u32 fn_8035D824(const Unk8035D660 *server) {
+    return server->_00;
 }
 
-void fn_8035E04C(u8 *p, u32 x, u16 y) {
-    *(u32 *)(p + 0x8) = x;
-    *(u16 *)(p + 0xc) = y;
+// TODO fn_8032F5D0 prints the result with "SBServerGetPublicQueryPort    = %d".
+u16 fn_8035D82C(const Unk8035D660 *server) {
+    return SONtoHs(server->_04);
 }
 
-void fn_8035E058(u8 *p, u32 v) {
-    *(u32 *)(p + 0x10) = v;
+// TODO Name: public port in network order
+u16 fn_8035D834(const Unk8035D660 *server) {
+    return server->_04;
 }
 
-void fn_8035E060(u8 *p, u8 v) {
-    *(u8 *)(p + 0x14) = v;
+// TODO fn_8032F5D0 prints the result with "SBServerHasPrivateAddress     = %d".
+BOOL fn_8035D83C(const Unk8035D660 *server) {
+    return (server->_15 & UNK_803605F0_PRIVATE_ADDRESS) != 0;
 }
 
-u8 fn_8035E068(u8 *p) {
-    return *(u8 *)(p + 0x14);
+// TODO fn_8032F5D0 prints the result with "SBServerGetPrivateAddress     = %s".
+char *fn_8035D848(const Unk8035D660 *server) {
+    SOInAddr address;
+    address.addr = server->_08;
+    return SOInetNtoA(address);
+}
+
+// TODO fn_8032F5D0 prints the result with "SBServerGetPrivateInetAddress = %x".
+u32 fn_8035D874(const Unk8035D660 *server) {
+    return server->_08;
+}
+
+// TODO fn_8032F5D0 prints the result with "SBServerGetPrivateQueryPort   = %d".
+u16 fn_8035D87C(const Unk8035D660 *server) {
+    return SONtoHs(server->_0C);
+}
+
+// TODO
+void fn_8035D884(Unk8035D660 *server, Unk8035D660 *next) {
+    server->_24 = next;
+}
+
+// TODO
+Unk8035D660 *fn_8035D88C(const Unk8035D660 *server) {
+    return server->_24;
+}
+
+// TODO Name: gives back the two strings of a key
+void fn_8035DEA0(void *element) {
+    Unk8035D538 *key = (Unk8035D538 *)element;
+    fn_8035F1B4(NULL, key->_0);
+    fn_8035F1B4(NULL, key->_4);
+}
+
+// TODO Name: hash of the name of a key. The DOL holds this function twice, see fn_8035D3D4.
+s32 fn_8035DEE0(const void *element, s32 bucketCount) {
+    return hashText(((const Unk8035D538 *)element)->_0) % bucketCount;
+}
+
+// TODO
+int fn_8035DF54(const void *element0, const void *element1) {
+    const Unk8035D538 *key0 = (const Unk8035D538 *)element0;
+    const Unk8035D538 *key1 = (const Unk8035D538 *)element1;
+
+    if (key0->_0 == NULL || key1->_0 == NULL) {
+        return 1;
+    }
+    return strcmpi(key0->_0, key1->_0);
+}
+
+// TODO Name: allocates a server
+Unk8035D660 *fn_8035DF7C(Unk8035F028 *, u32 address, u16 port) {
+    Unk8035D660 *server = (Unk8035D660 *)fn_80339314(sizeof(Unk8035D660));
+    if (server == NULL) {
+        return NULL;
+    }
+    server->_18 = fn_80336828(sizeof(Unk8035D538), 8, 4, fn_8035DEE0, fn_8035DF54, fn_8035DEA0);
+    if (server->_18 == NULL) {
+        fn_80339338(server);
+        return NULL;
+    }
+    server->_14 = 0;
+    server->_15 = 0;
+    server->_24 = NULL;
+    server->_1C = 0;
+    server->_10 = 0;
+    server->_00 = address;
+    server->_04 = port;
+    server->_08 = 0;
+    server->_0C = 0;
+    return server;
+}
+
+// TODO
+void fn_8035E044(Unk8035D660 *server, u8 flags) {
+    server->_15 = flags;
+}
+
+// TODO Name: sets the private address and port, in network order
+void fn_8035E04C(Unk8035D660 *server, u32 address, u16 port) {
+    server->_08 = address;
+    server->_0C = port;
+}
+
+// TODO
+void fn_8035E058(Unk8035D660 *server, u32 address) {
+    server->_10 = address;
+}
+
+// TODO
+void fn_8035E060(Unk8035D660 *server, u8 state) {
+    server->_14 = state;
+}
+
+// TODO
+u8 fn_8035E068(const Unk8035D660 *server) {
+    return server->_14;
+}
+
+// TODO Name: whether fn_8035DF7C failed. No code writes lbl_80640448, which is NULL.
+BOOL fn_8035E070(const Unk8035D660 *server) {
+    return server == lbl_80640448;
+}
+
+// Clears _830 if a server has its address.
+static inline void clearAddress(Unk8035E8B0 *browser, const Unk8035D660 *server) {
+    if (server != NULL && server->_00 == browser->_830 && server->_04 == browser->_834) {
+        browser->_830 = 0;
+    }
+}
+
+// TODO Name: function that the list of servers calls
+void fn_8035E084(Unk8035F028 *list, Unk8035F028Event event, Unk8035D660 *server, void *param) {
+    Unk8035E8B0 *browser = (Unk8035E8B0 *)param;
+
+    switch (event) {
+        case UNK_8035F028_ADDED:
+            browser->_838(browser, UNK_8035E3B8_ADDED, server, browser->_83C);
+            if ((!(server->_14 & UNK_8035D660_KEYS) || !(server->_14 & UNK_8035D660_ANSWERED)) &&
+                !(server->_14 & UNK_8035D660_ANY_ASK) && !browser->_82C) {
+                Unk8035CD38Type type;
+                if (server->_15 & UNK_803605F0_1) {
+                    if (browser->_04C._000 == UNK_8035F028_LOCAL || browser->_000._40 == 0) {
+                        type = UNK_8035CD38_ALL_KEYS;
+                    } else {
+                        type = UNK_8035CD38_SOME_KEYS;
+                    }
+                } else {
+                    type = UNK_8035CD38_NOTHING;
+                }
+                if (list->_7D0 & UNK_8035F028_NUMBER_FIRST) {
+                    fn_8035CD38(&browser->_000, server, FALSE, type, TRUE);
+                } else {
+                    fn_8035CD38(&browser->_000, server, FALSE, type, FALSE);
+                }
+            }
+            break;
+        case UNK_8035F028_UPDATED:
+            if (!(server->_14 & (UNK_8035D660_KEYS | UNK_8035D660_ANSWERED))) {
+                browser->_838(browser, UNK_8035E3B8_NO_KEYS, server, browser->_83C);
+            } else {
+                browser->_838(browser, UNK_8035E3B8_KEYS, server, browser->_83C);
+            }
+            break;
+        case UNK_8035F028_REMOVED:
+            if (server->_14 & UNK_8035D660_ANY_ASK) {
+                fn_8035D384(&browser->_000, server);
+            }
+            browser->_838(browser, UNK_8035E3B8_REMOVED, server, browser->_83C);
+            break;
+        case UNK_8035F028_END:
+            if (browser->_828) {
+                fn_80360044(list);
+            }
+            if (fn_80335EE8(list->_004) == 0 || browser->_000._08.mCount == 0) {
+                browser->_838(browser, UNK_8035E3B8_END, NULL, browser->_83C);
+            }
+            break;
+        case UNK_8035F028_ERROR:        browser->_838(browser, UNK_8035E3B8_ERROR, NULL, browser->_83C); break;
+        case UNK_8035F028_OWN_ADDRESS:  fn_8035CCBC(&browser->_000, browser->_04C._6A4); break;
+        case UNK_8035F028_DISCONNECTED:
+        case UNK_8035F028_7:            break;
+    }
+    clearAddress(browser, server);
+}
+
+// TODO Name: function that is called when servers send their keys
+void fn_8035E2BC(Unk8035CC1C *, Unk8035CC1CEvent event, Unk8035D660 *server, void *param) {
+    Unk8035E8B0 *browser = (Unk8035E8B0 *)param;
+
+    switch (event) {
+        case UNK_8035CC1C_NO_ANSWER: browser->_838(browser, UNK_8035E3B8_NO_KEYS, server, browser->_83C); break;
+        case UNK_8035CC1C_ANSWER:    browser->_838(browser, UNK_8035E3B8_KEYS, server, browser->_83C); break;
+        case UNK_8035CC1C_END:       browser->_838(browser, UNK_8035E3B8_END, server, browser->_83C); break;
+        case UNK_8035CC1C_NUMBER:    browser->_838(browser, UNK_8035E3B8_NUMBER, server, browser->_83C); return;
+    }
+    clearAddress(browser, server);
+}
+
+// TODO Name: allocates a search for servers; returns NULL unless lbl_80640368 is 1 or noCheck is set
+Unk8035E8B0 *fn_8035E3B8(const char *arg0,
+                         const char *arg1,
+                         const char *arg2,
+                         s32 arg3,
+                         s32 limit,
+                         Unk8035CC1CKind kind,
+                         BOOL noCheck,
+                         Unk8035E3B8Callback callback,
+                         void *param) {
+    if (!noCheck && lbl_80640368 != 1) {
+        return NULL;
+    }
+    Unk8035E8B0 *browser = (Unk8035E8B0 *)fn_80339314(sizeof(Unk8035E8B0));
+    if (browser == NULL) {
+        return NULL;
+    }
+    browser->_838 = callback;
+    browser->_83C = param;
+    browser->_82C = FALSE;
+    fn_8035F24C(&browser->_04C, arg0, arg1, arg2, arg3, noCheck, fn_8035E084, browser);
+    fn_8035CC1C(&browser->_000, limit, kind, noCheck, fn_8035E2BC, browser);
+    return browser;
+}
+
+// TODO Name: frees a search for servers
+void fn_8035E49C(Unk8035E8B0 *browser) {
+    fn_803601B0(&browser->_04C);
+    fn_8035CCE4(&browser->_000);
+    fn_80339338(browser);
+}
+
+// TODO Name: asks for the list of servers; without async, returns when it is complete and all servers were asked
+Unk8035F028Result fn_8035E4DC(Unk8035E8B0 *browser,
+                              BOOL async,
+                              BOOL disconnect,
+                              const u8 *keys,
+                              s32 keyCount,
+                              const char *filter,
+                              s32 options,
+                              s32 limit) {
+    char names[256] = {0};
+    const char *name;
+    s32 length = 0;
+    Unk8035F028Result result;
+
+    browser->_828 = disconnect;
+    browser->_000._40 = 0;
+    for (s32 i = 0; i < keyCount; i++) {
+        name = lbl_8044BB78[keys[i]];
+        s32 nameLength = strlen(name);
+        if (length + nameLength + 1 >= 256) {
+            break;
+        }
+        length += sprintf(names + length, "\\%s", name);
+        fn_8035D364(&browser->_000, keys[i]);
+    }
+    result = fn_8035F880(&browser->_04C, names, filter, options, limit);
+    if (result != UNK_8035F028_SUCCESS) {
+        return result;
+    }
+    if (!async) {
+        while (browser->_04C._000 == UNK_8035F028_LIST ||
+               (browser->_000._08.mCount > 0 && result == UNK_8035F028_SUCCESS)) {
+            fn_80339024(10);
+            fn_8035D1E8(&browser->_000);
+            result = fn_80362518(&browser->_04C);
+        }
+    }
+    return result;
+}
+
+// TODO
+Unk8035F028Result fn_8035E620(
+    Unk8035E8B0 *browser, BOOL async, BOOL disconnect, const u8 *keys, s32 keyCount, const char *filter, s32 limit) {
+    return fn_8035E4DC(browser, async, disconnect, keys, keyCount, filter, UNK_8035E4DC_LIMIT, limit);
+}
+
+// TODO Name: searches servers in the local network, on the ports from firstPort to lastPort
+Unk8035F028Result fn_8035E62C(Unk8035E8B0 *browser, BOOL async, u16 firstPort, u16 lastPort) {
+    Unk8035F028Result result = UNK_8035F028_SUCCESS;
+
+    fn_80360044(&browser->_04C);
+    fn_8035CCC4(&browser->_000);
+    fn_8035FD80(&browser->_04C, firstPort, lastPort, browser->_000._00);
+    if (!async) {
+        while (browser->_04C._000 == UNK_8035F028_LOCAL ||
+               (browser->_000._08.mCount > 0 && result == UNK_8035F028_SUCCESS)) {
+            fn_80339024(10);
+            fn_8035D1E8(&browser->_000);
+            result = fn_80362518(&browser->_04C);
+        }
+    }
+    return result;
+}
+
+// TODO Name: sends data to a server through the server that gives the list
+Unk8035F028Result fn_8035E6DC(Unk8035E8B0 *browser, const char *address, u16 port, const void *data, s32 size) {
+    return fn_803621E4(&browser->_04C, fn_80337F70(address), SOHtoNs(port), data, size);
+}
+
+// TODO Name: sends a number to a server through the server that gives the list
+Unk8035F028Result fn_8035E744(Unk8035E8B0 *browser, const char *address, u16 port, u32 cookie) {
+    return fn_803622E8(&browser->_04C, fn_80337F70(address), SOHtoNs(port), cookie);
+}
+
+// TODO Name: removes a server from the list; fn_8032F848 then prints "Deleted server [%d]"
+void fn_8035E7B4(Unk8035E8B0 *browser, Unk8035D660 *server) {
+    s32 index = fn_8035EF00(&browser->_04C, server);
+    if (index != -1) {
+        fn_8035EF88(&browser->_04C, index);
+    }
+}
+
+// TODO Name: reads what came from the servers and for the list
+Unk8035F028Result fn_8035E7F8(Unk8035E8B0 *browser) {
+    fn_8035D1E8(&browser->_000);
+    return fn_80362518(&browser->_04C);
+}
+
+// TODO Name: stops and removes all servers
+void fn_8035E82C(Unk8035E8B0 *browser) {
+    fn_80360044(&browser->_04C);
+    fn_8035CCC4(&browser->_000);
+    fn_8035F050(&browser->_04C);
+}
+
+// TODO
+Unk8035E86CState fn_8035E86C(Unk8035E8B0 *browser) {
+    if (browser->_000._08.mCount > 0) {
+        return UNK_8035E86C_SERVERS;
+    }
+    if (browser->_04C._000 == UNK_8035F028_LIST || browser->_04C._000 == UNK_8035F028_LOCAL) {
+        return UNK_8035E86C_LIST;
+    }
+    if (browser->_04C._000 == UNK_8035F028_CLOSED) {
+        return UNK_8035E86C_CLOSED;
+    }
+    return UNK_8035E86C_OPEN;
 }
 
 // TODO Returns a server of the list; fn_8032F848 prints its index ("Deleted server [%d]").
-Unk8035D660 *fn_8035E8B0(Unk8035E8B0 *arg0, s32 idx) {
-    return fn_8035F028(&arg0->_04C, idx);
+Unk8035D660 *fn_8035E8B0(Unk8035E8B0 *browser, s32 index) {
+    return fn_8035F028(&browser->_04C, index);
 }
 
-void fn_8035E8B8(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7) {
-    fn_8035F020(a0 + 0x4c, a1, a2, a3, a4, a5, a6, a7);
+// TODO Name: number of servers
+s32 fn_8035E8B8(Unk8035E8B0 *browser) {
+    return fn_8035F020(&browser->_04C);
 }
 
-u32 fn_8035E940(u8 *p) {
-    return *(u32 *)(p + 0x6f0);
+// TODO Name: sorts the servers by the value of a key
+void fn_8035E8C0(Unk8035E8B0 *browser, BOOL ascending, const char *name, Unk8035ED94Type type) {
+    Unk8035ED94 key;
+    key._100 = type;
+    strcpy(key._000, name);
+    fn_8035ED94(&browser->_04C, ascending, key);
+}
+
+// TODO
+u32 fn_8035E940(Unk8035E8B0 *browser) {
+    return browser->_04C._6A4;
+}
+
+// Sign of a number, as 1, 0 or -1.
+static inline s32 getSign(f32 value) {
+    if (value > 0.0f) {
+        return 1;
+    }
+    return value < 0.0f ? -1 : 0;
+}
+
+// TODO Name: compares two servers by the second key
+s32 fn_8035E948(Unk8035D660 *server0, Unk8035D660 *server1) {
+    const Unk8035ED94 *key = &lbl_80640454->_59C;
+    s32 result;
+    f64 difference;
+
+    switch (key->_100) {
+        case UNK_8035ED94_INTEGER:
+            result = fn_8035D660(server0, key->_000, 0) - fn_8035D660(server1, key->_000, 0);
+            break;
+        case UNK_8035ED94_FLOAT:
+            difference = fn_8035D784(server0, key->_000, 0.0) - fn_8035D784(server1, key->_000, 0.0);
+            if (!lbl_80640454->_6A0) {
+                difference = -difference;
+            }
+            return getSign(difference);
+        case UNK_8035ED94_STRING:
+            result = strcmp(fn_8035D604(server0, key->_000, ""), fn_8035D604(server1, key->_000, ""));
+            break;
+        case UNK_8035ED94_STRING_CASE_INSENSITIVE:
+            result = strcmpi(fn_8035D604(server0, key->_000, ""), fn_8035D604(server1, key->_000, ""));
+            break;
+        default: return 0;
+    }
+    if (!lbl_80640454->_6A0) {
+        result = -result;
+    }
+    return result;
+}
+
+// TODO Name: UNK_8035ED94_INTEGER
+int fn_8035EAD8(const void *element0, const void *element1) {
+    Unk8035D660 *server0 = *(Unk8035D660 *const *)element0;
+    Unk8035D660 *server1 = *(Unk8035D660 *const *)element1;
+    const Unk8035ED94 *key = &lbl_80640454->_498;
+    s32 result = fn_8035D660(server0, key->_000, 0) - fn_8035D660(server1, key->_000, 0);
+
+    if (result == 0) {
+        return fn_8035E948(server0, server1);
+    }
+    if (!lbl_80640454->_6A0) {
+        result = -result;
+    }
+    return result;
+}
+
+// TODO Name: UNK_8035ED94_FLOAT
+int fn_8035EB74(const void *element0, const void *element1) {
+    Unk8035D660 *server0 = *(Unk8035D660 *const *)element0;
+    Unk8035D660 *server1 = *(Unk8035D660 *const *)element1;
+    const Unk8035ED94 *key = &lbl_80640454->_498;
+    f64 difference = fn_8035D784(server0, key->_000, 0.0) - fn_8035D784(server1, key->_000, 0.0);
+
+    if (!((f32)difference > 0.0f) && !((f32)difference < 0.0f)) {
+        return fn_8035E948(server0, server1);
+    }
+    if (!lbl_80640454->_6A0) {
+        difference = -difference;
+    }
+    return getSign(difference);
+}
+
+// TODO Name: UNK_8035ED94_STRING
+int fn_8035EC4C(const void *element0, const void *element1) {
+    Unk8035D660 *server0 = *(Unk8035D660 *const *)element0;
+    Unk8035D660 *server1 = *(Unk8035D660 *const *)element1;
+    const Unk8035ED94 *key = &lbl_80640454->_498;
+    s32 result = strcmp(fn_8035D604(server0, key->_000, ""), fn_8035D604(server1, key->_000, ""));
+
+    if (result == 0) {
+        return fn_8035E948(server0, server1);
+    }
+    if (!lbl_80640454->_6A0) {
+        result = -result;
+    }
+    return result;
+}
+
+// TODO Name: UNK_8035ED94_STRING_CASE_INSENSITIVE
+int fn_8035ECF0(const void *element0, const void *element1) {
+    Unk8035D660 *server0 = *(Unk8035D660 *const *)element0;
+    Unk8035D660 *server1 = *(Unk8035D660 *const *)element1;
+    const Unk8035ED94 *key = &lbl_80640454->_498;
+    s32 result = strcmpi(fn_8035D604(server0, key->_000, ""), fn_8035D604(server1, key->_000, ""));
+
+    if (result == 0) {
+        return fn_8035E948(server0, server1);
+    }
+    if (!lbl_80640454->_6A0) {
+        result = -result;
+    }
+    return result;
+}
+
+// TODO Name: index of a server, -1 if it is not in the list
+s32 fn_8035EF00(Unk8035F028 *list, const Unk8035D660 *server) {
+    s32 count = fn_80335EE8(list->_004);
+
+    for (s32 i = 0; i < count; i++) {
+        if (server == *(Unk8035D660 **)fn_80335EF0(list->_004, i)) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// Adds a server to those that freeRemovedServers frees.
+static inline void addRemovedServer(Unk8035F028 *list, Unk8035D660 *server) {
+    if (list->_7D8 == NULL) {
+        fn_8035D884(server, NULL);
+    } else {
+        fn_8035D884(server, list->_7D8);
+    }
+    list->_7D8 = server;
+}
+
+// TODO Name: removes a server
+void fn_8035EF88(Unk8035F028 *list, s32 index) {
+    Unk8035D660 *server = *(Unk8035D660 **)fn_80335EF0(list->_004, index);
+    list->_488(list, UNK_8035F028_REMOVED, server, list->_494);
+    fn_80336270(list->_004, index);
+    addRemovedServer(list, server);
+}
+
+// TODO Name: number of servers
+s32 fn_8035F020(Unk8035F028 *list) {
+    return fn_80335EE8(list->_004);
+}
+
+// TODO
+Unk8035D660 *fn_8035F028(Unk8035F028 *list, s32 index) {
+    return *(Unk8035D660 **)fn_80335EF0(list->_004, index);
+}
+
+// Frees the servers that addRemovedServer kept.
+static inline void freeRemovedServers(Unk8035F028 *list) {
+    Unk8035D660 *server;
+    Unk8035D660 *next;
+
+    if (list->_7D8 == NULL) {
+        return;
+    }
+    for (server = list->_7D8; server != NULL; server = next) {
+        next = fn_8035D88C(server);
+        fn_8035D4F8(&server);
+    }
+    list->_7D8 = NULL;
+}
+
+// TODO Name: removes and frees all servers
+void fn_8035F050(Unk8035F028 *list) {
+    s32 count = fn_80335EE8(list->_004);
+
+    for (s32 i = 0; i < count; i++) {
+        addRemovedServer(list, *(Unk8035D660 **)fn_80335EF0(list->_004, i));
+    }
+    fn_80336708(list->_004);
+    freeRemovedServers(list);
+}
+
+// TODO Name: copy of a string that is shared by all that ask for it
+const char *fn_8035F12C(Unk8035F028 *list, const char *string) {
+    Unk8035F12C shared;
+    Unk8035F12C *found;
+
+    shared._0 = string;
+    found = (Unk8035F12C *)fn_80336B1C(fn_8035D45C(list), &shared);
+    if (found != NULL) {
+        found->_4++;
+        return found->_0;
+    }
+    shared._0 = fn_80338F04(string);
+    shared._4 = 1;
+    fn_803369D0(fn_8035D45C(list), &shared);
+    return shared._0;
+}
+
+// TODO Name: gives back a string from fn_8035F12C
+void fn_8035F1B4(Unk8035F028 *list, const char *string) {
+    Unk8035F12C shared;
+    Unk8035F12C *found;
+
+    shared._0 = string;
+    found = (Unk8035F12C *)fn_80336B1C(fn_8035D45C(list), &shared);
+    if (found != NULL) {
+        found->_4--;
+        if (found->_4 == 0) {
+            fn_80336A78(fn_8035D45C(list), &shared);
+        }
+    }
+}
+
+// TODO Name: length of a string with its last zero, -1 if the zero is not in the data
+s32 fn_8035F214(const char *data, s32 length) {
+    for (s32 i = 0; i < length; i++) {
+        if (data[i] == '\0') {
+            return i + 1;
+        }
+    }
+    return -1;
+}
+
+// TODO Name: does nothing unless lbl_80640368 is 1 or noCheck is set
+void fn_8035F24C(Unk8035F028 *list,
+                 const char *arg1,
+                 const char *arg2,
+                 const char *arg3,
+                 s32 arg4,
+                 BOOL noCheck,
+                 Unk8035F028Callback callback,
+                 void *param) {
+    if (!noCheck && lbl_80640368 != 1) {
+        return;
+    }
+    list->_000 = UNK_8035F028_CLOSED;
+    list->_004 = fn_80335DB8(sizeof(Unk8035D660 *), 100, NULL);
+    list->_7D8 = NULL;
+    fn_8035D45C(list);
+    strcpy(list->_00C, arg1);
+    strcpy(list->_030, arg2);
+    strcpy(list->_054, arg3);
+    list->_488 = callback;
+    list->_48C = NULL;
+    list->_494 = param;
+    list->_6A4 = 0;
+    list->_6B4 = -1;
+    list->_07C = NULL;
+    list->_080 = 0;
+    list->_008 = NULL;
+    list->_484 = -1;
+    list->_480 = 0;
+    list->_6A8 = 0;
+    list->_6BC = arg4;
+    strcpy(list->_498._000, "");
+    strcpy(list->_59C._000, "");
+    list->_6B0 = "";
+    list->_7D4 = NULL;
+    list->_7D0 = UNK_8035F028_NUMBER_FIRST;
+    srand(fn_80338FD8());
+    fn_80338FD0();
+}
+
+// TODO Name: connects to the server that gives the list; the name of the game gives the number in its host
+Unk8035F028Result fn_8035F364(Unk8035F028 *list) {
+    SOSockAddrIn address;
+    char host[128];
+    s32 number = hashText(list->_00C) % 20;
+    if (lbl_80640450 != NULL) {
+        strcpy(host, lbl_80640450);
+    } else {
+        sprintf(host, "%s.ms%d.gs.nintendowifi.net", list->_00C, number);
+    }
+    address.family = SO_PF_INET;
+    address.port = SOHtoNs(28910);
+    address.addr.addr = fn_80337F70(host);
+    if (address.addr.addr == 0xFFFFFFFF) {
+        SOHostEnt *hostEntry = fn_803380D8(host);
+        if (hostEntry == NULL) {
+            return UNK_8035F028_NO_HOST;
+        }
+        memcpy(&address.addr, hostEntry->addrList[0], sizeof(address.addr));
+    }
+    if (list->_6B4 == -1) {
+        list->_6B4 = fn_80337BC4(SO_PF_INET, SO_SOCK_STREAM, SO_IPPROTO_TCP);
+        if (list->_6B4 == -1) {
+            return UNK_8035F028_NO_SOCKET;
+        }
+    }
+    if (fn_80337CDC(list->_6B4, &address, sizeof(address)) != 0) {
+        fn_80337BFC(list->_6B4);
+        list->_6B4 = -1;
+        return UNK_8035F028_CONNECTION_FAILED;
+    }
+    return UNK_8035F028_SUCCESS;
+}
+
+// TODO Name: reads what fn_8036190C or fn_803608C0 found: a server and its keys; returns the length of what was read
+s32 fn_803605F0(Unk8035F028 *list, Unk8035D660 *server, const char *data, s32 length, BOOL indexed) {
+    u32 address;
+    u16 value;
+    u16 port;
+    s32 start = length;
+    u8 flags = data[0];
+
+    fn_8035E044(server, flags);
+    data += 5;
+    length -= 5;
+    if (flags & UNK_803605F0_PORT) {
+        data += 2;
+        length -= 2;
+    }
+    if (flags & UNK_803605F0_PRIVATE_ADDRESS) {
+        memcpy(&address, data, sizeof(address));
+        data += 4;
+        length -= 4;
+    } else {
+        address = 0;
+    }
+    if (flags & UNK_803605F0_PRIVATE_PORT) {
+        memcpy(&port, data, sizeof(port));
+        data += 2;
+        length -= 2;
+    } else {
+        port = list->_6AC;
+    }
+    fn_8035E04C(server, address, port);
+    if (flags & UNK_803605F0_ADDRESS_10) {
+        memcpy(&address, data, sizeof(address));
+        data += 4;
+        length -= 4;
+        fn_8035E058(server, address);
+    }
+    if (flags & UNK_803605F0_SOME_KEYS) {
+        s32 count = fn_80335EE8(list->_008);
+        for (s32 i = 0; i < count; i++) {
+            const Unk8035F028Key *key = (const Unk8035F028Key *)fn_80335EF0(list->_008, i);
+            switch (key->_4) {
+                case 1:
+                    fn_8035D594(server, key->_0, (u8)data[0]);
+                    data++;
+                    length--;
+                    break;
+                case 2:
+                    memcpy(&value, data, sizeof(value));
+                    fn_8035D594(server, key->_0, SONtoHs(value));
+                    data += 2;
+                    length -= 2;
+                    break;
+                case 0: {
+                    s32 index;
+                    if (indexed) {
+                        index = (u8)data[0];
+                        data++;
+                        length--;
+                    } else {
+                        index = 0xFF;
+                    }
+                    if (index == 0xFF) {
+                        fn_8035D538(server, key->_0, data);
+                        s32 size = strlen(data) + 1;
+                        data += size;
+                        length -= size;
+                    } else {
+                        fn_8035D538(server, key->_0, list->_084[index]);
+                    }
+                    break;
+                }
+            }
+        }
+        fn_8035E060(server, fn_8035E068(server) | UNK_8035D660_SOME_KEYS);
+    }
+    if (flags & UNK_803605F0_ALL_KEYS) {
+        while (data[0] != '\0' && length > 0) {
+            const char *name = data;
+            s32 size = strlen(data) + 1;
+            data += size;
+            length -= size;
+            fn_8035D538(server, name, data);
+            size = strlen(data) + 1;
+            data += size;
+            length -= size;
+        }
+        length--;
+        fn_8035E060(server, fn_8035E068(server) | UNK_8035D660_ALL_KEYS);
+    }
+    u8 state = fn_8035E068(server);
+    if (!(flags & (UNK_803605F0_SOME_KEYS | UNK_803605F0_ALL_KEYS)) && (state & UNK_8035D660_KEYS)) {
+        fn_8035E060(server, state & ~UNK_8035D660_KEYS);
+    }
+    return start - length;
+}
+
+// Reads the public address and port of a server. Leaves them as they are if data is missing.
+static inline void readAddress(Unk8035F028 *list, const char *data, s32 length, u32 *address, u16 *port) {
+    if (length < 5) {
+        return;
+    }
+    u8 flags = data[0];
+    memcpy(address, data + 1, sizeof(*address));
+    if (flags & UNK_803605F0_PORT) {
+        if (length - 5 < 2) {
+            return;
+        }
+        memcpy(port, data + 5, sizeof(*port));
+    } else {
+        *port = list->_6AC;
+    }
+}
+
+// Adds a server to the list.
+static inline void addServer(Unk8035F028 *list, Unk8035D660 *server) {
+    fn_80335F20(list->_004, &server);
+    list->_488(list, UNK_8035F028_ADDED, server, list->_494);
+}
+
+// TODO Name: reads a server of the list; returns the length of what was read, 0 if data is missing, -1 at the end of
+// the list and -2 without memory
+s32 fn_803608C0(Unk8035F028 *list, const char *data, s32 length) {
+    u32 address;
+    u16 port;
+
+    if (length < 1) {
+        return 0;
+    }
+    u8 flags = data[0];
+    s32 size = 5;
+    if (flags & UNK_803605F0_PRIVATE_ADDRESS) {
+        size += 4;
+    }
+    if (flags & UNK_803605F0_ADDRESS_10) {
+        size += 4;
+    }
+    if (flags & UNK_803605F0_PORT) {
+        size += 2;
+    }
+    if (flags & UNK_803605F0_PRIVATE_PORT) {
+        size += 2;
+    }
+    if (length < size) {
+        return 0;
+    }
+    if ((flags & UNK_803605F0_SOME_KEYS) && !fn_803604B8(list, data + size, length - size)) {
+        return 0;
+    }
+    if ((flags & UNK_803605F0_ALL_KEYS) && !fn_803603E0(data + size, length - size)) {
+        return 0;
+    }
+    if (memcmp(data + 1, "\xFF\xFF\xFF\xFF", 4) == 0) {
+        return -1;
+    }
+    readAddress(list, data, length, &address, &port);
+    Unk8035D660 *server = fn_8035DF7C(list, address, port);
+    if (fn_8035E070(server)) {
+        return -2;
+    }
+    s32 read = fn_803605F0(list, server, data, length, TRUE);
+    addServer(list, server);
+    return read;
+}
+
+// Index of the server that has an address and a port, both in network order; -1 if there is none.
+static inline s32 findServer(Unk8035F028 *list, u32 address, u16 port) {
+    Unk8035D660 *server;
+    s32 count = fn_80335EE8(list->_004);
+
+    for (s32 i = 0; i < count; i++) {
+        server = *(Unk8035D660 **)fn_80335EF0(list->_004, i);
+        if (address == fn_8035D824(server) && port == fn_8035D834(server)) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// TODO Name: reads a server that was added or that changed
+Unk8035F028Result fn_8036190C(Unk8035F028 *list, const char *data, s32 length) {
+    u32 address;
+    u16 port;
+    Unk8035D660 *server;
+
+    if (length < 5) {
+        return UNK_8035F028_BAD_DATA;
+    }
+    readAddress(list, data, length, &address, &port);
+    s32 index = findServer(list, address, port);
+    if (index == -1) {
+        server = fn_8035DF7C(list, address, port);
+        if (fn_8035E070(server)) {
+            return UNK_8035F028_OUT_OF_MEMORY;
+        }
+    } else {
+        server = *(Unk8035D660 **)fn_80335EF0(list->_004, index);
+    }
+    if (fn_803605F0(list, server, data, length, FALSE) < 0) {
+        return UNK_8035F028_BAD_DATA;
+    }
+    if (index == -1) {
+        addServer(list, server);
+    }
+    list->_488(list, UNK_8035F028_UPDATED, server, list->_494);
+    return UNK_8035F028_SUCCESS;
+}
+
+// TODO Name: sends data to a server through the server that gives the list. The address and the port are in network
+// order.
+Unk8035F028Result fn_803621E4(Unk8035F028 *list, u32 address, u16 port, const void *data, s32 size) {
+    char message[9];
+    u16 length;
+
+    if (list->_000 == UNK_8035F028_CLOSED) {
+        fn_8035F880(list, NULL, NULL, 2, 0);
+    }
+    if (list->_000 == UNK_8035F028_CLOSED) {
+        return UNK_8035F028_CONNECTION_FAILED;
+    }
+    length = SOHtoNs(size + sizeof(message));
+    memcpy(message, &length, sizeof(length));
+    message[2] = 2;
+    memcpy(message + 3, &address, sizeof(address));
+    memcpy(message + 7, &port, sizeof(port));
+    Unk8035F028Result result = fn_8035F4F0(list, message, sizeof(message));
+    if (result != UNK_8035F028_SUCCESS) {
+        return result;
+    }
+    if (fn_80337E60(list->_6B4, data, size, 0) < 0) {
+        return UNK_8035F028_CONNECTION_FAILED;
+    }
+    return UNK_8035F028_SUCCESS;
+}
+
+// TODO Name: sends a number to a server through the server that gives the list
+Unk8035F028Result fn_803622E8(Unk8035F028 *list, u32 address, u16 port, u32 cookie) {
+    u8 message[10];
+
+    message[0] = 0xFD;
+    message[1] = 0xFC;
+    message[2] = 0x1E;
+    message[3] = 0x66;
+    message[4] = 0x6A;
+    message[5] = 0xB2;
+    cookie = SOHtoNl(cookie);
+    memcpy(message + 6, &cookie, sizeof(cookie));
+    return fn_803621E4(list, address, port, message, sizeof(message));
+}
+
+// TODO Name: UNK_8035F028_LOCAL, adds each server that answers
+Unk8035F028Result fn_80362390(Unk8035F028 *list) {
+    SOSockAddrIn address;
+    s32 addressLength = sizeof(address);
+    char data[1500];
+
+    while (fn_8033884C(list->_6B4)) {
+        if (fn_80337E04(list->_6B4, data, sizeof(data) - 1, 0, &address, &addressLength) == -1) {
+            continue;
+        }
+        if (findServer(list, address.addr.addr, address.port) == -1) {
+            Unk8035D660 *server = fn_8035DF7C(list, address.addr.addr, address.port);
+            if (fn_8035E070(server)) {
+                return UNK_8035F028_OUT_OF_MEMORY;
+            }
+            fn_8035E044(server, UNK_803605F0_1 | UNK_803605F0_PORT);
+            addServer(list, server);
+        }
+    }
+    if (fn_80338FD8() - list->_6B8 > LOCAL_TIME_LIMIT) {
+        fn_80337BFC(list->_6B4);
+        list->_6B4 = -1;
+        list->_000 = UNK_8035F028_CLOSED;
+        list->_488(list, UNK_8035F028_END, lbl_80640448, list->_494);
+    }
+    return UNK_8035F028_SUCCESS;
+}
+
+// TODO Name: reads what came for the list
+Unk8035F028Result fn_80362518(Unk8035F028 *list) {
+    freeRemovedServers(list);
+    switch (list->_000) {
+        case UNK_8035F028_OPEN:
+        case UNK_8035F028_LIST:  return fn_80361F0C(list);
+        case UNK_8035F028_LOCAL: return fn_80362390(list);
+        default:                 return UNK_8035F028_SUCCESS;
+    }
 }
 }
