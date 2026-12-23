@@ -1012,12 +1012,12 @@ void fn_800930FC(s16 handle, Unk8025402C *element) {
             }
             fn_80253EB4(handle, element, 1, (u32)texture);
             break;
-        case 0xE:  fn_8005B294(handle, element, obj->_3bac[1][0]._1fc[0].boxMon()); break;
-        case 0x14: fn_8005B294(handle, element, obj->_3bac[1][0]._1fc[1].boxMon()); break;
-        case 0x1A: fn_8005B294(handle, element, obj->_3bac[1][0]._1fc[2].boxMon()); break;
-        case 0x20: fn_8005B294(handle, element, obj->_3bac[1][0]._1fc[3].boxMon()); break;
-        case 0x26: fn_8005B294(handle, element, obj->_3bac[1][0]._1fc[4].boxMon()); break;
-        case 0x2C: fn_8005B294(handle, element, obj->_3bac[1][0]._1fc[5].boxMon()); break;
+        case 0xE:  fn_8005B294(handle, element, obj->_4984[0]._1fc[0].boxMon()); break;
+        case 0x14: fn_8005B294(handle, element, obj->_4984[0]._1fc[1].boxMon()); break;
+        case 0x1A: fn_8005B294(handle, element, obj->_4984[0]._1fc[2].boxMon()); break;
+        case 0x20: fn_8005B294(handle, element, obj->_4984[0]._1fc[3].boxMon()); break;
+        case 0x26: fn_8005B294(handle, element, obj->_4984[0]._1fc[4].boxMon()); break;
+        case 0x2C: fn_8005B294(handle, element, obj->_4984[0]._1fc[5].boxMon()); break;
         case 0x3D: fn_80253EB4(handle, element, 2, 0); break;
     }
 }
@@ -1289,17 +1289,15 @@ void fn_80094028(s16 handle, Unk8025402C *element) {
             fn_80253E8C(handle, element, 5, &value);
             text = value;
             text->_0 = texts[5];
-            if (lbl_8063ED90->_3bac[0][0]._000._1ec == 0xFFFF) {
-                fn_8015C308(
-                    0x15,
-                    fn_802502F4((u16)lbl_8063CE34.speciesData.fn_80391F94(
-                        BoxPokemon_GetValue(lbl_8063ED90->_3bac[0][0]._1fc[0].boxMon(), MON_DATA_SPECIES, NULL))));
+            if (lbl_8063ED90->_3bac[0]._000._1ec == 0xFFFF) {
+                fn_8015C308(0x15,
+                            fn_802502F4((u16)lbl_8063CE34.speciesData.fn_80391F94(
+                                BoxPokemon_GetValue(lbl_8063ED90->_3bac[0]._1fc[0].boxMon(), MON_DATA_SPECIES, NULL))));
             } else {
-                fn_8015C308(
-                    0x15,
-                    fn_802502F4((u16)lbl_8063CE34.speciesData.fn_80391F94(lbl_8063ED90->_3bac[0][0]._000._1ec)));
+                fn_8015C308(0x15,
+                            fn_802502F4((u16)lbl_8063CE34.speciesData.fn_80391F94(lbl_8063ED90->_3bac[0]._000._1ec)));
             }
-            fn_8015C308(0xE, fn_802502F4(lbl_8063ED90->_3bac[0][0]._000._01c));
+            fn_8015C308(0xE, fn_802502F4(lbl_8063ED90->_3bac[0]._000._01c));
             fn_802503D8(0x2A58, text->_0);
             text->_4.r = element->_2;
             text->_4.g = element->_3;
@@ -1312,7 +1310,7 @@ void fn_80094028(s16 handle, Unk8025402C *element) {
             fn_80253E8C(handle, element, 5, &value);
             text = value;
             text->_0 = texts[6];
-            fn_8015C308(0x51, lbl_8063ED90->_3bac[0][0]._000._004);
+            fn_8015C308(0x51, lbl_8063ED90->_3bac[0]._000._004);
             fn_802503D8(0x2A59, text->_0);
             text->_4.r = element->_2;
             text->_4.g = element->_3;
@@ -1327,8 +1325,8 @@ void fn_80094028(s16 handle, Unk8025402C *element) {
             text->_0 = texts[8];
             fn_8015C308(0x15,
                         fn_802502F4((u16)lbl_8063CE34.speciesData.fn_80391F94(
-                            BoxPokemon_GetValue(lbl_8063ED90->_3bac[1][0]._1fc[0].boxMon(), MON_DATA_SPECIES, NULL))));
-            fn_8015C308(0xE, fn_802502F4(lbl_8063ED90->_3bac[1][0]._000._01c));
+                            BoxPokemon_GetValue(lbl_8063ED90->_4984[0]._1fc[0].boxMon(), MON_DATA_SPECIES, NULL))));
+            fn_8015C308(0xE, fn_802502F4(lbl_8063ED90->_4984[0]._000._01c));
             fn_802503D8(0x2A58, text->_0);
             text->_4.r = element->_2;
             text->_4.g = element->_3;
@@ -1341,7 +1339,7 @@ void fn_80094028(s16 handle, Unk8025402C *element) {
             fn_80253E8C(handle, element, 5, &value);
             text = value;
             text->_0 = texts[7];
-            fn_8015C308(0x51, lbl_8063ED90->_3bac[1][0]._000._004);
+            fn_8015C308(0x51, lbl_8063ED90->_4984[0]._000._004);
             fn_802503D8(0x2A59, text->_0);
             text->_4.r = element->_2;
             text->_4.g = element->_3;
@@ -1522,14 +1520,14 @@ void fn_80094A80(s16 handle, Unk8025402C *element, u8 slot) {
         }
         fn_80253EB4(handle, element, 1, (u32)fn_8005AC60(0x3EF, fileId));
         if (lbl_8063ED90->_0010 == 0x3F0) {
-            lbl_8063ED90->_044c[0][0]._1fc[lbl_8047AAC8[slot]]._00 = lbl_8047B100[slot]._00;
-            lbl_8063ED90->_1ffc[0][0]._1fc[lbl_8047AAC8[slot]]._00 = lbl_8047B100[slot]._00;
+            lbl_8063ED90->_044c[0]._1fc[lbl_8047AAC8[slot]]._00 = lbl_8047B100[slot]._00;
+            lbl_8063ED90->_1ffc[0]._1fc[lbl_8047AAC8[slot]]._00 = lbl_8047B100[slot]._00;
         } else if (slot <= 5) {
-            lbl_8063ED90->_044c[0][0]._1fc[lbl_8047AAC8[slot]]._00 = lbl_8063ED90->_3bac[0][0]._1fc[slot]._00;
-            lbl_8063ED90->_1ffc[0][0]._1fc[lbl_8047AAC8[slot]]._00 = lbl_8063ED90->_3bac[0][0]._1fc[slot]._00;
+            lbl_8063ED90->_044c[0]._1fc[lbl_8047AAC8[slot]]._00 = lbl_8063ED90->_3bac[0]._1fc[slot]._00;
+            lbl_8063ED90->_1ffc[0]._1fc[lbl_8047AAC8[slot]]._00 = lbl_8063ED90->_3bac[0]._1fc[slot]._00;
         } else if (lbl_8063ED90->_0010 == 0x3F0) {
-            lbl_8063ED90->_044c[0][0]._1fc[lbl_8047AAC8[slot]]._00 = lbl_8063ED90->_3bac[1][0]._1fc[slot - 6]._00;
-            lbl_8063ED90->_1ffc[0][0]._1fc[lbl_8047AAC8[slot]]._00 = lbl_8063ED90->_3bac[1][0]._1fc[slot - 6]._00;
+            lbl_8063ED90->_044c[0]._1fc[lbl_8047AAC8[slot]]._00 = lbl_8063ED90->_4984[0]._1fc[slot - 6]._00;
+            lbl_8063ED90->_1ffc[0]._1fc[lbl_8047AAC8[slot]]._00 = lbl_8063ED90->_4984[0]._1fc[slot - 6]._00;
         }
     }
 }

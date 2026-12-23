@@ -32,7 +32,9 @@ void fn_80007564(u8 v) {
         lbl_8063E918->_01 = v;
     }
 }
+}
 
+// TODO Name: replaces _10 and returns its old value, 0 without an object
 u32 fn_80007578(u32 v) {
     u32 old = 0;
     if (lbl_8063E918 != NULL) {
@@ -41,6 +43,8 @@ u32 fn_80007578(u32 v) {
     }
     return old;
 }
+
+extern "C" {
 
 void fn_800077C0(Unk8000748C *obj) {
     obj->_06 = 1;
