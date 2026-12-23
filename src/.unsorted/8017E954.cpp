@@ -458,7 +458,7 @@ u8 fn_8017F63C(Unk8048DFA8 *trainer, u32 move) {
 }
 
 // TODO Whether a move is accurate enough for the trainer.
-int fn_8017F69C(Unk8048DFA8 *trainer, u32 move) {
+u32 fn_8017F69C(Unk8048DFA8 *trainer, u32 move) {
     u8 accuracy = fn_8017F63C(trainer, move);
     u8 minAccuracy = fn_801C1A40();
     return accuracy >= minAccuracy;
@@ -1037,7 +1037,7 @@ u16 fn_80180AC8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
 }
 
 // TODO Whether a battler has few HP left.
-int fn_80180B04(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
+u32 fn_80180B04(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
     return fn_8017FEE0(trainer, fn_8017F05C(battler));
 }
 

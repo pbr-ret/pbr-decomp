@@ -1,11 +1,14 @@
 #include ".unsorted/8019BEC4.hpp"
 
 #include ".unsorted/8017E954.hpp"
+#include ".unsorted/80185AE0.hpp"
 #include ".unsorted/801A0C34.hpp"
 #include ".unsorted/801A5A54.hpp"
 #include ".unsorted/801BF200.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include "ds/battle/battle_script.hpp"
+#include "ds/constants/abilities.hpp"
+#include "ds/constants/items.hpp"
 #include "ds/constants/moves.hpp"
 #include "ds/constants/types.hpp"
 
@@ -25,7 +28,6 @@ s32 fn_8019BEC4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     return callback(trainer, attacker, move, defender);
 }
 
-// TODO Does not match yet: the order in which the arguments are saved
 BOOL fn_8019BF4C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s16 power = fn_8017F5C8(trainer, attacker, move);
     u32 moveType = fn_8017F464(trainer, move, attacker);
@@ -216,6 +218,536 @@ u8 fn_8019C6D0(Unk8048DFB8 *battler) {
         return 0;
     }
     return battler->_84D;
+}
+
+inline u8 Unk8048DFB8_Get84E(Unk8048DFB8 *battler) {
+    if (battler == NULL) {
+        return 0;
+    }
+    return battler->_84E;
+}
+
+inline void Unk8048DFB8_Set84D(Unk8048DFB8 *battler, u8 value) {
+    if (battler != NULL) {
+        battler->_84D = value;
+    }
+}
+
+inline u8 Unk8048DFB8_GetFlashFire(Unk8048DFB8 *battler) {
+    if (battler == NULL) {
+        return 0;
+    }
+    return battler->moveEffectsData->flashFire;
+}
+
+inline u8 Unk8017DB9C_Get64(Unk8017DB9C *mon) {
+    if (mon == NULL) {
+        return 0;
+    }
+    return mon->_64;
+}
+
+// Returns the index of the battler that the move is aimed at, or -1. When the ally has something to gain from a move,
+// returns -1 and stores the ally and the slot of that move.
+inline s32 chooseTarget(Unk8048DFA8 *trainer,
+                        Unk8048DFB8 *battler,
+                        Unk8048DFB8 **battlers,
+                        u16 count,
+                        u16 *moves,
+                        u16 moveCount,
+                        Unk8048DFB8 **outTarget,
+                        s16 *outSlot) {
+    u8 lethal[8];
+    u8 usable[8];
+    s32 scores[8];
+    s32 damages[8];
+    Unk8048DFB8 *allies[8];
+    u16 allyCount;
+    s16 moveSlot;
+    u8 spread;
+    s32 index;
+    u8 choice;
+    s32 bestDamage;
+    spread = fn_801C1B78();
+    u16 fireMoves[11] = {MOVE_EMBER,
+                         MOVE_FIRE_SPIN,
+                         MOVE_FLAME_WHEEL,
+                         MOVE_FLAMETHROWER,
+                         MOVE_FIRE_BLAST,
+                         MOVE_BLAZE_KICK,
+                         MOVE_FIRE_PUNCH,
+                         MOVE_OVERHEAT,
+                         MOVE_BLAST_BURN,
+                         MOVE_SACRED_FIRE,
+                         MOVE_HIDDEN_POWER};
+    u16 statusMoves[4] = {MOVE_TOXIC, MOVE_WILL_O_WISP, MOVE_POISON_POWDER, MOVE_POISON_GAS};
+    s16 slots[28];
+    choice = fn_8019C6D0(battler);
+    allyCount = fn_801C03A0(lbl_8063F248, trainer, allies, TRUE, TRUE);
+    fn_801BF694(NULL, battler);
+    if (choice == 6) {
+        for (u16 i = 0; i < allyCount; i++) {
+            u32 found;
+            Unk8048DFB8 *ally;
+            ally = allies[i];
+            if (ally == NULL || fn_801C38C0(ally) == FALSE || battler == ally) {
+                continue;
+            }
+            if (fn_80180618(trainer, ally, ABILITY_FLASH_FIRE) == TRUE && Unk8048DFB8_GetFlashFire(ally) == 0) {
+                s16 slotCount = 0;
+                for (u16 j = 0; j < 11; j++) {
+                    u16 move = fireMoves[j];
+                    if (move == MOVE_HIDDEN_POWER) {
+                        u16 power;
+                        u8 type;
+                        fn_801C6270(fn_801C3AC8(battler), &power, &type);
+                        if (type != TYPE_FIRE) {
+                            continue;
+                        }
+                    }
+                    if (fn_801812F0(trainer, battler, move, &moveSlot, 1) && moveSlot >= 0) {
+                        slots[slotCount++] = moveSlot;
+                    }
+                }
+                if (slotCount > 0) {
+                    moveSlot = slots[fn_8017E900() % slotCount];
+                    if (outTarget != NULL) {
+                        *outTarget = ally;
+                    }
+                    if (outSlot != NULL) {
+                        *outSlot = moveSlot;
+                    }
+                    return -1;
+                }
+            }
+            if ((fn_80180618(trainer, ally, ABILITY_GUTS) == TRUE ||
+                 fn_80180618(trainer, ally, ABILITY_MARVEL_SCALE) == TRUE) &&
+                fn_80180B9C(trainer, ally) == TRUE) {
+                s16 slotCount = 0;
+                for (u16 j = 0; j < 4; j++) {
+                    if (fn_801812F0(trainer, battler, statusMoves[j], &moveSlot, 1) && moveSlot >= 0) {
+                        slots[slotCount++] = moveSlot;
+                    }
+                }
+                if (slotCount > 0) {
+                    moveSlot = slots[fn_8017E900() % slotCount];
+                    if (outTarget != NULL) {
+                        *outTarget = ally;
+                    }
+                    if (outSlot != NULL) {
+                        *outSlot = moveSlot;
+                    }
+                    return -1;
+                }
+            }
+            found = FALSE;
+            if (fn_80180618(trainer, ally, ABILITY_TRUANT) == TRUE) {
+                found = TRUE;
+            }
+            if (fn_80180A10(trainer, ally) == 2 && (fn_80180618(trainer, ally, ABILITY_HUGE_POWER) == TRUE ||
+                                                    fn_80180618(trainer, ally, ABILITY_PURE_POWER) == TRUE)) {
+                found = TRUE;
+            }
+            if (fn_80180A10(trainer, ally) == 3 && (fn_80180618(trainer, battler, ABILITY_HUGE_POWER) == TRUE ||
+                                                    fn_80180618(trainer, battler, ABILITY_PURE_POWER) == TRUE)) {
+                found = TRUE;
+            }
+            if (found == TRUE && fn_801812F0(trainer, battler, MOVE_SKILL_SWAP, &moveSlot, 1) && moveSlot >= 0) {
+                if (outTarget != NULL) {
+                    *outTarget = ally;
+                }
+                if (outSlot != NULL) {
+                    *outSlot = moveSlot;
+                }
+                return -1;
+            }
+            found = FALSE;
+            if (fn_801818F8(trainer, ally) == FALSE) {
+                if (fn_80180618(trainer, ally, ABILITY_OWN_TEMPO) == TRUE) {
+                    found = TRUE;
+                }
+                u16 holdEffect = fn_801804B8(trainer, ally);
+                if (holdEffect == HOLD_EFFECT_CONFUSE_RESTORE || holdEffect == HOLD_EFFECT_STATUS_RESTORE) {
+                    found = TRUE;
+                }
+            }
+            if (found == TRUE && fn_801812F0(trainer, battler, MOVE_SWAGGER, &moveSlot, 1) && moveSlot >= 0) {
+                if (outTarget != NULL) {
+                    *outTarget = ally;
+                }
+                if (outSlot != NULL) {
+                    *outSlot = moveSlot;
+                }
+                return -1;
+            }
+            if (fn_801818F8(trainer, ally) == TRUE && fn_801818F8(trainer, battler) == FALSE &&
+                fn_801812F0(trainer, battler, MOVE_PSYCH_UP, &moveSlot, 1) && moveSlot >= 0) {
+                if (outTarget != NULL) {
+                    *outTarget = ally;
+                }
+                if (outSlot != NULL) {
+                    *outSlot = moveSlot;
+                }
+                return -1;
+            }
+        }
+    }
+    for (u16 j = 0; j < 8; j++) {
+        scores[j] = 0;
+        damages[j] = 0;
+        lethal[j] = 0;
+        usable[j] = 0;
+    }
+    bestDamage = 0;
+    for (u16 i = 0; i < count; i++) {
+        u16 hp;
+        s32 maxDamage;
+        u16 move;
+        u16 j;
+        u32 canUse;
+        Unk8048DFB8 *target;
+        target = battlers[i];
+        if (target != NULL && (s16)fn_801C3AF0(target) >= 0) {
+            hp = fn_80180A9C(trainer, target);
+            maxDamage = 0;
+            for (j = 0; j < moveCount; j++) {
+                move = moves[j];
+                if (move != 0 && move != UNK_8019BEC4_NO_MOVE) {
+                    canUse = fn_8019C0D4(trainer, battler, move, target);
+                    if (canUse == TRUE) {
+                        usable[i] = TRUE;
+                    }
+                    if (fn_8017F630(trainer, move, 1)) {
+                        s32 damage = fn_8019C308(trainer, battler, move, target, TRUE);
+                        if (maxDamage < damage) {
+                            maxDamage = damage;
+                        }
+                        if (hp < fn_8019C308(trainer, battler, move, target, FALSE) && canUse == TRUE) {
+                            lethal[i] = TRUE;
+                        }
+                    }
+                }
+            }
+            damages[i] = maxDamage;
+            if (bestDamage < damages[i]) {
+                bestDamage = damages[i];
+            }
+        }
+    }
+    for (u16 i = 0; i < count; i++) {
+        Unk8048DFB8 *target = battlers[i];
+        if (target != NULL && (s16)fn_801C3AF0(target) >= 0) {
+            fn_801BF694(NULL, target);
+            scores[i] = fn_801848F4(trainer, battler, target, -1, TRUE, usable[i], lethal[i]);
+            u16 spreadRange = spread * 2 + 1;
+            s32 noise;
+            if (spreadRange != 0) {
+                noise = fn_8017E900() % spreadRange - spread;
+            } else {
+                noise = 0;
+            }
+            scores[i] = fn_8017F244(scores[i], noise);
+        }
+    }
+    index = fn_8017F348(scores, count, 1);
+    if (index < 0) {
+        return -1;
+    }
+    fn_801BF694(NULL, battlers[index]);
+    return index;
+}
+
+// Returns the index of the move with the best score against the target, or -1.
+inline s32
+chooseMove(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, Unk8048DFB8 *target, u16 *moves, s16 *moveSlots, u16 moveCount) {
+    s32 scores[28];
+    s32 damages[28];
+    s32 remainingHPs[28];
+    s32 hits[28];
+    s32 bestHit;
+    u32 trainerCount;
+    Unk8017DB9C *mon;
+    Unk8017CDD8 *side;
+    u32 partySize;
+    u32 battlerCount;
+    u16 hp;
+    u8 spread;
+    s32 bestDamage;
+    s32 bestRemainingHP;
+    s32 index;
+    side = (Unk8017CDD8 *)fn_801C0AAC(UNK_801C0AAC_OTHER_SIDE, trainer);
+    trainerCount = (u8)fn_801C083C(NULL);
+    partySize = fn_801C0860(NULL);
+    battlerCount = (u8)fn_801C087C(NULL);
+    spread = fn_801C1B78();
+    fn_801BF694(NULL, battler);
+    mon = fn_8017D118(fn_8017F05C(battler));
+    fn_801C09BC(side, trainerCount, partySize, battlerCount);
+    for (u16 i = 0; i < 28; i++) {
+        scores[i] = 0;
+        damages[i] = 0;
+        remainingHPs[i] = 0;
+        hits[i] = 0;
+    }
+    hp = fn_80180A9C(trainer, target);
+    bestDamage = -65535;
+    bestRemainingHP = -65535;
+    bestHit = 0;
+    for (u16 i = 0; i < moveCount; i++) {
+        u16 move;
+        s32 damage;
+        move = moves[i];
+        if (move != 0 && move != UNK_8019BEC4_NO_MOVE) {
+            damages[i] = fn_8019C308(trainer, battler, move, target, FALSE);
+            damage = damages[i];
+            remainingHPs[i] = hp - damages[i];
+            if (fn_8017F630(trainer, move, 1) == TRUE) {
+                if (bestDamage < damage && damage != 0) {
+                    bestDamage = damage;
+                }
+                if (remainingHPs[i] <= 0) {
+                    if (bestRemainingHP < remainingHPs[i]) {
+                        bestRemainingHP = remainingHPs[i];
+                    }
+                    hits[i] = fn_8017F63C(trainer, move);
+                    if (bestHit < hits[i]) {
+                        bestHit = hits[i];
+                    }
+                }
+            }
+        }
+    }
+    for (u16 i = 0; i < moveCount; i++) {
+        s16 moveSlot;
+        u32 moveType;
+        u32 range;
+        u16 move;
+        Unk801C6798 callback;
+        move = moves[i];
+        if (move == 0) {
+            continue;
+        }
+        moveSlot = moveSlots[i];
+        if (moveSlot < 0) {
+            continue;
+        }
+        moveType = fn_8017F464(trainer, move, battler);
+        range = fn_8017F6E0(trainer, move);
+        callback = fn_801C6798(move);
+        scores[i] = fn_8019BEC4(trainer, battler, move, target);
+        if (fn_8019C0D4(trainer, battler, move, target) == TRUE) {
+            if (callback == fn_801AE8B4) {
+                scores[i] = fn_8017F2A8(scores[i], (u32)trainer, 58);
+            } else {
+                scores[i] = fn_8017F2A8(scores[i], (u32)trainer, 56);
+            }
+        } else {
+            scores[i] = fn_8017F2A8(scores[i], (u32)trainer, 57);
+        }
+        if (moveType != TYPE_MYSTERY && fn_8017F630(trainer, move, 1) == TRUE) {
+            s16 power = fn_8017F5C8(trainer, battler, move);
+            if (fn_801808E8(trainer, target, moveType, power) == TYPE_EFFECTIVENESS_NOT_VERY) {
+                scores[i] = fn_8017F2A8(scores[i], (u32)trainer, 59);
+            }
+            power = fn_8017F5C8(trainer, battler, move);
+            if (fn_801808E8(trainer, target, moveType, power) == TYPE_EFFECTIVENESS_NONE) {
+                scores[i] = fn_8017F2A8(scores[i], (u32)trainer, 60);
+            }
+        }
+        if (fn_801C182C()) {
+            for (u8 j = 0; j < 3; j++) {
+                u8 flag = fn_8017F624(trainer, move, j);
+                if (flag != 0) {
+                    u8 nature = Unk8017DB9C_Get64(mon);
+                    u8 percent = fn_801C1688(nature, flag);
+                    scores[i] = fn_8017F2F0(scores[i], percent, (u32)trainer, 61);
+                }
+            }
+        }
+        if (moveType != TYPE_MYSTERY) {
+            for (u8 j = 0; j < 2; j++) {
+                u8 type = fn_801C1AD0(j);
+                if (type != TYPE_MYSTERY && moveType == type) {
+                    u8 percent = fn_801C1AF8(j);
+                    scores[i] = fn_8017F2F0(scores[i], percent, (u32)trainer, 62);
+                }
+            }
+        }
+        for (u8 j = 0; j < 3; j++) {
+            u32 flag = fn_8017F624(trainer, move, j);
+            if (flag != 0) {
+                for (u8 k = 0; k < 2; k++) {
+                    u8 other = fn_801C1B20(k);
+                    if (other != 0 && flag == other) {
+                        u8 percent = fn_801C1B50(k);
+                        scores[i] = fn_8017F2F0(scores[i], percent, (u32)trainer, 63);
+                    }
+                }
+            }
+        }
+        if (fn_8017F630(trainer, move, 1) == TRUE) {
+            if (bestDamage <= damages[i]) {
+                scores[i] = fn_8017F2A8(scores[i], (u32)trainer, 64);
+            }
+            if (remainingHPs[i] < 0) {
+                scores[i] = fn_8017F2A8(scores[i], (u32)trainer, 65);
+            }
+            if (remainingHPs[i] <= 0) {
+                scores[i] = fn_8017F2A8(scores[i], (u32)trainer, 66);
+            }
+            if (remainingHPs[i] <= 0 && bestHit <= hits[i]) {
+                scores[i] = fn_8017F2A8(scores[i], (u32)trainer, 67);
+            }
+        }
+        if (fn_8017F630(trainer, move, 2) == TRUE && fn_80180B04(trainer, battler) == TRUE) {
+            scores[i] = fn_8017F2A8(scores[i], (u32)trainer, 68);
+        }
+        if (fn_8017F69C(trainer, move) == TRUE) {
+            scores[i] = fn_8017F2A8(scores[i], (u32)trainer, 69);
+        }
+        if (range == RANGE_ADJACENT_OPPONENTS && fn_801BFF68(NULL, 1, target, TRUE) >= 2) {
+            scores[i] = fn_8017F2A8(scores[i], (u32)trainer, 70);
+        }
+        if (fn_80180554(trainer, battler, (u8)moveSlot) == TRUE) {
+            scores[i] = fn_8017F2A8(scores[i], (u32)trainer, 71);
+        }
+        if (fn_8017F6F0(trainer, move) == TRUE) {
+            scores[i] = fn_8017F2A8(scores[i], (u32)trainer, 72);
+        }
+        u16 spreadRange = spread * 2 + 1;
+        s32 noise;
+        if (spreadRange != 0) {
+            noise = fn_8017E900() % spreadRange - spread;
+        } else {
+            noise = 0;
+        }
+        scores[i] = fn_8017F244(scores[i], noise);
+    }
+    index = fn_8017F348(scores, moveCount, 1);
+    if (index < 0) {
+        return -1;
+    }
+    return index;
+}
+
+// TODO Chooses the move and the target of a battler. Returns 1 if the battler has a move to use.
+// TODO Does not match yet: the registers
+int fn_8019C6E8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 battleType) {
+    u16 moves[28];
+    s16 moveSlots[28];
+    Unk8048DFB8 *battlers[8];
+    Unk8048DFB8 *forcedTarget;
+    s16 forcedSlot;
+    Unk8048DFB8 *plannedTarget;
+    u16 move;
+    Unk8048DFB8 *target;
+    u8 targetChoice;
+    u16 battlerCount;
+    s32 moveSlot;
+    u16 moveCount;
+    s32 index;
+    u8 choice;
+    choice = fn_8019C6D0(battler);
+    targetChoice = Unk8048DFB8_Get84E(battler);
+    move = fn_80187588(trainer, battler, choice);
+    plannedTarget = fn_80187614(trainer, battler, targetChoice);
+    moveCount = fn_801810F4(trainer, battler, moves, moveSlots, 1);
+    if (moveCount == 0) {
+        return 0;
+    }
+    battlerCount = fn_801C03A0(lbl_8063F248, trainer, battlers, FALSE, TRUE);
+    if (battlerCount == 0) {
+        return 0;
+    }
+    do {
+        if (choice != 6 && move != 0 && move != UNK_8019BEC4_NO_MOVE && plannedTarget != NULL) {
+            if (fn_80187694(trainer, battler, move, plannedTarget) == TRUE) {
+                target = plannedTarget;
+                moveSlot = choice - 1;
+                break;
+            }
+            Unk8048DFB8_Set84D(battler, 6);
+            choice = 6;
+        }
+        if (fn_801C17C0() == TRUE) {
+            index = fn_8017E900() % battlerCount;
+        } else {
+            forcedTarget = NULL;
+            forcedSlot = -1;
+            index =
+                chooseTarget(trainer, battler, battlers, battlerCount, moves, moveCount, &forcedTarget, &forcedSlot);
+        }
+        if (index < 0) {
+            target = forcedTarget;
+            if (target != NULL && forcedSlot >= 0) {
+                if (fn_801804F8(trainer, battler, (u8)forcedSlot)) {
+                    fn_801C3CF8(battler, target, forcedSlot);
+                    return 1;
+                } else {
+                    return 0;
+                }
+            }
+            return 0;
+        }
+        target = battlers[index];
+        if (target == NULL) {
+            return 0;
+        }
+        if (choice != 6) {
+            if (move != 0 && move != UNK_8019BEC4_NO_MOVE && plannedTarget == NULL) {
+                plannedTarget = target;
+                if ((u32)fn_801C66AC(move) == RANGE_USER) {
+                    plannedTarget = battler;
+                }
+                if (fn_80187694(trainer, battler, move, plannedTarget) == TRUE) {
+                    target = plannedTarget;
+                    moveSlot = choice - 1;
+                    break;
+                }
+                if (plannedTarget == fn_801C0AAC(UNK_801C0AAC_PARTNER_TRAINER, battler)) {
+                    Unk8048DFB8_Set84D(battler, 6);
+                } else {
+                    Unk8048DFB8 *partner = (Unk8048DFB8 *)fn_801C0AAC(UNK_801C0AAC_PARTNER_BATTLER, plannedTarget);
+                    if (partner != NULL && fn_80187694(trainer, battler, move, partner) == TRUE) {
+                        target = partner;
+                        moveSlot = choice - 1;
+                        break;
+                    }
+                    Unk8048DFB8_Set84D(battler, 6);
+                }
+            }
+            if ((move == 0 || move == UNK_8019BEC4_NO_MOVE) && plannedTarget != NULL) {
+                target = plannedTarget;
+            }
+        }
+        if (fn_801C17E4() == TRUE) {
+            index = fn_8017E900() % moveCount;
+        } else {
+            index = chooseMove(trainer, battler, target, moves, moveSlots, moveCount);
+        }
+        if (index < 0) {
+            return 0;
+        }
+        move = moves[index];
+        if (move == 0) {
+            return 0;
+        }
+        moveSlot = moveSlots[index];
+        if (moveSlot < 0) {
+            return 0;
+        }
+    } while (0);
+    {
+        Unk8048DFB8 *chosen = fn_801C2120(battler, move, battleType, fn_8019C6C8, 1, 0, -1);
+        if (chosen != NULL) {
+            target = chosen;
+        }
+        if (target == NULL) {
+            return 0;
+        }
+        fn_801C3CF8(battler, target, moveSlot);
+        return 1;
+    }
 }
 
 s32 fn_8019D8E4(Unk8048DFA8 *trainer, u32 move, Unk8048DFB8 *attacker, Unk8048DFB8 *defender) {
@@ -993,7 +1525,6 @@ s32 fn_8019E510(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
 }
 
 // TODO BATTLE_EFFECT_HIT_IN_3_TURNS
-// TODO Does not match yet: the order in which the arguments are saved
 s32 fn_8019E56C(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     s32 damage;
     u16 power = fn_8017F5C8(trainer, attacker, move);
@@ -2496,7 +3027,6 @@ s32 fn_801A0074(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8017CE
 }
 
 // TODO BATTLE_EFFECT_HIT_IN_3_TURNS
-// TODO Does not match yet: the order in which the arguments are saved
 s32 fn_801A0090(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8017CE00 *member) {
     s32 damage;
     u16 power = fn_8017F5C8(trainer, attacker, move);

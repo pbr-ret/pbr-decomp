@@ -173,7 +173,7 @@ u16 fn_801C121C(Unk8048DFA8 *trainer, Unk8017CE00 **members);
 Unk8048DFB8 *fn_801C12B0(Unk8048DFA8 *trainer, u16 battler);
 u32 fn_801C133C(Unk8048DFA8 *trainer, void *object, u32 battleType);
 u16 fn_801C15A8(Unk8048DFA8 *trainer, u32 partySize, u32 battlerCount);
-u8 fn_801C1688(u32 arg0, u32 arg1);
+u8 fn_801C1688(u8 arg0, u32 arg1);
 u32 fn_801C16A0();
 u32 fn_801C16C4();
 u32 fn_801C16E8();
