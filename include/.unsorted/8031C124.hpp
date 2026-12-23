@@ -466,8 +466,8 @@ struct Unk8033408C {
 
 // size: >= 0x8
 struct Unk8033CDDC {
-    /* 0x0 */ u32 _0;
-    /* 0x4 */ u32 _4;
+    /* 0x0 */ char *_0; // data to send
+    /* 0x4 */ s32 _4;   // length of _0
 };
 
 // Status of a friend.
