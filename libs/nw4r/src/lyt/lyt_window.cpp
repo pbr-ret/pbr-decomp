@@ -464,6 +464,8 @@ void Window::DrawContent(const math::VEC2& rBase,
     // clang-format on
 }
 
+// TODO Does not match yet: the address of flipInfos is kept in r31 instead of r21,
+// which shifts the other saved registers (same instructions).
 void Window::DrawFrame(const math::VEC2& rBase, const Frame& rFrame,
                        const WindowFrameSize& rFrameSize, u8 alpha) {
 
@@ -647,16 +649,16 @@ WindowFrameSize Window::GetFrameSize(u8 frameNum, const Frame* pFrames) {
     return frameSize;
 }
 
-Material* Window::GetContentMaterial() const {
-    return GetMaterial();
-}
-
 Material* Window::GetFrameMaterial(u32 idx) const {
     if (idx >= mFrameNum) {
         return NULL;
     }
 
     return mFrames[idx].pMaterial;
+}
+
+Material* Window::GetContentMaterial() const {
+    return GetMaterial();
 }
 
 } // namespace lyt

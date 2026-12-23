@@ -262,6 +262,8 @@ namespace lyt {
  * Material
  *
  ******************************************************************************/
+// TODO Does not match yet: the three terms of the address of the TexCoordGen array
+// are added in another order (same size, 5 instructions differ).
 Material::Material(const res::Material* pRes, const ResBlockSet& rBlockSet) {
     Init();
     SetName(pRes->name);
