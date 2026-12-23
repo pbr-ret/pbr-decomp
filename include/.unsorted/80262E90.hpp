@@ -41,6 +41,9 @@ public:
 
     void fn_8026321C(u32 arg0);
     s32 fn_80263230(char *arg0, const wchar_t *arg1, const wchar_t *arg2, s32 arg3);
+    u32 fn_80263674();
+    s32 fn_80263960();
+    s32 fn_80263A70();
 
     /* 0xF00 */ u8 _unkF00[0x48];
 };
