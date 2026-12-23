@@ -3,6 +3,7 @@
 // Names as in pret/pokeplatinum; values are this game's (Diamond and Pearl numbering where Platinum differs).
 
 #define SPECIES_ARCEUS 493
+#define SPECIES_MANAPHY 490
 #define SPECIES_DITTO 132
 #define SPECIES_CHANSEY 113
 #define SPECIES_FARFETCHD 83
