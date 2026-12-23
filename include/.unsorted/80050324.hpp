@@ -123,3 +123,6 @@ private:
     /* 0x014 */ u8 _unk014[0x214];
     /* 0x228 */ Unk800513B8_228 mButtons[100];
 };
+
+void fn_80054158();
+void fn_800541AC();
