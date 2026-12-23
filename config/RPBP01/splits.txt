@@ -499,6 +499,8 @@ src/.unsorted/8017C588.cpp:
 src/.unsorted/8017C980.cpp:
 	.text       start:0x8017C980 end:0x8017CC8C
 	.ctors      start:0x803E2024 end:0x803E2028
+	.bss        start:0x8048DFA8 end:0x8048DFE0
+	.sbss       start:0x8063F240 end:0x8063F250
 
 src/.unsorted/8017CC8C.cpp:
 	.text       start:0x8017CC8C end:0x8017E3F4
@@ -1481,6 +1483,8 @@ src/.unsorted/8025B6E8.cpp:
 src/.unsorted/8025D3B8.cpp:
 	.text       start:0x8025D3B8 end:0x8025D7CC
 	.ctors      start:0x803E2208 end:0x803E220C
+	.data       start:0x80425430 end:0x80425550
+	.sbss       start:0x8063F978 end:0x8063F980
 
 src/.unsorted/8025D7CC.cpp:
 	.text       start:0x8025D7CC end:0x8025DCC0
@@ -2148,6 +2152,8 @@ libs/RVL_SDK/src/nwc24/NWC24Manage.c:
 
 libs/RVL_SDK/src/nwc24/NWC24MBoxCtrl.c:
 	.text       start:0x803033AC end:0x80303714
+	.data       start:0x80446480 end:0x804464C0
+	.sdata      start:0x8063DF68 end:0x8063DF70
 	.sbss       start:0x80640268 end:0x80640270
 
 libs/RVL_SDK/src/nwc24/NWC24Mime.c:
