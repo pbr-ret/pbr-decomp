@@ -3,6 +3,7 @@
 #include ".unsorted/800B9E10.hpp"
 #include ".unsorted/80162784.hpp"
 #include ".unsorted/80249D38.hpp"
+#include ".unsorted/8038F1CC.hpp"
 #include "ds/pokemon.hpp"
 
 #include "common.hpp"
@@ -763,10 +764,8 @@ struct Obj1D0 {
     u8 pad1e[0x1d0 - 0x1e];
     u8 name[1];
 };
-extern u8 lbl_8063CE34[];
 extern f32 lbl_8064106C;
 extern f32 lbl_80641080;
-u16 fn_80391F94(void *, u32);
 
 static inline void SetX4XC(Arg2508 *b, f32 x, f32 y) {
     b->x24->x4 = x;
@@ -887,9 +886,8 @@ void fn_800D2508(int a, Arg2508 *b) {
                 case 0x2c32:
                 case 0x2c6e:
                     fn_8015C308(0x15,
-                                (void *)fn_802502F4(
-                                    fn_80391F94(lbl_8063CE34 + 0x10,
-                                                BoxPokemon_GetValue((BoxPokemon *)pk, MON_DATA_SPECIES, NULL))));
+                                (void *)fn_802502F4(lbl_8063CE34.speciesData.fn_80391F94(
+                                    BoxPokemon_GetValue((BoxPokemon *)pk, MON_DATA_SPECIES, NULL))));
                     break;
             }
             if (q->x1c != 0xffff) {
@@ -1130,7 +1128,6 @@ struct Rules {
     u16 x96_14 : 1;
     u16 x96_rest : 14;
 };
-int fn_80390988(void *, u32);
 u8 fn_800E64BC(int);
 
 void fn_800D7704(void) {
@@ -1176,7 +1173,7 @@ void fn_800D7704(void) {
                 }
                 need += l;
                 count++;
-                if (!fn_80390988(lbl_8063CE34 + 4, BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_SPECIES, NULL))) {
+                if (!lbl_8063CE34._04.fn_80390988(BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_SPECIES, NULL))) {
                     ok = 0;
                 }
                 species[i] = BoxPokemon_GetValue((BoxPokemon *)p, MON_DATA_SPECIES, NULL);

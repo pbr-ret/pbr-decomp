@@ -178,7 +178,7 @@ BOOL fn_80056E2C(BoxPokemon *p);
 BOOL fn_80056E84(Pokemon *p);
 BOOL fn_80056EDC(BoxPokemon *p);
 void fn_80056F34(int a, int b);
-int fn_80056F68(BoxPokemon *p, int b);
+u8 fn_80056F68(BoxPokemon *p, int b);
 void fn_800570E8(BoxPokemon *p, Unk800570E8 *q);
 void fn_80057208(Pokemon *p);
 void fn_8005732C(BoxPokemon *p);

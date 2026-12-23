@@ -1,21 +1,7 @@
 #include "ds/move_table.hpp"
 
+#include ".unsorted/8038F1CC.hpp"
 #include "ds/DSbridge.hpp"
-
-// TODO Replace with proper imports
-extern "C" {
-extern Unk8063CE34 lbl_8063CE34;
-u16 fn_80392B38(u8 **file, s32 move);
-u8 fn_80392B6C(u8 **file, s32 move);
-u8 fn_80392BA0(u8 **file, s32 move);
-u8 fn_80392BD4(u8 **file, s32 move);
-u8 fn_80392C08(u8 **file, s32 move);
-u8 fn_80392C3C(u8 **file, s32 move);
-u8 fn_80392C70(u8 **file, s32 move);
-u16 fn_80392CA4(u8 **file, s32 move);
-u8 fn_80392CD8(u8 **file, s32 move);
-u8 fn_80392D0C(u8 **file, s32 move);
-}
 
 // The file is read, then every entry is filled again from the move data file.
 void MoveTable_Load(MoveTable *moveTable) {
@@ -62,14 +48,14 @@ u32 MoveTable_Get(MoveTable *entry, u32 param) {
 }
 
 void MoveTable_LoadEntry(u32 move, MoveTable *entry) {
-    entry->effect = fn_80392B38(&lbl_8063CE34.moveData, move);
-    entry->moveClass = fn_80392B6C(&lbl_8063CE34.moveData, move);
-    entry->power = fn_80392BA0(&lbl_8063CE34.moveData, move);
-    entry->type = fn_80392BD4(&lbl_8063CE34.moveData, move);
-    entry->accuracy = fn_80392C08(&lbl_8063CE34.moveData, move);
-    entry->pp = fn_80392C3C(&lbl_8063CE34.moveData, move);
-    entry->effectChance = fn_80392C70(&lbl_8063CE34.moveData, move);
-    entry->range = fn_80392CA4(&lbl_8063CE34.moveData, move);
-    entry->priority = fn_80392CD8(&lbl_8063CE34.moveData, move);
-    entry->flags = fn_80392D0C(&lbl_8063CE34.moveData, move);
+    entry->effect = lbl_8063CE34.moveData.fn_80392B38(move);
+    entry->moveClass = lbl_8063CE34.moveData.fn_80392B6C(move);
+    entry->power = lbl_8063CE34.moveData.fn_80392BA0(move);
+    entry->type = lbl_8063CE34.moveData.fn_80392BD4(move);
+    entry->accuracy = lbl_8063CE34.moveData.fn_80392C08(move);
+    entry->pp = lbl_8063CE34.moveData.fn_80392C3C(move);
+    entry->effectChance = lbl_8063CE34.moveData.fn_80392C70(move);
+    entry->range = lbl_8063CE34.moveData.fn_80392CA4(move);
+    entry->priority = lbl_8063CE34.moveData.fn_80392CD8(move);
+    entry->flags = lbl_8063CE34.moveData.fn_80392D0C(move);
 }
