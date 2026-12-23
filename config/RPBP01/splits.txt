@@ -321,6 +321,10 @@ src/.unsorted/80094DC0.cpp:
 src/.unsorted/8009598C.cpp:
 	.text       start:0x8009598C end:0x8009A2BC
 	.ctors      start:0x803E1F48 end:0x803E1F4C
+	.rodata     start:0x803FBB68 end:0x803FBBC0
+	.bss        start:0x8047BD98 end:0x8047BDE0
+	.sbss       start:0x8063EE70 end:0x8063EE80
+	.sdata2     start:0x80640E18 end:0x80640E98
 
 src/.unsorted/8009A2BC.cpp:
 	.text       start:0x8009A2BC end:0x8009C1A8

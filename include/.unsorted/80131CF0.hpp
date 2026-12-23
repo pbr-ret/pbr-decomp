@@ -11,3 +11,4 @@ struct Unk80131CF0 {
 /* lbl_8063D568 */ extern Unk80131CF0 *lbl_8063D568;
 
 void fn_80131CF0();
+void fn_801332E8(u32 arg0);
