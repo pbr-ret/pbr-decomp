@@ -9,6 +9,46 @@ BOOL Trainer_HasMessageType(int trainerID, int msgType, int heapID);
 BOOL Trainer_Load(u32 trainerID, void *trainerData);
 BOOL Trainer_LoadParty(u32 trainerID, void *trainerParty);
 
+enum TrainerDataType {
+    TRDATATYPE_BASE = 0,
+    TRDATATYPE_WITH_MOVES,
+    TRDATATYPE_WITH_ITEM,
+    TRDATATYPE_WITH_MOVES_AND_ITEM,
+};
+
+// Party members of a trainer, as in pokeplatinum but without cbSeal.
+// size: 0x6
+struct TrainerMonBase {
+    /* 0x0 */ u16 ivScale;
+    /* 0x2 */ u16 level;
+    /* 0x4 */ u16 species;
+};
+
+// size: 0xE
+struct TrainerMonWithMoves {
+    /* 0x0 */ u16 ivScale;
+    /* 0x2 */ u16 level;
+    /* 0x4 */ u16 species;
+    /* 0x6 */ u16 moves[4];
+};
+
+// size: 0x8
+struct TrainerMonWithItem {
+    /* 0x0 */ u16 ivScale;
+    /* 0x2 */ u16 level;
+    /* 0x4 */ u16 species;
+    /* 0x6 */ u16 item;
+};
+
+// size: 0x10
+struct TrainerMonWithMovesAndItem {
+    /* 0x0 */ u16 ivScale;
+    /* 0x2 */ u16 level;
+    /* 0x4 */ u16 species;
+    /* 0x6 */ u16 item;
+    /* 0x8 */ u16 moves[4];
+};
+
 // Only the fields used so far (pokeplatinum TrainerHeader).
 // size: 0x14
 struct TrainerHeader {

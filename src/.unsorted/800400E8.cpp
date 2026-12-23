@@ -11,8 +11,6 @@
 
 #include "common.hpp"
 
-void *operator new(unsigned long);
-
 // TODO Replace with proper imports
 extern "C" {
 f32 PSVECDistance(const Vec *a, const Vec *b);
@@ -24,12 +22,6 @@ int fn_800396D4(u32 obj);
 void fn_800387E0(Vec *out, u32 obj);
 void fn_80038A94(Vec *out, u32 a);
 void fn_8003989C(Vec *out, u32 a, u32 b);
-void fn_80050324(eftseq::AnimNode<f32> *s);
-void fn_8005033C(eftseq::AnimNode<f32> *s, f32 *a, f32 *b, f32 *c, u32 x, f32 f);
-void fn_80050388(eftseq::AnimNode<f32> *s);
-void fn_80050E38(eftseq::AnimNodeShake *s);
-void fn_80050E7C(eftseq::AnimNodeShake *s, u32 a, f32 *b, u32 c, u32 d, u32 e);
-void fn_80242B88(Unk80242A00 *target, u16 idx, f32 *x, f32 *y, f32 *w, f32 *h);
 void fn_8023EB58(u32, void (*)(), void (*)(), u32, u32);
 }
 
@@ -175,11 +167,7 @@ void fn_80040174() {
 
 // TODO Creates the camera manager and registers its callbacks.
 void fn_800401A0() {
-    Unk80040274 *p = (Unk80040274 *)operator new(sizeof(Unk80040274));
-    if (p) {
-        p = fn_80040274(p);
-    }
-    lbl_8063EA98 = p;
+    lbl_8063EA98 = new Unk80040274();
     fn_8023EB58(lbl_8063F778, fn_80040134, fn_80040174, 3, 0xc);
 }
 
@@ -199,15 +187,8 @@ void fn_800401FC(Unk80040274 *p, u32 a) {
 }
 
 // TODO Initializes the camera manager and its 8 cameras.
-Unk80040274 *fn_80040274(Unk80040274 *p) {
-    Unk80040EA4 *e;
-    e = p->_4;
-    do {
-        fn_80040EA4(e);
-        e++;
-    } while (e < p->_4 + 8);
-    p->_0 = 0;
-    return p;
+Unk80040274::Unk80040274() {
+    _0 = 0;
 }
 
 // TODO Activates the first free camera; returns its id, 0 when none is free.
@@ -590,40 +571,24 @@ void fn_80040E48(Unk800404A8 *c, u32 id) {
 }
 
 // TODO Initializes a camera.
-Unk80040EA4 *fn_80040EA4(Unk80040EA4 *e) {
-    eftseq::AnimNode<f32> *p;
-    eftseq::AnimNodeShake *q;
-    p = e->_004;
-    do {
-        fn_80050324(p);
-        p++;
-    } while (p < e->_004 + 12);
-    q = e->_1b4;
-    do {
-        fn_80050E38(q);
-        q++;
-    } while (q < e->_1b4 + 5);
-    fn_80050E38(&e->_394);
-    fn_80050E38(&e->_3f4);
-    fn_80050E38(&e->_454);
-    fn_800404A8(&e->_4e8[0], e);
-    fn_800404A8(&e->_4e8[1], e);
-    fn_800404A8(&e->_4e8[2], e);
-    fn_800404A8(&e->_4e8[3], e);
-    e->_000 = 0;
-    e->_6cc = 0;
-    e->_002 = 0;
-    e->_4bc = 0;
-    e->_4d0 = lbl_806408BC;
-    e->_4cc = lbl_806408B4;
-    e->_4c8 = lbl_806408B0;
-    e->_6dc = lbl_806408B0;
-    e->_6f0 = lbl_806408B0;
-    e->_6ec = lbl_806408B0;
-    e->_6e8 = lbl_806408B0;
-    e->_6e4 = lbl_806408B0;
-    e->_6e0 = lbl_806408B0;
-    return e;
+Unk80040EA4::Unk80040EA4() {
+    fn_800404A8(&_4e8[0], this);
+    fn_800404A8(&_4e8[1], this);
+    fn_800404A8(&_4e8[2], this);
+    fn_800404A8(&_4e8[3], this);
+    _000 = 0;
+    _6cc = 0;
+    _002 = 0;
+    _4bc = 0;
+    _4d0 = lbl_806408BC;
+    _4cc = lbl_806408B4;
+    _4c8 = lbl_806408B0;
+    _6dc = lbl_806408B0;
+    _6f0 = lbl_806408B0;
+    _6ec = lbl_806408B0;
+    _6e8 = lbl_806408B0;
+    _6e4 = lbl_806408B0;
+    _6e0 = lbl_806408B0;
 }
 
 // TODO Activates a camera with its default eye and target.
@@ -633,7 +598,7 @@ void fn_80040FA0(Unk80040EA4 *e) {
     Vec c;
     e->_000 = 1;
     e->_4e0 = lbl_806408C8;
-    fn_80050388(&e->_004[0]);
+    e->_004[0].fn_80050388();
     e->_001 = 1;
     a.x = lbl_806408B0;
     a.y = lbl_806408CC;
@@ -660,7 +625,7 @@ void fn_80041064(Unk80040EA4 *e) {
 // TODO Starts a tween of _4e0 towards a over b, with curve x.
 void fn_80041070(Unk80040EA4 *e, f32 a, f32 b, u32 x) {
     f32 t = a;
-    fn_8005033C(&e->_004[0], &e->_4e0, &t, &e->_4e0, x, b);
+    e->_004[0].fn_8005033C(e->_4e0, t, &e->_4e0, x, b);
 }
 
 // TODO Sets the eye position and cancels the automatic eye placement.
@@ -673,11 +638,11 @@ void fn_800410AC(Unk80040EA4 *e, Vec *v) {
 // TODO Sets the eye position and stops its tweens.
 void fn_800410BC(Unk80040EA4 *e, Vec *v) {
     fn_80040BE4(&e->_4e8[0], v);
-    fn_80050388(&e->_004[2]);
-    fn_80050388(&e->_004[3]);
-    fn_80050388(&e->_004[4]);
-    fn_80050388(&e->_004[8]);
-    fn_80050388(&e->_004[9]);
+    e->_004[2].fn_80050388();
+    e->_004[3].fn_80050388();
+    e->_004[4].fn_80050388();
+    e->_004[8].fn_80050388();
+    e->_004[9].fn_80050388();
     e->_001 = 1;
 }
 
@@ -699,9 +664,9 @@ void fn_8004111C(Unk80040EA4 *e, f32 x, f32 y, f32 d) {
     fn_80040BE4(&e->_4e8[0], &tmp);
     e->_4bc = 0;
     e->_002 = 0;
-    fn_80050388(&e->_004[2]);
-    fn_80050388(&e->_004[3]);
-    fn_80050388(&e->_004[4]);
+    e->_004[2].fn_80050388();
+    e->_004[3].fn_80050388();
+    e->_004[4].fn_80050388();
     e->_001 = 1;
 }
 
@@ -881,7 +846,7 @@ void fn_800417E8(Unk80040EA4 *e, f32 a, f32 b, f32 c) {
     }
     e->_4bc |= 0x47;
     e->_4bc &= ~0x8;
-    fn_80050388(&e->_004[9]);
+    e->_004[9].fn_80050388();
     e->_4c8 = a;
     e->_4cc = c;
     e->_4d0 = b;
@@ -915,16 +880,16 @@ void fn_800418AC(Unk80040EA4 *e, u32 flags) {
 // TODO Starts a tween of _4c8 towards a over b, with curve x.
 void fn_80041950(Unk80040EA4 *e, f32 a, f32 b, u32 x) {
     f32 t = a;
-    fn_8005033C(&e->_004[11], &e->_4c8, &t, &e->_4c8, x, b);
+    e->_004[11].fn_8005033C(e->_4c8, t, &e->_4c8, x, b);
 }
 
 // TODO Makes the eye follow object a.
 void fn_8004198C(Unk80040EA4 *e, u32 a, u32 b, Vec *v) {
     fn_80040AE0(&e->_4e8[0], a, b, v);
     e->_4bc = 0;
-    fn_80050388(&e->_004[2]);
-    fn_80050388(&e->_004[3]);
-    fn_80050388(&e->_004[4]);
+    e->_004[2].fn_80050388();
+    e->_004[3].fn_80050388();
+    e->_004[4].fn_80050388();
     e->_001 = 1;
 }
 
@@ -956,28 +921,28 @@ void fn_80041A88(Unk80040EA4 *e, f32 f1, f32 f2, f32 f3) {
 }
 
 // TODO Starts tween _1b4[0] on _6e0.
-void fn_80041AE0(Unk80040EA4 *e, u32 a, u32 b) {
-    fn_80050E7C(&e->_1b4[0], a, &e->_6e0, b, 0, 0);
+void fn_80041AE0(Unk80040EA4 *e, s32 arg1, u32 arg2, f32 arg3, f32 arg4) {
+    e->_1b4[0].fn_80050E7C(arg1, &e->_6e0, arg2, 0, 0, arg3, arg4);
 }
 
 // TODO Starts tween _1b4[1] on _6e4.
-void fn_80041AF8(Unk80040EA4 *e, u32 a, u32 b) {
-    fn_80050E7C(&e->_1b4[1], a, &e->_6e4, b, 0, 0);
+void fn_80041AF8(Unk80040EA4 *e, s32 arg1, u32 arg2, f32 arg3, f32 arg4) {
+    e->_1b4[1].fn_80050E7C(arg1, &e->_6e4, arg2, 0, 0, arg3, arg4);
 }
 
 // TODO Starts tween _1b4[3] on _6ec.
-void fn_80041B10(Unk80040EA4 *e, u32 a, u32 b) {
-    fn_80050E7C(&e->_1b4[3], a, &e->_6ec, b, 0, 0);
+void fn_80041B10(Unk80040EA4 *e, s32 arg1, u32 arg2, f32 arg3, f32 arg4) {
+    e->_1b4[3].fn_80050E7C(arg1, &e->_6ec, arg2, 0, 0, arg3, arg4);
 }
 
 // TODO Starts tween _1b4[4] on _6f0.
-void fn_80041B28(Unk80040EA4 *e, u32 a, u32 b) {
-    fn_80050E7C(&e->_1b4[4], a, &e->_6f0, b, 0, 0);
+void fn_80041B28(Unk80040EA4 *e, s32 arg1, u32 arg2, f32 arg3, f32 arg4) {
+    e->_1b4[4].fn_80050E7C(arg1, &e->_6f0, arg2, 0, 0, arg3, arg4);
 }
 
 // TODO Starts tween _1b4[2] on _6e8.
-void fn_80041B40(Unk80040EA4 *e, u32 a, u32 b) {
-    fn_80050E7C(&e->_1b4[2], a, &e->_6e8, b, 0, 0);
+void fn_80041B40(Unk80040EA4 *e, s32 arg1, u32 arg2, f32 arg3, f32 arg4) {
+    e->_1b4[2].fn_80050E7C(arg1, &e->_6e8, arg2, 0, 0, arg3, arg4);
 }
 
 // TODO Offset from the target for the given angles and distance.
@@ -1230,9 +1195,9 @@ void fn_800423D8(Unk80040EA4 *e, u32 x, f32 a, f32 b, f32 c, f32 d) {
 // TODO Sets the target position and stops its tweens.
 void fn_80042534(Unk80040EA4 *e, Vec *v) {
     fn_80040BE4(&e->_4e8[1], v);
-    fn_80050388(&e->_004[5]);
-    fn_80050388(&e->_004[6]);
-    fn_80050388(&e->_004[7]);
+    e->_004[5].fn_80050388();
+    e->_004[6].fn_80050388();
+    e->_004[7].fn_80050388();
     u32 f = e->_6d0;
     e->_001 = 1;
     e->_6d0 = f & ~3;
@@ -1249,9 +1214,9 @@ Vec *fn_80042590(Unk80040EA4 *e) {
 // TODO Makes the target follow object a.
 void fn_800425AC(Unk80040EA4 *e, u32 a, u32 b, Vec *v) {
     fn_80040AE0(&e->_4e8[1], a, b, v);
-    fn_80050388(&e->_004[5]);
-    fn_80050388(&e->_004[6]);
-    fn_80050388(&e->_004[7]);
+    e->_004[5].fn_80050388();
+    e->_004[6].fn_80050388();
+    e->_004[7].fn_80050388();
     e->_001 = 1;
 }
 
@@ -1275,7 +1240,7 @@ void fn_800425FC(Unk80040EA4 *e, f32 f) {
 // TODO Sets the roll.
 void fn_800426CC(Unk80040EA4 *e, f32 f) {
     e->_6dc = f;
-    fn_80050388(&e->_004[10]);
+    e->_004[10].fn_80050388();
     e->_001 = 1;
 }
 
@@ -1287,7 +1252,7 @@ f32 fn_80042708(Unk80040EA4 *e) {
 // TODO Starts a tween of the roll towards a over b, with curve x.
 void fn_80042710(Unk80040EA4 *e, f32 a, f32 b, u32 x) {
     f32 t = a;
-    fn_8005033C(&e->_004[10], &e->_6dc, &t, &e->_6dc, x, b);
+    e->_004[10].fn_8005033C(e->_6dc, t, &e->_6dc, x, b);
 }
 
 // TODO Distance between the eye and the target.
@@ -1308,7 +1273,7 @@ void fn_8004279C(Unk80040EA4 *e, f32 a, f32 b, u32 x) {
     e->_4bc &= ~0x20;
     base = fn_80042794(e);
     fn_800425FC(e, fn_8004274C(e) - base);
-    fn_8005033C(&e->_004[1], &e->_6c8, &t, &e->_6c8, x, b);
+    e->_004[1].fn_8005033C(e->_6c8, t, &e->_6c8, x, b);
 }
 
 // TODO Moves the eye to v over time, above the lowest height.
@@ -1329,9 +1294,9 @@ void fn_8004283C(Unk80040EA4 *e, Vec *v, u32 x, f32 f) {
     } else {
         y1 = e->_4e8[0]._14.y;
     }
-    fn_8005033C(&e->_004[2], &e->_4e8[0]._14.x, &v->x, &e->_4e8[0]._14.x, x, f);
-    fn_8005033C(&e->_004[3], &y1, &y0, &e->_4e8[0]._14.y, x, f);
-    fn_8005033C(&e->_004[4], &e->_4e8[0]._14.z, &v->z, &e->_4e8[0]._14.z, x, f);
+    e->_004[2].fn_8005033C(e->_4e8[0]._14.x, v->x, &e->_4e8[0]._14.x, x, f);
+    e->_004[3].fn_8005033C(y1, y0, &e->_4e8[0]._14.y, x, f);
+    e->_004[4].fn_8005033C(e->_4e8[0]._14.z, v->z, &e->_4e8[0]._14.z, x, f);
 }
 
 // TODO Brings angle a within one turn of b.
@@ -1361,7 +1326,7 @@ void fn_80042A0C(Unk80040EA4 *e, f32 a, f32 b, u32 x) {
     f32 t = a;
     fn_80040BA4(&e->_4e8[0], 0);
     e->_4bc &= ~0x8;
-    fn_8005033C(&e->_004[3], &e->_4e8[0]._14.y, &t, &e->_4e8[0]._14.y, x, b);
+    e->_004[3].fn_8005033C(e->_4e8[0]._14.y, t, &e->_4e8[0]._14.y, x, b);
 }
 
 // TODO Starts a tween of the yaw towards a over b.
@@ -1374,7 +1339,7 @@ void fn_80042A84(Unk80040EA4 *e, f32 a, f32 b, u32 x) {
     PSVECSubtract(&d, &e->_4e8[1]._14, &d);
     ang = atan2f(d.x, d.z);
     e->_4bc &= ~0x10;
-    fn_8005033C(&e->_004[8], &ang, &a, &e->_4d8, x, b);
+    e->_004[8].fn_8005033C(ang, a, &e->_4d8, x, b);
 }
 
 // TODO Starts tweens of the yaw and pitch relative to the target reference.
@@ -1403,8 +1368,8 @@ void fn_80042B34(Unk80040EA4 *e, f32 a, f32 b, f32 c, u32 x) {
     }
     elev = r;
     e->_4bc &= ~0x18;
-    fn_8005033C(&e->_004[8], &ang, &a, &e->_4d8, x, c);
-    fn_8005033C(&e->_004[9], &elev, &b, &e->_4dc, x, c);
+    e->_004[8].fn_8005033C(ang, a, &e->_4d8, x, c);
+    e->_004[9].fn_8005033C(elev, b, &e->_4dc, x, c);
 }
 
 // TODO Starts a tween of the yaw relative to the target reference.
@@ -1422,7 +1387,7 @@ void fn_80042CB0(Unk80040EA4 *e, f32 a, f32 b, u32 x) {
     }
     ang = fn_80042950(e, ang, a);
     e->_4bc &= ~0x10;
-    fn_8005033C(&e->_004[8], &ang, &a, &e->_4d8, x, b);
+    e->_004[8].fn_8005033C(ang, a, &e->_4d8, x, b);
 }
 
 // TODO Starts a tween of the pitch towards a over b.
@@ -1444,23 +1409,23 @@ void fn_80042DC0(Unk80040EA4 *e, f32 a, f32 b, u32 x) {
     }
     ang = r;
     e->_4bc &= ~0x8;
-    fn_8005033C(&e->_004[9], &ang, &a, &e->_4dc, x, b);
+    e->_004[9].fn_8005033C(ang, a, &e->_4dc, x, b);
 }
 
 // TODO Moves the target to src over time.
 void fn_80042EA8(Unk80040EA4 *e, f32 f, Vec *src, u32 x) {
     Vec *p = &e->_4e8[1]._14;
     fn_80040BA4(&e->_4e8[1], 0);
-    fn_8005033C(&e->_004[5], &p->x, &src->x, &p->x, x, f);
-    fn_8005033C(&e->_004[6], &p->y, &src->y, &p->y, x, f);
-    fn_8005033C(&e->_004[7], &p->z, &src->z, &p->z, x, f);
+    e->_004[5].fn_8005033C(p->x, src->x, &p->x, x, f);
+    e->_004[6].fn_8005033C(p->y, src->y, &p->y, x, f);
+    e->_004[7].fn_8005033C(p->z, src->z, &p->z, x, f);
 }
 
 // TODO Starts a tween of the target height towards a over b.
 void fn_80042F60(Unk80040EA4 *e, f32 a, f32 b, u32 x) {
     f32 t = a;
     fn_80040BA4(&e->_4e8[1], 0);
-    fn_8005033C(&e->_004[6], &e->_4e8[1]._14.y, &t, &e->_4e8[1]._14.y, x, b);
+    e->_004[6].fn_8005033C(e->_4e8[1]._14.y, t, &e->_4e8[1]._14.y, x, b);
 }
 
 // TODO Starts a transition of the target to object a.
@@ -1488,9 +1453,9 @@ void fn_80042FCC(Unk80040EA4 *e, u32 a, u32 b, f32 f, f32 g, Vec *v) {
     if (e->_4bc & 1) {
         e->_4bc |= 4;
     }
-    fn_80050388(&e->_004[5]);
-    fn_80050388(&e->_004[6]);
-    fn_80050388(&e->_004[7]);
+    e->_004[5].fn_80050388();
+    e->_004[6].fn_80050388();
+    e->_004[7].fn_80050388();
     e->_001 = 1;
 }
 
@@ -1519,9 +1484,9 @@ void fn_80043310(Unk80040EA4 *e, u32 a, u32 b, u32 a2, u32 b2, f32 f, f32 g, Vec
     if (e->_4bc & 1) {
         e->_4bc |= 4;
     }
-    fn_80050388(&e->_004[5]);
-    fn_80050388(&e->_004[6]);
-    fn_80050388(&e->_004[7]);
+    e->_004[5].fn_80050388();
+    e->_004[6].fn_80050388();
+    e->_004[7].fn_80050388();
     e->_001 = 1;
 }
 
@@ -1551,9 +1516,9 @@ void fn_8004363C(Unk80040EA4 *e, u32 a, u32 b, f32 f, f32 g, Vec *v) {
     if (e->_4bc & 1) {
         e->_4bc |= 4;
     }
-    fn_80050388(&e->_004[5]);
-    fn_80050388(&e->_004[6]);
-    fn_80050388(&e->_004[7]);
+    e->_004[5].fn_80050388();
+    e->_004[6].fn_80050388();
+    e->_004[7].fn_80050388();
     e->_001 = 1;
 }
 
@@ -1799,7 +1764,7 @@ int fn_80044554(Unk80040EA4 *e, Vec *in, Vec *out) {
     if ((u16)x != 0xffff) {
         Unk80242A00 *t = (Unk80242A00 *)GSrenderTarget::findTarget(2);
         if (t->_20 == 1) {
-            fn_80242B88(t, (u16)x, &vp._00, &vp._04, &vp._08, &vp._0c);
+            t->fn_80242B88((u16)x, &vp._00, &vp._04, &vp._08, &vp._0c);
         }
     }
     vp._00 = lbl_806408B0;

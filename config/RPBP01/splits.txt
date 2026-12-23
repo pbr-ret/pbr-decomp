@@ -117,6 +117,9 @@ src/.unsorted/80032E60.cpp:
 src/.unsorted/80032FE8.cpp:
 	.text       start:0x80032FE8 end:0x80035CB0
 	.ctors      start:0x803E1EC4 end:0x803E1EC8
+	.data       start:0x8040A278 end:0x8040A298
+	.sbss       start:0x8063EA50 end:0x8063EA60
+	.sdata2     start:0x806407C8 end:0x80640818
 
 src/.unsorted/80035CB0.cpp:
 	.text       start:0x80035CB0 end:0x80036F88
@@ -520,11 +523,16 @@ libs/MSL_C/src/ansi_files.c:
 	extab       start:0x80006520 end:0x80006538
 	extabindex  start:0x800066F0 end:0x80006714
 	.text       start:0x801C7894 end:0x801C7A28
+	.data       start:0x804228F0 end:0x80422A30
+	.bss        start:0x8048EAF0 end:0x8048EDF0
 
 libs/MSL_C/src/ansi_fp.c:
 	extab       start:0x80006538 end:0x80006570
 	extabindex  start:0x80006714 end:0x80006768
 	.text       start:0x801C7A28 end:0x801C9398
+	.rodata     start:0x803FC6D8 end:0x803FC7B8
+	.data       start:0x80422A30 end:0x80422B98
+	.sdata2     start:0x806416F8 end:0x80641730
 
 libs/MSL_C/src/arith.c:
 	.text       start:0x801C9398 end:0x801C93A8
@@ -599,11 +607,15 @@ libs/MSL_C/src/string.c:
 	extab       start:0x80006658 end:0x80006668
 	extabindex  start:0x800068C4 end:0x800068DC
 	.text       start:0x801CE2D0 end:0x801CE80C
+	.sdata      start:0x8063D6B0 end:0x8063D6B8
+	.sdata2     start:0x80641750 end:0x80641758
 
 libs/MSL_C/src/strtold.c:
 	extab       start:0x80006668 end:0x80006670
 	extabindex  start:0x800068DC end:0x800068E8
 	.text       start:0x801CE80C end:0x801CFC00
+	.rodata     start:0x803FCD18 end:0x803FCD28
+	.sdata2     start:0x80641758 end:0x80641778
 
 src/.unsorted/801CFC00.cpp:
 	extab       start:0x80006670 end:0x80006678
@@ -614,6 +626,7 @@ libs/MSL_C/src/strtoul.c:
 	extab       start:0x80006678 end:0x800066A0
 	extabindex  start:0x800068F4 end:0x80006930
 	.text       start:0x801CFC84 end:0x801D07D0
+	.data       start:0x80423100 end:0x80423188
 
 libs/MSL_C/src/wstring.c:
 	.text       start:0x801D07D0 end:0x801D0864
@@ -625,6 +638,7 @@ libs/MSL_C/src/uart_console_io_gcn.c:
 	extab       start:0x800066A0 end:0x800066A8
 	extabindex  start:0x80006930 end:0x8000693C
 	.text       start:0x801D08E8 end:0x801D09C0
+	.sbss       start:0x8063F290 end:0x8063F298
 
 libs/MSL_C/src/math_sun.c:
 	extab       start:0x800066A8 end:0x800066B0
@@ -636,57 +650,79 @@ libs/MSL_C/src/extras.c:
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/e_acos.c:
 	.text       start:0x801D0BFC end:0x801D0EC0
+	.sdata2     start:0x80641790 end:0x80641818
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/e_asin.c:
 	.text       start:0x801D0EC0 end:0x801D1158
+	.sdata2     start:0x80641818 end:0x806418A0
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/e_atan2.c:
 	.text       start:0x801D1158 end:0x801D13C8
+	.sdata2     start:0x806418A0 end:0x806418F8
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/e_fmod.c:
 	.text       start:0x801D13C8 end:0x801D16F8
+	.rodata     start:0x803FD328 end:0x803FD338
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/e_pow.c:
 	.text       start:0x801D16F8 end:0x801D1F40
+	.rodata     start:0x803FD338 end:0x803FD368
+	.sdata2     start:0x806418F8 end:0x80641A08
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/e_rem_pio2.c:
 	.text       start:0x801D1F40 end:0x801D22D8
+	.rodata     start:0x803FD368 end:0x803FD4F0
+	.sdata2     start:0x80641A08 end:0x80641A60
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/k_cos.c:
 	.text       start:0x801D22D8 end:0x801D23E8
+	.sdata2     start:0x80641A60 end:0x80641AA8
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/k_rem_pio2.c:
 	.text       start:0x801D23E8 end:0x801D3AF4
+	.rodata     start:0x803FD4F0 end:0x803FD540
+	.sdata2     start:0x80641AA8 end:0x80641AE8
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/k_sin.c:
 	.text       start:0x801D3AF4 end:0x801D3BB4
+	.sdata2     start:0x80641AE8 end:0x80641B20
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/k_tan.c:
 	.text       start:0x801D3BB4 end:0x801D3E0C
+	.rodata     start:0x803FD540 end:0x803FD5A8
+	.sdata2     start:0x80641B20 end:0x80641B58
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/s_atan.c:
 	.text       start:0x801D3E0C end:0x801D404C
+	.rodata     start:0x803FD5A8 end:0x803FD640
+	.sdata2     start:0x80641B58 end:0x80641B80
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/s_copysign.c:
 	.text       start:0x801D404C end:0x801D4078
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/s_cos.c:
 	.text       start:0x801D4078 end:0x801D414C
+	.sdata2     start:0x80641B80 end:0x80641B88
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/s_floor.c:
 	.text       start:0x801D414C end:0x801D4290
+	.sdata2     start:0x80641B88 end:0x80641B98
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/s_frexp.c:
 	.text       start:0x801D4290 end:0x801D4318
+	.sdata2     start:0x80641B98 end:0x80641BA0
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/s_ldexp.c:
 	.text       start:0x801D4318 end:0x801D4484
+	.sdata2     start:0x80641BA0 end:0x80641BC8
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/s_sin.c:
 	.text       start:0x801D4484 end:0x801D455C
+	.sdata2     start:0x80641BC8 end:0x80641BD0
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/s_tan.c:
 	.text       start:0x801D455C end:0x801D45D4
+	.sdata2     start:0x80641BD0 end:0x80641BD8
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/w_acos.c:
 	.text       start:0x801D45D4 end:0x801D45D8
@@ -705,6 +741,7 @@ libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/w_pow.c:
 
 libs/MSL_C/src/MSL_Common_Embedded/Math/Double_precision/e_sqrt.c:
 	.text       start:0x801D45E8 end:0x801D4830
+	.sdata2     start:0x80641BD8 end:0x80641BE0
 
 libs/MSL_C/src/PPC_EABI/SRC/math_ppc.c:
 	.text       start:0x801D4830 end:0x801D4834
@@ -717,27 +754,38 @@ libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/mainloop.c:
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/nubevent.c:
 	.text       start:0x801D4930 end:0x801D4B58
+	.bss        start:0x8048EDF0 end:0x8048EE18
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/nubinit.c:
 	.text       start:0x801D4B58 end:0x801D4CDC
+	.rodata     start:0x803FD640 end:0x803FD660
+	.bss        start:0x8048EE18 end:0x8048EE20
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/msg.c:
 	.text       start:0x801D4CDC end:0x801D4D08
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/msgbuf.c:
 	.text       start:0x801D4D08 end:0x801D5544
+	.rodata     start:0x803FD660 end:0x803FD680
+	.bss        start:0x8048EE20 end:0x804907D0
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/serpoll.c:
 	.text       start:0x801D5544 end:0x801D56F0
+	.bss        start:0x804907D0 end:0x804907E8
+	.sbss       start:0x8063F2A0 end:0x8063F2A8
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Os/dolphin/usr_put.c:
 	.text       start:0x801D56F0 end:0x801D577C
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/dispatch.c:
 	.text       start:0x801D577C end:0x801D58C4
+	.data       start:0x80423188 end:0x804231F8
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/msghndlr.c:
 	.text       start:0x801D58C4 end:0x801D69A0
+	.rodata     start:0x803FD680 end:0x803FD6B8
+	.data       start:0x804231F8 end:0x80423230
+	.bss        start:0x804907E8 end:0x804907F0
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/support.c:
 	.text       start:0x801D69A0 end:0x801D7054
@@ -752,6 +800,7 @@ libs/MetroTRK/src/debugger/embedded/MetroTRK/Processor/ppc/Generic/flush_cache.c
 	.text       start:0x801D7104 end:0x801D713C
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/mem_TRK.c:
+	.init       start:0x80004134 end:0x80004188
 	.text       start:0x801D713C end:0x801D71F4
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/string_TRK.c:
@@ -759,6 +808,9 @@ libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/string_TRK.c:
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Processor/ppc/Generic/targimpl.c:
 	.text       start:0x801D7210 end:0x801D8C30
+	.rodata     start:0x803FD6B8 end:0x803FD740
+	.data       start:0x80423230 end:0x80423260
+	.bss        start:0x804907F0 end:0x80490D70
 
 src/.unsorted/801D8C30.cpp:
 	.text       start:0x801D8C30 end:0x801D8C50
@@ -770,25 +822,35 @@ libs/MetroTRK/src/debugger/embedded/MetroTRK/Export/mslsupp.c:
 	.text       start:0x801D8FC0 end:0x801D9138
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk.c:
+	.init       start:0x800060BC end:0x800060E8
 	.text       start:0x801D9138 end:0x801D9454
+	.data       start:0x80423260 end:0x804232A0
+	.bss        start:0x80490D70 end:0x80490D78
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Portable/main_TRK.c:
 	.text       start:0x801D9454 end:0x801D9498
+	.bss        start:0x80490D78 end:0x80490D80
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk_glue.c:
 	.text       start:0x801D9498 end:0x801D9958
+	.rodata     start:0x803FD740 end:0x803FD848
+	.data       start:0x804232A0 end:0x804232C8
+	.bss        start:0x80490D80 end:0x80490D88
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Os/dolphin/targcont.c:
 	.text       start:0x801D9958 end:0x801D998C
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Os/dolphin/target_options.c:
 	.text       start:0x801D998C end:0x801D99A8
+	.bss        start:0x80490D88 end:0x80490D90
 
 libs/MetroTRK/src/debugger/embedded/MetroTRK/Os/dolphin/UDP_Stubs.c:
 	.text       start:0x801D99A8 end:0x801D99F0
 
 libs/MetroTRK/src/gamedev/cust_connection/cc/exi2/GCN/EXI2_GDEV_GCN/main.c:
 	.text       start:0x801D99F0 end:0x801D9CB0
+	.bss        start:0x80490D90 end:0x804912B0
+	.sbss       start:0x8063F2A8 end:0x8063F2B0
 
 libs/MetroTRK/src/gamedev/cust_connection/utils/common/CircleBuffer.c:
 	.text       start:0x801D9CB0 end:0x801D9F18
@@ -2429,10 +2491,17 @@ src/ds/battle/battle_controller_player.cpp:
 
 src/ds/battle/battle_lib.cpp:
 	.text       start:0x803BA360 end:0x803C94CC
+	.rodata     start:0x80405248 end:0x804056D8
+	.data       start:0x804734C8 end:0x80473E60
+	.sdata2     start:0x80642FE8 end:0x80642FF8
 
 src/ds/battle/battle_script.cpp:
 	.text       start:0x803C94CC end:0x803D9208
 	.ctors      start:0x803E2284 end:0x803E2288
+	.rodata     start:0x804056D8 end:0x80405B38
+	.data       start:0x80473E60 end:0x804743B8
+	.sbss       start:0x806405D0 end:0x806405D8
+	.sdata2     start:0x80642FF8 end:0x80643008
 
 src/ds/DSbridge.cpp:
 	.text       start:0x803D9208 end:0x803D9EB4

@@ -991,7 +991,7 @@ BoxPokemon *Pokemon_GetBoxPokemon(Pokemon *mon) {
     return &mon->box;
 }
 
-BOOL Pokemon_ShouldLevelUp(Pokemon *mon) {
+u8 Pokemon_ShouldLevelUp(Pokemon *mon) {
     SpeciesData *speciesData;
     u32 expRate;
     u16 species;
