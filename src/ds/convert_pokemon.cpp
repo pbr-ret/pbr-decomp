@@ -452,7 +452,10 @@ void Party_FromDS(DSParty *src, Party *dst) {
         if (!checksumValid) {
             dst->pokemon[i].box.checksumFailed = TRUE;
             fn_80177080(nickname,
-                        BoxPokemon_GetDataBlock(&dst->pokemon[i].box, dst->pokemon[i].box.personality, DATA_BLOCK_C),
+                        ((PokemonDataBlockC *)BoxPokemon_GetDataBlock(&dst->pokemon[i].box,
+                                                                      dst->pokemon[i].box.personality,
+                                                                      DATA_BLOCK_C))
+                            ->nickname,
                         MON_NAME_LEN + 1);
             fn_8017714C(unused, nickname, sizeof(unused));
         }
