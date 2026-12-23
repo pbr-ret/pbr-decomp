@@ -1,28 +1,57 @@
 #pragma once
 
+#include "gs/GScolor.hpp"
+
 #include <revolution/types.h>
 
-// The part of an element that fn_8025402C reads.
-// size: >= 0x28
+class GStexture;
+
+// An element of a layout file. fn_802520C4 passes a copy of it to the second callback of the layout.
+// size: 0x2C
 struct Unk8025402C {
     /* 0x00 */ u16 _0;
-    /* 0x02 */ u8 _2;
-    /* 0x03 */ u8 _3;
-    /* 0x04 */ u8 _4;
-    /* 0x05 */ u8 _5;
-    /* 0x06 */ u8 _unk6[0x2];
-    /* 0x08 */ s16 _8;
-    /* 0x0A */ u8 _unkA[0x1A];
+    /* 0x02 */ u8 _2; // red
+    /* 0x03 */ u8 _3; // green
+    /* 0x04 */ u8 _4; // blue
+    /* 0x05 */ u8 _5; // alpha
+    /* 0x06 */ u16 _6;
+    /* 0x08 */ s16 _8; // index of a texture of the layout, -1 for none
+    /* 0x0A */ u16 _A;
+    /* 0x0C */ f32 _C;
+    /* 0x10 */ f32 _10;
+    /* 0x14 */ f32 _14;
+    /* 0x18 */ f32 _18;
+    /* 0x1C */ f32 _1C;
+    /* 0x20 */ f32 *_20;
     /* 0x24 */ f32 *_24;
+    /* 0x28 */ u32 _28;
 };
 
-// An element of a layout, read by fn_802540F8.
-// size: >= 0x58
+// The text of an element, returned by fn_8025402C and fn_80253E8C for id 5.
+// size: 0xC
+struct Unk80250F18_88 {
+    /* 0x0 */ const u16 *_0;
+    /* 0x4 */ GScolor<u8> _4;
+    /* 0x8 */ u8 _8;
+    /* 0x9 */ u8 _9;
+    /* 0xA */ u16 _A;
+};
+
+// An element ready to be drawn. fn_80252BE4 fills it, and fn_80253124 passes it to the third callback of the layout.
+// size: 0x98
 struct Unk802540F8 {
-    /* 0x00 */ u8 _unk00[0x8];
-    /* 0x08 */ u32 _08;
+    /* 0x00 */ u16 _00;
+    /* 0x02 */ u16 _02;
+    /* 0x04 */ u16 _04;
+    /* 0x06 */ u16 _06;
+    /* 0x08 */ s32 _08;
     /* 0x0C */ Unk8025402C _0c;
-    /* 0x34 */ u8 _unk34[0x4];
     // The x of the four corners, then their y.
     /* 0x38 */ f32 _38[8];
+    // The texture coordinates of the four corners.
+    /* 0x58 */ f32 _58[8];
+    /* 0x78 */ Unk80250F18_88 _78;
+    /* 0x84 */ GStexture *_84;
+    /* 0x88 */ u32 _88;
+    /* 0x8C */ u8 _unk8C[0xC];
 };
