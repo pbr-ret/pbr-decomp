@@ -229,3 +229,13 @@ struct Unk8063F24C {
 };
 
 void fn_8017CED8(BattleSystem *battleSys);
+
+// TODO Move to the headers of 8017CC8C and 8017E3F4 once these units have C++ linkage
+extern "C" {
+Unk8017CE00 *fn_8017CE00(Unk8048DFA8 *arg0, u8 partySlot);
+u32 fn_8017D100(Unk8063F24C *arg0);
+Unk8017DB9C *fn_8017D118(Unk8017CE00 *arg0);
+Unk8017D170 *fn_8017D170(Unk8017DB9C *arg0, u16 moveSlot);
+Unk8017E398 *fn_8017E398(Unk8017DB9C *arg0);
+u16 fn_8017E900(void);
+}

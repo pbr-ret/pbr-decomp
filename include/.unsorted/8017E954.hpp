@@ -1,6 +1,7 @@
 #pragma once
 
 #include ".unsorted/8017CC8C.hpp"
+#include "decomp.h"
 
 #include <revolution/types.h>
 
@@ -28,8 +29,12 @@ u8 fn_8017E9DC(Unk8017CE00 *member);
 int fn_8017EA58(int battler);
 u8 fn_8017EA60(Unk8017CE00 *member);
 u32 fn_8017EB98(Unk8017CDD8 *side);
+u32 fn_8017EBB0(Unk8048DFB8 *battler);
 u32 fn_8017EBC8(Unk8048DFB8 *battler);
 void fn_8017EC1C(BattleSystem *battleSys, u32 *battlerActions);
+void fn_8017EC50(u16 *arg0);
+// 8017C980 calls it by its plain name.
+extern "C" void fn_8017EC74(Unk8048DFA8 *trainer, u32 battleType);
 void fn_8017EF38(Unk8048DFA8 *trainer);
 void fn_8017F074(Unk8048DFA8 *trainer);
 void fn_8017F224(Unk8017CE00 *member, u16 arg1, u16 arg2, u32 arg3);
@@ -56,13 +61,14 @@ u32 fn_8017F838(Unk8048DFA8 *trainer, Unk8017CE00 *member, u16 moveSlot);
 u16 fn_8017F8DC(Unk8048DFA8 *trainer, Unk8017CE00 *member, u32 typeIdx);
 u16 fn_8017F9F0(Unk8048DFA8 *trainer, Unk8017CE00 *member);
 u32 fn_8017FB0C(Unk8048DFA8 *trainer, Unk8017CE00 *member, u32 ability);
-void fn_8017FB58(int arg0, u8 battler);
+void fn_8017FB58(int arg0, u8 battlerId);
 u32 fn_8017FC1C(Unk8048DFA8 *trainer, Unk8017CE00 *member, u32 type);
 u16 fn_8017FC90(Unk8048DFA8 *trainer, Unk8017CE00 *member, u16 *types);
 u16 fn_8017FD08(Unk8048DFA8 *trainer, Unk8017CE00 *member, u32 moveType, s32 power);
 int fn_8017FDD8(Unk8048DFA8 *trainer, Unk8017CE00 *member, u32 arg2);
 u16 fn_8017FE6C(Unk8048DFA8 *trainer, Unk8017CE00 *member);
 u8 fn_8017FE74(Unk8048DFA8 *trainer, Unk8017CE00 *member);
+u16 fn_8017FE7C(Unk8017DB9C *mon);
 u16 fn_8017FE94(Unk8048DFA8 *trainer, Unk8017CE00 *member);
 int fn_8017FEE0(Unk8048DFA8 *trainer, Unk8017CE00 *member);
 u32 fn_8017FF5C(Unk8048DFA8 *trainer, Unk8017CE00 *member, s8 arg2, f32 ratio);
@@ -81,7 +87,8 @@ u8 fn_801803D8(Unk8048DFA8 *trainer, Unk8017CE00 *member);
 u16 fn_8018043C(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
 u16 fn_80180478(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
 u16 fn_801804B8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
-u16 fn_801804F8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u16 moveSlot);
+// The original calls it where the compiler would inline it.
+u16 fn_801804F8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u16 moveSlot) NO_INLINE;
 u32 fn_80180554(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u16 moveSlot);
 u16 fn_801805A0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 typeIdx);
 u32 fn_80180618(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 ability);
@@ -105,7 +112,8 @@ int fn_80180D1C(Unk8048DFA8 *trainer, Unk8048DFB8 *arg1, Unk8048DFB8 *arg2);
 u8 fn_80180DA8(Unk8048DFB8 *battler);
 u32 fn_80180DC0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 statusMask);
 u32 fn_80180E1C(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 volatileStatusMask);
-u32 fn_80180E78(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u16 moveSlot);
+// The original calls it where the compiler would inline it.
+u32 fn_80180E78(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u16 moveSlot) NO_INLINE;
 u16 fn_80180ED4(Unk8048DFA8 *trainer, Unk8017CE00 *member, u16 *moves, s16 *moveSlots, u32 arg4);
 u16 fn_801810F4(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u16 *moves, s16 *moveSlots, u32 arg4);
 int fn_801812F0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 move, s16 *moveSlot, u32 arg4);
@@ -113,8 +121,8 @@ u16 fn_80181380(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
 u16 fn_80181398(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
 u16 fn_801813B0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
 BOOL fn_801813C8(Unk8048DFB8 *battler, u32 battleType, void *arg);
-Unk8048DFB8 *
-fn_80181504(Unk8048DFA8 *trainer, Unk8063F248 *field, u32 ability, BOOL onlyActive, u32 arg4, Unk8048DFB8 *arg5);
+Unk8048DFB8 *fn_80181504(
+    Unk8048DFA8 *trainer, Unk8063F248 *field, u32 ability, BOOL onlyActive, u32 relation, Unk8048DFB8 *reference);
 u8 fn_80181554(Unk8048DFA8 *trainer, Unk8063F248 *field, Unk8048DFB8 *battler, Unk8048DFB8 **arg3);
 u8 fn_80181718(Unk8048DFA8 *trainer, Unk8063F248 *field, u32 checkAbilities);
 u8 fn_801817D0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
@@ -126,14 +134,14 @@ u8 fn_80181858(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
 u8 fn_80181878(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
 s32 fn_801818F0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
 u32 fn_801818F8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
-int fn_80181944(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
-int fn_80181990(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
-int fn_801819D8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
-int fn_80181A20(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
-int fn_80181A68(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
-int fn_80181AB0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
-int fn_80181AF8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
-int fn_80181B40(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
+u32 fn_80181944(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
+u32 fn_80181990(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
+u32 fn_801819D8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
+u32 fn_80181A20(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
+u32 fn_80181A68(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
+u32 fn_80181AB0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
+u32 fn_80181AF8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
+u32 fn_80181B40(Unk8048DFA8 *trainer, Unk8048DFB8 *battler);
 u32 fn_80181B88(Unk8048DFA8 *trainer);
 Unk8048DFB8 **fn_80181BE4(Unk8048DFA8 *trainer, Unk8048DFB8 **battlers, u16 *count);
 int fn_80181D94(u32 arg0);
@@ -146,7 +154,7 @@ void fn_8018273C(u8 battler, u8 arg1, u16 move);
 u8 fn_80182848(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 ability);
 void fn_801829A0(Unk8048DFB8 *battler, Unk8048DFA8 *trainer);
 void fn_80182A74(Unk80182A74 *arg0);
-void fn_80182AF4();
+void fn_80182AF4(void);
 u8 fn_80182B50(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, Unk8048DFB8 **battlers, u32 move);
 u8 fn_80182D00(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 move);
 u8 fn_8018316C(Unk80182A74 *arg0, u16 *arg1, u8 *arg2);
@@ -186,13 +194,6 @@ inline u16 fn_8017EB80(Unk8017DB9C *mon) {
     return mon->species;
 }
 
-inline u32 fn_8017EBB0(Unk8048DFB8 *battler) {
-    if (battler == NULL) {
-        return 0;
-    }
-    return battler->volatileStatus;
-}
-
 inline Unk8017CE00 *fn_8017F05C(Unk8048DFB8 *battler) {
     if (battler == NULL) {
         return NULL;
@@ -200,13 +201,8 @@ inline Unk8017CE00 *fn_8017F05C(Unk8048DFB8 *battler) {
     return battler->_008;
 }
 
-inline u16 fn_8017FE7C(Unk8017DB9C *mon) {
-    if (mon == NULL) {
-        return 0;
-    }
-    return mon->curHP;
-}
-
+// The original calls it where the compiler would inline it.
+u32 fn_801800B8(Unk8017DB9C *mon) NO_INLINE;
 inline u32 fn_801800B8(Unk8017DB9C *mon) {
     if (mon == NULL) {
         return 0;
@@ -256,6 +252,8 @@ inline u8 fn_801818D8(Unk8048DFB8 *battler) {
     return battler->evasionStage;
 }
 
+// The original calls it where the compiler would inline it.
+u32 fn_80181D7C(Unk8048DFB8 *battler) NO_INLINE;
 inline u32 fn_80181D7C(Unk8048DFB8 *battler) {
     if (battler == NULL) {
         return 0;

@@ -3,6 +3,7 @@
 #include ".unsorted/80185AE0.hpp"
 #include ".unsorted/8018777C.hpp"
 #include ".unsorted/8019BEC4.hpp"
+#include ".unsorted/801BF200.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include "ds/battle/battle_lib.hpp"
 #include "ds/battle/battle_system.hpp"
@@ -39,20 +40,6 @@ extern u16 lbl_80641688;
 extern u16 lbl_8064168A;
 extern u16 lbl_8064168C;
 extern u16 lbl_8064168E;
-
-// TODO Move to the headers of 8017CC8C and 8017E3F4 once these units have C++ linkage
-extern "C" {
-Unk8017CE00 *fn_8017CE00(Unk8048DFA8 *arg0, u8 partySlot);
-u32 fn_8017D100(Unk8063F24C *arg0);
-Unk8017DB9C *fn_8017D118(Unk8017CE00 *arg0);
-Unk8017D170 *fn_8017D170(Unk8017DB9C *arg0, u16 moveSlot);
-Unk8017E398 *fn_8017E398(Unk8017DB9C *arg0);
-u16 fn_8017E900(void);
-}
-
-#pragma push
-#pragma optimize_for_size on // The unit is built for size without inlining, unlike the default flags
-#pragma dont_inline on       // see above
 
 // TODO Returns the index of a battler.
 u8 fn_8017E954(Unk8048DFB8 *battler) {
@@ -127,6 +114,14 @@ u32 fn_8017EB98(Unk8017CDD8 *side) {
     return side->sideConditionsMask;
 }
 
+// TODO Returns the volatile status of a battler.
+u32 fn_8017EBB0(Unk8048DFB8 *battler) {
+    if (battler == NULL) {
+        return 0;
+    }
+    return battler->volatileStatus;
+}
+
 // TODO Returns the status of a battler.
 u32 fn_8017EBC8(Unk8048DFB8 *battler) {
     if (battler == NULL) {
@@ -151,93 +146,72 @@ void fn_8017EC50(u16 *arg0) {
     }
 }
 
-// TODO Give this one the types of 8017CC8C.hpp, then drop these prototypes: they are for void pointers
-extern "C" {
-void fn_8017EF38(void *p);
-void fn_8017F074(void *p);
-void **fn_80181BE4(void *t, void **arr, u16 *cnt);
-u32 fn_80181B88(void *p);
-void fn_80181DF4(void *p, u32 a);
-void fn_80183720(void *p, void **list, u8 n);
-void fn_801861E0(void *p, void *e, void *q);
-void fn_801862C4(void *p, void **list, u8 m, void *q);
-void fn_80187348(void *p, void *q);
-void fn_8019BE08(void *p, void *e, void *q);
-void fn_8019C6E8(void *p, void *e, void *q);
-void fn_801BF868(void *a, void **list, u32 n, u32 b);
-u8 fn_801BFFB4(void *a, void *e, u32 b);
-u16 fn_801C03A0(void *a, void *p, void **buf, u32 b, u32 c);
-void *fn_801C0F7C(void *p, u8 i);
-void *fn_801C12B0(void *p, u8 i);
-void fn_801C39A8(void *e, u32 a);
-u8 fn_801C4D0C(void *e, u32 a);
-
-void fn_8017EC74(void *p, void *q) {
-    u16 cnt;
-    void *list[8];
-    int n;
-    u8 m;
+// TODO Does not match yet: the order of two instructions
+void fn_8017EC74(Unk8048DFA8 *trainer, u32 battleType) {
+    u16 count;
+    Unk8048DFB8 *battlers[8];
+    int battlerCount;
+    u8 listed;
     u8 i;
-    void *e;
-    fn_8017EF38(p);
-    fn_8017F074(p);
-    n = fn_801C20F0();
-    for (i = 0; i < n; i++) {
-        e = fn_801C0F7C(p, i);
-        if (e != 0) {
-            fn_801C39A8(e, 0);
+    Unk8048DFB8 *battler;
+    fn_8017EF38(trainer);
+    fn_8017F074(trainer);
+    battlerCount = fn_801C20F0();
+    for (i = 0; i < battlerCount; i++) {
+        battler = fn_801C0F7C(trainer, i);
+        if (battler != NULL) {
+            fn_801C39A8(battler, FALSE);
         }
     }
-    fn_80187348(p, q);
-    cnt = fn_801C03A0(lbl_8063F248, p, list, 1, 1);
-    fn_80183720(p, fn_80181BE4(p, list, &cnt), cnt);
-    for (i = 0; i < n; i++) {
-        e = fn_801C12B0(p, i);
-        if (e != 0) {
-            fn_801861E0(p, e, q);
+    fn_80187348(trainer, battleType);
+    count = fn_801C03A0(lbl_8063F248, trainer, battlers, TRUE, TRUE);
+    fn_80183720(trainer, fn_80181BE4(trainer, battlers, &count), count);
+    for (i = 0; i < battlerCount; i++) {
+        battler = fn_801C12B0(trainer, i);
+        if (battler != NULL) {
+            fn_801861E0(trainer, battler, battleType);
         }
     }
-    fn_80181DF4(p, 0);
-    if (fn_80181B88(p) == 1) {
-        for (i = 0; i < n; i++) {
-            e = fn_801C12B0(p, i);
-            if (e != 0 && fn_801BFFB4(lbl_8063F248, e, 0) == 0) {
-                fn_8019BE08(p, e, q);
+    fn_80181DF4(trainer, 0);
+    if (fn_80181B88(trainer) == 1) {
+        for (i = 0; i < battlerCount; i++) {
+            battler = fn_801C12B0(trainer, i);
+            if (battler != NULL && fn_801BFFB4(lbl_8063F248, battler, NULL) == 0) {
+                fn_8019BE08(trainer, battler, battleType);
             }
         }
     }
     for (i = 0; i < 8; i++) {
-        list[i] = 0;
+        battlers[i] = NULL;
     }
-    m = 0;
-    for (i = 0; i < n; i++) {
-        e = fn_801C12B0(p, i);
-        if (e != 0) {
-            list[m++] = e;
+    listed = 0;
+    for (i = 0; i < battlerCount; i++) {
+        battler = fn_801C12B0(trainer, i);
+        if (battler != NULL) {
+            battlers[listed++] = battler;
         }
     }
-    if (m != 0) {
-        fn_801862C4(p, list, m, q);
+    if (listed != 0) {
+        fn_801862C4(trainer, battlers, listed, battleType);
     }
     for (i = 0; i < 8; i++) {
-        list[i] = 0;
+        battlers[i] = NULL;
     }
-    m = 0;
-    for (i = 0; i < n; i++) {
-        e = fn_801C12B0(p, i);
-        if (e != 0 && fn_801C4D0C(e, 1) == 0) {
-            list[m++] = e;
+    listed = 0;
+    for (i = 0; i < battlerCount; i++) {
+        battler = fn_801C12B0(trainer, i);
+        if (battler != NULL && fn_801C4D0C(battler, TRUE) == 0) {
+            battlers[listed++] = battler;
         }
     }
-    if (m != 0) {
-        fn_801BF868(lbl_8063F248, list, 8, 0);
-        for (i = 0; i < m; i++) {
-            if (list[i] != 0) {
-                fn_8019C6E8(p, list[i], q);
+    if (listed != 0) {
+        fn_801BF868(lbl_8063F248, battlers, 8, FALSE);
+        for (i = 0; i < listed; i++) {
+            if (battlers[i] != NULL) {
+                fn_8019C6E8(trainer, battlers[i], battleType);
             }
         }
     }
-}
 }
 
 // TODO Notes in the records of the battle what the trainer can guess of the battlers of the other side: ability and
@@ -450,7 +424,7 @@ u8 fn_8017F464(Unk8048DFA8 *trainer, u32 move, Unk8048DFB8 *battler) {
     return TYPE_MYSTERY;
 }
 
-// TODO Returns the accuracy of a move.
+// TODO Returns the chance of the secondary effect of a move.
 u8 fn_8017F5C0(Unk8048DFA8 *trainer, u32 move) {
     return fn_801C673C(move);
 }
@@ -702,13 +676,21 @@ int fn_8017FDD8(Unk8048DFA8 *trainer, Unk8017CE00 *member, u32 arg2) {
     return sum;
 }
 
-// TODO Returns the HP of a member in percent.
+// TODO Returns the species of a member.
 u16 fn_8017FE6C(Unk8048DFA8 *trainer, Unk8017CE00 *member) {
     return fn_801C42E8(member);
 }
 
 u8 fn_8017FE74(Unk8048DFA8 *trainer, Unk8017CE00 *member) {
     return fn_801C42A8(member);
+}
+
+// TODO Returns the current HP of a Pokemon.
+u16 fn_8017FE7C(Unk8017DB9C *mon) {
+    if (mon == NULL) {
+        return 0;
+    }
+    return mon->curHP;
 }
 
 // TODO Returns the maximum HP of a member.
@@ -931,7 +913,7 @@ u32 fn_80180618(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, u32 ability) {
         }
     } else {
         battlerAbility = 0;
-        goto done; // Testing the conditions in the branch above moves the code after it
+        goto done; // Without it, the code of this branch is not where the original has it
     }
     if (battlerAbility == ABILITY_LEVITATE) {
         if (((lbl_8063F248 == NULL ? 0 : lbl_8063F248->fieldConditionsMask) & FIELD_CONDITION_GRAVITY) ||
@@ -1449,43 +1431,43 @@ u32 fn_801818F8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
     return threshold <= (u16)percent;
 }
 
-int fn_80181944(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
+u32 fn_80181944(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
     s32 percent = fn_801C4618(battler);
     u8 threshold = fn_801C19F8();
     return threshold >= (u16)percent;
 }
 
-int fn_80181990(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
+u32 fn_80181990(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
     int stage = fn_801817D8(battler);
     return stage >= fn_801C18BC();
 }
 
-int fn_801819D8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
+u32 fn_801819D8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
     int stage = fn_801817F8(battler);
     return stage >= fn_801C18E4();
 }
 
-int fn_80181A20(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
+u32 fn_80181A20(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
     int stage = fn_80181818(battler);
     return stage >= fn_801C190C();
 }
 
-int fn_80181A68(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
+u32 fn_80181A68(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
     int stage = fn_80181838(battler);
     return stage >= fn_801C1934();
 }
 
-int fn_80181AB0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
+u32 fn_80181AB0(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
     int stage = fn_80180DA8(battler);
     return stage >= fn_801C195C();
 }
 
-int fn_80181AF8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
+u32 fn_80181AF8(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
     int stage = fn_801818D8(battler);
     return stage >= fn_801C1984();
 }
 
-int fn_80181B40(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
+u32 fn_80181B40(Unk8048DFA8 *trainer, Unk8048DFB8 *battler) {
     int stage = fn_801818D8(battler);
     return stage <= fn_801C19AC();
 }
@@ -2193,8 +2175,6 @@ u32 fn_80185540(Unk8048DFB8 **battlers, Unk8048DFB8 *battler) {
     return 0;
 }
 
-#pragma push
-#pragma dont_inline off // Else the copy of an entry is a call
 // TODO Takes out of a list the pairs where a given move comes first (arg4 is 1) or last.
 void fn_8018563C(Unk8048DFA8 *trainer, Unk80182A74 *arg1, u8 *count, u32 move, u32 arg4) {
     int speeds[2];
@@ -2245,7 +2225,6 @@ void fn_8018563C(Unk8048DFA8 *trainer, Unk80182A74 *arg1, u8 *count, u32 move, u
         fn_80182A74(&arg1[i]);
     }
 }
-#pragma pop
 
 // TODO Makes a battler use a move.
 int fn_801858D0(Unk8048DFB8 *attacker, Unk8048DFB8 *defender, u32 move, s32 moveSlot) {
@@ -2302,5 +2281,3 @@ int fn_801859DC(Unk80182A74 *dest, Unk80182A74 *src) {
     }
     return 1;
 }
-
-#pragma pop

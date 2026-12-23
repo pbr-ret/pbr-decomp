@@ -511,9 +511,21 @@ src/.unsorted/8018777C.cpp:
 	.ctors      start:0x803E2038 end:0x803E203C
 
 src/.unsorted/8019BEC4.cpp:
+	.text       start:0x8019BEC4 end:0x801A0C34
+
+src/.unsorted/801A0C34.cpp:
+	.text       start:0x801A0C34 end:0x801A5A54
+
+src/.unsorted/801A5A54.cpp:
+	.text       start:0x801A5A54 end:0x801BF200
+
+src/.unsorted/801BF200.cpp:
+	.text       start:0x801BF200 end:0x801C6B64
+
+src/.unsorted/801C6B64.cpp:
 	extab       start:0x800064E0 end:0x80006520
 	extabindex  start:0x800066C0 end:0x800066F0
-	.text       start:0x8019BEC4 end:0x801C77C0
+	.text       start:0x801C6B64 end:0x801C77C0
 
 libs/Runtime/src/__init_cpp_exceptions.cpp:
 	.text       start:0x801C77C0 end:0x801C7830
