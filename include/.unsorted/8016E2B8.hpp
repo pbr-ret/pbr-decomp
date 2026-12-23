@@ -51,6 +51,7 @@ public:
 
 /* lbl_8063F1C8 */ extern Unk8016E2B8 *lbl_8063F1C8;
 
+void fn_8016E2B8(void *arg0);
 s32 fn_8016E66C();
 
 extern "C" {

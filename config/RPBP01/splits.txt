@@ -288,6 +288,11 @@ src/.unsorted/8006E554.cpp:
 src/.unsorted/8007CFB0.cpp:
 	.text       start:0x8007CFB0 end:0x8007F8C4
 	.ctors      start:0x803E1F30 end:0x803E1F34
+	.data       start:0x8040CE78 end:0x8040CFF8
+	.bss        start:0x8047A948 end:0x8047A9B0
+	.sdata      start:0x8063D4F0 end:0x8063D4F8
+	.sbss       start:0x8063ECB0 end:0x8063ECD0
+	.sdata2     start:0x80640CD0 end:0x80640CE0
 
 src/.unsorted/8007F8C4.cpp:
 	.text       start:0x8007F8C4 end:0x8008A2D4
@@ -300,6 +305,9 @@ src/.unsorted/8008A2D4.cpp:
 src/.unsorted/8008D8CC.cpp:
 	.text       start:0x8008D8CC end:0x80091268
 	.ctors      start:0x803E1F3C end:0x803E1F40
+	.data       start:0x8040D658 end:0x8040DBB8
+	.sbss       start:0x8063EE50 end:0x8063EE58
+	.sdata2     start:0x80640D88 end:0x80640DB8
 
 src/.unsorted/80091268.cpp:
 	.text       start:0x80091268 end:0x80094DC0
@@ -340,6 +348,11 @@ src/.unsorted/800AA038.cpp:
 src/.unsorted/800AA470.cpp:
 	.text       start:0x800AA470 end:0x800B9E10
 	.ctors      start:0x803E1F5C end:0x803E1F60
+	.data       start:0x8040F450 end:0x80415F50
+	.bss        start:0x8047C1F8 end:0x8047CB90
+	.sdata      start:0x8063D500 end:0x8063D518
+	.sbss       start:0x8063EEB8 end:0x8063EEC8
+	.sdata2     start:0x80640F38 end:0x80640F78
 
 src/.unsorted/800B9E10.cpp:
 	.text       start:0x800B9E10 end:0x800C5968
@@ -564,6 +577,9 @@ src/.unsorted/8016E2B8.cpp:
 src/.unsorted/8016EFCC.cpp:
 	.text       start:0x8016EFCC end:0x801708DC
 	.ctors      start:0x803E200C end:0x803E2010
+	.data       start:0x8041F868 end:0x8041F9B0
+	.bss        start:0x8048CDE8 end:0x8048DF68
+	.sbss       start:0x8063F1E0 end:0x8063F208
 
 src/.unsorted/801708DC.cpp:
 	.text       start:0x801708DC end:0x80176EB4
@@ -1675,6 +1691,10 @@ src/.unsorted/802609E0.cpp:
 src/.unsorted/8026138C.cpp:
 	.text       start:0x8026138C end:0x80262B00
 	.ctors      start:0x803E2230 end:0x803E2234
+	.data       start:0x80425858 end:0x80425A80
+	.sdata      start:0x8063D9F0 end:0x8063DA00
+	.sbss       start:0x8063F9E8 end:0x8063F9F8
+	.sdata2     start:0x806425F0 end:0x806425F8
 
 src/.unsorted/80262B00.cpp:
 	.text       start:0x80262B00 end:0x80262E90

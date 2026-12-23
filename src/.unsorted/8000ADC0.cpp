@@ -44,7 +44,6 @@ void fn_80024D80();
 int fn_80024AEC(int);
 int fn_80024A70(int, u32);
 u32 fn_80255834(void *, int);
-int fn_8016FA3C();
 int fn_80254E70(void *, int, int, int, int);
 int fn_802550F8(void *, int, int, int, int);
 void fn_80254460(void *, void *, int, Unk8000ADC0 *, int);
