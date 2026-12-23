@@ -4,13 +4,14 @@
 
 #include "common.hpp"
 
-extern "C" {
+extern Unk802054E0Callback lbl_8063F494;
 
-extern u32 lbl_8063F494;
-
-void fn_802054E0(u32 v) {
-    lbl_8063F494 = v;
+// TODO Sets the function called when a particle hits a volume.
+void fn_802054E0(Unk802054E0Callback callback) {
+    lbl_8063F494 = callback;
 }
+
+extern "C" {
 
 GSrenderLight **fn_802054E8(u8 *count) {
     *count = GShierarchyModule::lbl_8063F46D;

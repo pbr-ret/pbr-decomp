@@ -2,6 +2,7 @@
 
 #include ".unsorted/80050324.hpp"
 #include "gs/GScolor.hpp"
+#include "gs/GSmath.hpp"
 
 #include <revolution.h>
 
@@ -47,6 +48,7 @@ public:
     Unk8004F0BC();
 
     void fn_8004F12C();
+    BOOL fn_8004F1D8(u32 decal, const GSvec &position, const GSvec2 &size);
     void fn_8004F2A4(f32 deltaTime);
     void fn_8004F300();
 };

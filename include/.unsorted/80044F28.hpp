@@ -4,6 +4,8 @@
 
 #include <revolution/types.h>
 
+class GSvolume;
+
 struct Unk80036F88;
 
 // The object reached through _04 of an Unk80044F28.
@@ -31,6 +33,8 @@ struct Unk8063EAB8 {
 };
 
 Unk8063EAB8 *fn_80045590();
+// TODO Name; whether the volume belongs to the model of the field
+BOOL fn_8004628C(Unk8063EAB8 *arg0, GSvolume *volume);
 void fn_800456BC(Unk8063EAB8 *arg0);
 void fn_8004577C(Unk8063EAB8 *arg0, s32 index, u16 arg2, s32 arg3, s32 arg4, const u8 *arg5);
 Unk80036F88 *fn_80045B00(const Unk8063EAB8 *arg0, s32 arg1, s32 arg2);
