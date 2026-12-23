@@ -155,7 +155,7 @@ u32 fn_801C08A0(Unk8063F248 *field);
 Unk8017CDD8 *fn_801C08C8(Unk8063F248 *field, u16 side);
 BOOL fn_801C090C(Unk8017CDD8 *side);
 Unk8048DFA8 *fn_801C0978(Unk8017CDD8 *side, u16 trainer);
-u16 fn_801C09BC(Unk8017CDD8 *side, u32 trainerCount, u32 partySize, u32 battlerCount);
+u16 fn_801C09BC(Unk8017CDD8 *side, u16 trainerCount, u16 partySize, u32 battlerCount);
 u32 fn_801C0A4C(Unk8017CDD8 *side, u32 sideConditionsMask);
 u16 fn_801C0A64(Unk8017CDD8 *side);
 Unk8048DFA8 *fn_801C0A7C(Unk8017CDD8 *side, u16 trainer);

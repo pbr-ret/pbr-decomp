@@ -2764,28 +2764,29 @@ s32 fn_801ADFB0(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     return score;
 }
 
-// TODO Entry 76 of lbl_804225D8. Does not match yet: the second allyKnocksOut and the temporaries of its loops are in
-// other registers.
+// TODO Entry 76 of lbl_804225D8.
 s32 fn_801AE0CC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     u16 moves[28];
     Unk8048DFB8 *allies[8];
     Unk8048DFB8 *opponents[8];
     u16 types[2];
     u16 knownMove;
-    s32 score = 0;
-    u16 moveCount;
     u16 i;
     u32 j;
-    u16 k;
-    u8 knockOutMoveCount;
-    BOOL allyKnocksOut;
     u32 isAfflicted;
-    u8 weather = fn_80181718(trainer, NULL, TRUE);
-    u16 attackerHP = fn_80180A9C(trainer, attacker);
+    u16 k;
+    s32 score = 0;
     u16 opponentCount;
-    u16 allyCount;
+    BOOL allyKnocksOut;
+    u16 opponentIndex;
+    u32 moveIndex;
+    u16 moveCount;
+    u8 knockOutMoveCount;
     u16 lastMove;
     u16 holdEffect;
+    u8 weather = fn_80181718(trainer, NULL, TRUE);
+    u16 attackerHP = fn_80180A9C(trainer, attacker);
+    u16 allyCount;
     fn_801C0AAC(UNK_801C0AAC_PARTNER_BATTLER, attacker);
     opponentCount = fn_801C03A0(lbl_8063F248, trainer, opponents, FALSE, TRUE);
     allyCount = fn_801C03A0(lbl_8063F248, trainer, allies, TRUE, TRUE);
@@ -2793,10 +2794,10 @@ s32 fn_801AE0CC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
     lastMove = fn_80181380(trainer, attacker);
     holdEffect = fn_801804B8(trainer, attacker);
     knockOutMoveCount = 0;
-    for (i = 0; i < opponentCount; i++) {
-        for (j = 0; j < 28; j++) {
-            if (fn_80182624(trainer, opponents[i], &knownMove, j) == 1) {
-                s32 damage = fn_8019C308(trainer, opponents[i], knownMove, attacker, FALSE);
+    for (opponentIndex = 0; opponentIndex < opponentCount; opponentIndex++) {
+        for (moveIndex = 0; moveIndex < 28; moveIndex++) {
+            if (fn_80182624(trainer, opponents[opponentIndex], &knownMove, moveIndex) == 1) {
+                s32 damage = fn_8019C308(trainer, opponents[opponentIndex], knownMove, attacker, FALSE);
                 if (attackerHP <= damage) {
                     knockOutMoveCount++;
                 }
@@ -2825,7 +2826,7 @@ s32 fn_801AE0CC(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DF
             break;
         }
     }
-    for (k = 0; k < moveCount; k++) {
+    for (u16 k = 0; k < moveCount; k++) {
         if (lbl_8063CE34._58.fn_803975B4(moves[k]) == 16) {
             score = fn_8017F244(score, 10);
             break;

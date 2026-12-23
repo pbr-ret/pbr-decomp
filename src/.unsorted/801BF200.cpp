@@ -1204,7 +1204,7 @@ Unk8048DFA8 *fn_801C0978(Unk8017CDD8 *side, u16 trainer) {
     return result;
 }
 
-u16 fn_801C09BC(Unk8017CDD8 *side, u32 trainerCount, u32 partySize, u32 battlerCount) {
+u16 fn_801C09BC(Unk8017CDD8 *side, u16 trainerCount, u16 partySize, u32 battlerCount) {
     Unk8048DFA8 *trainer;
     u16 i;
     u16 count = 0;
