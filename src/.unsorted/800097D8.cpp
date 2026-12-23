@@ -33,13 +33,14 @@ void fn_80009808(u8 v) {
         lbl_8063E930->_04 = v;
     }
 }
+}
 
-u8 fn_8000981C(void) {
+// TODO Name: returns what fn_80009808 set
+u32 fn_8000981C() {
     if (lbl_8063E930 != NULL) {
         return lbl_8063E930->_04;
     }
     return 0;
-}
 }
 
 // TODO Name: 8000ADC0, 80162B70 and main branch on the result

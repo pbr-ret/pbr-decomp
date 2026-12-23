@@ -1,3 +1,4 @@
+#include ".unsorted/8000748C.hpp"
 #include ".unsorted/8000ADC0.hpp"
 #include ".unsorted/800559D4.hpp"
 #include ".unsorted/80162B70.hpp"
@@ -32,7 +33,6 @@ void fn_80007260();
 void fn_800072C4();
 void fn_80007338();
 
-void fn_8000748C();
 void fn_8000A73C();
 void fn_8000A77C();
 void fn_8000A790();
