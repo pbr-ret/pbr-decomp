@@ -83,7 +83,7 @@ void fn_8025006C(u32 *file);
 void fn_8025007C(void *file);
 // TODO Name; closes a file that fn_8025006C opened
 void fn_8025008C(void *file);
-void fn_8025009C(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7);
+u32 fn_8025009C(u32 message, s32 x, s32 y, s16 arg3, s16 arg4, u32 color, u32 arg6, u32 arg7);
 void fn_80250134(u32 message, s32 x, s32 y, s16 arg3, s16 arg4, u32 color);
 void fn_802502BC();
 BOOL fn_802502E4(u32 value);
@@ -93,3 +93,5 @@ u32 fn_80250398(u32 key, u8 flag, u8 arg2);
 s16 fn_802503D8(u32 key, u16 *out);
 void fn_80250420(const u16 *text, s16 x, s16 y, GScolor<u8> color, f32 scale, u8 arg5);
 u16 fn_80250560(const u16 *text, f32 scale);
+void fn_802505F0(u32 index, GScolor<u8> color);
+void fn_80250654(u8 v);
