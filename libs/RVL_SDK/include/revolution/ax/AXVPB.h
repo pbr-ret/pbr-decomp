@@ -78,6 +78,7 @@ void AXGetLpfCoefs(u16 freq, u16* a, u16* b);
 void AXSetVoiceRmtOn(AXVPB* vpb, u16 on);
 void AXSetVoiceRmtMix(AXVPB* vpb, AXPBRMTMIX* mix);
 s32 AXGetMaxVoices(void);
+void AXSetMaxDspCycles(u32 num);
 
 #ifdef __cplusplus
 }

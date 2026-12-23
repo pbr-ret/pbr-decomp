@@ -18,7 +18,15 @@ typedef struct __va_list_struct {
     char* reg_save_area;
 } va_list[1];
 
-char* __va_arg(va_list args, _va_arg_type type);
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+char* __va_arg(va_list args, int type);
+
+#ifdef __cplusplus
+}
+#endif
 
 #ifdef __MWERKS__
 #define va_start(list, arg) ((void)arg, __builtin_va_info(&list))

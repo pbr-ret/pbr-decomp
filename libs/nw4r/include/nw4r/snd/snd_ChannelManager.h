@@ -6,6 +6,8 @@
 #include <nw4r/snd/snd_Channel.h>
 #include <nw4r/snd/snd_InstancePool.h>
 
+#include <revolution/os.h>
+
 namespace nw4r {
 namespace snd {
 namespace detail {
@@ -40,6 +42,7 @@ private:
     u32 mChannelCount;           // at 0x14
     void* mMem;                  // at 0x18
     u32 mMemSize;                // at 0x1C
+    OSMutex mMutex;              // at 0x20
 };
 
 } // namespace detail

@@ -2314,26 +2314,61 @@ libs/nw4r/src/ut/ut_TextWriterBase.cpp:
 	.sbss       start:0x80640488 end:0x80640498
 	.sdata2     start:0x80642B30 end:0x80642B48
 
-src/.unsorted/80367FAC.cpp:
-	.text       start:0x80367FAC end:0x8036C6E4
+libs/nw4r/src/snd/snd_AxManager.cpp:
+	.text       start:0x80367FAC end:0x80369634
+	.bss        start:0x80621740 end:0x80621940
+	.sbss       start:0x80640498 end:0x806404A0
+	.sdata2     start:0x80642B48 end:0x80642B60
+
+libs/nw4r/src/snd/snd_AxVoice.cpp:
+	.text       start:0x80369634 end:0x8036BFA4
+	.sdata2     start:0x80642B60 end:0x80642B80
+
+libs/nw4r/src/snd/snd_AxVoiceManager.cpp:
+	.text       start:0x8036BFA4 end:0x8036C6E4
+	.bss        start:0x80621940 end:0x80621978
+	.sbss       start:0x806404A0 end:0x806404A8
 
 libs/nw4r/src/snd/snd_AxfxImpl.cpp:
 	.text       start:0x8036C6E4 end:0x8036C854
 	.sbss       start:0x806404A8 end:0x806404B0
 
-src/.unsorted/8036C854.cpp:
+libs/nw4r/src/snd/snd_Bank.cpp:
 	.text       start:0x8036C854 end:0x8036CA7C
+	.sdata2     start:0x80642B80 end:0x80642BA0
 
 libs/nw4r/src/snd/snd_BankFile.cpp:
 	.text       start:0x8036CA7C end:0x8036CE84
 	.sdata2     start:0x80642BA0 end:0x80642BA8
 
-src/.unsorted/8036CE84.cpp:
-	.text       start:0x8036CE84 end:0x8036E198
-	.ctors      start:0x803E2258 end:0x803E225C
+libs/nw4r/src/snd/snd_BasicPlayer.cpp:
+	.text       start:0x8036CE84 end:0x8036CFE4
+	.data       start:0x8044C908 end:0x8044C930
+	.sdata2     start:0x80642BA8 end:0x80642BB0
 
-src/.unsorted/8036E198.cpp:
-	.text       start:0x8036E198 end:0x8036FC38
+libs/nw4r/src/snd/snd_BasicSound.cpp:
+	.text       start:0x8036CFE4 end:0x8036E198
+	.ctors      start:0x803E2258 end:0x803E225C
+	.data       start:0x8044C930 end:0x8044C9A0
+	.sbss       start:0x806404B0 end:0x806404B8
+	.sdata2     start:0x80642BB0 end:0x80642BC0
+
+libs/nw4r/src/snd/snd_Channel.cpp:
+	.text       start:0x8036E198 end:0x8036F258
+	.bss        start:0x80621978 end:0x806219C0
+	.sbss       start:0x806404B8 end:0x806404C0
+	.sdata2     start:0x80642BC0 end:0x80642BE8
+
+libs/nw4r/src/snd/snd_DisposeCallbackManager.cpp:
+	.text       start:0x8036F258 end:0x8036F688
+	.bss        start:0x806219C0 end:0x806219F0
+	.sbss       start:0x806404C0 end:0x806404C8
+
+libs/nw4r/src/snd/snd_DvdSoundArchive.cpp:
+	.text       start:0x8036F688 end:0x8036FC38
+	.data       start:0x8044C9A0 end:0x8044CA28
+	.sbss       start:0x806404C8 end:0x806404D0
+	.sbss2      start:0x80643040 end:0x80643048
 
 libs/nw4r/src/snd/snd_EnvGenerator.cpp:
 	.text       start:0x8036FC38 end:0x8036FF7C
@@ -2343,8 +2378,11 @@ libs/nw4r/src/snd/snd_EnvGenerator.cpp:
 libs/nw4r/src/snd/snd_ExternalSoundPlayer.cpp:
 	.text       start:0x8036FF7C end:0x8037005C
 
-src/.unsorted/8037005C.cpp:
-	.text       start:0x8037005C end:0x80371944
+libs/nw4r/src/snd/snd_FrameHeap.cpp:
+	.text       start:0x8037005C end:0x80370640
+
+src/.unsorted/80370640.cpp:
+	.text       start:0x80370640 end:0x80371944
 
 libs/nw4r/src/snd/snd_InstancePool.cpp:
 	.text       start:0x80371944 end:0x80371BFC
@@ -2354,20 +2392,63 @@ libs/nw4r/src/snd/snd_Lfo.cpp:
 	.rodata     start:0x804028F8 end:0x80402920
 	.sdata2     start:0x80642C58 end:0x80642C88
 
-src/.unsorted/80371DEC.cpp:
-	.text       start:0x80371DEC end:0x803737A8
+libs/nw4r/src/snd/snd_MemorySoundArchive.cpp:
+	.text       start:0x80371DEC end:0x80371DF8
+
+src/.unsorted/80371DF8.cpp:
+	.text       start:0x80371DF8 end:0x80372F48
+
+libs/nw4r/src/snd/snd_NandSoundArchive.cpp:
+	.text       start:0x80372F48 end:0x80372F94
+
+libs/nw4r/src/snd/snd_RemoteSpeaker.cpp:
+	.text       start:0x80372F94 end:0x803737A8
 
 libs/nw4r/src/snd/snd_RemoteSpeakerManager.cpp:
 	.text       start:0x803737A8 end:0x803739E4
 	.bss        start:0x806219F0 end:0x80621CC8
 	.sbss       start:0x806404D8 end:0x806404E0
 
-src/.unsorted/803739E4.cpp:
-	.text       start:0x803739E4 end:0x8037536C
+libs/nw4r/src/snd/snd_SeqFile.cpp:
+	.text       start:0x803739E4 end:0x80373A60
+
+src/.unsorted/80373A60.cpp:
+	.text       start:0x80373A60 end:0x80376568
 	.ctors      start:0x803E225C end:0x803E2260
 
-src/.unsorted/8037536C.cpp:
-	.text       start:0x8037536C end:0x8037C11C
+libs/nw4r/src/snd/snd_Sound3DListener.cpp:
+	.text       start:0x80376568 end:0x8037657C
+	.sdata2     start:0x80642CF8 end:0x80642D00
+
+libs/nw4r/src/snd/snd_Sound3DManager.cpp:
+	.text       start:0x8037657C end:0x80376F8C
+	.data       start:0x8044CE20 end:0x8044CE48
+	.sbss       start:0x806404E8 end:0x80640528
+	.sdata2     start:0x80642D00 end:0x80642D50
+
+libs/nw4r/src/snd/snd_SoundArchive.cpp:
+	.text       start:0x80376F8C end:0x8037757C
+	.data       start:0x8044CE48 end:0x8044CE68
+
+libs/nw4r/src/snd/snd_SoundArchiveFile.cpp:
+	.text       start:0x8037757C end:0x80378350
+	.sbss       start:0x80640528 end:0x80640530
+
+libs/nw4r/src/snd/snd_SoundArchiveLoader.cpp:
+	.text       start:0x80378350 end:0x803789A0
+
+src/.unsorted/803789A0.cpp:
+	.text       start:0x803789A0 end:0x8037A924
+
+libs/nw4r/src/snd/snd_SoundHandle.cpp:
+	.text       start:0x8037A924 end:0x8037AA3C
+
+libs/nw4r/src/snd/snd_SoundHeap.cpp:
+	.text       start:0x8037AA3C end:0x8037ABDC
+	.data       start:0x8044CEC8 end:0x8044CED8
+
+src/.unsorted/8037ABDC.cpp:
+	.text       start:0x8037ABDC end:0x8037C11C
 
 libs/nw4r/src/snd/snd_SoundStartable.cpp:
 	.text       start:0x8037C11C end:0x8037C1A0
@@ -2380,8 +2461,10 @@ libs/nw4r/src/snd/snd_SoundSystem.cpp:
 	.sdata      start:0x8063E7F0 end:0x8063E7F8
 	.sbss       start:0x80640530 end:0x80640538
 
-src/.unsorted/8037C450.cpp:
+libs/nw4r/src/snd/snd_SoundThread.cpp:
 	.text       start:0x8037C450 end:0x8037CAC4
+	.bss        start:0x806389B0 end:0x80638D60
+	.sbss       start:0x80640538 end:0x80640540
 
 libs/nw4r/src/snd/snd_StrmChannel.cpp:
 	.text       start:0x8037CAC4 end:0x8037CCE4
@@ -2390,17 +2473,24 @@ libs/nw4r/src/snd/snd_StrmFile.cpp:
 	.text       start:0x8037CCE4 end:0x8037D2B0
 
 src/.unsorted/8037D2B0.cpp:
-	.text       start:0x8037D2B0 end:0x8037F908
+	.text       start:0x8037D2B0 end:0x8037F940
 	.ctors      start:0x803E2264 end:0x803E2268
 
-src/.unsorted/8037F908.cpp:
-	.text       start:0x8037F908 end:0x80380008
+libs/nw4r/src/snd/snd_Task.cpp:
+	.text       start:0x8037F940 end:0x8037F980
+
+libs/nw4r/src/snd/snd_TaskManager.cpp:
+	.text       start:0x8037F980 end:0x80380008
+	.bss        start:0x8063CD98 end:0x8063CDE0
+	.sbss       start:0x80640550 end:0x80640558
 
 libs/nw4r/src/snd/snd_TaskThread.cpp:
 	.text       start:0x80380008 end:0x803801CC
 
-src/.unsorted/803801CC.cpp:
+libs/nw4r/src/snd/snd_Voice.cpp:
 	.text       start:0x803801CC end:0x80382900
+	.data       start:0x8044D008 end:0x8044D040
+	.sdata2     start:0x80642D70 end:0x80642DA8
 
 libs/nw4r/src/snd/snd_VoiceManager.cpp:
 	.text       start:0x80382900 end:0x80382FA8

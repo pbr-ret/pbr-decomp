@@ -225,6 +225,7 @@ public:
         SoundArchive::SoundArchivePlayerInfo* pInfo) const;
 
     u32 GetSoundStringId(u32 id) const;
+    u32 GetSoundCount() const;
     u32 GetPlayerCount() const;
     u32 GetGroupCount() const;
 
