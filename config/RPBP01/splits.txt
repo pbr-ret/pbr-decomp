@@ -529,6 +529,9 @@ src/.unsorted/80185AE0.cpp:
 
 src/.unsorted/8018777C.cpp:
 	.text       start:0x8018777C end:0x8019A8B0
+	.rodata     start:0x803FC640 end:0x803FC670
+	.data       start:0x80421798 end:0x80421808
+	.sdata2     start:0x806416B0 end:0x806416B8
 
 src/.unsorted/8019A8B0.cpp:
 	.text       start:0x8019A8B0 end:0x8019BEC4

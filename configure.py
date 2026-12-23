@@ -1117,7 +1117,7 @@ config.libs = [
             Object(Matching, ".unsorted/8017E3F4.cpp", extra_cflags=["-O4,s"]),
             Object(NonMatching, ".unsorted/8017E954.cpp", extra_cflags=["-O4,s"]),
             Object(Matching, ".unsorted/80185AE0.cpp", extra_cflags=["-O4,s"]),
-            Object(NonMatching, ".unsorted/8018777C.cpp", extra_cflags=["-O4,s", "-inline off"]),
+            Object(NonMatching, ".unsorted/8018777C.cpp", extra_cflags=["-O4,s"]),
             Object(NonMatching, ".unsorted/8019A8B0.cpp"),
             Object(NonMatching, ".unsorted/8019BEC4.cpp", extra_cflags=["-O4,s"]),
             Object(Matching, ".unsorted/801A0C34.cpp"),
