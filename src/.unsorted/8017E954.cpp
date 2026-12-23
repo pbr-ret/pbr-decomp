@@ -148,19 +148,28 @@ void fn_8017EC50(u16 *arg0) {
     }
 }
 
-// TODO Does not match yet: the order of two instructions
+// Has the battlers of a list choose what they do.
+inline void chooseActions(Unk8048DFA8 *trainer, Unk8048DFB8 **battlers, u8 count, u32 battleType) {
+    for (u8 i = 0; i < count; i++) {
+        if (battlers[i] != NULL) {
+            fn_8019C6E8(trainer, battlers[i], battleType);
+        }
+    }
+}
+
 void fn_8017EC74(Unk8048DFA8 *trainer, u32 battleType) {
-    u16 count;
     Unk8048DFB8 *battlers[8];
-    int battlerCount;
-    u8 listed;
     u8 i;
     Unk8048DFB8 *battler;
+    Unk8048DFB8 *readyBattler;
+    int battlerCount;
+    u8 listed;
+    u16 count;
     fn_8017EF38(trainer);
     fn_8017F074(trainer);
     battlerCount = fn_801C20F0();
-    for (i = 0; i < battlerCount; i++) {
-        battler = fn_801C0F7C(trainer, i);
+    for (u8 i = 0; i < battlerCount; i++) {
+        Unk8048DFB8 *battler = fn_801C0F7C(trainer, i);
         if (battler != NULL) {
             fn_801C39A8(battler, FALSE);
         }
@@ -176,6 +185,8 @@ void fn_8017EC74(Unk8048DFA8 *trainer, u32 battleType) {
     }
     fn_80181DF4(trainer, 0);
     if (fn_80181B88(trainer) == 1) {
+        Unk8048DFB8 *battler;
+        u8 i;
         for (i = 0; i < battlerCount; i++) {
             battler = fn_801C12B0(trainer, i);
             if (battler != NULL && fn_801BFFB4(lbl_8063F248, battler, NULL) == 0) {
@@ -187,7 +198,7 @@ void fn_8017EC74(Unk8048DFA8 *trainer, u32 battleType) {
         battlers[i] = NULL;
     }
     listed = 0;
-    for (i = 0; i < battlerCount; i++) {
+    for (u8 i = 0; i < battlerCount; i++) {
         battler = fn_801C12B0(trainer, i);
         if (battler != NULL) {
             battlers[listed++] = battler;
@@ -196,22 +207,21 @@ void fn_8017EC74(Unk8048DFA8 *trainer, u32 battleType) {
     if (listed != 0) {
         fn_801862C4(trainer, battlers, listed, battleType);
     }
-    for (i = 0; i < 8; i++) {
-        battlers[i] = NULL;
-    }
-    listed = 0;
-    for (i = 0; i < battlerCount; i++) {
-        battler = fn_801C12B0(trainer, i);
-        if (battler != NULL && fn_801C4D0C(battler, TRUE) == 0) {
-            battlers[listed++] = battler;
+    {
+        u8 i;
+        for (i = 0; i < 8; i++) {
+            battlers[i] = NULL;
         }
-    }
-    if (listed != 0) {
-        fn_801BF868(lbl_8063F248, battlers, 8, FALSE);
-        for (i = 0; i < listed; i++) {
-            if (battlers[i] != NULL) {
-                fn_8019C6E8(trainer, battlers[i], battleType);
+        listed = 0;
+        for (i = 0; i < battlerCount; i++) {
+            readyBattler = fn_801C12B0(trainer, i);
+            if (readyBattler != NULL && fn_801C4D0C(readyBattler, TRUE) == 0) {
+                battlers[listed++] = readyBattler;
             }
+        }
+        if (listed != 0) {
+            fn_801BF868(lbl_8063F248, battlers, 8, FALSE);
+            chooseActions(trainer, battlers, listed, battleType);
         }
     }
 }
@@ -2694,8 +2704,14 @@ u32 fn_801846D4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, Unk8048DFB8 *defend
     return 1;
 }
 
+// Adds to a score and keeps the result at 200 or less.
+inline s32 addScore(s32 score, s32 delta) {
+    score += delta;
+    return score > 200 ? 200 : score;
+}
+
 // TODO Scores a target: what its moves do to the attacker and its side, its speed, level and HP.
-// TODO Does not match yet: trainerCount is kept on the stack and most registers differ
+// TODO Does not match yet: ownCount, curHP, the speeds, the levels and the counts are in other registers
 s16 fn_801848F4(
     Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, Unk8048DFB8 *defender, s32 arg3, BOOL arg4, s8 arg5, s8 arg6) {
     Unk8017CE00 *ownMembers[24];
@@ -2703,10 +2719,11 @@ s16 fn_801848F4(
     Unk8048DFB8 *ownBattlers[8];
     Unk8048DFB8 *otherBattlers[8];
     u16 move;
+    Unk8048DFB8 **own = ownBattlers;
     u8 i;
     s16 score = 0;
     u8 maxLevel = 0;
-    u16 trainerCount = (u8)fn_801C083C(NULL);
+    u16 trainerCount = fn_801C083C(NULL) & 0xff;
     u16 partySize = fn_801C0860(NULL);
     u8 battlerCount = fn_801C087C(NULL);
     Unk8017CE00 *attackerMember;
@@ -2762,8 +2779,8 @@ s16 fn_801848F4(
         arg3 = fn_801BF4C0(NULL, 0);
     }
     for (i = 0; i < ownCount; i++) {
-        if (maxLevel < fn_8018505C(fn_801C3AC8(ownBattlers[i]))) {
-            maxLevel = fn_8018505C(fn_801C3AC8(ownBattlers[i]));
+        if (maxLevel < fn_8018505C(fn_801C3AC8(own[i]))) {
+            maxLevel = fn_8018505C(fn_801C3AC8(own[i]));
         }
     }
     fn_801C09BC(side, trainerCount, partySize, battlerCount);
@@ -2772,10 +2789,10 @@ s16 fn_801848F4(
         if (move != MOVE_NONE &&
             fn_801853F0(attacker, defender, fn_801851A0(move, (u16)arg3)) == TYPE_EFFECTIVENESS_SUPER) {
             if (known == 2) {
-                score = score + 10 > 200 ? 200 : score + 10;
+                score = addScore(score, 10);
             }
             if (known == 1) {
-                score = score + 4 > 200 ? 200 : score + 4;
+                score = addScore(score, 4);
             }
         }
     }
@@ -2790,38 +2807,38 @@ s16 fn_801848F4(
     for (i = 3; i < 32; i++) {
         fn_80182624(trainer, defender, &move, i);
         if (move == MOVE_SELFDESTRUCT || move == MOVE_EXPLOSION) {
-            score = score + 5 > 200 ? 200 : score + 5;
+            score = addScore(score, 5);
         }
         if (move == MOVE_EARTHQUAKE) {
             score = score - 0;
         }
         if (move == MOVE_SPORE) {
-            score = score + 10 > 200 ? 200 : score + 10;
+            score = addScore(score, 10);
         }
         if (attackerSpeed > defenderSpeed) {
             if (move == MOVE_TRICK_ROOM) {
-                score = score + 10 > 200 ? 200 : score + 10;
+                score = addScore(score, 10);
             }
             if (move == MOVE_RAIN_DANCE) {
-                score = score + 10 > 200 ? 200 : score + 10;
+                score = addScore(score, 10);
             }
             if (move == MOVE_SUNNY_DAY) {
-                score = score + 10 > 200 ? 200 : score + 10;
+                score = addScore(score, 10);
             }
             if (move == MOVE_SANDSTORM) {
-                score = score + 10 > 200 ? 200 : score + 10;
+                score = addScore(score, 10);
             }
             if (move == MOVE_HAIL) {
-                score = score + 10 > 200 ? 200 : score + 10;
+                score = addScore(score, 10);
             }
             if (move == MOVE_WORRY_SEED) {
-                score = score + 10 > 200 ? 200 : score + 10;
+                score = addScore(score, 10);
             }
             if (move == MOVE_SKILL_SWAP) {
-                score = score + 10 > 200 ? 200 : score + 10;
+                score = addScore(score, 10);
             }
             if (move == MOVE_GASTRO_ACID) {
-                score = score + 10 > 200 ? 200 : score + 10;
+                score = addScore(score, 10);
             }
         }
     }
@@ -2829,15 +2846,15 @@ s16 fn_801848F4(
         u8 known = fn_80182624(trainer, defender, &move, i);
         if (fn_8018537C(ownBattlers, fn_8019C308(trainer, defender, move, attacker, 0)) == 1) {
             if (known == 2) {
-                score = score + 10 > 200 ? 200 : score + 10;
+                score = addScore(score, 10);
             }
             if (known == 1) {
-                score = score + 4 > 200 ? 200 : score + 4;
+                score = addScore(score, 4);
             }
         }
     }
     if (attackerSpeed < defenderSpeed) {
-        score = score + 5 > 200 ? 200 : score + 5;
+        score = addScore(score, 5);
     }
     percent = fn_801C4618(defender);
     change = ((u16)percent - 42) * lbl_8063CE34._08.fn_8038F86C(1184);
@@ -2845,16 +2862,16 @@ s16 fn_801848F4(
         score += change;
     }
     if (fn_80185230(defender) == 2) {
-        score = score + 10 > 200 ? 200 : score + 10;
+        score = addScore(score, 10);
     }
     if (fn_80185230(defender) == 1) {
-        score = score + 5 > 200 ? 200 : score + 5;
+        score = addScore(score, 5);
     }
     if (arg5 == 0) {
         score = fn_8017F244(score, -200);
     }
     if (arg6 == 1) {
-        score = score + 30 > 200 ? 200 : score + 30;
+        score = addScore(score, 30);
     }
     return score;
 }
