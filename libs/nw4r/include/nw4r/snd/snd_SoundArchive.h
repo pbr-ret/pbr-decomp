@@ -128,6 +128,7 @@ public:
     void Setup(detail::SoundArchiveFileReader* pReader);
     void Shutdown();
 
+    u32 GetSoundCount() const;
     u32 GetPlayerCount() const;
     u32 GetGroupCount() const;
 

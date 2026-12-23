@@ -546,11 +546,10 @@ static s32 _ES_InitLib(s32 *fd) {
 }
 
 static s32 _ES_GetDataDir(s32 *fd, u64 tid, char *dirOut) {
-    // TODO(kiwi) Hacky solution
-    u8 tidWork[256] ALIGN32;
-    u8 vectorWork[32] ALIGN32;
-    IOSIoVector *pVectors = (IOSIoVector *)vectorWork;
-    u64 *pTid = (u64 *)tidWork;
+    u64 tidWork[32] ALIGN32;
+    IOSIoVector vectorWork[4] ALIGN32;
+    IOSIoVector *pVectors = vectorWork;
+    u64 *pTid = tidWork;
 
     // Cast is necessary
     if (*fd < 0 || dirOut == ((void *)NULL)) {
@@ -574,17 +573,16 @@ static s32 _ES_GetDataDir(s32 *fd, u64 tid, char *dirOut) {
 static s32 _ES_GetTitleId(s32 *fd, u64 *tidOut) {
     s32 result;
     u64 *pTid;
-    // TODO(kiwi) Hacky solution
-    u8 tidWork[256] ALIGN32;
-    u8 vectorWork[32] ALIGN32;
-    IOSIoVector *pVectors = (IOSIoVector *)vectorWork;
+    u64 tidWork[32] ALIGN32;
+    IOSIoVector vectorWork[4] ALIGN32;
+    IOSIoVector *pVectors = vectorWork;
 
     // Cast is necessary
     if (*fd < 0 || tidOut == ((void *)NULL)) {
         return -0x3F9;
     }
 
-    pTid = (u64 *)tidWork;
+    pTid = tidWork;
     pVectors[0].base = (u8 *)pTid;
     pVectors[0].length = sizeof(u64);
 
