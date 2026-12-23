@@ -9,6 +9,12 @@
 
 #include "common.hpp"
 
+struct Unk8017CE00;
+struct Unk8017DB9C;
+
+// TODO Inline function of 8017CC8C.hpp. With that header, this unit inlines its five calls, which the target keeps.
+Unk8017DB9C *fn_8017D118(Unk8017CE00 *arg0);
+
 extern "C" {
 
 // external prototypes
@@ -25,14 +31,13 @@ s32 fn_80180AC8(s32, s32);
 s32 fn_80180A9C(s32, s32);
 u32 fn_80180B40(s32, s32, f32, s32);
 s32 fn_80181718(s32, s32, s32);
-s32 fn_8017D118(s32);
-s32 fn_8017FE7C(s32);
+s32 fn_8017FE7C(Unk8017DB9C *);
 s32 fn_801A0C34(s32, s32, s32, s32, s32);
 s32 fn_80180478(s32, s32);
 s32 fn_80185FB4(s32);
 s32 fn_80180B9C(s32, s32);
 u32 fn_80180C24(s32, s32);
-s32 fn_801800B8(s32);
+s32 fn_801800B8(Unk8017DB9C *);
 s32 fn_801C116C(s32, void *);
 s32 fn_801C2B04(s32, void *, s32, s32);
 s32 fn_801C03A0(void *, s32, void *, s32, s32);
@@ -353,10 +358,10 @@ u16 fn_8019DAE0(s32 a, s32 b, s32 c, s32 d) {
 u16 fn_8019DDD4(s32 a, s32 b, s32 c, s32 d) {
     return fn_80180A9C(a, d);
 }
-u16 fn_8019F480(s32 a, s32 b, s32 c, s32 d) {
+u16 fn_8019F480(s32 a, s32 b, s32 c, Unk8017CE00 *d) {
     return fn_8017FE7C(fn_8017D118(d));
 }
-u16 fn_8019F890(s32 a, s32 b, s32 c, s32 d) {
+u16 fn_8019F890(s32 a, s32 b, s32 c, Unk8017CE00 *d) {
     return fn_8017FE7C(fn_8017D118(d));
 }
 s32 fn_8019DB9C(s32 a, s32 b, s32 c, s32 d) {
@@ -1005,7 +1010,7 @@ s32 fn_801AA548(s32 p) {
     if (p == 0) {
         return 0;
     }
-    return fn_801800B8(fn_8017D118(p));
+    return fn_801800B8(fn_8017D118((Unk8017CE00 *)p));
 }
 inline u8 *inl_1BC0(u8 *p, u8 i) {
     if (p == 0) {
@@ -1372,7 +1377,7 @@ s32 fn_801C2DE8(u16 x) {
 #pragma pop
 #pragma push
 #pragma optimize_for_size on
-s32 fn_8019F7FC(s32 a, s32 b, s32 c, s32 d) {
+s32 fn_8019F7FC(s32 a, s32 b, s32 c, Unk8017CE00 *d) {
     u16 s = fn_80180A9C(a, b);
     u16 t = fn_8017FE7C(fn_8017D118(d));
     return t - (s + t) / 2;
@@ -1885,7 +1890,7 @@ void fn_8019FB9C(s32 a, s32 b, u8 *c) {
     }
     fn_801C6960(q, v);
 }
-s32 fn_801A064C(s32 a, s32 b, s32 c, s32 d) {
+s32 fn_801A064C(s32 a, s32 b, s32 c, Unk8017CE00 *d) {
     s32 s = (u16)fn_80180A9C(a, b);
     s32 t = (u16)fn_8017FE7C(fn_8017D118(d));
     return (t <= s) ? 0 : t - s;
