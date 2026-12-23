@@ -1599,10 +1599,17 @@ src/.unsorted/8026BB40.cpp:
 
 libs/RVL_SDK/src/os/OSExec.c:
 	.text       start:0x8026BD08 end:0x8026CE70
+	.data       start:0x80427198 end:0x804271C8
+	.bss        start:0x80503D40 end:0x805144A0
+	.sdata      start:0x8063DA80 end:0x8063DA90
+	.sbss       start:0x8063FA88 end:0x8063FAA8
+	.sdata2     start:0x80642618 end:0x80642620
 
 libs/RVL_SDK/src/os/OSFatal.c:
 	.text       start:0x8026CE70 end:0x8026DA94
 	.bss        start:0x805144A0 end:0x80514774
+	.sdata      start:0x8063DA90 end:0x8063DA98
+	.sdata2     start:0x80642620 end:0x80642660
 
 libs/RVL_SDK/src/os/OSFont.c:
 	.text       start:0x8026DA94 end:0x8026E75C
@@ -1700,6 +1707,10 @@ libs/RVL_SDK/src/os/__ppc_eabi_init.cpp:
 
 libs/RVL_SDK/src/exi/EXIBios.c:
 	.text       start:0x80274558 end:0x80275DEC
+	.data       start:0x80433F28 end:0x80433F70
+	.bss        start:0x805154C0 end:0x80515580
+	.sdata      start:0x8063DAB8 end:0x8063DAC0
+	.sbss       start:0x8063FB48 end:0x8063FB50
 
 src/.unsorted/80275DEC.cpp:
 	.text       start:0x80275DEC end:0x80275F64
@@ -1727,6 +1738,10 @@ src/.unsorted/80277498.cpp:
 
 libs/RVL_SDK/src/vi/vi.c:
 	.text       start:0x8027762C end:0x80279E6C
+	.data       start:0x80434090 end:0x80434510
+	.bss        start:0x805157A0 end:0x80515910
+	.sdata      start:0x8063DAC8 end:0x8063DAE8
+	.sbss       start:0x8063FB80 end:0x8063FC30
 
 libs/RVL_SDK/src/vi/i2c.c:
 	.text       start:0x80279E6C end:0x8027A888
@@ -1865,6 +1880,9 @@ libs/RVL_SDK/src/dvd/dvdqueue.c:
 
 libs/RVL_SDK/src/dvd/dvderror.c:
 	.text       start:0x8028CBE4 end:0x8028CEEC
+	.data       start:0x804361C0 end:0x804361F0
+	.bss        start:0x8051B580 end:0x8051B760
+	.sbss       start:0x8063FD58 end:0x8063FD60
 
 libs/RVL_SDK/src/dvd/dvdidutils.c:
 	.text       start:0x8028CEEC end:0x8028CFDC
@@ -2029,12 +2047,20 @@ src/.unsorted/802A5B28.cpp:
 
 libs/RVL_SDK/src/wpad/WPAD.c:
 	.text       start:0x802A5B84 end:0x802AD0D4
+	.rodata     start:0x803FDA68 end:0x803FDAA8
+	.data       start:0x8043BFB8 end:0x8043C2A0
+	.bss        start:0x80536D40 end:0x8053A420
+	.sdata      start:0x8063DC60 end:0x8063DC70
+	.sbss       start:0x806400F8 end:0x80640128
+	.sdata2     start:0x80642A00 end:0x80642A08
 
 src/.unsorted/802AD0D4.cpp:
 	.text       start:0x802AD0D4 end:0x802B1C70
 
 libs/RVL_SDK/src/wpad/WPADEncrypt.c:
 	.text       start:0x802B1C70 end:0x802B2D18
+	.data       start:0x8043C700 end:0x8043DA28
+	.sbss       start:0x80640140 end:0x80640148
 
 src/.unsorted/802B2D18.cpp:
 	.text       start:0x802B2D18 end:0x802B3860
