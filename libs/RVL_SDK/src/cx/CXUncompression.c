@@ -16,7 +16,6 @@ void CXUncompressLZ(const void* src, void* dst) {
     u8* pDst = dst;
 
     u32 size = CXiConvertEndian32_(IN_BUFFER_AT(u32, pSrc, 0)) >> 8;
-    BOOL stat = (IN_BUFFER_AT(u8, pSrc, 0) & 0x0F) ? TRUE : FALSE;
     pSrc += sizeof(u32);
 
     if (!size) {
@@ -33,32 +32,11 @@ void CXUncompressLZ(const void* src, void* dst) {
                 *pDst++ = *pSrc++;
                 size--;
             } else {
-                s32 length = *pSrc >> 4;
+                s32 length = (*pSrc >> 4) + 3;
                 s32 offset;
-
-                if (!stat) {
-                    length += 3;
-                } else {
-                    if (length == 0x01) {
-                        length = (*pSrc++ & 0x0F) << 12;
-                        length |= *pSrc++ << 4;
-                        length |= *pSrc >> 4;
-                        length += 0x111;
-                    } else if (length == 0x00) {
-                        length = (*pSrc++ & 0x0F) << 4;
-                        length |= *pSrc >> 4;
-                        length += 0x11;
-                    } else {
-                        length += 0x01;
-                    }
-                }
 
                 offset = (*pSrc++ & 0x0F) << 8;
                 offset = (offset | *pSrc++) + 1;
-
-                if (length > size) {
-                    length = size;
-                }
 
                 size -= length;
 

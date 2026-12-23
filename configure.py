@@ -687,8 +687,8 @@ config.libs = [
             Object(Matching, "nwc24/NWC24FileApi.c"),
             Object(Matching, "nwc24/NWC24Config.c"),
             Object(Matching, "nwc24/NWC24Manage.c"),
-            Object(NonMatching, "nwc24/NWC24MBoxCtrl.c"),
-            Object(NonMatching, "nwc24/NWC24Mime.c"),
+            Object(Matching, "nwc24/NWC24MBoxCtrl.c"),
+            Object(Matching, "nwc24/NWC24Mime.c"),
             Object(Matching, "nwc24/NWC24Schedule.c"),
             Object(Matching, "nwc24/NWC24FriendList.c"),
             Object(Matching, "nwc24/NWC24SecretFList.c"),
@@ -730,7 +730,7 @@ config.libs = [
     RVLSDKLib(
         "gx",
         [
-            Object(NonMatching, "gx/GXInit.c"),
+            Object(Matching, "gx/GXInit.c"),
             Object(Matching, "gx/GXFifo.c"),
             Object(Matching, "gx/GXAttr.c"),
             Object(Matching, "gx/GXMisc.c"),
@@ -772,7 +772,7 @@ config.libs = [
     RVLSDKLib(
         "cx",
         [
-            Object(NonMatching, "cx/CXUncompression.c"),
+            Object(Matching, "cx/CXUncompression.c"),
         ],
     ),
     RVLSDKLib(
@@ -1169,7 +1169,7 @@ config.libs = [
             Object(NonMatching, ".unsorted/8025AD84.cpp"),
             Object(NonMatching, ".unsorted/8025B164.cpp"),
             Object(NonMatching, ".unsorted/8025B6E8.cpp"),
-            Object(NonMatching, ".unsorted/8025D3B8.cpp"),
+            Object(Matching, ".unsorted/8025D3B8.cpp"),
             Object(Matching, ".unsorted/8025D7CC.cpp"),
             Object(NonMatching, ".unsorted/8025DCC0.cpp"),
             Object(NonMatching, ".unsorted/8025DF80.cpp"),
