@@ -107,11 +107,11 @@ struct Unk8048CD90 {
 };
 
 // The score of a move, or the damage it does to a battler
-typedef s32 (*Unk801C6798)(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender);
+typedef s32 (*Unk801C6798)(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender);
 // Whether a move can work against a battler
-typedef u32 (*Unk801C67D8)(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8048DFB8 *defender);
+typedef u32 (*Unk801C67D8)(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender);
 // The damage a move does to a member of a party that is not in battle
-typedef s32 (*Unk801C6858)(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u32 move, Unk8017CE00 *member);
+typedef s32 (*Unk801C6858)(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8017CE00 *member);
 // Called for battlers or trainers in turn. For battlers, FALSE stops the search.
 typedef BOOL (*Unk801BFAE0)(void *object, u32 battleType, void *arg);
 // Chooses the target of a move
