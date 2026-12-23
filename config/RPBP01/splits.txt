@@ -294,6 +294,9 @@ src/.unsorted/8008A2D4.cpp:
 src/.unsorted/8008D8CC.cpp:
 	.text       start:0x8008D8CC end:0x80091268
 	.ctors      start:0x803E1F3C end:0x803E1F40
+	.data       start:0x8040D658 end:0x8040DBB8
+	.sbss       start:0x8063EE50 end:0x8063EE58
+	.sdata2     start:0x80640D88 end:0x80640DB8
 
 src/.unsorted/80091268.cpp:
 	.text       start:0x80091268 end:0x80094DC0
