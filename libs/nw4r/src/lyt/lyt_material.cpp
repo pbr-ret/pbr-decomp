@@ -204,51 +204,51 @@ void InitTexSRT(TexSRT* pTexSrt, u32 num) {
  * GX memory offsets
  ******************************************************************************/
 u32 CalcOffsetTexSRTAry(const detail::BitGXNums& rNums) {
-    return rNums.texMap * ROUND_UP(sizeof(TexMap), 4);
+    return rNums.texMap * ROUNDUP(sizeof(TexMap), 4);
 }
 
 u32 CalcOffsetTexCoordGenAry(const detail::BitGXNums& rNums) {
-    return rNums.texSRT * ROUND_UP(sizeof(TexSRT), 4) +
+    return rNums.texSRT * ROUNDUP(sizeof(TexSRT), 4) +
            CalcOffsetTexSRTAry(rNums);
 }
 
 u32 CalcOffsetChanCtrlAry(const detail::BitGXNums& rNums) {
-    return rNums.texCoordGen * ROUND_UP(sizeof(TexCoordGen), 4) +
+    return rNums.texCoordGen * ROUNDUP(sizeof(TexCoordGen), 4) +
            CalcOffsetTexCoordGenAry(rNums);
 }
 
 u32 CalcOffsetMatColAry(const detail::BitGXNums& rNums) {
-    return rNums.chanCtrl * ROUND_UP(sizeof(ChanCtrl), 4) +
+    return rNums.chanCtrl * ROUNDUP(sizeof(ChanCtrl), 4) +
            CalcOffsetChanCtrlAry(rNums);
 }
 
 u32 CalcOffsetTevSwapAry(const detail::BitGXNums& rNums) {
-    return rNums.matCol * ROUND_UP(sizeof(ut::Color), 4) +
+    return rNums.matCol * ROUNDUP(sizeof(ut::Color), 4) +
            CalcOffsetMatColAry(rNums);
 }
 
 u32 CalcOffsetGetAlphaCompare(const detail::BitGXNums& rNums) {
-    return rNums.tevSwap * ROUND_UP(sizeof(TevSwapMode), 4) +
+    return rNums.tevSwap * ROUNDUP(sizeof(TevSwapMode), 4) +
            CalcOffsetTevSwapAry(rNums);
 }
 
 u32 CalcOffsetBlendMode(const detail::BitGXNums& rNums) {
-    return rNums.alpComp * ROUND_UP(sizeof(AlphaCompare), 4) +
+    return rNums.alpComp * ROUNDUP(sizeof(AlphaCompare), 4) +
            CalcOffsetGetAlphaCompare(rNums);
 }
 
 u32 CalcOffsetIndirectStageAry(const detail::BitGXNums& rNums) {
-    return rNums.blendMode * ROUND_UP(sizeof(BlendMode), 4) +
+    return rNums.blendMode * ROUNDUP(sizeof(BlendMode), 4) +
            CalcOffsetBlendMode(rNums);
 }
 
 u32 CalcOffsetIndTexSRTAry(const detail::BitGXNums& rNums) {
-    return rNums.indStage * ROUND_UP(sizeof(IndirectStage), 4) +
+    return rNums.indStage * ROUNDUP(sizeof(IndirectStage), 4) +
            CalcOffsetIndirectStageAry(rNums);
 }
 
 u32 CalcOffsetTevStageAry(const detail::BitGXNums& rNums) {
-    return rNums.indSRT * ROUND_UP(sizeof(TexSRT), 4) +
+    return rNums.indSRT * ROUNDUP(sizeof(TexSRT), 4) +
            CalcOffsetIndTexSRTAry(rNums);
 }
 
