@@ -1,5 +1,7 @@
 #include ".unsorted/8019BEC4.hpp"
 
+#include ".unsorted/8038F600.hpp"
+
 #include "common.hpp"
 
 extern "C" {
@@ -1177,7 +1179,6 @@ s32 fn_801BF5D8(s32, u8 *);
 s32 fn_801BF4C0(s32, s32);
 u32 fn_801C06CC(s32, s32, s32, s32, s32, s32);
 void fn_801BF2F0(s32, u32 *, s32, s32, s32);
-s32 fn_80391F94(u8 *, s32);
 u8 fn_80392C3C(s32, s32);
 s32 fn_801C0168(u8 *, s32, u32 *);
 s32 fn_801BFC40(void);
@@ -1544,7 +1545,7 @@ s32 fn_801C6210(s32 a, u16 x) {
     if (x == 0) {
         return 0;
     }
-    if ((u16)fn_80391F94(lbl_8063CE34 + 0x10, x) == 0) {
+    if (fn_80391F94(reinterpret_cast<u8 **>(lbl_8063CE34 + 0x10), x) == 0) {
         return 0;
     }
     return x < 0x1ef;
