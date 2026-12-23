@@ -8,7 +8,6 @@
 #include <revolution/types.h>
 
 struct Unk8033D5AC;
-struct Unk8035E8B0;
 
 typedef void *(*Unk8033408CAlloc)(u32 arg0, u32 size);
 typedef void *(*Unk8031C598Alloc)(u32 arg0, u32 size, s32 align);
@@ -478,26 +477,6 @@ struct Unk8033D5AC {
     /* 0x208 */ u8 _unk208[0x8];
 };
 
-// Server in the list of fn_8035E8B0.
-// size: 0x2C
-struct Unk8035D660 {
-    /* 0x00 */ u8 _unk0[0x2C];
-};
-
-// size: 0x7DC
-struct Unk8035F028 {
-    /* 0x000 */ u8 _unk0[0x4];
-    /* 0x004 */ Unk80335EE8 *_004;
-    /* 0x008 */ u8 _unk8[0x7D4];
-};
-
-// size: 0x840
-struct Unk8035E8B0 {
-    /* 0x000 */ u8 _unk0[0x4C];
-    /* 0x04C */ Unk8035F028 _04C;
-    /* 0x828 */ u8 _unk828[0x18];
-};
-
 // The library is C code.
 extern "C" {
 s32 fn_8031C124(const u8 *src, u32 srcSize, char *dst, u32 dstSize);
@@ -764,9 +743,4 @@ s32 fn_8033D794(Unk8033DB54 **arg0, s32 profileId);
 s32 fn_8033D80C(Unk8033DB54 **arg0, s32 profileId);
 s32 fn_8035858C();
 s32 fn_803585A4();
-s32 fn_8035D660(Unk8035D660 *server, const char *name, s32 defaultValue);
-void fn_8035E49C(Unk8035E8B0 *arg0);
-s32 fn_8035E6DC(Unk8035E8B0 *arg0, const char *address, u16 port, const void *data, s32 size);
-Unk8035D660 *fn_8035E8B0(Unk8035E8B0 *arg0, s32 idx);
-Unk8035D660 *fn_8035F028(Unk8035F028 *arg0, s32 idx);
 }
