@@ -29,7 +29,7 @@
 
 #include <string.h>
 
-SDKDefineVersion(OS, "Apr 20 2010", "11:20:43");
+SDKDefineVersion(OS, "Apr 24 2007", "11:50:47");
 
 /* Linker generated */
 extern u8 __ArenaHi[];
@@ -385,7 +385,7 @@ static void ReportOSInfo() {
 
     // Print header
     OSReport("\nRevolution OS\n");
-    OSReport("Kernel built : %s %s\n", "Apr 20 2010", "11:20:43");
+    OSReport("Kernel built : %s %s\n", "Apr 24 2007", "11:50:47");
 
     // Print console type.
     OSReport("Console Type : ");
@@ -511,8 +511,6 @@ void OSInit() {
     void* bi2StartAddr;
     void* arenaAddr;
 
-    volatile OSExecParams* params = (volatile OSExecParams*)&__OSRebootParams;
-
     if (AreWeInitialized == FALSE) {
         BOOL enabled;
         AreWeInitialized = TRUE;
@@ -578,7 +576,7 @@ void OSInit() {
                     arenaAddr = (void*)OSRoundUp32B(_stack_addr);
                 }
             } else {
-                arenaAddr = (void*)0x80004000;
+                arenaAddr = OSPhysicalToCached(0x4000);
             }
         }
 
@@ -604,7 +602,7 @@ void OSInit() {
                 }
             } else {
                 if ((u32)arenaAddr >= 0x90000000 && (u32)arenaAddr < 0x90000800) {
-                    arenaAddr = (void*)0x90000800;
+                    arenaAddr = OSPhysicalToCached(0x10000800);
                 }
             }
 

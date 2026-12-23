@@ -2,7 +2,6 @@
 #include <private/nwc24_ogws.h>
 #include <private/nwc24_ogws/NWC24Internal.h>
 
-#include <decomp.h>
 #include <revolution/os.h>
 #include <string.h>
 
@@ -12,15 +11,17 @@ enum {
     NWC24_IOCTL_SUSPEND_SCHEDULER     = 1,
     NWC24_IOCTL_TRY_SUSPEND_SCHEDULER = 2,
     NWC24_IOCTL_RESUME_SCHEDULER      = 3,
+    NWC24_IOCTL_STARTUP_SOCKET        = 6,
+    NWC24_IOCTL_CLEANUP_SOCKET        = 7,
+    NWC24_IOCTL_LOCK_SOCKET           = 8,
+    NWC24_IOCTL_UNLOCK_SOCKET         = 9,
     NWC24_IOCTL_GENERATE_USER_ID      = 15,
 };
 
-#pragma pack(push, 1)
 typedef struct CommonBuffer {
     u32 WORD_0x0;
     u8 padding[32 - 0x4];
 } CommonBuffer;
-#pragma pack(pop)
 
 #pragma pack(push, 1)
 typedef struct CommonResult {
@@ -46,16 +47,7 @@ static OSMutex nwc24ScdCounterMutex;
 static CommonBuffer nwc24ScdCommonBuffer ALIGN32;
 static CommonResult nwc24ScdCommonResult ALIGN32;
 
-static u8 nwc24ScdStatBuf[256] ALIGN32;
-
-DECOMP_FORCE_ACTIVE(NWC24Schedule_c,
-                    nwc24ScdCommonResult,
-                    nwc24ScdCommonBuffer,
-                    nwc24ScdCounterMutex,
-                    nwc24ScdCommandMutex,
-                    nwc24ScdStatBuf);
-
-DECOMP_FORCE_ACTIVE(NWC24Schedule_c, NWC24i_SCHEDULER_DEVICE);
+u8 nwc24ScdStatBuf[256] ALIGN32;
 
 // Forward declarations
 static NWC24Err ExecSuspendScheduler(void) NO_INLINE;
@@ -74,6 +66,8 @@ static BOOL TryLockCounters(void);
 static void UnlockCounters(void);
 
 static NWC24Err CheckCallingStatus(const char *pUser, BOOL block);
+
+static char SchedulerDevice[] = NWC24i_SCHEDULER_DEVICE;
 
 s32 NWC24SuspendScheduler(void) {
     s32 count;
@@ -125,7 +119,7 @@ NWC24Err NWC24iRequestGenerateUserId(u64 *pId, u32 *arg1) {
 
     LockRight();
     {
-        result = NWC24_OPEN_DEVICE(NWC24i_SCHEDULER_DEVICE, &fd, IPC_OPEN_NONE);
+        result = NWC24_OPEN_DEVICE(SchedulerDevice, &fd, IPC_OPEN_NONE);
 
         if (result >= 0) {
             result = NWC24_IOCTL_DEVICE( //
@@ -159,6 +153,23 @@ NWC24Err NWC24iRequestGenerateUserId(u64 *pId, u32 *arg1) {
     UnlockRight();
 
     return result;
+}
+
+// Not in the imported source: from koopthekoopa/wii-ipl (CC0), libs/RevoEX/src/nwc24/NWC24Schedule.c
+NWC24Err NWC24iStartupSocket(NWC24Err *pSoErr) {
+    return ExecNoParamCommand(NULL, NWC24_IOCTL_STARTUP_SOCKET, pSoErr);
+}
+
+NWC24Err NWC24iCleanupSocket(NWC24Err *pSoErr) {
+    return ExecNoParamCommand(NULL, NWC24_IOCTL_CLEANUP_SOCKET, pSoErr);
+}
+
+NWC24Err NWC24iLockSocket(void) {
+    return ExecNoParamCommand(NULL, NWC24_IOCTL_LOCK_SOCKET, NULL);
+}
+
+NWC24Err NWC24iUnlockSocket(void) {
+    return ExecNoParamCommand(NULL, NWC24_IOCTL_UNLOCK_SOCKET, NULL);
 }
 
 NWC24Err NWC24iTrySuspendForOpenLib(void) {
@@ -212,7 +223,7 @@ static NWC24Err ExecTrySuspendScheduler(u32 arg0) {
         return NWC24_ERR_MUTEX;
     }
 
-    result = NWC24_OPEN_DEVICE(NWC24i_SCHEDULER_DEVICE, &fd, IPC_OPEN_NONE);
+    result = NWC24_OPEN_DEVICE(SchedulerDevice, &fd, IPC_OPEN_NONE);
 
     if (result >= 0) {
         nwc24ScdCommonBuffer.WORD_0x0 = arg0;
@@ -254,7 +265,7 @@ static NWC24Err ExecNoParamCommand(const char *pUser, s32 type, NWC24Err *pExRes
 
     LockRight();
     {
-        result = NWC24iOpenResourceManager(pUser, NWC24i_SCHEDULER_DEVICE, &fd, IPC_OPEN_NONE);
+        result = NWC24iOpenResourceManager(pUser, SchedulerDevice, &fd, IPC_OPEN_NONE);
 
         if (result >= 0) {
             result = NWC24iIoctlResourceManager(pUser, fd, type, NULL, 0, &nwc24ScdCommonResult, sizeof(CommonResult));
