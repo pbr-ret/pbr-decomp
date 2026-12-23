@@ -1,6 +1,7 @@
 #pragma once
 
 #include ".unsorted/8025D7CC.hpp"
+#include ".unsorted/802ED204.hpp"
 
 #include <revolution/types.h>
 
@@ -52,6 +53,11 @@ public:
     /* 0x6058 */ u32 _6058;
 };
 
+void fn_8025B6E8();
+s32 fn_8025B6EC(u32 index, Unk802F0588Callback callback);
+s32 fn_8025B720(Unk802F13A0Callback callback);
+s32 fn_8025B7F0(Unk802F13A0Callback callback);
+s32 fn_8025B838(const void *data, u32 size);
 s32 fn_8025BBFC(char *dst, s32 arg1, s32 arg2);
 s32 fn_8025BD9C();
 BOOL fn_8025BDA4();
