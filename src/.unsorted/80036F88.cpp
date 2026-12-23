@@ -401,7 +401,6 @@ extern const f32 lbl_806408AC;
 extern u8 lbl_8063CE34[];
 
 void fn_8003ADC8(void *p, u32 a, f32 x, f32 y);
-void fn_8005033C(void *a, void *b, f32 *c, void *d, u32 e, f32 f);
 u32 fn_80395E00(void *a, u16 b);
 void fn_8003F6F4(void *a, GSobject *o, u32 b);
 u32 fn_8003E7C4(void *r, u16 a, u32 b, u8 c, u8 d);
@@ -427,14 +426,9 @@ void fn_8003AE30(void *p, u32 a, f32 x, f32 y) {
 }
 #pragma dont_inline reset
 
-struct TmpC70 {
-    u8 pad[0x190];
-    u8 s190[0xae0];
-    f32 c70;
-};
-void fn_8003C8C4(TmpC70 *p, u32 a, u32 b, f32 c) {
+void fn_8003C8C4(Unk80036F88 *p, u32 a, u32 b, f32 c) {
     f32 t = (f32)a / lbl_80640838;
-    fn_8005033C(p->s190, &p->c70, &t, &p->c70, b, c);
+    p->_004[11].fn_8005033C(p->_C70, t, &p->_C70, b, c);
 }
 
 void fn_8003C91C(void *p) {
@@ -512,26 +506,16 @@ void *fn_8003753C(void *p, int del) {
     return p;
 }
 
-struct TmpCB8 {
-    u8 pad[0x28];
-    u8 s28[0xc90];
-    f32 cb8;
-};
-void fn_8003AC9C(TmpCB8 *p, u32 a, f32 x, f32 y, u32 b) {
+void fn_8003AC9C(Unk80036F88 *p, u32 a, f32 x, f32 y, u32 b) {
     f32 t = x;
-    fn_8005033C(p->s28, &p->cb8, &t, &p->cb8, b, y);
+    p->_004[1].fn_8005033C(p->_CB4.y, t, &p->_CB4.y, b, y);
     fn_800399C8(p, a, lbl_80640820, lbl_80640830);
 }
 
-struct TmpCC4 {
-    u8 pad[0x94];
-    u8 s94[0xc30];
-    f32 cc4;
-};
 void fn_8003ADC8(void *p, u32 a, f32 x, f32 y) {
     f32 t = x;
-    TmpCC4 *s = (TmpCC4 *)p;
-    fn_8005033C(s->s94, &s->cc4, &t, &s->cc4, 0, y);
+    Unk80036F88 *s = (Unk80036F88 *)p;
+    s->_004[4].fn_8005033C(s->_CC0.y, t, &s->_CC0.y, 0, y);
     fn_800399C8(p, a, lbl_80640820, lbl_80640830);
 }
 
@@ -575,8 +559,6 @@ extern const f32 lbl_80640894;
 extern char lbl_8063D398[4];
 
 u32 fn_8003F604(void *a, u32 b);
-u32 fn_80039090(void *p, u32 a, f32 f);
-void fn_80050388(void *p);
 
 u32 fn_8003D3B8(void *p, u32 a) {
     u32 r = 0;
@@ -590,7 +572,7 @@ u32 fn_8003D3B8(void *p, u32 a) {
 #pragma dont_inline on
 void fn_80039200(void *p, u8 a, f32 f) {
     U8(p, 0xbf6) = a;
-    fn_80039090(p, fn_8003C25C(p, a), f);
+    fn_80039090((Unk80036F88 *)p, fn_8003C25C(p, a), f);
     if (U8(p, 0xbf6) == 0 || U8(p, 0xbf6) == 0x10) {
         U32(p, 0) |= 0x20000;
     } else {
@@ -641,9 +623,9 @@ void fn_8003B14C(void *p) {
         }
         PTR(p, 0xd70) = NULL;
     }
-    fn_80050388((u8 *)p + 0x1b4);
-    fn_80050388((u8 *)p + 0x1d8);
-    fn_80050388((u8 *)p + 0x1fc);
+    ((Unk80036F88 *)p)->_004[12].fn_80050388();
+    ((Unk80036F88 *)p)->_004[13].fn_80050388();
+    ((Unk80036F88 *)p)->_004[14].fn_80050388();
     F32(p, 0xd64) = lbl_80640820;
     F32(p, 0xd68) = lbl_80640820;
     F32(p, 0xd6c) = lbl_80640820;
@@ -718,8 +700,10 @@ void fn_8003CD4C(void *p) {
         PTR(p, 0xc08) = NULL;
     }
 }
+}
 
-void *fn_8003CE88(void *p, int i) {
+// TODO Name; camera arg1 of the object at 0xC04
+GScamera *fn_8003CE88(Unk80036F88 *p, s32 i) {
     GSobject *o = OBJ(p);
     if (o && i < U16(o, 0xe0)) {
         u16 *a = (u16 *)PTR(o, 0x10);
@@ -731,10 +715,12 @@ void *fn_8003CE88(void *p, int i) {
             return NULL;
         }
         n = a[(u16)i];
-        return objGetNode2(o, n);
+        return (GScamera *)objGetNode2(o, n);
     }
     return NULL;
 }
+
+extern "C" {
 
 void *fn_8003DF3C(void *p, u16 a, u16 b) {
     void *q = PTR(p, 0xc00);
@@ -835,16 +821,6 @@ f32 fn_8003B7FC(void *p) {
 }
 }
 
-struct TmpCB4 {
-    u8 pad[4];
-    u8 s4[0x24];
-    u8 s28[0x24];
-    u8 s4c[0xc68];
-    f32 cb4;
-    f32 cb8;
-    f32 cbc;
-};
-
 extern "C" {
 
 u32 fn_8003E660(void *r, u16 a);
@@ -891,19 +867,19 @@ void fn_8003881C(void *p, GSvec *v) {
             n->markNeedsUpdate(true);
         }
         *(W3 *)((u8 *)p + 0xcb4) = *(W3 *)v;
-        fn_80050388((u8 *)p + 0x4);
-        fn_80050388((u8 *)p + 0x28);
-        fn_80050388((u8 *)p + 0x4c);
+        ((Unk80036F88 *)p)->_004[0].fn_80050388();
+        ((Unk80036F88 *)p)->_004[1].fn_80050388();
+        ((Unk80036F88 *)p)->_004[2].fn_80050388();
     }
 }
 
 void fn_8003ABF4(void *p, u32 a, f32 x, f32 y, f32 f, u32 b) {
-    TmpCB4 *s = (TmpCB4 *)p;
+    Unk80036F88 *s = (Unk80036F88 *)p;
     f32 t[2];
     t[0] = x;
     t[1] = y;
-    fn_8005033C(s->s4, &s->cb4, &t[0], &s->cb4, b, f);
-    fn_8005033C(s->s4c, &s->cbc, &t[1], &s->cbc, b, f);
+    s->_004[0].fn_8005033C(s->_CB4.x, t[0], &s->_CB4.x, b, f);
+    s->_004[2].fn_8005033C(s->_CB4.z, t[1], &s->_CB4.z, b, f);
     fn_800399C8(p, a, lbl_80640820, lbl_80640830);
 }
 
@@ -927,16 +903,6 @@ void fn_8003DDA4(void *p, int a) {
     }
 }
 }
-
-struct TmpD64 {
-    u8 pad[0x1b4];
-    u8 s1b4[0x24];
-    u8 s1d8[0x24];
-    u8 s1fc[0xb68];
-    f32 d64;
-    f32 d68;
-    f32 d6c;
-};
 
 extern "C" {
 
@@ -962,12 +928,12 @@ void fn_800371D4(void *p) {
 }
 
 void fn_8003B2D0(void *p, u32 b, f32 x, f32 y, f32 z, f32 f) {
-    TmpD64 *s = (TmpD64 *)p;
+    Unk80036F88 *s = (Unk80036F88 *)p;
     if (PTR(p, 0xd70)) {
         GSvec pos = fn_800387E0(p);
-        fn_8005033C(s->s1b4, &s->d64, &z, &s->d64, b, f);
-        fn_8005033C(s->s1d8, &s->d68, &x, &s->d68, b, f);
-        fn_8005033C(s->s1fc, &s->d6c, &y, &s->d6c, b, f);
+        s->_004[12].fn_8005033C(s->_D64, z, &s->_D64, b, f);
+        s->_004[13].fn_8005033C(s->_D68, x, &s->_D68, b, f);
+        s->_004[14].fn_8005033C(s->_D6C, y, &s->_D6C, b, f);
     }
 }
 }
@@ -1020,42 +986,29 @@ f32 fn_80039E80(void *p, u16 a, int c) {
 }
 }
 
-struct BmSub24 {
-    u8 d[0x24];
-};
-
-struct BmModel {
-    u8 pad0[4];
-    BmSub24 s[15];
-    u8 pad220[0xcb4 - 0x220];
-    f32 pos[3];
-    f32 rot[3];
-    f32 v3[3];
-};
-
 extern "C" {
 
 void fn_8003AB30(void *p, f32 *v, u32 a, u32 b, f32 f) {
-    BmModel *m = (BmModel *)p;
-    fn_8005033C(&m->s[0], &m->pos[0], &v[0], &m->pos[0], b, f);
-    fn_8005033C(&m->s[1], &m->pos[1], &v[1], &m->pos[1], b, f);
-    fn_8005033C(&m->s[2], &m->pos[2], &v[2], &m->pos[2], b, f);
+    Unk80036F88 *m = (Unk80036F88 *)p;
+    m->_004[0].fn_8005033C(m->_CB4.x, v[0], &m->_CB4.x, b, f);
+    m->_004[1].fn_8005033C(m->_CB4.y, v[1], &m->_CB4.y, b, f);
+    m->_004[2].fn_8005033C(m->_CB4.z, v[2], &m->_CB4.z, b, f);
     fn_800399C8(p, a, lbl_80640820, lbl_80640830);
 }
 
 void fn_8003AD04(void *p, f32 *v, u32 a, u32 b, f32 f) {
-    BmModel *m = (BmModel *)p;
-    fn_8005033C(&m->s[3], &m->rot[0], &v[0], &m->rot[0], b, f);
-    fn_8005033C(&m->s[4], &m->rot[1], &v[1], &m->rot[1], b, f);
-    fn_8005033C(&m->s[5], &m->rot[2], &v[2], &m->rot[2], b, f);
+    Unk80036F88 *m = (Unk80036F88 *)p;
+    m->_004[3].fn_8005033C(m->_CC0.x, v[0], &m->_CC0.x, b, f);
+    m->_004[4].fn_8005033C(m->_CC0.y, v[1], &m->_CC0.y, b, f);
+    m->_004[5].fn_8005033C(m->_CC0.z, v[2], &m->_CC0.z, b, f);
     fn_800399C8(p, a, lbl_80640820, lbl_80640830);
 }
 
 void fn_8003AE84(void *p, f32 *v, int a, u32 b, f32 f) {
-    BmModel *m = (BmModel *)p;
-    fn_8005033C(&m->s[6], &m->v3[0], &v[0], &m->v3[0], b, f);
-    fn_8005033C(&m->s[7], &m->v3[1], &v[1], &m->v3[1], b, f);
-    fn_8005033C(&m->s[8], &m->v3[2], &v[2], &m->v3[2], b, f);
+    Unk80036F88 *m = (Unk80036F88 *)p;
+    m->_004[6].fn_8005033C(m->_CCC.x, v[0], &m->_CCC.x, b, f);
+    m->_004[7].fn_8005033C(m->_CCC.y, v[1], &m->_CCC.y, b, f);
+    m->_004[8].fn_8005033C(m->_CCC.z, v[2], &m->_CCC.z, b, f);
     if (a >= 0) {
         fn_800399C8(p, a, lbl_80640820, lbl_80640830);
     }
@@ -1090,7 +1043,7 @@ void fn_80039C10(void *p) {
             f32 f = fn_80039DC0(p, 10, 2);
             F32(p, 0xd80) = f;
             fn_80039200(p, 10, lbl_80640820);
-            fn_8003AC9C((TmpCB8 *)p, -1, lbl_80640820, f, 0);
+            fn_8003AC9C((Unk80036F88 *)p, -1, lbl_80640820, f, 0);
         } else {
             fn_80039200(p, 0, lbl_80640820);
         }
@@ -1121,9 +1074,9 @@ void fn_80038AD0(void *p, GSvec *v) {
             U16(n, 0x10) &= ~4;
             n->markNeedsUpdate(true);
         }
-        fn_80050388((u8 *)p + 0x70);
-        fn_80050388((u8 *)p + 0x94);
-        fn_80050388((u8 *)p + 0xb8);
+        ((Unk80036F88 *)p)->_004[3].fn_80050388();
+        ((Unk80036F88 *)p)->_004[4].fn_80050388();
+        ((Unk80036F88 *)p)->_004[5].fn_80050388();
     }
 }
 }
@@ -1179,8 +1132,6 @@ void fn_80038FB0(void *p) {
 
 extern "C" {
 
-void fn_80051134(void *a, u32 b, f32 *c, u32 d, u32 e, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5);
-
 struct NodeSet {
     u32 flags;
     u32 fsys;
@@ -1216,10 +1167,10 @@ void fn_80037000(void *p) {
     s->file = 0;
 }
 
-void fn_8003AF50(void *p, f32 *v, u32 a, u32 b, f32 x, f32 y) {
-    fn_80051134((u8 *)p + 0x220, a, (f32 *)((u8 *)p + 0xccc), b, 0, v[0], x, y, lbl_80640820, lbl_80640820);
-    fn_80051134((u8 *)p + 0x2e0, a, (f32 *)((u8 *)p + 0xcd0), b, 0, v[1], x, y, lbl_80640820, lbl_80640820);
-    fn_80051134((u8 *)p + 0x3a0, a, (f32 *)((u8 *)p + 0xcd4), b, 0, v[2], x, y, lbl_80640820, lbl_80640820);
+void fn_8003AF50(Unk80036F88 *p, f32 *v, u32 a, u32 b, f32 x, f32 y) {
+    p->_220[0].fn_80051134(a, &p->_CCC.x, b, 0, v[0], x, y, lbl_80640820, lbl_80640820);
+    p->_220[1].fn_80051134(a, &p->_CCC.y, b, 0, v[1], x, y, lbl_80640820, lbl_80640820);
+    p->_220[2].fn_80051134(a, &p->_CCC.z, b, 0, v[2], x, y, lbl_80640820, lbl_80640820);
 }
 }
 
@@ -1412,8 +1363,10 @@ struct TmpD80 {
     f32 d8c;
     f32 d90;
 };
+}
 
-u32 fn_80039090(void *p, u32 a, f32 t) {
+// TODO Name; starts animation arg1 of the object at 0xC04
+BOOL fn_80039090(Unk80036F88 *p, s32 a, f32 t) {
     TmpD80 *s = (TmpD80 *)p;
     if (OBJ(p) == NULL) {
         return 0;
@@ -1438,7 +1391,6 @@ u32 fn_80039090(void *p, u32 a, f32 t) {
     U16(p, 0xbf8) = a;
     U32(p, 0xcb0) = 0;
     return 1;
-}
 }
 
 extern "C" {
@@ -1757,7 +1709,7 @@ void fn_80039A54(void *p, int flag, f32 f) {
             if (flag) {
                 F32(p, 0xd80) = F32(p, 0xd78);
                 fn_80039200(p, 8, lbl_80640820);
-                fn_8003AC9C((TmpCB8 *)p, -1, F32(p, 0xd7c), F32(p, 0xd78), 0);
+                fn_8003AC9C((Unk80036F88 *)p, -1, F32(p, 0xd7c), F32(p, 0xd78), 0);
             } else {
                 F32(p, 0xd80) = lbl_80640820;
                 fn_80039200(p, 8, lbl_80640820);

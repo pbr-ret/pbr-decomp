@@ -25,13 +25,15 @@ s32 fn_80055474(void) {
 
 #include "common.hpp"
 
+template <>
+void eftseq::AnimNode<f32>::fn_80050388() {
+    _00 = 0;
+}
+
 extern "C" {
 
 extern u8 lbl_8040AEA4[];
 
-void fn_80050388(u8 *p) {
-    *(u32 *)(p + 0x0) = 0x0;
-}
 void fn_800505C0(u8 *p) {
     *(u32 *)(p + 0x0) = 0x0;
 }
