@@ -153,6 +153,16 @@ struct GSvertexFormat {
         fn_8023C8B4();
     }
 
+    GSvertexFormat(GXCompCnt posCompCnt,
+                   GXCompType posCompType,
+                   u32 normalCount,
+                   s32 normalType,
+                   s32 colorCount,
+                   GXCompType colorCompType,
+                   s32 texCoordCount,
+                   GXCompCnt texCompCnt,
+                   GXCompType texCompType);
+
     ~GSvertexFormat() {
         fn_8023CA6C();
     }
