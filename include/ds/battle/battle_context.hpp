@@ -4,6 +4,7 @@
 #include "ds/battle/battle_mon.hpp"
 #include "ds/move_table.hpp"
 
+struct BattleScriptTaskData;
 struct ItemData;
 
 /*
@@ -215,13 +216,13 @@ struct BattleContext {
     /* 0xA0 */ s32 sharedExp;
     /* 0xA4 */ u32 sideGetExpMask[NUM_BATTLE_SIDES];
 
-    /* 0xAC */ u32 scriptNarc;
-    /* 0xB0 */ u32 scriptFile;
-    /* 0xB4 */ u32 scriptCursor;
-    /* 0xB8 */ u32 scriptStackPointer;
-    /* 0xBC */ u32 scriptStackNarc[BATTLE_SCRIPT_STACK_MAX];
-    /* 0xCC */ u32 scriptStackFile[BATTLE_SCRIPT_STACK_MAX];
-    /* 0xDC */ u32 scriptStackCursor[BATTLE_SCRIPT_STACK_MAX];
+    /* 0xAC */ int scriptNarc;
+    /* 0xB0 */ int scriptFile;
+    /* 0xB4 */ int scriptCursor;
+    /* 0xB8 */ int scriptStackPointer;
+    /* 0xBC */ int scriptStackNarc[BATTLE_SCRIPT_STACK_MAX];
+    /* 0xCC */ int scriptStackFile[BATTLE_SCRIPT_STACK_MAX];
+    /* 0xDC */ int scriptStackCursor[BATTLE_SCRIPT_STACK_MAX];
 
     /* 0xEC */ s32 turnOrderCounter;
     /* 0xF0 */ s32 waitCounter;
@@ -234,7 +235,7 @@ struct BattleContext {
     /* 0x12C */ s32 msgAbilityTemp;
     /* 0x130 */ s32 msgTemp;
     /* 0x134 */ s32 calcTemp;
-    /* 0x138 */ s32 scriptTemp;
+    /* 0x138 */ int scriptTemp;
 
     /* 0x13C */ u32 battlerStatusFlags[MAX_BATTLERS];
     /* 0x14C */ u32 payDayCount;
@@ -242,7 +243,7 @@ struct BattleContext {
     /* 0x154 */ s32 totalFainted[MAX_BATTLERS];
     /* 0x164 */ s32 totalDamage[MAX_BATTLERS];
     /* 0x174 */ s32 meFirstTurnOrder;
-    /* 0x178 */ void *taskData;
+    /* 0x178 */ BattleScriptTaskData *taskData;
     /* 0x17C */ void *tmpData;
 
     /* 0x180 */ u32 fieldConditionsMask;

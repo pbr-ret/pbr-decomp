@@ -25,3 +25,9 @@ enum PokemonType {
 #define TYPE_MULTI_IMMUNE 0
 #define TYPE_MULTI_NOT_VERY_EFF 5
 #define TYPE_MULTI_SUPER_EFF 20
+// Effectiveness against both types of a Pokemon, 40 being neutral (see BattleSystem_TypeMatchupMultiplier)
+#define TYPE_MULTI_QUARTER_DAMAGE 10
+#define TYPE_MULTI_HALF_DAMAGE 20
+#define TYPE_MULTI_BASE_DAMAGE 40
+#define TYPE_MULTI_DOUBLE_DAMAGE 80
+#define TYPE_MULTI_QUADRUPLE_DAMAGE 160
