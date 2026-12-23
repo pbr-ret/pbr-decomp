@@ -34,7 +34,7 @@ typedef void (*Unk80330F94Callback)(s32 size, u8 aid);
 typedef void (*Unk80330FB4Callback)(u8 aid, void *data, s32 size);
 typedef void (*Unk80330FD4Callback)(s32 latency, u8 aid);
 typedef void (*Unk80331798Callback)(u8 aid);
-typedef void (*Unk8033D13CCallback)(void **arg0, void *arg1, void *param);
+typedef void (*Unk8033D13CCallback)(Unk8033DB54 **arg0, void *arg1, void *param);
 
 // Levels of fn_8031CB34, which prints the name of each.
 enum Unk8031CB34 {
@@ -207,7 +207,7 @@ struct Unk8031D4B0 {
 // size: 0x60
 struct Unk8031F4AC {
     /* 0x00 */ s32 _00;
-    /* 0x04 */ void **_04;
+    /* 0x04 */ Unk8033DB54 **_04;
     /* 0x08 */ u32 _08;
     /* 0x10 */ OSTime _10;
     /* 0x18 */ s32 _18;
@@ -274,7 +274,7 @@ struct Unk80327F64 {
 // State of the matching.
 // size: 0x498
 struct Unk8032708C {
-    /* 0x000 */ void **_000;
+    /* 0x000 */ Unk8033DB54 **_000;
     /* 0x004 */ Unk80349DE8 **_004;
     /* 0x008 */ const Unk80349A8C *_008;
     /* 0x00C */ u8 _00C;
@@ -561,7 +561,8 @@ s32 fn_8031F2E4(const void *data, u32 size);
 BOOL fn_8031F37C();
 void fn_8031F3AC(Unk803331D0 *friendData);
 BOOL fn_8031F484(Unk8031F484Callback callback, void *param);
-void fn_8031F4AC(Unk8031F4AC *control, void **arg1, const u16 *ingamesn, Unk803331D0 *friendList, s32 friendCount);
+void fn_8031F4AC(
+    Unk8031F4AC *control, Unk8033DB54 **arg1, const u16 *ingamesn, Unk803331D0 *friendList, s32 friendCount);
 void fn_8031F57C();
 void fn_8031F760(const char *arg0,
                  const char *arg1,
@@ -572,13 +573,13 @@ void fn_8031F760(const char *arg0,
                  Unk803223C4SameFriendCallback sameFriendCallback,
                  void *sameFriendParam);
 void fn_8031F7F0(s32 error, s32 code);
-void fn_8031F888(void **arg0, Unk8031F888 *arg1);
+void fn_8031F888(Unk8033DB54 **arg0, Unk8031F888 *arg1);
 s32 fn_8031FADC(s32 idx);
 void fn_8031FC10();
 s32 fn_8031FC50(s32 status, const char *statusString, const char *locationString);
 void fn_8031FD74(Unk803331D0 *friendList, s32 friendCount);
 s32 fn_803203F0(const Unk803331D0 *friendData, Unk8033D5AC *status);
-void fn_80320A10(void **arg0, void *arg1, void *param);
+void fn_80320A10(Unk8033DB54 **arg0, void *arg1, void *param);
 BOOL fn_80320FEC();
 Unk80333578 *fn_803211B4();
 void fn_803211D0(s32 error, s32 code);
@@ -650,7 +651,7 @@ u8 fn_80324440(u8 keyId, const char *name, const s32 *value);
 s32 fn_80324800(s32 idx, const char *name, s32 defaultValue);
 s32 fn_8032488C(s32 option, const void *value, s32 size);
 void fn_80324A0C(Unk8032708C *control,
-                 void **arg1,
+                 Unk8033DB54 **arg1,
                  Unk80349DE8 **socket,
                  const Unk80349A8C *callbacks,
                  const char *arg4,
@@ -765,10 +766,10 @@ void fn_803392F8(void *(*allocate)(u32 size),
                  void (*free)(void *block),
                  void *(*reallocate)(void *block, u32 size),
                  void *(*allocateAligned)(u32 align, u32 size));
-s32 fn_8033CE38(void **arg0);
-s32 fn_8033D13C(void **arg0, s32 arg1, s32 arg2, s32 arg3, Unk8033D13CCallback callback, void *param);
-s32 fn_8033D794(void **arg0, s32 profileId);
-s32 fn_8033D80C(void **arg0, s32 profileId);
+s32 fn_8033CE38(Unk8033DB54 **arg0);
+s32 fn_8033D13C(Unk8033DB54 **arg0, s32 arg1, s32 arg2, s32 arg3, Unk8033D13CCallback callback, void *param);
+s32 fn_8033D794(Unk8033DB54 **arg0, s32 profileId);
+s32 fn_8033D80C(Unk8033DB54 **arg0, s32 profileId);
 s32 fn_8034DE38(Unk8034E5C0 **arg0,
                 s32 socket,
                 s32 port,
