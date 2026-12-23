@@ -501,10 +501,13 @@ void fn_80250400(u32 a, u32 b, u32 c) {
 void fn_80250644(u32 a) {
     fn_8024F8C8(&lbl_80497FEC, a);
 }
+}
 
 void fn_80250654(u8 v) {
     fn_8024F958(&lbl_80497FEC, v);
 }
+
+extern "C" {
 
 u8 fn_80250664(void) {
     return fn_8024F964(&lbl_80497FEC);
