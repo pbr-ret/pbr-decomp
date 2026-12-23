@@ -2,6 +2,7 @@
 
 #include ".unsorted/800B9E10.hpp"
 #include ".unsorted/80162784.hpp"
+#include ".unsorted/80249D38.hpp"
 #include "ds/pokemon.hpp"
 
 #include "common.hpp"
@@ -332,7 +333,6 @@ struct Arg5 {
 extern u8 lbl_8047D1D8[];
 void fn_80253E8C(void *, void *, int, void *);
 void fn_80253EB4(void *, void *, int, int);
-void fn_802503D8(int, u8 *);
 
 void fn_800D2A20(void *a, Arg5 *b) {
     u32 type;
@@ -345,9 +345,9 @@ void fn_800D2A20(void *a, Arg5 *b) {
             o = tmp;
             o->p = lbl_8047D1D8;
             if (fn_800BA578() == 3) {
-                fn_802503D8(0x2d38, o->p);
+                fn_802503D8(0x2d38, (s16 *)o->p);
             } else {
-                fn_802503D8(0x2d36, o->p);
+                fn_802503D8(0x2d36, (s16 *)o->p);
             }
             o->x6 = 0xff;
             o->x5 = 0xff;
@@ -361,9 +361,9 @@ void fn_800D2A20(void *a, Arg5 *b) {
             o = tmp;
             o->p = lbl_8047D1D8 + 0x40;
             if (fn_800BA578() == 3) {
-                fn_802503D8(0x2d39, o->p);
+                fn_802503D8(0x2d39, (s16 *)o->p);
             } else {
-                fn_802503D8(0x2d37, o->p);
+                fn_802503D8(0x2d37, (s16 *)o->p);
             }
             o->x6 = 0xff;
             o->x5 = 0xff;
@@ -610,7 +610,6 @@ extern "C" {
 extern f32 lbl_8064105C;
 u8 fn_800E5224(int, u8);
 void *fn_8005AC60(int, u32);
-int fn_802502F4(int);
 void fn_802501AC(int, int, int, int, s16, s16, u32);
 int fn_800E5630(int, int, u8);
 void fn_8015C308(int, void *);
@@ -660,23 +659,23 @@ void fn_800D6550(void *a, DrawObj *b) {
             break;
         case 2:
             fn_80253EDC(a, b, 6, &r);
-            fn_802501AC(fn_802502F4(0x2d3a), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->x11);
+            fn_802501AC((int)fn_802502F4(0x2d3a), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->x11);
             break;
         case 4:
             fn_80253EDC(a, b, 6, &r);
-            fn_802501AC(fn_802502F4(0x2d3b), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->x11);
+            fn_802501AC((int)fn_802502F4(0x2d3b), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->x11);
             break;
         case 9:
             fn_80253EDC(a, b, 6, &r);
-            fn_802501AC(fn_802502F4(0x2d3d), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->x11);
+            fn_802501AC((int)fn_802502F4(0x2d3d), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->x11);
             break;
         case 7:
             fn_80253EDC(a, b, 6, &r);
-            fn_802501AC(fn_802502F4(0x2d3c), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->x11);
+            fn_802501AC((int)fn_802502F4(0x2d3c), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->x11);
             break;
         case 12:
             fn_80253EDC(a, b, 6, &r);
-            fn_802501AC(fn_802502F4(0x2d3e), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->x11);
+            fn_802501AC((int)fn_802502F4(0x2d3e), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->x11);
             break;
         case 3:
             fn_80253EDC(a, b, 6, &r);
@@ -858,7 +857,7 @@ void fn_800D2508(int a, Arg2508 *b) {
             o = tmp;
             o->p = buf;
             fn_8015C308(0x57, (void *)fn_800E5630(0, 0, lbl_8047CE18[idx].hi));
-            fn_802503D8(0x2db5, o->p);
+            fn_802503D8(0x2db5, (s16 *)o->p);
             if (lbl_8047CE18[idx].lo) {
                 o->x6 = 0x80;
                 o->x5 = 0x80;
@@ -894,9 +893,9 @@ void fn_800D2508(int a, Arg2508 *b) {
                     break;
             }
             if (q->x1c != 0xffff) {
-                fn_802503D8(q->x1c, o->p);
+                fn_802503D8(q->x1c, (s16 *)o->p);
             } else {
-                fn_802503D8((int)q->name, o->p);
+                fn_802503D8((int)q->name, (s16 *)o->p);
             }
             if (lbl_8047CE18[idx].lo) {
                 o->x6 = 0x80;
@@ -1581,12 +1580,12 @@ void fn_800D2BF4(void *a, DrawObj *b) {
                 if (fn_800BA7EC(1) == 0) {
                     col = GRAY;
                 }
-                DRAW2(fn_802502F4(0x2cea), col);
+                DRAW2((int)fn_802502F4(0x2cea), col);
             } else {
                 if (fn_800BA7EC(3) == 0) {
                     col = GRAY;
                 }
-                DRAW2(fn_802502F4(0x2ce9), col);
+                DRAW2((int)fn_802502F4(0x2ce9), col);
             }
             break;
         case 0x2e:

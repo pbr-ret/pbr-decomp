@@ -28,6 +28,7 @@ public:
     void LoadState(int id);
 
     int GetCurrentLevel() const;
+    u32 GetSize() const;
     u32 GetFreeSize() const;
 
     bool IsValid() const {

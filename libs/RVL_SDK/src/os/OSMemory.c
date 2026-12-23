@@ -607,7 +607,7 @@ static void BATConfig() {
     u32 size1, size2, prot;
 
     if (*(u32*)OSPhysicalToCached(OS_ADDR_HOLLYWOOD_REVISION) == HOLLYWOOD_ES_1_0) {
-        if ((u32*)OSGetPhysicalMem1Size == 0 /* what */) {
+        if (OSGetPhysicalMem1Size == 0) {
             RealMode((u32)ConfigMEM_ES1_0);
             return;
         }
@@ -616,7 +616,7 @@ static void BATConfig() {
     size1 = OSGetConsoleSimulatedMem1Size();
 
     if (size1 < OSGetPhysicalMem1Size() && size1 == 0x01800000) {
-        DCInvalidateRange((void*)0x81800000, 0x01800000);
+        DCInvalidateRange(OSPhysicalToCached(0x01800000), 0x01800000);
         MEM_WRITE_REG(MEM_CONFIG, (1 << 1));
     }
 
