@@ -1,7 +1,7 @@
 #include ".unsorted/8017CC8C.hpp"
 
 #include ".unsorted/8017C980.hpp"
-#include ".unsorted/8019BEC4.hpp"
+#include ".unsorted/801BF200.hpp"
 #include ".unsorted/801E07E8.hpp"
 #include "ds/battle/battle_lib.hpp"
 #include "ds/battle/battle_system.hpp"

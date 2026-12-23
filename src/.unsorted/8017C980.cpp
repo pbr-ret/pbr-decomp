@@ -3,7 +3,7 @@
 #include ".unsorted/8011C974.hpp"
 #include ".unsorted/8017CC8C.hpp"
 #include ".unsorted/8017E954.hpp"
-#include ".unsorted/8018777C.hpp"
+#include ".unsorted/8019A8B0.hpp"
 #include "ds/battle/battle_lib.hpp"
 #include "gs/GSmem.hpp"
 

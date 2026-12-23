@@ -550,15 +550,48 @@ src/.unsorted/8017E954.cpp:
 src/.unsorted/80185AE0.cpp:
 	.text       start:0x80185AE0 end:0x8018777C
 	.ctors      start:0x803E2034 end:0x803E2038
+	.data       start:0x804211C0 end:0x80421798
+	.sdata      start:0x8063D630 end:0x8063D698
+	.sbss       start:0x8063F270 end:0x8063F278
+	.sdata2     start:0x806416A0 end:0x806416B0
 
 src/.unsorted/8018777C.cpp:
-	.text       start:0x8018777C end:0x8019BEC4
+	.text       start:0x8018777C end:0x8019A8B0
+	.rodata     start:0x803FC640 end:0x803FC670
+	.data       start:0x80421798 end:0x80421808
+	.sdata2     start:0x806416B0 end:0x806416B8
+
+src/.unsorted/8019A8B0.cpp:
+	.text       start:0x8019A8B0 end:0x8019BEC4
 	.ctors      start:0x803E2038 end:0x803E203C
+	.rodata     start:0x803FC670 end:0x803FC688
+	.sbss       start:0x8063F278 end:0x8063F280
 
 src/.unsorted/8019BEC4.cpp:
+	.text       start:0x8019BEC4 end:0x801A0C34
+	.rodata     start:0x803FC688 end:0x803FC6A0
+	.sdata2     start:0x806416B8 end:0x806416C0
+
+src/.unsorted/801A0C34.cpp:
+	.text       start:0x801A0C34 end:0x801A5A54
+	.sdata2     start:0x806416C0 end:0x806416D0
+
+src/.unsorted/801A5A54.cpp:
+	.text       start:0x801A5A54 end:0x801BF200
+	.rodata     start:0x803FC6A0 end:0x803FC6B0
+	.data       start:0x80421808 end:0x80421858
+	.sdata2     start:0x806416D0 end:0x806416F0
+
+src/.unsorted/801BF200.cpp:
+	.text       start:0x801BF200 end:0x801C6B64
+	.rodata     start:0x803FC6B0 end:0x803FC6C0
+	.data       start:0x80421858 end:0x804218D8
+	.sdata2     start:0x806416F0 end:0x806416F8
+
+src/.unsorted/801C6B64.cpp:
 	extab       start:0x800064E0 end:0x80006520
 	extabindex  start:0x800066C0 end:0x800066F0
-	.text       start:0x8019BEC4 end:0x801C77C0
+	.text       start:0x801C6B64 end:0x801C77C0
 
 libs/Runtime/src/__init_cpp_exceptions.cpp:
 	.text       start:0x801C77C0 end:0x801C7830
