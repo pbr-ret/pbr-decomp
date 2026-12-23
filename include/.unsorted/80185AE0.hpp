@@ -46,7 +46,7 @@ s16 fn_801864F8(
     Unk80182A74 *pair, s32 percent, Unk8048DFA8 *trainer, Unk8048DFB8 **battlers, Unk8048DFB8 **opponents, s8 arg5);
 void fn_80186514(Unk8048DFA8 *trainer, Unk8048DFB8 **opponents, Unk80182A74 *pair, s16 *score, u32 kind);
 s16 fn_801868AC(Unk8048DFA8 *trainer, Unk8048DFB8 **opponents, Unk80182A74 *pair, s32 percent, s32 arg4);
-s16 fn_80187060(Unk8048DFB8 **battlers, s32 count, Unk8048DFB8 **opponents, u16 opponentCount);
+s16 fn_80187060(Unk8048DFB8 **battlers, u16 count, Unk8048DFB8 **opponents, u16 opponentCount);
 void fn_80187348(Unk8048DFA8 *trainer, u32 battleType);
 u8 fn_80187570(Unk8063F24C *arg0);
 u16 fn_80187588(Unk8048DFA8 *trainer, Unk8048DFB8 *battler, s32 arg2);

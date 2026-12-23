@@ -14,7 +14,7 @@
 
 typedef u32 (*Unk801862C4)(Unk8048DFA8 *trainer,
                            Unk8048DFB8 **battlers,
-                           u8 count,
+                           u16 count,
                            Unk8048DFB8 **opponents,
                            u16 opponentCount,
                            Unk80182A74 *arg5,
@@ -1042,7 +1042,7 @@ s16 fn_801868AC(Unk8048DFA8 *trainer, Unk8048DFB8 **opponents, Unk80182A74 *pair
 }
 
 // TODO A score of 50 changed by which of the slowest battlers and which of the fastest ones moves first.
-s16 fn_80187060(Unk8048DFB8 **battlers, s32 count, Unk8048DFB8 **opponents, u16 opponentCount) {
+s16 fn_80187060(Unk8048DFB8 **battlers, u16 count, Unk8048DFB8 **opponents, u16 opponentCount) {
     s16 score = 50;
     Unk8048DFB8 *fastest = NULL;
     Unk8048DFB8 *slowest = NULL;
