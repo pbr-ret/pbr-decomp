@@ -1610,7 +1610,7 @@ s32 WiFiNetwork::fn_80267100(void *data, u16 size, u16 idx) {
 }
 
 // TODO Closes the connection with player idx.
-s32 WiFiNetwork::fn_802671E4(u32 idx) {
+s32 WiFiNetwork::fn_802671E4(u16 idx) {
     if (fn_8026725C(idx) == 0) {
         return -1;
     }
@@ -1622,7 +1622,7 @@ s32 WiFiNetwork::fn_802671E4(u32 idx) {
 }
 
 // TODO Whether player idx is connected.
-s32 WiFiNetwork::fn_8026725C(s32 idx) {
+s32 WiFiNetwork::fn_8026725C(u16 idx) {
     if (fn_802645C4() == 0) {
         return 0;
     }
