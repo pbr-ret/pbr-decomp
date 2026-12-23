@@ -85,30 +85,26 @@ s32 VFiPFFAT_ReadFATSector(struct PF_VOLUME *p_vol, struct PF_CACHE_PAGE **p_pag
         current_fat = 1;
     }
 
-    while (1) {
+    do {
         err = VFiPFCACHE_ReadFATPage(p_vol, sector, p_page);
         if (err == 0x1000 && p_vol->p_callback != NULL) {
-            result = ((s32 (*)(s32))p_vol->p_callback)(p_vol->last_driver_error);
-            if (result != 0) {
-                if (result == 1 && p_vol->bpb.num_active_FATs >= 2 && current_fat < p_vol->bpb.num_active_FATs) {
-                    current_fat++;
-                    sector += p_vol->bpb.sectors_per_FAT;
-                    goto skip;
-                }
-            } else {
-                goto skip;
+            result = p_vol->p_callback(p_vol->last_driver_error);
+            if (result == 0) {
+                continue;
+            }
+            if (result == 1 && p_vol->bpb.num_active_FATs >= 2 && current_fat < p_vol->bpb.num_active_FATs) {
+                current_fat++;
+                sector += p_vol->bpb.sectors_per_FAT;
+                continue;
             }
         }
 
         if (err) {
             return err;
         }
+    } while (err);
 
-skip:
-        if (!err) {
-            return err;
-        }
-    }
+    return err;
 }
 
 static s32 VFiPFFAT_WriteFATEntryPage(struct PF_VOLUME *p_vol, u32 cluster, u32 value, struct PF_CACHE_PAGE **p_page) {
@@ -214,8 +210,7 @@ s32 VFiPFFAT_SearchForNumFreeClusters(struct PF_VOLUME *p_vol,
 
     if (save_success_num != 0) {
         *p_start_free_cluster = save_start_cluster;
-        *p_last_free_cluster = save_start_cluster;
-        *p_last_free_cluster = ((*p_last_free_cluster) + save_success_num) - 1;
+        *p_last_free_cluster = *p_start_free_cluster + save_success_num - 1;
     }
     return 0;
 }
@@ -401,10 +396,6 @@ s32 VFiPFFAT_WriteCluster(struct PF_FFD *p_ffd, u32 cluster, u32 chain_index, u3
     s32 err;
     u32 access_cluster;
 
-    // TODO: dumb hack to prevent inlining
-    s32 i;
-    for (i = 0; i < 0; i++) {}
-
     err = VFiPFFAT_WriteFATEntry(p_ffd->p_vol, cluster, next_cluster);
     if (err) {
         return err;
@@ -419,7 +410,10 @@ s32 VFiPFFAT_WriteCluster(struct PF_FFD *p_ffd, u32 cluster, u32 chain_index, u3
                     return err;
                 }
                 if (!use_clstlnk) {
-                    VFiPFFAT_UpdateClusterLink(p_ffd, cluster, chain_index);
+                    err = VFiPFFAT_UpdateClusterLink(p_ffd, cluster, chain_index);
+                    if (err) {
+                        return err;
+                    }
                 }
             }
         }
@@ -436,10 +430,6 @@ s32 VFiPFFAT_WriteClusterPage(struct PF_FFD *p_ffd,
     s32 err;
     u32 access_cluster;
 
-    // TODO: dumb hack to prevent inlining
-    s32 i;
-    for (i = 0; i < 0; i++) {}
-
     err = VFiPFFAT_WriteFATEntryPage(p_ffd->p_vol, cluster, next_cluster, p_page);
     if (err) {
         return err;
@@ -455,6 +445,9 @@ s32 VFiPFFAT_WriteClusterPage(struct PF_FFD *p_ffd,
                 }
                 if (!use_clstlnk) {
                     err = VFiPFFAT_UpdateClusterLink(p_ffd, cluster, chain_index);
+                    if (err) {
+                        return err;
+                    }
                 }
             }
         }
@@ -893,7 +886,7 @@ s32 VFiPFFAT_GetClusterAllocated(
 }
 
 static s32 VFiPFFAT_GetSectorInRootDirRegion(PF_VOLUME *p_vol, u32 sector_offset, u32 *p_sector) {
-    if (p_vol->bpb.fat_type != FAT_12 && (s32)p_vol->bpb.fat_type != FAT_16) {
+    if (p_vol->bpb.fat_type != FAT_12 && p_vol->bpb.fat_type != FAT_16) {
         return 12;
     }
     if (sector_offset >= p_vol->bpb.num_root_dir_sectors) {
@@ -968,40 +961,31 @@ s32 VFiPFFAT_UpdateFATEntry(struct PF_VOLUME *p_vol, struct PF_CACHE_PAGE *p_pag
 s32 VFiPFFAT_UpdateAlternateFATEntry(struct PF_VOLUME *p_vol, u8 *p_buf, u32 sector, u32 size) {
     s32 err;
     s32 err2;
+    u32 fat_num;
     u32 fat_no;
     u32 offset;
-    s32 size_copy;
     u32 num_success;
-    u32 fat_num;
 
-    err = 0;
+    err2 = 0;
     offset = sector - p_vol->bpb.num_reserved_sectors;
-    fat_num = offset / p_vol->bpb.sectors_per_FAT;
-
-    // Copy needed in order to match the assembly. Possible missing inline function?
-    // No function calls present in Ketteiban Ghidra. Skill issue?
-    size_copy = size;
-    if ((offset / p_vol->bpb.sectors_per_FAT) != 0) {
-        fat_num = offset - (fat_num * p_vol->bpb.sectors_per_FAT);
-        fat_no = 0;
+    fat_no = offset / p_vol->bpb.sectors_per_FAT;
+    if (fat_no != 0) {
+        sector = offset % p_vol->bpb.sectors_per_FAT;
+        fat_num = 0;
     } else {
-        fat_num = sector + p_vol->bpb.sectors_per_FAT;
-        fat_no = 1;
+        sector += p_vol->bpb.sectors_per_FAT;
+        fat_num = 1;
     }
-
-    while (fat_no < p_vol->bpb.num_active_FATs) {
-        err2 = VFiPFDRV_lwrite(p_vol, p_buf, fat_num, size_copy, &num_success);
-        if ((err2 != 0) && (err == 0)) {
-            err = err2;
+    for (; fat_num < p_vol->bpb.num_active_FATs; fat_num++, sector += p_vol->bpb.sectors_per_FAT) {
+        err = VFiPFDRV_lwrite(p_vol, p_buf, sector, size, &num_success);
+        if (err != 0 && err2 == 0) {
+            err2 = err;
         }
-        if (num_success != size_copy) {
-            err = 17;
+        if (num_success != size) {
+            err2 = 17;
         }
-        fat_num += p_vol->bpb.sectors_per_FAT;
-        fat_no++;
     }
-
-    return err;
+    return err2;
 }
 
 s32 VFiPFFAT_GetSectorSpecified(struct PF_FFD *p_ffd, u32 file_sector_index, u32 may_allocate, u32 *p_sector) {
@@ -1305,13 +1289,7 @@ s32 VFiPFFAT_FreeChain(struct PF_FFD *p_ffd, u32 start_cluster, u32 chain_index,
             err = VFiPFFAT_WriteClusterPage(p_ffd, current_cluster, chain_index, 0, 1, &p_page);
             chain_index++;
         } else {
-            // err = VFiPFFAT_WriteFATEntryPage(p_vol, current_cluster, 0, &p_page);
-            switch (p_vol->bpb.fat_type) {
-                case FAT_12: err = VFiPFFAT12_WriteFATEntryPage(p_vol, (u16)current_cluster, 0, &p_page); break;
-                case FAT_16: err = VFiPFFAT16_WriteFATEntryPage(p_vol, current_cluster, 0, &p_page); break;
-                case FAT_32: err = VFiPFFAT32_WriteFATEntryPage(p_vol, current_cluster, 0, &p_page); break;
-                default:     err = 15; break;
-            }
+            err = VFiPFFAT_WriteFATEntryPage(p_vol, current_cluster, 0, &p_page);
         }
         if (err) {
             return err;

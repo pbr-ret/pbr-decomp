@@ -79,12 +79,13 @@ static s32 VFiPFENT_ITER_DoMoveTo(struct PF_ENT_ITER *p_iter, u32 index, u32 may
     if (err) {
         p_iter->index = prev_index;
         VFiPFENT_RecalcEntryIterator(p_iter, 0);
-    } else {
-        err = VFiPFENT_ITER_LoadEntry(p_iter);
-        // idk
-        return err & ((-err | err) >> 31);
+        return err;
     }
-    return err;
+    err = VFiPFENT_ITER_LoadEntry(p_iter);
+    if (err != 0) {
+        return err;
+    }
+    return 0;
 }
 
 static u32 VFiPFENT_ITER_IsAtPhysicalEnd(struct PF_ENT_ITER *p_iter) {
@@ -107,7 +108,7 @@ s32 VFiPFENT_ITER_FindCluster(struct PF_ENT_ITER *p_iter, struct PF_DIR_ENT *p_e
     p_ent->ordinal = 0;
     p_ent->check_sum = 0;
 
-    while (!VFiPFENT_ITER_IsAtLogicalEnd(p_iter)) {
+    for (; !VFiPFENT_ITER_IsAtLogicalEnd(p_iter); err = VFiPFENT_ITER_Advance(p_iter, 0)) {
         if (err != 0) {
             return err;
         }
@@ -130,11 +131,7 @@ s32 VFiPFENT_ITER_FindCluster(struct PF_ENT_ITER *p_iter, struct PF_DIR_ENT *p_e
                 p_ent->num_entry_LFNs = 0;
                 p_ent->long_name[0] = 0;
             } else {
-                if (cluster !=
-                    ((((((u32)((u16 *)p_iter->buf)[10] >> 8) & 0xFF) | (((u32)((u16 *)p_iter->buf)[10] << 8) & 0xFF00))
-                      << 16) |
-                     ((((u32)((u16 *)p_iter->buf)[13] << 8) & 0xFF00) |
-                      (((u32)((u16 *)p_iter->buf)[13] >> 8) & 0xFF)))) {
+                if (cluster != ((SWAP16(*(u16 *)&p_iter->buf[20]) << 16) | SWAP16(*(u16 *)&p_iter->buf[26]))) {
                     p_ent->num_entry_LFNs = 0;
                     p_ent->long_name[0] = 0;
                 } else {
@@ -151,7 +148,7 @@ s32 VFiPFENT_ITER_FindCluster(struct PF_ENT_ITER *p_iter, struct PF_DIR_ENT *p_e
                         if ((p_ent->attr & 0x10) != 0 && p_ent->start_cluster != cluster) {
                             p_ent->num_entry_LFNs = 0;
                             p_ent->long_name[0] = 0;
-                            goto next_entry;
+                            continue;
                         }
                         if ((p_ent->attr & 0x10) != 0 && p_ent->start_cluster == 0) {
                             p_ent->start_cluster = 1;
@@ -175,8 +172,6 @@ s32 VFiPFENT_ITER_FindCluster(struct PF_ENT_ITER *p_iter, struct PF_DIR_ENT *p_e
                 }
             }
         }
-next_entry:
-        err = VFiPFENT_ITER_Advance(p_iter, 0);
     }
 
     return 0;
@@ -232,9 +227,8 @@ s32 VFiPFENT_ITER_DoFindEntry(struct PF_ENT_ITER *p_iter,
         }
 
         if (is_extsfn == 1) {
-            err = VFiPFENT_ITER_IteratorInitialize(p_iter, index_search_from - 1);
-
-            while (1) {
+            for (err = VFiPFENT_ITER_IteratorInitialize(p_iter, index_search_from - 1);;
+                 err = VFiPFENT_ITER_Retreat(p_iter, 0)) {
                 if (err) {
                     return err;
                 }
@@ -245,10 +239,10 @@ s32 VFiPFENT_ITER_DoFindEntry(struct PF_ENT_ITER *p_iter,
                     if (err != 0) {
                         p_ent->num_entry_LFNs = 0;
                         p_ent->long_name[0] = 0;
-                        goto retreat;
+                        continue;
                     }
                     if ((p_iter->buf[0] & 0x40) == 0) {
-                        goto retreat;
+                        continue;
                     }
                 } else {
                     return 0;
@@ -298,9 +292,6 @@ s32 VFiPFENT_ITER_DoFindEntry(struct PF_ENT_ITER *p_iter,
                     *p_is_found = 1;
                     return 0;
                 }
-
-retreat:
-                err = VFiPFENT_ITER_Retreat(p_iter, 0);
             }
         } else {
             while (!VFiPFENT_ITER_IsAtLogicalEnd(p_iter)) {
@@ -351,9 +342,7 @@ retreat:
 
                             if (p_ent->num_entry_LFNs != 0 && p_ent->ordinal == 1 &&
                                 p_ent->check_sum == VFiPFENT_CalcCheckSum(p_ent) &&
-                                (err =
-                                     VFiPFPATH_MatchFileNameWithPattern((const s8 *)p_ent->long_name, p_pattern, 1)) !=
-                                    0) {
+                                VFiPFPATH_MatchFileNameWithPattern((const s8 *)p_ent->long_name, p_pattern, 1)) {
                                 VFiPFENT_loadEntryNumericFieldsFromBuf(p_ent, p_iter->buf);
                                 p_ent->entry_sector = p_iter->sector;
                                 p_ent->entry_offset = p_iter->offset;
@@ -443,7 +432,7 @@ s32 VFiPFENT_ITER_DoGetEntry(struct PF_ENT_ITER *p_iter,
     VFiPFPATH_InitTokenOfPath(&token, p, code_mode);
     err = VFiPFPATH_GetNextTokenOfPath(&token, wildcard);
 
-    while (*(void **)&token != NULL) {
+    while (token.p_head != NULL) {
         if (err != 0) {
             return err;
         }
@@ -487,7 +476,7 @@ s32 VFiPFENT_ITER_DoGetEntry(struct PF_ENT_ITER *p_iter,
             if (err != 0) {
                 return err;
             }
-            return (*(void **)&token == NULL) ? 3 : 2;
+            return (token.p_head == NULL) ? 3 : 2;
         }
 
         if (wildcard == 0) {
@@ -561,7 +550,7 @@ u32 VFiPFENT_ITER_IsAtLogicalEnd(struct PF_ENT_ITER *p_iter) {
         }
         if (p_iter->sector != 0xFFFFFFFF) {
             err = VFiPFENT_ITER_LoadEntry(p_iter);
-            return (-err | (u32)err) >> 31;
+            return err != 0;
         }
         return 1;
     }

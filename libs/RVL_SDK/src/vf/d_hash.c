@@ -33,46 +33,26 @@ static u32 _StrLenW(const u16 *i_Name) {
 
 static int _MakeWStr(const s8 *i_Name) {
     u32 len;
-    const s8 *Id; // TODO: type should be int
+    int Id;
     int next2nd;
-    const s8 *p;     // Extra variable. Not in DWARF.
-    u16 *dst;        // Extra variable. Not in DWARF.
-    const s8 *pChar; // Extra variable. Not in DWARF.
-    int skip;        // Extra variable. Not in DWARF.
-    u32 i;           // Extra variable. Not in DWARF.
 
-    Id = i_Name;
-
-    len = _StrLen(Id);
-    if (len < 8) {
-        p = Id;
+    if (_StrLen(i_Name) < 8) {
+        len = _StrLen(i_Name);
+        Id = 0;
         next2nd = 0;
-        while ((*p) != 0) {
-            p++;
-            next2nd++;
-        }
-
-        dst = l_tmpWName;
-        i = 0;
-        skip = 0;
-        while (i < next2nd) {
-            if (skip) {
-                skip = 0;
+        for (; Id < len; Id++) {
+            if (next2nd != 0) {
+                next2nd = 0;
+            } else if (VFipf_vol_set.codeset.is_oem_mb_char(i_Name[Id], 1) != 0) {
+                next2nd = 1;
+                l_tmpWName[Id] = i_Name[Id + 1];
+                l_tmpWName[Id] |= i_Name[Id] << 8;
             } else {
-                pChar = &Id[i];
-                if (VFipf_vol_set.codeset.is_oem_mb_char(*pChar, 1)) {
-                    skip = 1;
-                    *dst = (u32)((((s8)pChar[0]) * 256) | ((u16)((s8)pChar[1])));
-                } else {
-                    *dst = (s8)pChar[0];
-                }
+                l_tmpWName[Id] = i_Name[Id];
             }
-            dst++;
-            i++;
         }
-
         l_tmpWName[7] = 0;
-        l_tmpWName[i] = 0;
+        l_tmpWName[Id] = 0;
         return 1;
     }
     return 0;

@@ -2121,6 +2121,7 @@ libs/RVL_SDK/src/vf/pf_clib.c:
 
 libs/RVL_SDK/src/vf/pf_code.c:
 	.text       start:0x80305194 end:0x803051B0
+	.rodata     start:0x803FE220 end:0x803FE280
 
 libs/RVL_SDK/src/vf/pf_service.c:
 	.text       start:0x803051B0 end:0x803052D8
@@ -2148,6 +2149,7 @@ libs/RVL_SDK/src/vf/pdm_mbr.c:
 
 libs/RVL_SDK/src/vf/pdm_dskmng.c:
 	.text       start:0x80308DB0 end:0x80308ED8
+	.bss        start:0x8057EA60 end:0x8057F5C8
 
 libs/RVL_SDK/src/vf/pf_cache.c:
 	.text       start:0x80308ED8 end:0x8030AD80
@@ -2160,12 +2162,15 @@ libs/RVL_SDK/src/vf/pf_dir.c:
 
 libs/RVL_SDK/src/vf/pf_entry.c:
 	.text       start:0x8030B2C8 end:0x8030CBFC
+	.data       start:0x804465D8 end:0x804465E8
 
 libs/RVL_SDK/src/vf/pf_entry_iterator.c:
 	.text       start:0x8030CBFC end:0x8030E538
+	.sdata      start:0x8063DF90 end:0x8063DFB8
 
 libs/RVL_SDK/src/vf/pf_fat.c:
 	.text       start:0x8030E538 end:0x80311170
+	.rodata     start:0x803FE280 end:0x803FE2C0
 
 libs/RVL_SDK/src/vf/pf_fat12.c:
 	.text       start:0x80311170 end:0x80311C58
@@ -2181,6 +2186,8 @@ libs/RVL_SDK/src/vf/pf_file.c:
 
 libs/RVL_SDK/src/vf/pf_path.c:
 	.text       start:0x80315C30 end:0x80318970
+	.sdata      start:0x8063DFB8 end:0x8063DFE8
+	.sdata2     start:0x80642AA0 end:0x80642AB0
 
 libs/RVL_SDK/src/vf/pf_sector.c:
 	.text       start:0x80318970 end:0x80319060
@@ -2193,6 +2200,7 @@ libs/RVL_SDK/src/vf/pf_cp932.c:
 
 libs/RVL_SDK/src/vf/pf_api_util.c:
 	.text       start:0x8031A110 end:0x8031A258
+	.data       start:0x804465E8 end:0x80446688
 
 libs/RVL_SDK/src/vf/pf_errnum.c:
 	.text       start:0x8031A258 end:0x8031A27C
@@ -2220,24 +2228,31 @@ libs/RVL_SDK/src/vf/pf_init_prfile2.c:
 
 libs/RVL_SDK/src/vf/pf_filelock.c:
 	.text       start:0x8031A414 end:0x8031A428
+	.sbss       start:0x806402A0 end:0x806402A8
 
 libs/RVL_SDK/src/vf/pf_system.c:
 	.text       start:0x8031A428 end:0x8031A4A0
 
 libs/RVL_SDK/src/vf/d_vf.c:
 	.text       start:0x8031A4A0 end:0x8031AA6C
+	.bss        start:0x805A7580 end:0x8060F5A0
+	.sbss       start:0x806402A8 end:0x806402B0
 
 libs/RVL_SDK/src/vf/d_vf_sys.c:
 	.text       start:0x8031AA6C end:0x8031B730
+	.bss        start:0x8060F5A0 end:0x8060F608
+	.sbss       start:0x806402B0 end:0x806402C8
 
 libs/RVL_SDK/src/vf/d_hash.c:
 	.text       start:0x8031B730 end:0x8031BB50
+	.bss        start:0x8060F608 end:0x8060F848
 
 libs/RVL_SDK/src/vf/d_time.c:
 	.text       start:0x8031BB50 end:0x8031BBE0
 
 libs/RVL_SDK/src/vf/d_common.c:
 	.text       start:0x8031BBE0 end:0x8031BE1C
+	.bss        start:0x8060F848 end:0x8060FA50
 
 libs/RVL_SDK/src/vf/nand_drv.c:
 	.text       start:0x8031BE1C end:0x8031C120

@@ -71,8 +71,6 @@ s32 VFiPFCODE_CP932_Unicode2OEM(const u16 *uc_src, s8 *cp932_dst) {
     u16 uc;
     u16 cp932;
 
-    u16 temp; // Extra variable. Not in DWARF.
-
     uc_lead = *uc_src & 0xFF;
     uc_trail = *uc_src >> 8;
 
@@ -84,8 +82,8 @@ s32 VFiPFCODE_CP932_Unicode2OEM(const u16 *uc_src, s8 *cp932_dst) {
 
     uc = (u16)((uc_trail << 8) + uc_lead);
     if ((0xFF61 <= uc) && (uc <= 0xFF9F)) {
-        temp = (u16)(uc - 0xFEC0);
-        cp932_dst[0] = (u8)(temp);
+        cp932 = uc - 0xFEC0;
+        cp932_dst[0] = cp932;
         cp932_dst[1] = 0;
         return VFiPFCODE_Combine_Width(1, 2);
     }
