@@ -10,20 +10,23 @@ extern "C" {
 u8 fn_80009D78(Unk800097D8 *obj);
 // TODO name: returns the previous value of the flag at 0x03 and sets it
 u8 fn_80009D94(Unk800097D8 *obj);
+}
 
-u8 fn_800097D8(void) {
+u8 fn_800097D8() {
     if (lbl_8063E930 != NULL) {
         return fn_80009D78(lbl_8063E930);
     }
     return 1;
 }
 
-u8 fn_800097F0(void) {
+u8 fn_800097F0() {
     if (lbl_8063E930 != NULL) {
         return fn_80009D94(lbl_8063E930);
     }
     return 1;
 }
+
+extern "C" {
 
 void fn_80009808(u8 v) {
     if (lbl_8063E930 != NULL) {

@@ -259,6 +259,9 @@ src/.unsorted/8005A588.cpp:
 src/.unsorted/8005B4A4.cpp:
 	.text       start:0x8005B4A4 end:0x8005CEAC
 	.ctors      start:0x803E1F20 end:0x803E1F24
+	.bss        start:0x80478168 end:0x80478350
+	.sbss       start:0x8063EBC0 end:0x8063EBC8
+	.sdata2     start:0x80640BE0 end:0x80640BF0
 
 src/.unsorted/8005CEAC.cpp:
 	.text       start:0x8005CEAC end:0x8006A878
@@ -279,6 +282,11 @@ src/.unsorted/8006E554.cpp:
 src/.unsorted/8007CFB0.cpp:
 	.text       start:0x8007CFB0 end:0x8007F8C4
 	.ctors      start:0x803E1F30 end:0x803E1F34
+	.data       start:0x8040CE78 end:0x8040CFF8
+	.bss        start:0x8047A948 end:0x8047A9B0
+	.sdata      start:0x8063D4F0 end:0x8063D4F8
+	.sbss       start:0x8063ECB0 end:0x8063ECD0
+	.sdata2     start:0x80640CD0 end:0x80640CE0
 
 src/.unsorted/8007F8C4.cpp:
 	.text       start:0x8007F8C4 end:0x8008A2D4
@@ -291,6 +299,9 @@ src/.unsorted/8008A2D4.cpp:
 src/.unsorted/8008D8CC.cpp:
 	.text       start:0x8008D8CC end:0x80091268
 	.ctors      start:0x803E1F3C end:0x803E1F40
+	.data       start:0x8040D658 end:0x8040DBB8
+	.sbss       start:0x8063EE50 end:0x8063EE58
+	.sdata2     start:0x80640D88 end:0x80640DB8
 
 src/.unsorted/80091268.cpp:
 	.text       start:0x80091268 end:0x80094DC0
@@ -1679,6 +1690,10 @@ src/.unsorted/80262B00.cpp:
 src/.unsorted/80262E90.cpp:
 	.text       start:0x80262E90 end:0x80263CBC
 	.ctors      start:0x803E2238 end:0x803E223C
+	.data       start:0x80425A80 end:0x80425E60
+	.sdata      start:0x8063DA00 end:0x8063DA18
+	.sbss       start:0x8063FA00 end:0x8063FA08
+	.sdata2     start:0x806425F8 end:0x80642608
 
 src/.unsorted/80263CBC.cpp:
 	.text       start:0x80263CBC end:0x802674CC
@@ -1692,6 +1707,7 @@ src/.unsorted/80263CBC.cpp:
 src/.unsorted/802674CC.cpp:
 	.text       start:0x802674CC end:0x80268228
 	.ctors      start:0x803E2240 end:0x803E2244
+	.sbss       start:0x8063FA20 end:0x8063FA28
 
 libs/RVL_SDK/src/base/PPCArch.c:
 	.text       start:0x80268228 end:0x80268398

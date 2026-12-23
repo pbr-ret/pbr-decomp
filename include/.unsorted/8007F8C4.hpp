@@ -28,15 +28,23 @@ struct Unk8011C974;
 /* 0x8063ED24 */ extern u8 lbl_8063ED24;
 /* 0x8063ED2C */ extern s32 lbl_8063ED2C;
 /* 0x8063ED31 */ extern u8 lbl_8063ED31;
+/* 0x8063ED34 */ extern s32 lbl_8063ED34;
 /* 0x8063ED38 */ extern s32 lbl_8063ED38; // Unk8015F690::_4c
+/* 0x8063ED3C */ extern s32 lbl_8063ED3C;
 /* 0x8063ED40 */ extern u32 lbl_8063ED40; // Pokemon of the player in the battle
+/* 0x8063ED44 */ extern u32 lbl_8063ED44; // Pokemon of the opponent in the battle
 /* 0x8063ED48 */ extern u32 lbl_8063ED48; // Pokemon to choose
 /* 0x8063ED4C */ extern u32 lbl_8063ED4C;
+/* 0x8063ED5C */ extern s32 lbl_8063ED5C;
 /* 0x8063ED90 */ extern Unk8011C974 *lbl_8063ED90;
+/* 0x8063ED9C */ extern s32 lbl_8063ED9C;
+/* 0x8063EDA0 */ extern s32 lbl_8063EDA0;
 /* 0x8063EDA8 */ extern u8 lbl_8063EDA8[8];
 /* 0x8063EDB0 */ extern u8 lbl_8063EDB0[8];
 /* 0x8063EDB8 */ extern s32 lbl_8063EDB8;
+/* 0x8063EDBD */ extern u8 lbl_8063EDBD;
 /* 0x8063EDD4 */ extern s32 lbl_8063EDD4;
+/* 0x8063EDE0 */ extern u8 lbl_8063EDE0;
 /* 0x8063EDE4 */ extern s32 lbl_8063EDE4;
 /* 0x8063EDE8 */ extern s32 lbl_8063EDE8;
 /* 0x8063EDEC */ extern s32 lbl_8063EDEC;
@@ -45,7 +53,9 @@ struct Unk8011C974;
 /* 0x8063EDF8 */ extern s32 lbl_8063EDF8;
 /* 0x8063EE30 */ extern s16 lbl_8063EE30;
 /* 0x8063EE32 */ extern u16 lbl_8063EE32; // message of the reward of fn_8008B3FC
+/* 0x8063EE3C */ extern u8 lbl_8063EE3C;
 
 u8 fn_80082CA0(u8 arg0);
 u8 fn_80083184(u8 arg0);
+void fn_80089C20();
 void fn_80089F50(u32 arg0);
