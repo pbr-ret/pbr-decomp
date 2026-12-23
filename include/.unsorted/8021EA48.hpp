@@ -7,16 +7,24 @@
 #include <revolution.h>
 
 class GSobject;
+class GStexture;
 
 // Name known from RTTI.
 // size: 0x28
 class Needles : public GSeffect {
 public:
     /* 0x10 */ GSobject *_10;
-    /* 0x14 */ u32 _14;
+    /* 0x14 */ GStexture *_14;
     /* 0x18 */ GScolor<u8> _18;
     /* 0x1C */ GSvec2 _1c;
     /* 0x24 */ u32 _24;
 
-    Needles(GSobject *object, u32 arg1);
+    Needles(GSobject *object, GStexture *texture);
+
+    /* 0x18 */ virtual ~Needles();
+
+    // TODO Name
+    void set_18(const GScolor<u8> &value) {
+        _18 = value;
+    }
 };

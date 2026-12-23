@@ -117,8 +117,8 @@ struct Unk8063D578 {
     /* 0xEDC */ u8 _edc[6];
     /* 0xEE2 */ u8 _ee2[6];
     /* 0xEE8 */ GStexture *_ee8[2];
-    /* 0xEF0 */ void *_ef0;
-    /* 0xEF4 */ u8 *_ef4;
+    /* 0xEF0 */ u32 _ef0;
+    /* 0xEF4 */ BoxPokemon *_ef4;
     /* 0xEF8 */ u16 _ef8;
     /* 0xEFA */ u8 _efa;
     /* 0xEFB */ u8 _efb;

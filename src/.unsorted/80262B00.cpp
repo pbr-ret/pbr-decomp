@@ -44,7 +44,7 @@ void fn_80262BB0(u16 type) {
 }
 
 // TODO Name
-u8 fn_80262BC8(u16 type) {
+BOOL fn_80262BC8(u16 type) {
     return lbl_80503AF8[type & 0xFF];
 }
 

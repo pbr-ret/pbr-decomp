@@ -14,6 +14,7 @@
 #include ".unsorted/8011C974.hpp"
 #include ".unsorted/8011E1FC.hpp"
 #include ".unsorted/8012F0D8.hpp"
+#include ".unsorted/8014FEA8.hpp"
 #include ".unsorted/80151474.hpp"
 #include ".unsorted/80158E50.hpp"
 #include ".unsorted/8015D390.hpp"
@@ -63,12 +64,9 @@ extern "C" {
 void fn_8011F050();
 void fn_800E7044();
 void fn_8009FC9C();
-void fn_802502D4(u16);
-void fn_801558F0(void *, void *);
 void fn_800E71B0(int, Unk800E71B0);
 void fn_802504A0(int, int, int, GXColor, int, f32);
 u8 fn_800E5410(int);
-u32 fn_801502A0(void *, int, int);
 }
 
 extern const f32 lbl_8064144C;
@@ -329,33 +327,33 @@ static inline void fn_80140068Disconnect() {
 }
 
 // TODO Restores the 0x8A block of the 0xD28 object if it was replaced, then copies the teams at 0x1FFC to
-// 0x44C when _0096_b7 is 2.
+// 0x44C when _008a._0c_7 is 2.
 static inline void fn_80140068Receive() {
     if (lbl_8063D578->_d30.b19) {
         memcpy(&lbl_8063D578->_d28->_008a, lbl_8063D578->_dcc, 0xe);
     }
-    if (lbl_8063D578->_d28->_0096_b7 == 2) {
+    if (lbl_8063D578->_d28->_008a._0c_7 == 2) {
         fn_8011E0AC(0x32);
-        lbl_8063D578->_d28->_044c[0][0] = lbl_8063D578->_d28->_1ffc[0][0];
-        lbl_8063D578->_d28->_044c[1][0] = lbl_8063D578->_d28->_1ffc[1][0];
+        lbl_8063D578->_d28->_044c[0] = lbl_8063D578->_d28->_1ffc[0];
+        lbl_8063D578->_d28->_1224[0] = lbl_8063D578->_d28->_2dd4[0];
     }
 }
 
 // TODO Pointers to the four teams that case 0x9e of fn_80140068 copies.
 static inline Unk80058EA0 *fn_80140068Received(Unk8011C974 *arg0) {
-    return &arg0->_1ffc[0][0];
+    return &arg0->_1ffc[0];
 }
 
 static inline Unk80058EA0 *fn_80140068OtherReceived(Unk8011C974 *arg0) {
-    return &arg0->_1ffc[1][0];
+    return &arg0->_2dd4[0];
 }
 
 static inline Unk80058EA0 *fn_80140068Team(Unk8011C974 *arg0) {
-    return &arg0->_044c[0][0];
+    return &arg0->_044c[0];
 }
 
 static inline Unk80058EA0 *fn_80140068OtherTeam(Unk8011C974 *arg0) {
-    return &arg0->_044c[1][0];
+    return &arg0->_1224[0];
 }
 
 // TODO If _dda[1] is 1, cancels the match requests and goes back to step 5. Returns whether it did.
@@ -2333,15 +2331,15 @@ void fn_80140068() {
             u16 i;
             fn_8000B170(0xa, 0, 1.0f);
             for (i = 0; i < 6; i++) {
-                lbl_8063D578->_e8c[i] = lbl_8063D578->_d28->_1ffc[0][0]._1fc[i].boxMon();
-                lbl_8063D578->_e8c[i + 6] = lbl_8063D578->_d28->_1ffc[1][0]._1fc[i].boxMon();
-                *(Unk80058EA0_1FC_00 *)lbl_8063D578->_ebc[i] = lbl_8063D578->_d28->_1ffc[1][0]._1fc[i]._00;
-                if (fn_80162A90(0x268) == 0 && lbl_8063D578->_d28->_1ffc[1][0]._6e5 == 0) {
+                lbl_8063D578->_e8c[i] = lbl_8063D578->_d28->_1ffc[0]._1fc[i].boxMon();
+                lbl_8063D578->_e8c[i + 6] = lbl_8063D578->_d28->_2dd4[0]._1fc[i].boxMon();
+                *(Unk80058EA0_1FC_00 *)lbl_8063D578->_ebc[i] = lbl_8063D578->_d28->_2dd4[0]._1fc[i]._00;
+                if (fn_80162A90(0x268) == 0 && lbl_8063D578->_d28->_2dd4[0]._6e5 == 0) {
                     fn_80057450(lbl_8063D578->_ebc[i]);
                 }
             }
-            lbl_8063D578->_ed4[0] = lbl_8063D578->_d28->_1ffc[0][0]._000._004;
-            lbl_8063D578->_ed4[1] = lbl_8063D578->_d28->_1ffc[1][0]._000._004;
+            lbl_8063D578->_ed4[0] = lbl_8063D578->_d28->_1ffc[0]._000._004;
+            lbl_8063D578->_ed4[1] = lbl_8063D578->_d28->_2dd4[0]._000._004;
             fn_8014E9C8();
             lbl_8063D578->_0d0 = 0xb;
             fn_8014E80C(1);
@@ -3657,7 +3655,7 @@ void fn_80140068() {
                         fn_8011C99C(1, fn_801689A0());
                     }
                     fn_80140068Receive();
-                    lbl_8063D578->_d28->_0092 = 0x3c;
+                    lbl_8063D578->_d28->_008a._08 = 0x3c;
                     lbl_8063D578->_0c6 = 8;
                     lbl_8063D578->_0c4 = 0x3b;
                     fn_8000B170(0x261, 0, 1.0f);
@@ -3680,7 +3678,7 @@ void fn_80140068() {
             break;
         case 0xa:
             fn_80115F6C();
-            lbl_8063D578->_d28->_0094 = 0;
+            lbl_8063D578->_d28->_008a._0a = 0;
             lbl_8063D578->_0c6 = 0xb;
             break;
         case 0xb:
@@ -3822,7 +3820,7 @@ void fn_80149234() {
     switch (lbl_8063D578->_0c4) {
         case 0xa4:
             fn_8000B170(0x222, 0, lbl_80641414);
-            lbl_8063D578->_ef4 = lbl_8063D578->_d28->_1ffc[0][0]._1fc[lbl_8063D578->_d4a]._00._00;
+            lbl_8063D578->_ef4 = lbl_8063D578->_d28->_1ffc[0]._1fc[lbl_8063D578->_d4a].boxMon();
             fn_801558F0(lbl_8063D578->_ef0, lbl_8063D578->_ef4);
             g = lbl_8063D578;
             g->_d38 = fn_8015F7A0();
@@ -5434,7 +5432,7 @@ void fn_8014DCF4(s16 a, Unk8025402C *b) {
                     fn_80253EB4(a, b, 2, 0x50ba);
                     break;
                 case 8:
-                    fn_8015C308(0xe, &lbl_8063D578->_d28->_3bac[1][0]._548);
+                    fn_8015C308(0xe, &lbl_8063D578->_d28->_4984[0]._548);
                     fn_80253EB4(a, b, 2, 0x50b9);
                     break;
                 case 11:
@@ -5607,7 +5605,7 @@ void fn_8014E3F0(s16 a, Unk802540F8 *b) {
                     break;
                 case 11: {
                     Unk8011C974 *p = lbl_8063D578->_d28;
-                    u16 k = p->_0090;
+                    u16 k = p->_008a._06;
                     if (k != 0 && k != 7) {
                         fn_8015C308(0x17, reinterpret_cast<const void *>(k));
                     } else {
@@ -5618,7 +5616,7 @@ void fn_8014E3F0(s16 a, Unk802540F8 *b) {
                                 fn_8015C308(0x17, reinterpret_cast<const void *>(3));
                             }
                         }
-                        if (lbl_8063D578->_d28->_0090 == 0) {
+                        if (lbl_8063D578->_d28->_008a._06 == 0) {
                             id1 = 0xe9e;
                         }
                     }
@@ -6051,7 +6049,7 @@ void fn_8014F748(int x) {
     }
     if (m & 0x400) {
         Unk8063D578 *g = lbl_8063D578;
-        if (g->_d28->_0090 == 0) {
+        if (g->_d28->_008a._06 == 0) {
             g->_df1[6] = 1;
         } else {
             g->_df1[6] = 2;

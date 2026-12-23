@@ -436,7 +436,7 @@ void WiFiNetwork::fn_80264790() {
             } else {
                 _338C = 1;
                 s32 h = fn_8025BD9C();
-                fn_80266F3C(fn_802F4FE8(h, fn_802F4D18()));
+                fn_80266F3C(NETGetStartupErrorCodeEx(h, fn_802F4D18()));
             }
             break;
     }
@@ -1633,7 +1633,7 @@ s32 WiFiNetwork::fn_8026725C(u16 idx) {
 }
 
 // TODO Name
-s32 WiFiNetwork::fn_802672E0(s32 idx, u8 *address) {
+s32 WiFiNetwork::fn_802672E0(u16 idx, u8 *address) {
     return -1;
 }
 
