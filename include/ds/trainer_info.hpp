@@ -17,7 +17,7 @@ struct TrainerInfo {
     /* 0x1D */ u8 unk1D[0x3];
 };
 
-s32 fn_803DA018(const TrainerInfo *info);
+s32 Sound_GetChatterActivationParameter(const void *chatotCry);
 TrainerInfo *TrainerInfo_New(u32 heapId);
 void TrainerInfo_Copy(const TrainerInfo *src, TrainerInfo *dst);
 void TrainerInfo_SetName(TrainerInfo *info, const u16 *name);

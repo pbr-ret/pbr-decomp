@@ -5,6 +5,7 @@
 #include <revolution/types.h>
 
 #define MAX_MOVES 468
+#define NUM_VALID_MOVES (MAX_MOVES - 1)
 
 #define NARC_INDEX_MOVE_TABLE 10
 
