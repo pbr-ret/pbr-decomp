@@ -3653,6 +3653,196 @@ void fn_8001FC94(Unk8063E970 *p) {
     }
 }
 
+// TODO Name: queues the message (0x9D to 0xB4) of a Pokemon that faints at the end of the turn ("Turn End FightInfo");
+// called by fn_8001FC94
+// TODO Does not match yet: the address of record and the record table swap registers r5 and r6.
+void fn_8002062C(Unk8063E970 *arg0) {
+    char *str = lbl_80405FC0;
+    Unk8000EC58 *previous, *cause;
+    Unk80035CB0 *turnEnd = arg0->_9d3c[1]._00;
+    int i;
+    if (turnEnd == NULL) {
+        return;
+    }
+    if (fn_80035EA8(turnEnd) != 0x1001) {
+        fn_8000C52C(str + 0x2349, fn_80035EA8(turnEnd));
+        return;
+    }
+    int count = arg0->_9d3c[1]._05;
+    int id = 0;
+    u8 client = 0xff;
+    u8 index = 0xff;
+    for (i = count - 1; i > 0; i--) {
+        index = i;
+        Unk8000EC58 *record = &turnEnd->_96c[i];
+        client = record->_00;
+        if (client > 3) {
+            continue;
+        }
+        u16 oldFlags = arg0->_9d74[1]._08[client];
+        u8 oldSlot = arg0->_9d74[1]._18[client];
+        u8 slot = arg0->_9d3c[1]._18[client];
+        switch (record->_04) {
+            case 0x64:
+                if (id == 0) {
+                    previous = &turnEnd->_96c[i - 1];
+                    if (client == previous->_00) {
+                        switch (previous->_04) {
+                            case 2:
+                                if (previous->_14 != 0 && previous->_16 == 0) {
+                                    if (arg0->_004c >= 2 && oldSlot == slot && oldSlot <= 5 && (oldFlags & 1)) {
+                                        id = 0xa4;
+                                    } else {
+                                        id = 0xa3;
+                                    }
+                                }
+                                break;
+                            case 3:
+                                if (previous->_14 != 0 && previous->_16 == 0) {
+                                    if (arg0->_004c >= 2 && oldSlot == slot && oldSlot <= 5 && (oldFlags & 2)) {
+                                        id = 0xa6;
+                                    } else {
+                                        id = 0xa5;
+                                    }
+                                }
+                                break;
+                            case 0x21:
+                                if (previous->_14 != 0 && previous->_16 == 0) {
+                                    id = 0xaa;
+                                }
+                                break;
+                            case 0x22:
+                                if (previous->_14 != 0 && previous->_16 == 0) {
+                                    id = 0xab;
+                                }
+                                break;
+                            case 0x23:
+                                if (previous->_14 != 0 && previous->_16 == 0) {
+                                    id = 0xac;
+                                }
+                                break;
+                            case 0x25:
+                                if (previous->_14 != 0 && previous->_16 == 0) {
+                                    id = 0xad;
+                                }
+                                break;
+                            case 0x26:
+                                if (previous->_14 != 0 && previous->_16 == 0) {
+                                    id = 0xae;
+                                }
+                                break;
+                            case 0x27:
+                                if (previous->_14 != 0 && previous->_16 == 0) {
+                                    id = 0xaf;
+                                }
+                                break;
+                            case 0x24:
+                                if (previous->_14 != 0 && previous->_16 == 0) {
+                                    id = 0xb0;
+                                }
+                                break;
+                            case 0x85:
+                                if (previous->_14 != 0 && previous->_16 == 0) {
+                                    id = 0xb2;
+                                }
+                                break;
+                            case 0x8c:
+                                if (previous->_14 != 0 && previous->_16 == 0) {
+                                    id = 0xb3;
+                                }
+                                break;
+                            case 0x87: id = 0x9d; break;
+                        }
+                        u8 found = 0;
+                        if (id == 0) {
+                            for (int j = 0; j < 2; j++) {
+                                int message = previous->_0c[j];
+                                switch (message) {
+                                    case 0x11d:
+                                    case 0x442:
+                                    case 0x448:
+                                        for (int k = i - 2; k >= 0; k--) {
+                                            cause = &turnEnd->_96c[k];
+                                            if (cause->_04 == 0x15) {
+                                                id = 0x9f;
+                                                break;
+                                            }
+                                            if (cause->_04 == 0x14) {
+                                                id = 0xa0;
+                                                break;
+                                            }
+                                            if (cause->_04 == 0x16) {
+                                                switch (message) {
+                                                    case 0x442: id = 0xa1; break;
+                                                    case 0x448: id = 0xa2; break;
+                                                }
+                                            } else {
+                                                int weather = 1;
+                                                for (int m = 0; m < 2; m++) {
+                                                    switch (cause->_0c[m]) {
+                                                        case 0:
+                                                        case 0x11d:
+                                                        case 0x442:
+                                                        case 0x448: break;
+                                                        case 0x1e:
+                                                            i = k + 1;
+                                                            found = 1;
+                                                            weather = 0;
+                                                            break;
+                                                        default: weather = 0; break;
+                                                    }
+                                                }
+                                                if (weather == 0) {
+                                                    fn_8000C52C(str + 0x240c);
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                        break;
+                                    case 0x19e: id = 0xa7; break;
+                                    case 0x1a8: id = 0xa8; break;
+                                    case 0x461: id = 0xa9; break;
+                                    case 0:     break;
+                                }
+                            }
+                        }
+                        if (found != 1 && id == 0) {
+                            id = 0xb4;
+                        }
+                    } else {
+                        for (int j = 0; j < 2; j++) {
+                            switch (previous->_0c[j]) {
+                                case 0x128: id = 0xb1; break;
+                                case 0:     break;
+                            }
+                        }
+                    }
+                }
+                break;
+            default:
+                if (record->_14 != 0 && record->_16 == 0) {
+                    fn_8000C52C(str + 0x2439);
+                    id = 0xb4;
+                }
+                break;
+        }
+        if (id != 0) {
+            break;
+        }
+    }
+    if (id != 0) {
+        if (id == 0x9d) {
+            client = 0xff;
+            if (count >= 2 && turnEnd->_96c[0]._04 == 0x87 && turnEnd->_96c[1]._04 == 0x64) {
+                client = turnEnd->_96c[1]._00;
+                index = 1;
+                id = 0x9e;
+            }
+        }
+        fn_800210FC(arg0, id, 0xff, client, fn_80035EA8(turnEnd), 0xff, index, 0);
+    }
+}
+
 // TODO Stops the queued messages and clears the queue.
 void fn_80020BF8(Unk8063E970 *p) {
     u32 r;

@@ -382,7 +382,7 @@ int fn_8001FA9C(Unk8063E970 *bp, int idx, Unk8001FA9C *s);
 void fn_8001FBDC(Unk8063E970 *bp, u8 start);
 void fn_8001FC94(Unk8063E970 *p);
 void fn_8001FCAC(void *);
-void fn_8002062C(void *);
+void fn_8002062C(Unk8063E970 *arg0);
 void fn_80020BF8(Unk8063E970 *p);
 void fn_80020D44(Unk8063E970 *p);
 void fn_80020E34(Unk8063E970 *p);
