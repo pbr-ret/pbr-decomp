@@ -24,10 +24,15 @@ public:
     Unk80044A04();
 
     void fn_80044A8C(u32 message, bool arg1);
-    void fn_80044A98();
+    void fn_80044A98(const char *text);
     void fn_80044A9C(s32 id, const void *value);
     void fn_80044AA8(f32 deltaTime);
     void fn_80044AAC();
+
+    void setPosition(f32 x, f32 y) {
+        _08 = x;
+        _0c = y;
+    }
 };
 
 // A text with colors of its own, one of the 8 of Unk8063EAA8 that the scripts set with fn_80030320.

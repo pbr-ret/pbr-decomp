@@ -9,6 +9,7 @@ struct Unk80025390 : public Unk80228A54 {
     Unk80025390();
 
     void fn_800254EC(u32 fsysId, u32 fileId);
+    bool fn_80027B4C(char *buffer, s32 size, const char *format, Unk8022898C *args); // like snprintf
 
     /* 0x98C */ u32 _98C; // id of the archive of the script
     /* 0x990 */ u32 _990; // id of the script file

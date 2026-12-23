@@ -29,8 +29,9 @@ struct Unk8022898C {
         const char *asString;
     };
 
-    s32 fn_8022DD34(); // converts a string
-    f32 fn_8022DD78(); // converts a string
+    s32 fn_8022DD34();                     // converts a string
+    f32 fn_8022DD78();                     // converts a string
+    const char *fn_800283B0(char *buffer); // writes the value to the buffer
 
     s32 toInt() {
         if (_00 == SCRIPT_VALUE_INT) {
@@ -50,6 +51,13 @@ struct Unk8022898C {
             return asFloat;
         }
         return fn_8022DD78();
+    }
+
+    const char *toString(char *buffer) {
+        if (_00 == SCRIPT_VALUE_STRING) {
+            return asString;
+        }
+        return fn_800283B0(buffer);
     }
 
     void setInt(s32 value) {
