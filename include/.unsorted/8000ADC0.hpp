@@ -8,15 +8,6 @@
 
 struct GSthreadHandle;
 
-// Bit view of the 0x2C word of an Unk8000CC84.
-struct Unk8001914C {
-    u32 b31_4 : 28;
-    u32 b3 : 1;
-    u32 b2 : 1;
-    u32 b1 : 1;
-    u32 b0 : 1;
-};
-
 // An entry of the Unk8063E970 object, cleared by fn_8000CC84.
 // size: 0x58
 struct Unk8000CC84 {
@@ -108,7 +99,7 @@ struct Unk8063E970 {
     /* 0x0064 */ int _0064;
     /* 0x0068 */ u8 _0068[0x1000];
     /* 0x1068 */ int _1068;
-    /* 0x106C */ u16 _106c;
+    /* 0x106C */ s16 _106c;
     /* 0x106E */ u8 _106e;
     /* 0x106F */ u8 _106f;
     /* 0x1070 */ Unk80256850 _1070;
@@ -310,7 +301,7 @@ void *fn_8000CC28(void *p, int del);
 void fn_8000CC84(Unk8000CC84 *p);
 void *fn_8000CCF0(void *p, int del);
 void *fn_8000CD30(void *p, int del);
-void fn_8000CD70(void *);
+void fn_8000CD70(Unk8063E970 *arg0);
 void fn_8000D1B8(Unk8063E970 *p);
 bool fn_8000D230(void *);
 void fn_8000D26C(Unk8063E970 *bp);
@@ -328,7 +319,7 @@ u32 fn_8000DFC4(Unk8063E970 *p, int a, u8 b, int c, void *d);
 void fn_8000E06C(Unk8063E970 *p);
 void fn_8000E194(Unk8063E970 *p, void *x);
 void fn_8000E2C8(Unk8063E970 *p);
-void fn_8000E4A0(void *);
+void fn_8000E4A0(Unk8063E970 *arg0);
 void fn_8000E88C(Unk8063E970 *p);
 u16 fn_8000EA70(Unk8063E970 *p, int x);
 void fn_8000EAE0(Unk8063E970 *p, u8 k, u16 v);
@@ -344,7 +335,9 @@ int fn_8000FF64(Unk8063E970 *p, void *x);
 int fn_80010078(void *p, int *a, int *b, int *c, int k);
 int fn_80010968(void *p, int *a, int *b, int *c, int k);
 int fn_80011290(void *p, int *cnt, int *out, int unused, int k);
+void fn_80011514(Unk8063E970 *arg0);
 u32 fn_80012908(void *p, u32 a, u32 b, u32 c, u32 d);
+void fn_8001297C(Unk8063E970 *arg0);
 u16 fn_8001370C(Unk8063E970 *p, int x);
 u16 fn_8001377C(Unk8063E970 *p, int x);
 void fn_800137EC(Unk8063E970 *p, Unk800137EC *out);
