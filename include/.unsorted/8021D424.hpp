@@ -36,4 +36,29 @@ public:
     /* 0x6C */ f32 _6c;
 
     ModelBreak(GSobject *object);
+
+    /* 0x18 */ virtual ~ModelBreak();
+
+    // TODO Names
+    void set_28(const GScolor<u8> &value) {
+        _28 = value;
+    }
+
+    void set_2c(const GSvec &value) {
+        _2c = value;
+    }
+
+    void set_38(const GSvec &value) {
+        _38 = value;
+    }
+
+    void set_4c(const GSvec &value) {
+        _4c = value.x;
+        _50 = value.y;
+        _54 = value.z;
+    }
+
+    void set_5c(const GSvec &value) {
+        _5c = value;
+    }
 };
