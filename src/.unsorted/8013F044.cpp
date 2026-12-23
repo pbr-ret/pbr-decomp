@@ -201,9 +201,9 @@ void fn_8013F31C() {
         case 1:
             lbl_8063D578->_0c4 = 1;
             lbl_8063D578->_0c6 = 0;
-            memset(lbl_8063D578->_d28->_c608[2], 0, 0x6ec);
-            memset(lbl_8063D578->_d28->_c608[1], 0, 0x6ec);
-            memset(lbl_8063D578->_d28->_c608[0], 0, 0x6ec);
+            memset(&lbl_8063D578->_d28->_6c0c[15], 0, 0x6ec);
+            memset(&lbl_8063D578->_d28->_6c0c[14], 0, 0x6ec);
+            memset(&lbl_8063D578->_d28->_6c0c[13], 0, 0x6ec);
             lbl_8063D578->_d30 &= ~0x10000000;
             fn_80162FD4();
             break;
@@ -298,7 +298,7 @@ void fn_80149234() {
     switch (lbl_8063D578->_0c4) {
         case 0xa4:
             fn_8000B170(0x222, 0, lbl_80641414);
-            lbl_8063D578->_ef4 = &lbl_8063D578->_d28->_21f8[lbl_8063D578->_d4a * 0x8c];
+            lbl_8063D578->_ef4 = lbl_8063D578->_d28->_1ffc[0][0]._1fc[lbl_8063D578->_d4a]._00._00;
             fn_801558F0(lbl_8063D578->_ef0, lbl_8063D578->_ef4);
             g = lbl_8063D578;
             g->_d38 = fn_8015F7A0();
@@ -1910,7 +1910,7 @@ void fn_8014DCF4(s16 a, Unk8025402C *b) {
                     fn_80253EB4(a, b, 2, 0x50ba);
                     break;
                 case 8:
-                    fn_8015C308(0xe, lbl_8063D578->_d28->_4ecc);
+                    fn_8015C308(0xe, &lbl_8063D578->_d28->_3bac[1][0]._548);
                     fn_80253EB4(a, b, 2, 0x50b9);
                     break;
                 case 11:

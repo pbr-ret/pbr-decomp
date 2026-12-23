@@ -1316,19 +1316,19 @@ void fn_80058CBC(Unk80058EA0 *arg0) {
     s16 i;
     int j;
     for (i = 0; i < 12; i++) {
-        if (arg0->_004[i] == 0xffff && arg0->_004[i + 1] == 0xffff) {
-            arg0->_004[i] = 0;
+        if (arg0->_000._004[i] == 0xffff && arg0->_000._004[i + 1] == 0xffff) {
+            arg0->_000._004[i] = 0;
             break;
         }
-        if (arg0->_004[i] == 0) {
+        if (arg0->_000._004[i] == 0) {
             break;
         }
     }
     for (j = 9; j >= 0; j--) {
-        arg0->_004[j + 2] = arg0->_004[j];
+        arg0->_000._004[j + 2] = arg0->_000._004[j];
     }
-    arg0->_004[0] = 0xffff;
-    arg0->_004[1] = 0x13;
+    arg0->_000._004[0] = 0xffff;
+    arg0->_000._004[1] = 0x13;
 }
 
 // TODO Removes the marker inserted by fn_80058CBC.
@@ -1346,24 +1346,24 @@ void fn_80058EA0(Unk80058EA0 *arg0) {
     s16 i;
     int j;
     for (i = 0; i < 10; i++) {
-        if (arg0->_004[i] == 0xffff && arg0->_004[i + 1] == 0xffff) {
-            arg0->_004[i] = 0xffff;
-            arg0->_004[i + 1] = 0x13;
-            arg0->_004[i + 2] = 0;
+        if (arg0->_000._004[i] == 0xffff && arg0->_000._004[i + 1] == 0xffff) {
+            arg0->_000._004[i] = 0xffff;
+            arg0->_000._004[i + 1] = 0x13;
+            arg0->_000._004[i + 2] = 0;
             break;
         }
-        if (arg0->_004[i] == 0) {
-            arg0->_004[i] = 0xffff;
-            arg0->_004[i + 1] = 0x13;
-            arg0->_004[i + 2] = 0;
+        if (arg0->_000._004[i] == 0) {
+            arg0->_000._004[i] = 0xffff;
+            arg0->_000._004[i + 1] = 0x13;
+            arg0->_000._004[i + 2] = 0;
             break;
         }
     }
     for (j = 9; j >= 0; j--) {
-        arg0->_004[j + 2] = arg0->_004[j];
+        arg0->_000._004[j + 2] = arg0->_000._004[j];
     }
-    arg0->_004[0] = 0xffff;
-    arg0->_004[1] = 0x14;
+    arg0->_000._004[0] = 0xffff;
+    arg0->_000._004[1] = 0x14;
 }
 
 // TODO Draws a startup image, stretched to the screen or centered.
