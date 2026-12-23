@@ -2514,7 +2514,7 @@ BOOL fn_801C3620(Unk8017CE00 *member) {
 }
 
 // TODO Makes a battler of a member of a party.
-void fn_801C36D4(Unk8048DFB8 *battler, Unk8017CE00 *member) {
+void fn_801C36D4(Unk8048DFB8 *battler, Unk8017CE00 *member, u32 arg2) {
     Unk8017DB9C *mon;
     u16 species;
     u8 type;

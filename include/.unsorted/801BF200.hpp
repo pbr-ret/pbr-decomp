@@ -256,7 +256,7 @@ void fn_801C3104(Unk8048DFB8 *battler);
 void fn_801C3218(Unk8048DFB8 *battler);
 void fn_801C32EC(Unk8048DFB8 *battler);
 BOOL fn_801C3620(Unk8017CE00 *member);
-void fn_801C36D4(Unk8048DFB8 *battler, Unk8017CE00 *member);
+void fn_801C36D4(Unk8048DFB8 *battler, Unk8017CE00 *member, u32 arg2);
 BOOL fn_801C37C4(Unk8048DFB8 *battler);
 BOOL fn_801C384C(Unk8017CE00 *member);
 u32 fn_801C38C0(Unk8048DFB8 *battler);
