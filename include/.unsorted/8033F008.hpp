@@ -59,7 +59,7 @@ enum Unk8034C1C4Type {
 };
 
 typedef void (*Unk80335DB8FreeCallback)(void *element);
-typedef s32 (*Unk80336430CompareCallback)(const void *element0, const void *element1);
+typedef int (*Unk80336430CompareCallback)(const void *element0, const void *element1);
 typedef void (*Unk803365C8Callback)(void *element, void *param);
 typedef BOOL (*Unk80336664Callback)(void *element, void *param);
 typedef s32 (*Unk80336828HashCallback)(const void *element, s32 bucketCount);
@@ -90,6 +90,24 @@ struct Unk80335EE8 {
     /* 0x0C */ s32 _0C; // number of elements that fn_80335F20 adds to _04
     /* 0x10 */ Unk80335DB8FreeCallback _10;
     /* 0x14 */ void *_14;
+};
+
+// Hash table.
+// size: 0x14
+struct Unk80336828 {
+    /* 0x00 */ Unk80335EE8 **_00; // buckets
+    /* 0x04 */ s32 _04;           // number of buckets
+    /* 0x08 */ Unk80335DB8FreeCallback _08;
+    /* 0x0C */ Unk80336828HashCallback _0C;
+    /* 0x10 */ Unk80336430CompareCallback _10;
+};
+
+// State of the hash of fn_80336CA4.
+// size: 0x58
+struct Unk80336CA4 {
+    /* 0x00 */ u32 _00[4];
+    /* 0x10 */ u32 _10[2]; // number of bits so far, low word first
+    /* 0x18 */ u8 _18[0x40];
 };
 
 // Byte buffer that is filled from its start.
@@ -181,6 +199,17 @@ s32 fn_80335EE8(const Unk80335EE8 *array);
 void *fn_80335EF0(const Unk80335EE8 *array, s32 index);
 void fn_80335F20(Unk80335EE8 *array, const void *element);
 void fn_80336270(Unk80335EE8 *array, s32 index);
+void fn_80336360(Unk80335EE8 *array, const void *element, s32 index);
+void fn_80336418(Unk80335EE8 *array, Unk80336430CompareCallback compareCallback);
+s32 fn_80336430(
+    Unk80335EE8 *array, const void *element, Unk80336430CompareCallback compareCallback, s32 arg3, s32 arg4);
+void fn_803365C8(Unk80335EE8 *array, Unk803365C8Callback callback, void *param);
+void *fn_80336664(Unk80335EE8 *array, Unk80336664Callback callback, void *param);
+Unk80336828 *fn_8033680C(s32 elementSize,
+                         s32 bucketCount,
+                         Unk80336828HashCallback hashCallback,
+                         Unk80336430CompareCallback compareCallback,
+                         Unk80335DB8FreeCallback freeCallback);
 Unk80336828 *fn_80336828(s32 elementSize,
                          s32 bucketCount,
                          s32 bucketSize,
@@ -188,10 +217,16 @@ Unk80336828 *fn_80336828(s32 elementSize,
                          Unk80336430CompareCallback compareCallback,
                          Unk80335DB8FreeCallback freeCallback);
 void fn_803368CC(Unk80336828 *table);
+s32 fn_80336948(const Unk80336828 *table);
+void fn_803369D0(Unk80336828 *table, const void *element);
 BOOL fn_80336A78(Unk80336828 *table, const void *element);
 void *fn_80336B1C(const Unk80336828 *table, const void *element);
 void fn_80336BBC(Unk80336828 *table, Unk803365C8Callback callback, void *param);
 void *fn_80336C28(Unk80336828 *table, Unk80336664Callback callback, void *param);
+void fn_80336CA4(Unk80336CA4 *state);
+void fn_80336CE4(Unk80336CA4 *state, const u8 *data, u32 size);
+void fn_80336DD0(u8 *digest, Unk80336CA4 *state);
+void fn_80336F54(u32 *state, const u8 *block);
 
 s32 fn_80337BC4(s32 family, s32 type, s32 protocol);
 s32 fn_80337BFC(s32 socket);
@@ -280,7 +315,7 @@ BOOL fn_8034CD54(Unk80349DB8 *connection);
 BOOL fn_8034CE0C(Unk80349DB8 *connection, Unk8034CE0C *message);
 BOOL fn_8034CEC8(Unk80349DB8 *connection, const void *message, s32 length, BOOL numbered);
 s32 fn_8034CFB8(const void *element, s32 bucketCount);
-s32 fn_8034CFD8(const void *element0, const void *element1);
+int fn_8034CFD8(const void *element0, const void *element1);
 void fn_8034D00C(void *element);
 Unk80349DB8 *fn_8034D014(Unk80349DE8 *socket, u32 address, u16 port);
 Unk8034D060Result fn_8034D060(Unk80349DE8 **socket,
