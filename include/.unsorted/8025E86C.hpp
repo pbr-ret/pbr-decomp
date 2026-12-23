@@ -19,6 +19,9 @@ typedef s32 (*Unk8025EB50)(u8 idx, const char *name, void *arg2, s32 arg3);
 typedef s32 (*Unk8025EB58)(u8 idx, const char *name, s32 size);
 typedef void (*Unk8025EB60)(u8 idx, void *data, u16 size);
 
+struct Unk80260394;
+struct Unk80260FA0;
+
 // size: 0x74
 struct Unk8026419C {
     Unk8026419C() {
@@ -40,6 +43,36 @@ struct Unk8026419C {
         _2C = 50;
         _30 = 10;
     }
+
+    // TODO Defined in unit 802609E0.
+    BOOL fn_802609E0();
+    void fn_802609F0(u8 flags);
+    u8 fn_802609F8();
+    void fn_80260A00();
+    BOOL fn_80260A10();
+    BOOL fn_80260A2C();
+    BOOL fn_80260A38();
+    BOOL fn_80260A4C();
+    BOOL fn_80260A60(u8 kind, u16 id);
+    s32 fn_80260A88(u32 offset);
+    void fn_80260AD4();
+    BOOL fn_80260B10();
+    BOOL fn_80260B84();
+    BOOL fn_80260C18();
+    BOOL fn_80260C8C();
+    void fn_80260CFC();
+    void *fn_80260D48();
+    u32 fn_80260D88();
+    u32 fn_80260DC8();
+    u16 fn_80260E08();
+    u32 fn_80260E48();
+    char *fn_80260E88();
+    void fn_80260EC8(u16 idx, const char *name);
+    s32 fn_80260F20(u16 id, void *data, u32 size);
+    s32 fn_80260FA0(const Unk80260FA0 *packet);
+    s32 fn_802610F0(u16 id, void *data, u32 size, u16 idx);
+    s32 fn_802611E8(Unk80260FA0 *packet, u32 packetSize, u16 *idx);
+    s32 fn_802612B8(const Unk80260FA0 *packet);
 
     /* 0x00 */ u8 _00;
     /* 0x01 */ u8 _01;
@@ -93,9 +126,9 @@ public:
     /* 0x4C */ virtual s32 fn_80267034() = 0;
     /* 0x50 */ virtual u16 fn_8026703C() = 0;
     /* 0x54 */ virtual u16 fn_802670F8() = 0;
-    /* 0x58 */ virtual s32 fn_8026725C(s32 idx) = 0;
+    /* 0x58 */ virtual s32 fn_8026725C(u16 idx) = 0;
     /* 0x5C */ virtual s32 fn_80267100(void *data, u16 size, u16 idx) = 0;
-    /* 0x60 */ virtual s32 fn_802671E4(u32 idx) = 0;
+    /* 0x60 */ virtual s32 fn_802671E4(u16 idx) = 0;
     /* 0x64 */ virtual s32 fn_80263D18() = 0;
     /* 0x68 */ virtual s32 fn_80263D20() = 0;
     /* 0x6C */ virtual s32 fn_80263D28() = 0;
@@ -126,21 +159,34 @@ public:
     s32 fn_8025F00C();
 
     // TODO Defined in unit 8025F07C.
+    void fn_8025F07C();
+    void fn_8025F0E8();
     void fn_8025F134(Unk8025EBA4 *packet, u8 idx);
-    void fn_8025F2E0(Unk8025EBA4 *packet, u8 idx);
+    void fn_8025F2E0(Unk8025EBA4 *packet, u16 idx);
     void fn_8025F49C(Unk8025EBA4 *packet, u8 idx);
     void fn_8025F4E0();
-    s32 fn_8025F934(s32 arg0);
-    s32 fn_8025FDCC(u16 arg0);
+    s32 fn_8025F934(s32 count);
+    s32 fn_8025FAB8(u8 kind);
+    Unk8026419C *fn_8025FB64(u8 kind, u16 id);
+    Unk8026419C *fn_8025FBE0(u8 kind, u16 id);
+    s32 fn_8025FCD4(u16 id, void *data, u32 size, u8 flags);
+    s32 fn_8025FD4C(u16 id, void *data, u32 size, u16 idx, u8 flags);
+    s32 fn_8025FDCC(u16 id);
+    s32 fn_8025FE34(u16 id, u16 idx, const char *name);
+    s32 fn_8025FEA0(u16 id, u16 idx, const char *name);
+    s32 fn_8025FF0C(u16 id);
+    void fn_8025FF74(Unk8026419C *transfer);
 
     // TODO Defined in unit 8025FFF8.
     void fn_8025FFF8(Unk8025EBA4 *packet, u8 idx);
+    s32 fn_80260394(Unk80260394 *packet, u16 type, u16 id, u32 size, const char *name);
+    s32 fn_802604F8(u16 id);
     s32 fn_80260678(u16 idx, const char *name);
     s32 fn_802606FC(u16 arg0, void *data, s32 size);
     s32 fn_802607F8(u16 arg0);
     BOOL fn_802608CC(u16 arg0);
     s32 fn_80260950(u16 arg0);
-    s32 fn_802609BC(u16 arg0);
+    s32 fn_802609BC(u16 id);
 
     /* 0x004 */ u16 _004[0x10];
     /* 0x024 */ Unk8026419C _024[32];
