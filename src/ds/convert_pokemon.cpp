@@ -7,10 +7,6 @@
 
 #include <cstring>
 
-// TODO Replace with proper imports
-extern "C" {
-}
-
 static u32 Swap16(u16 value);
 static u32 Swap32(u32 value);
 static u64 Swap64(u64 value);
