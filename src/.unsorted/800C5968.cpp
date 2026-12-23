@@ -3,6 +3,7 @@
 #include ".unsorted/800559D4.hpp"
 #include ".unsorted/8005A588.hpp"
 #include ".unsorted/800B9E10.hpp"
+#include ".unsorted/8011C954.hpp"
 #include ".unsorted/8011C974.hpp"
 #include ".unsorted/80158E50.hpp"
 #include ".unsorted/80162784.hpp"
@@ -894,7 +895,6 @@ struct PkmFlag {
     u8 rest : 7;
 };
 extern u16 lbl_8063EEEE;
-extern u32 lbl_8041BFE0[];
 u32 fn_8005A9F8(u32);
 
 static inline void fn_800D1E50_sub(s16 a, Unk8025402C *b, int type, PkmFlag *p) {
