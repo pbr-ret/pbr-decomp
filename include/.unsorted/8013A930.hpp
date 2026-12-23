@@ -13,3 +13,5 @@ struct Unk8013A930 {
 };
 
 /* lbl_8063EFA8 */ extern Unk8013A930 *lbl_8063EFA8;
+
+void fn_8013A930();

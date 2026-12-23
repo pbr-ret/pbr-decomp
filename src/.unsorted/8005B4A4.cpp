@@ -1,7 +1,6 @@
-#include "common.hpp"
+#include ".unsorted/8005B4A4.hpp"
 
-void fn_8005BCA0(void *);
-void fn_8005C5DC(void *);
+#include "common.hpp"
 
 u8 lbl_80478178[0x10]; // dummy
 
