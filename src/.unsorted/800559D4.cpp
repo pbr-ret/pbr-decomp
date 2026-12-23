@@ -449,8 +449,8 @@ void fn_80056630(s16 handle, Unk802540F8 *element) {
                 h = corners[6] - corners[4];
                 color = element->_0c._5 | 0xffffff00;
                 // fn_8015C308 takes the numbers inserted in a message as pointers.
-                fn_8015C308(8, reinterpret_cast<void *>(lbl_8063D4A0->_0008.b18_15));
-                fn_80250134(0x3ed, x, y, (s16)w, (s16)h, color);
+                fn_8015C308(8, reinterpret_cast<const void *>(lbl_8063D4A0->_0008.b18_15));
+                fn_80250134(0x3ed, x, y, w, h, color);
             }
             break;
         case 2:
