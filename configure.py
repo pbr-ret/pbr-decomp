@@ -1032,7 +1032,7 @@ config.libs = [
             Object(NonMatching, ".unsorted/80032FE8.cpp"),
             Object(Matching, ".unsorted/80035CB0.cpp"),
             Object(NonMatching, ".unsorted/80036F88.cpp"),
-            Object(NonMatching, ".unsorted/8003E03C.cpp"),
+            Object(Matching, ".unsorted/8003E03C.cpp"),
             Object(NonMatching, ".unsorted/8003E854.cpp"),
             Object(NonMatching, ".unsorted/800400E8.cpp"),
             Object(NonMatching, ".unsorted/800447E4.cpp"),
