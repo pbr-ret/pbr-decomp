@@ -4,11 +4,6 @@
 #include "ds/DSbridge.hpp"
 #include "ds/trainer_info.hpp"
 
-// TODO Replace with proper imports
-extern "C" {
-void fn_80177080(u16 *dst, const void *src, u32 length);
-}
-
 static u16 Swap16(u16 value);
 static u32 Swap32(u32 value);
 

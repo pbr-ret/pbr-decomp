@@ -2,6 +2,7 @@
 
 #include ".unsorted/800097D8.hpp"
 #include ".unsorted/80024914.hpp"
+#include ".unsorted/80044F28.hpp"
 #include ".unsorted/8007F8C4.hpp"
 #include ".unsorted/8011C974.hpp"
 #include ".unsorted/80162784.hpp"
@@ -32,7 +33,6 @@ int fn_802553B8(void *, int, int);
 void fn_80255350(void *, int, int);
 void fn_8025643C(void *, int, int, void *, int);
 int fn_802552AC(void *, int, int);
-Unk80045590 *fn_80045590();
 void fn_80024924();
 void fn_80024A34();
 void fn_80024BCC();
@@ -86,7 +86,6 @@ extern char lbl_80408D3C[];
 extern char lbl_80408D7D[];
 extern char lbl_80408DBE[];
 extern char lbl_80409170[];
-extern void *lbl_8063EA68;
 extern f32 lbl_80640698;
 extern char lbl_80407AE4[];
 extern char lbl_804088F0[];
@@ -531,7 +530,7 @@ s16 fn_8000BCA4(int x) {
 
 // TODO Returns 1 when the 0x51C value of table entry idx is 4, 5, 6 or 8.
 int fn_8000BCB0(int idx) {
-    Unk8000BCB0 *s = fn_80045590()[idx]._10;
+    Unk8000BCB0 *s = fn_80045590()->_00C[idx]._04;
     switch (s->_51c) {
         case 1:
         case 2:
@@ -5038,8 +5037,7 @@ void fn_800220F0(Unk8063E970 *p, u32 m) {
                     if (!x) {
                         return;
                     }
-                    // TODO The cast passes a as a u32, while fn_80036E6C is declared with a u8.
-                    r = ((u8 (*)(Unk80035CB0 *, u32, u32))fn_80036E6C)(x, a, 0);
+                    r = fn_80036E6C(x, a, 0);
                     if (r <= 5) {
                         if (p->_2860[b][r] & 0xF8) {
                             flag = 1;
