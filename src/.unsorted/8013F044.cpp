@@ -50,7 +50,6 @@ extern "C" {
 void fn_8011F050();
 void fn_800E7044();
 void fn_8009FC9C();
-void fn_802502D4(u16);
 void fn_801558F0(void *, void *);
 void fn_800E71B0(int, Unk800E71B0);
 void fn_802504A0(int, int, int, GXColor, int, f32);

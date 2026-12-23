@@ -86,6 +86,7 @@ void fn_8025008C(void *file);
 u32 fn_8025009C(u32 message, s32 x, s32 y, s16 arg3, s16 arg4, u32 color, u32 arg6, u32 arg7);
 void fn_80250134(u32 message, s32 x, s32 y, s16 arg3, s16 arg4, u32 color);
 void fn_802502BC();
+u32 fn_802502D4(u32 value);
 BOOL fn_802502E4(u32 value);
 const u16 *fn_802502F4(u32 textID);
 void fn_80250360(void *block);
@@ -95,3 +96,5 @@ void fn_80250420(const u16 *text, s16 x, s16 y, GScolor<u8> color, f32 scale, u8
 u16 fn_80250560(const u16 *text, f32 scale);
 void fn_802505F0(u32 index, GScolor<u8> color);
 void fn_80250654(u8 v);
+void fn_80250ECC(f32 v);
+void fn_80250ED4();
