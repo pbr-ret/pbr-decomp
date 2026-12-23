@@ -1214,7 +1214,7 @@ void fn_8000D810(Unk8063E970 *p, u8 v) {
 }
 
 // TODO Queues request (a, b, c), under the 0x9DC4 mutex; at most four.
-void fn_8000D818(Unk8063E970 *p, int a, void *b, int c) {
+void fn_8000D818(Unk8063E970 *p, int a, int b, int c) {
     OSMutex *l;
     int n;
     fn_8000D780((void **)&l, &p->_9dc4);
@@ -1228,6 +1228,172 @@ void fn_8000D818(Unk8063E970 *p, int a, void *b, int c) {
     p->_000c[n]._8 = c;
     p->_0008 = p->_0008 + 1;
     fn_8000D7B8(&l, -1);
+}
+
+// TODO Name: runs the requests queued by fn_8000D818, under the 0x9DC4 mutex, then packs the ones queued meanwhile
+void fn_8000D8AC(Unk8063E970 *arg0) {
+    char *str = lbl_80405FC0;
+    OSMutex *lock;
+    int i;
+    int j;
+    int k;
+    fn_8000D780((void **)&lock, &arg0->_9dc4);
+    int count = arg0->_0008;
+    if (count == 0) {
+        fn_8000D7B8(&lock, -1);
+        return;
+    }
+    for (i = 0; i < count; i++) {
+        switch (arg0->_000c[i]._0) {
+            case 1:
+                fn_8000DE70(arg0);
+                arg0->_000c[i]._0 = 0;
+                arg0->_0008--;
+                break;
+            case 2:
+                if (arg0->_1070._00 == 0) {
+                    int id = arg0->_000c[i]._4;
+                    int side = arg0->_000c[i]._8 & 1;
+                    int value = (u32)arg0->_000c[i]._8 >> 16;
+                    if (arg0->_1170 > 0 && (u32)fn_800241D4(arg0, id) == 1) {
+                        s16 number = fn_8039394C(lbl_8063E988, id);
+                        fn_8000C52C(str + 0x2fe, (s8)fn_80393918(lbl_8063E988, id), number, id);
+                    } else {
+                        fn_800153A8(arg0, id, -1, side, value);
+                        if (fn_80009838() == 1) {
+                            fn_8000C52C(str + 0x352);
+                            fn_80015234(arg0, 0);
+                        } else {
+                            if (fn_802568BC(&arg0->_1070) == 1) {
+                                fn_8000C52C(str + 0x385, id);
+                            } else {
+                                fn_8000C52C(str + 0x3bb, id);
+                            }
+                            if (fn_80009838() == 1) {
+                                fn_8000C52C(str + 0x3de);
+                                fn_80015234(arg0, 5);
+                            }
+                        }
+                    }
+                } else {
+                    s16 number = fn_8039394C(lbl_8063E988, arg0->_000c[i]._4);
+                    s8 kind = fn_80393918(lbl_8063E988, arg0->_000c[i]._4);
+                    fn_8000C52C(str + 0x415, kind, number, arg0->_000c[i]._4);
+                }
+                arg0->_000c[i]._0 = 0;
+                arg0->_0008--;
+                break;
+            case 3:
+                if (arg0->_1070._00 == 0 && fn_8000B720() == 0) {
+                    int species = arg0->_000c[i]._4;
+                    int sound = (s16)fn_80024C88(species, 2);
+                    int value = (s16)fn_80024D04(species, 2);
+                    int prefix = arg0->_000c[i]._8;
+                    if (sound > 0 && value > 0) {
+                        int sounds[2] = {sound, 0};
+                        int values[2] = {value, 0};
+                        int n = 1;
+                        if (prefix != 0) {
+                            n = 2;
+                            sounds[1] = fn_8000BC78((s16)fn_80024960(1));
+                            values[1] = fn_8000BCA4((s16)fn_80024960(1));
+                        }
+                        for (j = 0; j < n; j++) {
+                            fn_80254A30(fn_802544D0(), values[j], 1, 0xC000);
+                            GSthreadManager::sInstance->sleepCurrentThread();
+                            fn_8000CD70(arg0);
+                        }
+                        fn_802565C0(&arg0->_1070, n, 0, 0, -1, 0);
+                        for (j = 0; j < n; j++) {
+                            fn_80256850(&arg0->_1070, j, sounds[j], 0);
+                        }
+                        if (fn_80009838() == 1) {
+                            fn_8000C52C(str + 0x352);
+                            fn_80015234(arg0, 0);
+                        } else {
+                            if (fn_802568BC(&arg0->_1070) == 1) {
+                                fn_8000C52C(str + 0x448);
+                            } else {
+                                fn_8000C52C(str + 0x47c);
+                            }
+                            if (fn_80009838() == 1) {
+                                fn_8000C52C(str + 0x3de);
+                                fn_80015234(arg0, 5);
+                            }
+                        }
+                    } else {
+                        fn_8000C52C(str + 0x4b2, species);
+                    }
+                } else {
+                    fn_8000C52C(str + 0x4f1);
+                }
+                arg0->_000c[i]._0 = 0;
+                arg0->_0008--;
+                break;
+            case 4:
+                fn_80011514(arg0);
+                arg0->_000c[i]._0 = 0;
+                arg0->_0008--;
+                break;
+            case 5: {
+                fn_80016640(arg0, arg0->_000c[i]._4, 0, arg0->_000c[i]._8);
+                int queued = arg0->_1170;
+                fn_8001FC94(arg0);
+                if (queued != arg0->_1170) {
+                    arg0->_0054 = 3;
+                }
+                arg0->_000c[i]._0 = 0;
+                arg0->_0008--;
+                break;
+            }
+            case 6: {
+                u8 start = arg0->_9a54;
+                fn_80016640(arg0, arg0->_000c[i]._4, 1, arg0->_000c[i]._8);
+                int queued = arg0->_1170;
+                fn_8001FBDC(arg0, start);
+                if (queued != arg0->_1170) {
+                    arg0->_0054 = 3;
+                }
+                arg0->_000c[i]._0 = 0;
+                arg0->_0008--;
+                break;
+            }
+            case 7:
+                fn_8000E194(arg0, arg0->_000c[i]._4);
+                arg0->_000c[i]._0 = 0;
+                arg0->_0008--;
+                break;
+            case 8:
+                fn_80015234(arg0, 0);
+                fn_80020D44(arg0);
+                arg0->_000c[i]._0 = 0;
+                arg0->_0008--;
+                break;
+            case 9:
+                arg0->_000c[i]._0 = 0;
+                arg0->_0008--;
+                break;
+            case 0: break;
+        }
+    }
+    if (count != arg0->_0008) {
+        for (j = 0; j < arg0->_0008; j++) {
+            if (arg0->_000c[j]._0 == 0) {
+                for (k = count - 1; k > j; k--) {
+                    if (arg0->_000c[k]._0 != 0) {
+                        arg0->_000c[j]._0 = arg0->_000c[k]._0;
+                        arg0->_000c[j]._4 = arg0->_000c[k]._4;
+                        arg0->_000c[j]._8 = arg0->_000c[k]._8;
+                        arg0->_000c[k]._0 = 0;
+                        count--;
+                        break;
+                    }
+                }
+            }
+        }
+        fn_8000C52C(str + 0x527, count, arg0->_0008);
+    }
+    fn_8000D7B8(&lock, -1);
 }
 
 // TODO Stops the sounds of the object when one is active.
@@ -1316,7 +1482,7 @@ void fn_8000E06C(Unk8063E970 *p) {
 // TODO Does not match yet (0x140 bytes instead of 0x134).
 #pragma push
 #pragma optimize_for_size off
-void fn_8000E194(Unk8063E970 *p, void *x) {
+void fn_8000E194(Unk8063E970 *p, int x) {
     int a[8];
     int b[8];
     int i;
@@ -1696,7 +1862,7 @@ u32 fn_8000FF40(u32 *p) {
 }
 
 // TODO Returns whether the counts from fn_80010078 reach the limit for the 0x3D mode.
-int fn_8000FF64(Unk8063E970 *p, void *x) {
+int fn_8000FF64(Unk8063E970 *p, int x) {
     Unk8011C974 *q = fn_8011C974();
     u8 m = p->_003d;
     int t = q->_0018;
@@ -1707,7 +1873,7 @@ int fn_8000FF64(Unk8063E970 *p, void *x) {
     a = 0;
     b = 0;
     c = 0;
-    fn_80010078(p, &a, &b, &c, (int)x);
+    fn_80010078(p, &a, &b, &c, x);
     m = p->_003d;
     if ((m == 0 && (a == 3 || b == 3)) || (m == 1 && (a == 2 || b == 2))) {
         return 1;
@@ -3782,7 +3948,7 @@ void fn_800213D0(void *arg0, int arg1, int arg2, int *arg3, int *arg4) {
 }
 
 // TODO Calls handler idx of lbl_804086FC with arg.
-void fn_800217CC(Unk8063E970 *p, int idx, void *arg) {
+void fn_800217CC(Unk8063E970 *p, int idx, u32 arg) {
     if (p->_0000) {
         p->_9dbd++;
         (p->*lbl_804086FC[idx])(arg);
@@ -3898,7 +4064,7 @@ void fn_80021BA8(Unk8063E970 *bp, int x) {
     memcpy(bp->_0068, data, len + 2);
     if (bp->_0054 == 4) {
         if ((u32)len >= (u32)(off + 8) && data[off] == 0x15) {
-            fn_8000D818(bp, 5, (void *)off, bp->_9ddc);
+            fn_8000D818(bp, 5, off, bp->_9ddc);
             fn_800218E8(bp);
         } else if (data[0] == 0x18) {
             int r = fn_800242D0(bp, 4, 0);
@@ -3917,7 +4083,7 @@ void fn_80021BA8(Unk8063E970 *bp, int x) {
                 }
                 r2 = fn_800242D0(bp, 3, 0);
                 if ((u32)r2 == (u32)(r + 4)) {
-                    fn_8000D818(bp, 6, (void *)r2, bp->_9ddc);
+                    fn_8000D818(bp, 6, r2, bp->_9ddc);
                     fn_800218E8(bp);
                 }
             }
@@ -3943,7 +4109,7 @@ void fn_80021DD0(Unk8063E970 *p, u32 x) {
 }
 
 // TODO Queues request 7 with x and waits for the queue to empty.
-void fn_80021DE0(Unk8063E970 *p, void *x) {
+void fn_80021DE0(Unk8063E970 *p, u32 x) {
     fn_8000D818(p, 7, x, 0);
     while ((int)fn_8000D734(p) > 0) {
         GSthreadManager::sInstance->sleepCurrentThread();
@@ -3964,7 +4130,7 @@ void fn_80021E34(Unk8063E970 *p, u32 x) {
 }
 
 // TODO Calls handler idx of lbl_80408914 with arg.
-void fn_80021EC4(Unk8063E970 *p, int idx, void *arg) {
+void fn_80021EC4(Unk8063E970 *p, int idx, u32 arg) {
     if (p->_0000) {
         p->_9dbc++;
         (p->*lbl_80408914[idx])(arg);
@@ -4033,7 +4199,7 @@ void fn_800220F0(Unk8063E970 *p, u32 m) {
                     case 2: e = 0xb9; break;
                 }
                 if (e) {
-                    fn_8000D818(p, 2, (void *)e, s);
+                    fn_8000D818(p, 2, e, s);
                 }
             }
             break;
@@ -4060,7 +4226,7 @@ void fn_800220F0(Unk8063E970 *p, u32 m) {
                         }
                     }
                 }
-                fn_8000D818(p, 3, (void *)v, flag);
+                fn_8000D818(p, 3, v, flag);
             }
             break;
     }

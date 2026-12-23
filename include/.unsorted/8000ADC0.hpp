@@ -69,7 +69,7 @@ struct Unk80256850 {
 // size: 0xC
 struct Unk8000D818 {
     /* 0x0 */ int _0;
-    /* 0x4 */ void *_4;
+    /* 0x4 */ int _4;
     /* 0x8 */ int _8;
 };
 
@@ -194,7 +194,7 @@ struct Unk8063E970 {
 
 extern Unk8063E970 *lbl_8063E970;
 
-typedef void (Unk8063E970::*Unk800217CC)(void *);
+typedef void (Unk8063E970::*Unk800217CC)(u32);
 
 // The value copied from lbl_803FB738.
 // size: 0xC
@@ -311,13 +311,13 @@ u32 fn_8000D734(Unk8063E970 *p);
 void *fn_8000D780(void **p, OSMutex *m);
 void *fn_8000D7B8(OSMutex **p, int del);
 void fn_8000D810(Unk8063E970 *p, u8 v);
-void fn_8000D818(Unk8063E970 *p, int a, void *b, int c);
-void fn_8000D8AC(void *);
+void fn_8000D818(Unk8063E970 *p, int a, int b, int c);
+void fn_8000D8AC(Unk8063E970 *arg0);
 void fn_8000DE70(Unk8063E970 *p);
 void fn_8000DEC4(Unk8063E970 *bp);
 u32 fn_8000DFC4(Unk8063E970 *p, int a, u8 b, int c, void *d);
 void fn_8000E06C(Unk8063E970 *p);
-void fn_8000E194(Unk8063E970 *p, void *x);
+void fn_8000E194(Unk8063E970 *p, int x);
 void fn_8000E2C8(Unk8063E970 *p);
 void fn_8000E4A0(Unk8063E970 *arg0);
 void fn_8000E88C(Unk8063E970 *p);
@@ -327,11 +327,11 @@ void fn_8000EBAC(Unk8063E970 *p, u32 v);
 void fn_8000EC58(Unk8063E970 *p, Unk80035CB0 *q);
 void fn_8000EDB0(Unk8063E970 *bp);
 void fn_8000EEBC(Unk8063E970 *p);
-int fn_8000EEF4(void *, int *, int *, void *);
+int fn_8000EEF4(Unk8063E970 *, int *, int *, int);
 u32 fn_8000FE58(void *p, u32 a, u32 b, u32 c, u32 d);
 u32 fn_8000FECC(u32 n);
 u32 fn_8000FF40(u32 *p);
-int fn_8000FF64(Unk8063E970 *p, void *x);
+int fn_8000FF64(Unk8063E970 *p, int x);
 int fn_80010078(void *p, int *a, int *b, int *c, int k);
 int fn_80010968(void *p, int *a, int *b, int *c, int k);
 int fn_80011290(void *p, int *cnt, int *out, int unused, int k);
@@ -390,7 +390,7 @@ void fn_80020EB8(Unk8063E970 *p, int k);
 void fn_800210CC(Unk8063E970 *p, int n);
 u32 fn_800210FC(Unk8063E970 *m, int id, u8 a, u8 b, u16 w, s16 v, u8 e, u32 flag);
 void fn_800213D0(void *, int, int, int *, int *);
-void fn_800217CC(Unk8063E970 *p, int idx, void *arg);
+void fn_800217CC(Unk8063E970 *p, int idx, u32 arg);
 void fn_8002183C(Unk8063E970 *p);
 void fn_800218E8(Unk8063E970 *p);
 void fn_80021974(Unk8063E970 *bp);
@@ -398,9 +398,9 @@ void fn_80021A0C(Unk8063E970 *arg0);
 void fn_80021BA8(Unk8063E970 *bp, int x);
 void fn_80021D78(Unk8063E970 *p);
 void fn_80021DD0(Unk8063E970 *p, u32 x);
-void fn_80021DE0(Unk8063E970 *p, void *x);
+void fn_80021DE0(Unk8063E970 *p, u32 x);
 void fn_80021E34(Unk8063E970 *p, u32 x);
-void fn_80021EC4(Unk8063E970 *p, int idx, void *arg);
+void fn_80021EC4(Unk8063E970 *p, int idx, u32 arg);
 void fn_80021F34(Unk8063E970 *bp, int k);
 void fn_80021FE8(Unk8063E970 *p);
 void fn_800220F0(Unk8063E970 *p, u32 m);
