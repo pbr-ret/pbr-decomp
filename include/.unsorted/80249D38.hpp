@@ -65,8 +65,8 @@ void fn_80250388(Unk8015AAF0 *track);
 // TODO Replace with proper imports (methods of the object above, not decompiled yet)
 void fn_8024A464(Unk80249D38 *obj, u32 a);
 void fn_8024A758(Unk80249D38 *obj, void *file);
-void fn_8024AB50(Unk80249D38 *obj, u32 a);
-void fn_8024AFA4(Unk80249D38 *obj, u32 a);
+void fn_8024AB50(Unk80249D38 *obj, void *file);
+void fn_8024AFA4(Unk80249D38 *obj, void *file);
 void fn_8024B9C4(Unk80249D38 *obj, u32 a, u32 b, u32 c);
 void fn_8024BED0(Unk80249D38 *obj, u32 index);
 void fn_8024C19C(Unk80249D38 *obj, u32 index);
@@ -76,6 +76,10 @@ void fn_8024F8C8(Unk80249D38 *obj, u32 a);
 
 void fn_8025005C(void *file);
 void fn_8025006C(u32 *file);
+// TODO Name; closes a file that fn_8025005C opened
+void fn_8025007C(void *file);
+// TODO Name; closes a file that fn_8025006C opened
+void fn_8025008C(void *file);
 void fn_80250134(u32 message, s32 x, s32 y, s16 arg3, s16 arg4, u32 color);
 BOOL fn_802502E4(u32 value);
 const u16 *fn_802502F4(u32 textID);

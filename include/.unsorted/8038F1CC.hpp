@@ -41,3 +41,6 @@ struct Unk8063CE34 {
 };
 
 extern Unk8063CE34 lbl_8063CE34;
+
+// TODO Name; stores in each row of _30 the length of its range
+void fn_8038F1CC(Unk8063CE34 *tables);

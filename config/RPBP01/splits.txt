@@ -26,8 +26,21 @@ src/.unsorted/8000748C.cpp:
 	.ctors      start:0x803E1E68 end:0x803E1E6C
 
 src/.unsorted/80007940.cpp:
-	.text       start:0x80007940 end:0x800097D8
+	.text       start:0x80007940 end:0x800079C0
+	.rodata     start:0x803E22E8 end:0x803E6838
+
+src/.unsorted/800079C0.cpp:
+	.text       start:0x800079C0 end:0x80007A40
+	.rodata     start:0x803E6838 end:0x803EEF80
+
+src/.unsorted/80007A40.cpp:
+	.text       start:0x80007A40 end:0x80007AC4
+	.rodata     start:0x803EEF80 end:0x803FB718
+
+src/.unsorted/80007AC4.cpp:
+	.text       start:0x80007AC4 end:0x800097D8
 	.ctors      start:0x803E1E6C end:0x803E1E70
+	.sbss       start:0x8063E920 end:0x8063E928
 
 src/.unsorted/800097D8.cpp:
 	.text       start:0x800097D8 end:0x8000A7C4
