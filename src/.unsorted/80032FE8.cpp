@@ -6,6 +6,7 @@
 #include "gs/GSobject.hpp"
 #include "gs/GSrender.hpp"
 #include "gs/scene/GScamera.hpp"
+#include "main.hpp"
 
 #include <math.h>
 #include <revolution/gx/GXTransform.h>
@@ -17,8 +18,6 @@ extern "C" {
 f32 *fn_802352BC(GSrender *render);
 void fn_8023EB58(void *arg0, void (*arg1)(), void (*arg2)(), s32 arg3, s32 arg4);
 }
-
-f32 fn_8000739C();
 
 extern void *lbl_8063F778;
 extern GScamera *lbl_80496754[3];
@@ -76,6 +75,7 @@ Unk80033090 *fn_80033088() {
 }
 
 // TODO Name; the viewport manager, two viewports with one scene camera each.
+// TODO Does not match yet: the original has 35.f before 1.28f in .sdata2, the code is the same.
 Unk80033090::Unk80033090() {
     GSvec eye(2.f, 5.f, 20.f);
     _1a5 = 0;
@@ -83,8 +83,6 @@ Unk80033090::Unk80033090() {
     if (cameras == NULL) {
         return;
     }
-    // Unused, but .sdata2 has 35.f before 1.28f, so the original read or declared it before the aspect.
-    f32 fovY = 35.f;
     f32 aspect = 1.28f;
     GScamera *camera = lbl_80496754[1];
     if ((camera->_104 & CAMERA_PROJECTION_MASK) == GS_CAMERA_PERSPECTIVE) {
@@ -200,7 +198,7 @@ void fn_800334A0(Unk80033090 *manager, f32 deltaTime) {
         changed = 1;
     }
     if (changed) {
-        switch ((u32)manager->_200) {
+        switch (manager->_200) {
             case 4: fn_800340D0(manager, manager->_1b8, manager->_1bc, manager->_1c0, manager->_1c4); break;
             case 2: fn_80034170(manager, manager->_1cc); break;
             case 3: fn_80034280(manager, manager->_1c8); break;
@@ -835,10 +833,7 @@ void fn_800352E0(Unk80033090 *manager, u8 value, u32 easing, f32 duration) {
     if (value > 100) {
         value = 100;
     }
-    f32 current;
-    f32 target = value;
-    current = manager->_194;
-    manager->_600.fn_8005033C(current, target, &manager->_1d8, easing, duration);
+    manager->_600.fn_8005033C(manager->_194, value, &manager->_1d8, easing, duration);
 }
 
 // TODO Screen rectangles are stored as fractions of the screen.
