@@ -66,6 +66,16 @@ static inline f32 clampAsin(f32 r) {
     return asinf(r);
 }
 
+// TODO Name; width of the rendered image as a float.
+static inline f32 getScreenWidth() {
+    return GSrender::sInstance->mRenderMode.fbWidth;
+}
+
+// TODO Name; height of the rendered image as a float.
+static inline f32 getScreenHeight() {
+    return GSrender::sInstance->mRenderMode.efbHeight;
+}
+
 static inline void setAngles(GSquat &rotation, f32 x, f32 y, f32 z) {
     GSvec angles(x, y, z);
     GSmath::eulerToQuat(&rotation, &angles);
@@ -322,7 +332,6 @@ void fn_80040950(Unk800404A8 *controller) {
 }
 
 // TODO Limits how far mode 2 moves on the screen, for fn_80040588. Returns 0, 1 (free) or 2 (out is set).
-// TODO Does not match yet: two float registers are swapped, the instructions are the same.
 s32 fn_80040960(Unk800404A8 *controller, GSvec *out, const GSvec *point) {
     GSvec screen;
     Unk80040960 rect;
@@ -337,8 +346,8 @@ s32 fn_80040960(Unk800404A8 *controller, GSvec *out, const GSvec *point) {
     }
     rect._0 = 0.f;
     rect._4 = 0.f;
-    rect._8 = GSrender::sInstance->mRenderMode.fbWidth;
-    rect._c = GSrender::sInstance->mRenderMode.efbHeight;
+    rect._8 = getScreenWidth();
+    rect._c = getScreenHeight();
     center._0 = rect._8 / 2.f;
     center._4 = rect._c / 2.f;
     distance =
@@ -1525,8 +1534,8 @@ BOOL fn_80044554(Unk80040EA4 *camera, const GSvec *point, GSvec *out) {
     }
     viewport._00 = 0.f;
     viewport._04 = 0.f;
-    viewport._08 = GSrender::sInstance->mRenderMode.fbWidth;
-    viewport._0c = GSrender::sInstance->mRenderMode.efbHeight;
+    viewport._08 = getScreenWidth();
+    viewport._0c = getScreenHeight();
     viewport._10 = 0.f;
     viewport._14 = 1.f;
     GScamera *sceneCamera = camera->_6cc;
