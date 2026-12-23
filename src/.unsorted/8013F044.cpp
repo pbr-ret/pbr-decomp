@@ -12,6 +12,7 @@
 #include ".unsorted/80164E3C.hpp"
 #include ".unsorted/80164FA0.hpp"
 #include ".unsorted/80166D6C.hpp"
+#include ".unsorted/801679F8.hpp"
 #include ".unsorted/80168798.hpp"
 #include ".unsorted/80176EB4.hpp"
 #include ".unsorted/80249D38.hpp"
@@ -60,8 +61,6 @@ void fn_802504A0(int, int, int, GXColor, int, f32);
 u8 fn_800E5410(int);
 u32 fn_801502A0(void *, int, int);
 void fn_800599C8(int, int, int, int, int, int);
-void fn_80168100(int, void *);
-int fn_80168148(int, void *);
 void fn_8015CC78(int, int, int, int);
 void fn_80253F04(s16, Unk802540F8 *, int, int);
 }
