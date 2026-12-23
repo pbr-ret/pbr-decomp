@@ -11,6 +11,8 @@
 #include ".unsorted/8016340C.hpp"
 #include ".unsorted/80164E3C.hpp"
 #include ".unsorted/80164FA0.hpp"
+#include ".unsorted/80166D6C.hpp"
+#include ".unsorted/801679F8.hpp"
 #include ".unsorted/80168798.hpp"
 #include ".unsorted/80176EB4.hpp"
 #include ".unsorted/80249D38.hpp"
@@ -38,14 +40,13 @@ struct Unk80149630 {
 };
 
 // TODO Returns the 0x17C value of the current entry (inlined in fn_8014DCF4).
-static inline u16 *fn_8014DCF4Inline(void) {
+static inline const wchar_t *fn_8014DCF4Inline(void) {
     return lbl_8063D578->_17c[lbl_8063D578->_d49];
 }
 
 // TODO Replace with proper imports
 extern "C" {
 void fn_80253E4C(s16, int, void *);
-void fn_80166D6C(void *, int, int, int, int, int);
 int fn_8005A9F8(int);
 void fn_80059A3C(int, void *);
 void fn_8011F050();
@@ -57,20 +58,10 @@ void fn_801558F0(void *, void *);
 u32 fn_80059A6C(int, int, int, int);
 void fn_800E71B0(int, Unk800E71B0);
 void fn_802504A0(int, int, int, GXColor, int, f32);
-int fn_80166FB0(int);
-u16 *fn_8016704C(int);
-int fn_80167098(int);
-s64 fn_80166FF4(int);
-int fn_80166F64(int);
-int fn_80166ED0(int);
 u8 fn_800E5410(int);
 u32 fn_801502A0(void *, int, int);
 void fn_800599C8(int, int, int, int, int, int);
-void fn_80168100(int, void *);
-int fn_80168148(int, void *);
 void fn_8015CC78(int, int, int, int);
-u32 fn_801670E4(int);
-u32 *fn_8016722C(int);
 void fn_80253F04(s16, Unk802540F8 *, int, int);
 }
 
@@ -2310,9 +2301,9 @@ void fn_8014EBFC(int flag) {
                     break;
                 case 4:
                     if (lbl_8063D578->_c68[count] != fn_801670E4(i)) {
-                        u32 *p = fn_8016722C(i);
+                        const Unk8014F2CC *p = (const Unk8014F2CC *)fn_8016722C(i);
                         u32 first = lbl_8063D578->_470[count]._00;
-                        if (*p == first) {
+                        if (p->_00 == first) {
                             skip = 1;
                         } else if (first == 0 && lbl_8063D578->_ce0[count] != 0) {
                             lbl_8063D578->_ce0[count]--;
@@ -2391,14 +2382,14 @@ void fn_8014F164() {
 void fn_8014F214() {
     int a = fn_80162A90(0xd);
     int b = fn_80162A90(0x3a);
-    fn_80166D6C(lbl_8063D578->_d24->_00010, 1, b, a, 0, 0);
+    fn_80166D6C(lbl_8063D578->_d24->_00010, 1, b, a, NULL, 0);
 }
 
 // TODO Calls fn_80166D6C with mode 5 on the buffer of the 0xD24 object.
 void fn_8014F270() {
     int a = fn_80162A90(0xd);
     int b = fn_80162A90(0x3a);
-    fn_80166D6C(lbl_8063D578->_d24->_00010, 5, b, a, 0, 0);
+    fn_80166D6C(lbl_8063D578->_d24->_00010, 5, b, a, NULL, 0);
 }
 
 // TODO Copies the 0x1C text of the entry into a local buffer.
@@ -2433,7 +2424,7 @@ int fn_8014F2F8() {
     fn_80168B04(lbl_8063D578->_d88._00);
     int a = fn_80162A90(0xd);
     int b = fn_80162A90(0x3a);
-    fn_80166D6C(lbl_8063D578->_d24->_00010, 4, b, a, (int)(&lbl_8063D578->_d88._00), 0x44);
+    fn_80166D6C(lbl_8063D578->_d24->_00010, 4, b, a, &lbl_8063D578->_d88, 0x44);
     fn_8014F2CC(lbl_8063D578->_d88._00, &lbl_8063D578->_d88);
     if (fn_80165354() < 0) {
         fn_8014F214();

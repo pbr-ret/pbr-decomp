@@ -2,13 +2,9 @@
 
 #include ".unsorted/80163674.hpp"
 #include ".unsorted/80165534.hpp"
+#include ".unsorted/801682D0.hpp"
 
 #include "common.hpp"
-
-// The value comes from a DS, which is little-endian.
-static inline u32 swapBytes(u32 value) {
-    return ((value & 0xFF) << 24) | ((value & 0xFF00) << 8) | ((value & 0xFF0000) >> 8) | ((value >> 24) & 0xFF);
-}
 
 // TODO Name: called through lbl_8041F444 with the data of "pseudo:fight/result", a little-endian number
 s32 fn_80167820(u16 idx, const char *name, void *data, s32 size) {
