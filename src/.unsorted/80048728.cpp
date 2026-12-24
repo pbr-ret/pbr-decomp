@@ -201,7 +201,7 @@ void Unk80048728::fn_80048E90(Unk80048B54 *node) {
         case PROGRAM_EFFECT_BILLBOARD:     break;
         case PROGRAM_EFFECT_MODEL_BREAK:   break;
         case PROGRAM_EFFECT_NEEDLES:       {
-            Unk8004C4D4 *needles = &program->needles;
+            Unk8004C4D4 *needles = program->getData<Unk8004C4D4>();
             if (needles->_18 != NULL) {
                 fixPointer(&needles->_18);
                 needles->_1c = fn_8023D6CC(needles->_18);
@@ -210,7 +210,7 @@ void Unk80048728::fn_80048E90(Unk80048B54 *node) {
         }
         case PROGRAM_EFFECT_EXPAND: break;
         case PROGRAM_EFFECT_DECAL:  {
-            Unk8004CC2C *decal = &program->decal;
+            Unk8004CC2C *decal = program->getData<Unk8004CC2C>();
             if (decal->_28 != NULL) {
                 fixPointer(&decal->_28);
                 decal->_2c = fn_8023D6CC(decal->_28);
@@ -219,7 +219,7 @@ void Unk80048728::fn_80048E90(Unk80048B54 *node) {
             break;
         }
         case PROGRAM_EFFECT_PROJECTION: {
-            Unk8004D2F4 *projection = &program->projection;
+            Unk8004D2F4 *projection = program->getData<Unk8004D2F4>();
             if (projection->_20 != NULL) {
                 fixPointer(&projection->_20);
                 projection->_24 = fn_8023D6CC(projection->_20);

@@ -2,6 +2,7 @@
 
 #include ".unsorted/800097D8.hpp"
 #include ".unsorted/80024914.hpp"
+#include ".unsorted/80036F88.hpp"
 #include ".unsorted/80044F28.hpp"
 #include ".unsorted/8005CEAC.hpp"
 #include ".unsorted/8007F8C4.hpp"
@@ -14,6 +15,7 @@
 #include ".unsorted/8038F1CC.hpp"
 #include "ds/battle/battle_lib.hpp"
 #include "ds/battle/battle_system.hpp"
+#include "ds/pokemon.hpp"
 #include "gs/GSmath.hpp"
 #include "gs/GSthread.hpp"
 
@@ -272,7 +274,7 @@ int fn_8000B210(int a, int b, f32 f) {
 }
 
 // TODO Returns lbl_8063D328.
-u8 fn_8000B2C8() {
+BOOL fn_8000B2C8() {
     return lbl_8063D328;
 }
 
@@ -531,8 +533,8 @@ s16 fn_8000BCA4(int x) {
 
 // TODO Returns 1 when the 0x51C value of table entry idx is 4, 5, 6 or 8.
 int fn_8000BCB0(int idx) {
-    Unk8000BCB0 *s = fn_80045590()->_00C[idx]._04;
-    switch (s->_51c) {
+    Unk80036F88 *s = fn_80045590()->_00C[idx]._04;
+    switch (s->_51C._000) {
         case 1:
         case 2:
         case 3:
@@ -2156,18 +2158,15 @@ u32 fn_8000FE58(void *p, u32 a, u32 b, u32 c, u32 d) {
 #pragma optimize_for_size off
 u32 fn_8000FECC(u32 n) {
     u32 *seed = GSmath::getRandSeed();
-    u32 lo, hi;
     if (n != 0) {
-        lo = (u16)fn_8000FF40(seed);
-        hi = fn_8000FF40(seed);
-        return ((hi << 16) | lo) % n;
+        return (u32)((fn_8000FF40(seed) << 16) | fn_8000FF40(seed)) % n;
     }
     return 0;
 }
 #pragma pop
 
 // TODO Advances the random seed p and returns its high half.
-u32 fn_8000FF40(u32 *p) {
+u16 fn_8000FF40(u32 *p) {
     *p = *p * 0x343FD + 0x269EC3;
     return *p >> 16;
 }
@@ -2669,10 +2668,28 @@ int fn_80011290(void *p, int *cnt, int *out, int *unused, int k) {
     return *cnt;
 }
 
+// The choices of fn_80011514 between 2, 3 and 5 values are expanded in the original; the unit has dont_inline on.
+#pragma push
+#pragma dont_inline off
+// pickTwo, pickThree and pickFive return one of their values at random, each with the same chance (for three: 33, 33
+// and 34 out of 100).
+static inline u32 pickTwo(u32 first, u32 second) {
+    u32 roll = fn_8000FECC(100);
+    return roll < 50 ? first : second;
+}
+
+static inline u32 pickThree(u32 first, u32 second, u32 third) {
+    u32 roll = fn_8000FECC(100);
+    return roll < 33 ? first : (roll < 66 ? second : third);
+}
+
+static inline u32 pickFive(u32 first, u32 second, u32 third, u32 fourth, u32 fifth) {
+    u32 roll = fn_8000FECC(100);
+    return roll < 20 ? first : (roll < 40 ? second : (roll < 60 ? third : (roll < 80 ? fourth : fifth)));
+}
+
 // TODO Name: picks the opening messages from the rule, the place and the results so far, and plays them. The log string
 // at 0x967 is "AppearTrainerSoundMsg is called by not-introduce stage.".
-// TODO Does not match yet: map and, in the cases 4 to 0xB of the switch on rule when played is 0, id are in r21, not
-// r22.
 void fn_80011514(Unk8063E970 *arg0) {
     char *str = lbl_80405FC0;
     if (arg0->_0004 != 1) {
@@ -2697,7 +2714,7 @@ void fn_80011514(Unk8063E970 *arg0) {
         }
         u8 rule = info->_0014;
         int number = info->_0016;
-        u8 bit27 = info->_0000_27;
+        bool bit27 = info->_0000_27;
         u32 played = fn_8000C57C(arg0);
         u32 last = fn_8000C378(arg0);
         if (rule == 0xD) {
@@ -2750,25 +2767,15 @@ void fn_80011514(Unk8063E970 *arg0) {
                             case 4:
                             case 5:
                             case 6: {
-                                int first;
-                                int second;
-                                int third;
-                                third = (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE);
-                                second = (s16)fn_80024960(0xC);
-                                first = (s16)fn_80024960(0xB);
-                                u32 roll = fn_8000FECC(100);
-                                sounds[count] = roll < 33 ? first : (roll < 66 ? second : third);
+                                sounds[count] = pickThree((s16)fn_80024960(0xB),
+                                                          (s16)fn_80024960(0xC),
+                                                          (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE));
                                 count++;
                             } break;
                             case 7: {
-                                int first;
-                                int second;
-                                int third;
-                                third = (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE);
-                                second = (s16)fn_80024960(0xC);
-                                first = (s16)fn_80024960(0xF);
-                                u32 roll = fn_8000FECC(100);
-                                sounds[count] = roll < 33 ? first : (roll < 66 ? second : third);
+                                sounds[count] = pickThree((s16)fn_80024960(0xF),
+                                                          (s16)fn_80024960(0xC),
+                                                          (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE));
                                 count++;
                             } break;
                         }
@@ -2912,32 +2919,18 @@ void fn_80011514(Unk8063E970 *arg0) {
                     case 1:
                     case 2:
                     case 7: {
-                        int first;
-                        int second;
-                        int third;
-                        third = (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE);
-                        second = (s16)fn_80024960(0xC);
-                        first = (s16)fn_80024960(0xB);
-                        u32 roll = fn_8000FECC(100);
-                        sounds[count] = roll < 33 ? first : (roll < 66 ? second : third);
+                        sounds[count] = pickThree((s16)fn_80024960(0xB),
+                                                  (s16)fn_80024960(0xC),
+                                                  (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE));
                         count++;
                     } break;
                     case 3:
                         if (floor == 0x3EA) {
-                            int first;
-                            int second;
-                            int third;
-                            int fourth;
-                            int fifth;
-                            fifth = (s16)fn_80024960(0x28);
-                            fourth = (s16)fn_80024960(0x27);
-                            third = (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE);
-                            second = (s16)fn_80024960(0xC);
-                            first = (s16)fn_80024960(0xB);
-                            u32 roll = fn_8000FECC(100);
-                            sounds[count] =
-                                roll < 20 ? first :
-                                            (roll < 40 ? second : (roll < 60 ? third : (roll < 80 ? fourth : fifth)));
+                            sounds[count] = pickFive((s16)fn_80024960(0xB),
+                                                     (s16)fn_80024960(0xC),
+                                                     (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE),
+                                                     (s16)fn_80024960(0x27),
+                                                     (s16)fn_80024960(0x28));
                             count++;
                         } else {
                             fn_8000C52C(str + 0xB18);
@@ -2945,11 +2938,10 @@ void fn_80011514(Unk8063E970 *arg0) {
                         break;
                     case 0x4:
                         if (floor == 0x3EB) {
-                            int id = (u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE;
                             sounds[count] = fn_80012908(arg0,
                                                         (s16)fn_80024960(0xB),
                                                         (s16)fn_80024960(0xC),
-                                                        (s16)fn_80024960(id),
+                                                        (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE),
                                                         (s16)fn_80024960(0x29));
                             count++;
                         } else {
@@ -2958,11 +2950,10 @@ void fn_80011514(Unk8063E970 *arg0) {
                         break;
                     case 0x5:
                         if (floor == 0x3EC) {
-                            int id = (u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE;
                             sounds[count] = fn_80012908(arg0,
                                                         (s16)fn_80024960(0xB),
                                                         (s16)fn_80024960(0xC),
-                                                        (s16)fn_80024960(id),
+                                                        (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE),
                                                         (s16)fn_80024960(0x2A));
                             count++;
                         } else {
@@ -2971,11 +2962,10 @@ void fn_80011514(Unk8063E970 *arg0) {
                         break;
                     case 0x6:
                         if (floor == 0x3ED) {
-                            int id = (u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE;
                             sounds[count] = fn_80012908(arg0,
                                                         (s16)fn_80024960(0xB),
                                                         (s16)fn_80024960(0xC),
-                                                        (s16)fn_80024960(id),
+                                                        (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE),
                                                         (s16)fn_80024960(0x2B));
                             count++;
                         } else {
@@ -2984,11 +2974,10 @@ void fn_80011514(Unk8063E970 *arg0) {
                         break;
                     case 0x8:
                         if (floor == 0x3EE) {
-                            int id = (u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE;
                             sounds[count] = fn_80012908(arg0,
                                                         (s16)fn_80024960(0xB),
                                                         (s16)fn_80024960(0xC),
-                                                        (s16)fn_80024960(id),
+                                                        (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE),
                                                         (s16)fn_80024960(0x2C));
                             count++;
                         } else {
@@ -2997,11 +2986,10 @@ void fn_80011514(Unk8063E970 *arg0) {
                         break;
                     case 0x9:
                         if (floor == 0x3F0) {
-                            int id = (u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE;
                             sounds[count] = fn_80012908(arg0,
                                                         (s16)fn_80024960(0xB),
                                                         (s16)fn_80024960(0xC),
-                                                        (s16)fn_80024960(id),
+                                                        (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE),
                                                         (s16)fn_80024960(0x2D));
                             count++;
                         } else {
@@ -3010,11 +2998,10 @@ void fn_80011514(Unk8063E970 *arg0) {
                         break;
                     case 0xa:
                         if (floor == 0x3EF) {
-                            int id = (u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE;
                             sounds[count] = fn_80012908(arg0,
                                                         (s16)fn_80024960(0xB),
                                                         (s16)fn_80024960(0xC),
-                                                        (s16)fn_80024960(id),
+                                                        (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE),
                                                         (s16)fn_80024960(0x2E));
                             count++;
                         } else {
@@ -3024,11 +3011,10 @@ void fn_80011514(Unk8063E970 *arg0) {
                     case 0xb:
                         if (floor == 0x3EF) {
                             u32 other = (u8)fn_8000BCB0(0) == 0 ? 0x10 : 0x11;
-                            int id = (u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE;
                             sounds[count] = fn_80012908(arg0,
                                                         (s16)fn_80024960(0xB),
                                                         (s16)fn_80024960(0xC),
-                                                        (s16)fn_80024960(id),
+                                                        (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0xD : 0xE),
                                                         (s16)fn_80024960(other));
                             count++;
                         } else {
@@ -3053,19 +3039,9 @@ void fn_80011514(Unk8063E970 *arg0) {
                     case 9:
                     case 0xa:
                         if ((u8)fn_8000BCB0(0) == 0) {
-                            int first;
-                            int second;
-                            second = (s16)fn_80024960(0x12);
-                            first = (s16)fn_80024960(0x10);
-                            u32 roll = fn_8000FECC(100);
-                            sounds[count] = roll < 50 ? first : second;
+                            sounds[count] = pickTwo((s16)fn_80024960(0x10), (s16)fn_80024960(0x12));
                         } else {
-                            int first;
-                            int second;
-                            second = (s16)fn_80024960(0x13);
-                            first = (s16)fn_80024960(0x11);
-                            u32 roll = fn_8000FECC(100);
-                            sounds[count] = roll < 50 ? first : second;
+                            sounds[count] = pickTwo((s16)fn_80024960(0x11), (s16)fn_80024960(0x13));
                         }
                         count++;
                         break;
@@ -3088,23 +3064,11 @@ void fn_80011514(Unk8063E970 *arg0) {
                     case 9:
                     case 0xa:
                         if ((u8)fn_8000BCB0(0) == 0) {
-                            int first;
-                            int second;
-                            int third;
-                            third = (s16)fn_80024960(0x33);
-                            second = (s16)fn_80024960(0x31);
-                            first = (s16)fn_80024960(0x2F);
-                            u32 roll = fn_8000FECC(100);
-                            sounds[count] = roll < 33 ? first : (roll < 66 ? second : third);
+                            sounds[count] =
+                                pickThree((s16)fn_80024960(0x2F), (s16)fn_80024960(0x31), (s16)fn_80024960(0x33));
                         } else {
-                            int first;
-                            int second;
-                            int third;
-                            third = (s16)fn_80024960(0x34);
-                            second = (s16)fn_80024960(0x32);
-                            first = (s16)fn_80024960(0x30);
-                            u32 roll = fn_8000FECC(100);
-                            sounds[count] = roll < 33 ? first : (roll < 66 ? second : third);
+                            sounds[count] =
+                                pickThree((s16)fn_80024960(0x30), (s16)fn_80024960(0x32), (s16)fn_80024960(0x34));
                         }
                         count++;
                         break;
@@ -3143,12 +3107,8 @@ void fn_80011514(Unk8063E970 *arg0) {
                     break;
                 default:
                     if (played == 0) {
-                        int first;
-                        int second;
-                        second = (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0x3D : 0x3E);
-                        first = (s16)fn_80024960(0x3C);
-                        u32 roll = fn_8000FECC(100);
-                        sounds[count] = roll < 50 ? first : second;
+                        sounds[count] =
+                            pickTwo((s16)fn_80024960(0x3C), (s16)fn_80024960((u8)fn_8000BCB0(0) == 0 ? 0x3D : 0x3E));
                         count++;
                     }
                     break;
@@ -3222,12 +3182,7 @@ void fn_80011514(Unk8063E970 *arg0) {
     if (count == 0 && info->_0014 == 5 && info->_0000_26_25 == 2) {
         sounds[count] = (s16)fn_80024960(0x4B);
         count++;
-        int first;
-        int second;
-        second = (s16)fn_80024960(0xC);
-        first = (s16)fn_80024960(0xB);
-        u32 roll = fn_8000FECC(100);
-        sounds[count] = roll < 50 ? first : second;
+        sounds[count] = pickTwo((s16)fn_80024960(0xB), (s16)fn_80024960(0xC));
         count++;
     }
     if (count > 0) {
@@ -3248,6 +3203,7 @@ void fn_80011514(Unk8063E970 *arg0) {
         fn_8000C52C(str + 0xD8C);
     }
 }
+#pragma pop
 
 // TODO Returns a, b, c or d at random.
 u32 fn_80012908(void *p, u32 a, u32 b, u32 c, u32 d) {
@@ -4608,124 +4564,112 @@ void fn_80015D38(Unk8063E970 *p) {
     }
 }
 
+// The two inline functions below are expanded in the original; the unit has dont_inline on.
+#pragma push
+#pragma dont_inline off
+// Returns one 16-bit value (what) of the Pokemon in slot of the party of side.
+static inline u16 readPokemon(Unk8063E970 *arg0, int side, u8 slot, int what) {
+    return fn_8000DFC4(arg0, side, slot, what, 0);
+}
+
+// Copies the species, status, volatile status, HP and HP ratio of battler i, whose party is side, or zeros when it has
+// no usable Pokemon.
+static inline void
+readBattler(Unk8063E970 *arg0, u8 i, int side, u16 *arg3, u16 *arg4, u32 *arg5, u16 *arg6, f32 *arg7) {
+    BattleSystem *battleSys = fn_803AC828();
+    u8 slot = BattleContext_Get(battleSys, BattleSystem_GetBattleContext(battleSys), BATTLECTX_SELECTED_PARTY_SLOT, i);
+    u16 hp = readPokemon(arg0, side, slot, MON_DATA_HP);
+    if (slot < 6 && hp) {
+        u16 species = readPokemon(arg0, side, slot, MON_DATA_SPECIES);
+        arg3[i] = species;
+        u16 status = BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_STATUS, NULL);
+        arg4[i] = status;
+        u32 volatileStatus =
+            BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_VOLATILE_STATUS, NULL);
+        arg5[i] = volatileStatus;
+        arg6[i] = hp;
+        u16 maxHp = readPokemon(arg0, side, slot, MON_DATA_MAX_HP);
+        arg7[i] = (f32)hp / (f32)maxHp;
+    } else {
+        arg3[i] = 0;
+        arg4[i] = 0;
+        arg5[i] = 0;
+        arg6[i] = 0;
+        arg7[i] = 0.0f;
+    }
+}
+
 // TODO Name: counts the usable party members of each side in arg1 and arg2, fills the 0x2860 and 0x2878 tables, then
 // copies the species, status, volatile status, HP and HP ratio of each battler; called by fn_8000E06C
-// TODO Does not match yet: the loop indices and the HP and status locals take other registers.
 void fn_80015E7C(Unk8063E970 *arg0, u8 *arg1, u8 *arg2, u16 *arg3, u16 *arg4, u32 *arg5, u16 *arg6, f32 *arg7) {
-    u16 hp0, hp1, hp2, hp3, maxHp0, maxHp1, maxHp2, maxHp3, status0, status1, status2, status3;
     u8 count;
     *arg1 = 0;
     *arg2 = 0;
     count = arg0->_003e;
     if (arg0->_003f == 2) {
         for (u8 i = 0; i < 6; i++) {
-            status0 = fn_8000DFC4(arg0, 0, i, 0x9f, 0);
-            status1 = fn_8000DFC4(arg0, 1, i, 0x9f, 0);
+            u16 status0 = readPokemon(arg0, 0, i, MON_DATA_STATUS);
+            u16 status1 = readPokemon(arg0, 1, i, MON_DATA_STATUS);
             arg0->_2860[0][i] = status0;
             arg0->_2860[1][i] = status1;
-            maxHp0 = fn_8000DFC4(arg0, 0, i, 0xa3, 0);
-            maxHp1 = fn_8000DFC4(arg0, 1, i, 0xa3, 0);
-            hp0 = fn_8000DFC4(arg0, 0, i, 0xa2, 0);
-            hp1 = fn_8000DFC4(arg0, 1, i, 0xa2, 0);
+            u16 maxHp0 = readPokemon(arg0, 0, i, MON_DATA_MAX_HP);
+            u16 maxHp1 = readPokemon(arg0, 1, i, MON_DATA_MAX_HP);
+            u16 hp0 = readPokemon(arg0, 0, i, MON_DATA_HP);
+            u16 hp1 = readPokemon(arg0, 1, i, MON_DATA_HP);
             arg0->_2878[0][i] = maxHp0 ? hp0 * 100 / maxHp0 : 0;
             arg0->_2878[1][i] = maxHp1 ? hp1 * 100 / maxHp1 : 0;
-            if ((u16)fn_8000DFC4(arg0, 0, i, 5, 0) && hp0) {
+            if (readPokemon(arg0, 0, i, MON_DATA_SPECIES) && hp0) {
                 (*arg1)++;
             }
-            if ((u16)fn_8000DFC4(arg0, 1, i, 5, 0) && hp1) {
+            if (readPokemon(arg0, 1, i, MON_DATA_SPECIES) && hp1) {
                 (*arg2)++;
             }
         }
         for (u8 i = 0; i < count; i++) {
             int side = i & 1;
-            BattleSystem *battleSys = fn_803AC828();
-            u8 slot = BattleContext_Get(battleSys,
-                                        BattleSystem_GetBattleContext(battleSys),
-                                        BATTLECTX_SELECTED_PARTY_SLOT,
-                                        i);
-            u16 hp = fn_8000DFC4(arg0, side, slot, 0xa2, 0);
-            if (slot < 6 && hp) {
-                u16 species = fn_8000DFC4(arg0, side, slot, 5, 0);
-                arg3[i] = species;
-                u16 status = BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_STATUS, NULL);
-                arg4[i] = status;
-                u32 volatileStatus =
-                    BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_VOLATILE_STATUS, NULL);
-                arg5[i] = volatileStatus;
-                arg6[i] = hp;
-                u16 maxHp = fn_8000DFC4(arg0, side, slot, 0xa3, 0);
-                arg7[i] = (f32)hp / (f32)maxHp;
-            } else {
-                arg3[i] = 0;
-                arg4[i] = 0;
-                arg5[i] = 0;
-                arg6[i] = 0;
-                arg7[i] = 0.0f;
-            }
+            readBattler(arg0, i, side, arg3, arg4, arg5, arg6, arg7);
         }
     } else {
         for (u8 i = 0; i < 6; i++) {
-            status0 = fn_8000DFC4(arg0, 0, i, 0x9f, 0);
-            status1 = fn_8000DFC4(arg0, 1, i, 0x9f, 0);
-            status2 = fn_8000DFC4(arg0, 2, i, 0x9f, 0);
-            status3 = fn_8000DFC4(arg0, 3, i, 0x9f, 0);
+            u16 status0 = readPokemon(arg0, 0, i, MON_DATA_STATUS);
+            u16 status1 = readPokemon(arg0, 1, i, MON_DATA_STATUS);
+            u16 status2 = readPokemon(arg0, 2, i, MON_DATA_STATUS);
+            u16 status3 = readPokemon(arg0, 3, i, MON_DATA_STATUS);
             arg0->_2860[0][i] = status0;
             arg0->_2860[1][i] = status1;
             arg0->_2860[2][i] = status2;
             arg0->_2860[3][i] = status3;
-            maxHp0 = fn_8000DFC4(arg0, 0, i, 0xa3, 0);
-            maxHp1 = fn_8000DFC4(arg0, 1, i, 0xa3, 0);
-            maxHp2 = fn_8000DFC4(arg0, 2, i, 0xa3, 0);
-            maxHp3 = fn_8000DFC4(arg0, 3, i, 0xa3, 0);
-            hp0 = fn_8000DFC4(arg0, 0, i, 0xa2, 0);
-            hp1 = fn_8000DFC4(arg0, 1, i, 0xa2, 0);
-            hp2 = fn_8000DFC4(arg0, 2, i, 0xa2, 0);
-            hp3 = fn_8000DFC4(arg0, 3, i, 0xa2, 0);
+            u16 maxHp0 = readPokemon(arg0, 0, i, MON_DATA_MAX_HP);
+            u16 maxHp1 = readPokemon(arg0, 1, i, MON_DATA_MAX_HP);
+            u16 maxHp2 = readPokemon(arg0, 2, i, MON_DATA_MAX_HP);
+            u16 maxHp3 = readPokemon(arg0, 3, i, MON_DATA_MAX_HP);
+            u16 hp0 = readPokemon(arg0, 0, i, MON_DATA_HP);
+            u16 hp1 = readPokemon(arg0, 1, i, MON_DATA_HP);
+            u16 hp2 = readPokemon(arg0, 2, i, MON_DATA_HP);
+            u16 hp3 = readPokemon(arg0, 3, i, MON_DATA_HP);
             arg0->_2878[0][i] = maxHp0 ? hp0 * 100 / maxHp0 : 0;
             arg0->_2878[1][i] = maxHp1 ? hp1 * 100 / maxHp1 : 0;
             arg0->_2878[2][i] = maxHp2 ? hp2 * 100 / maxHp2 : 0;
             arg0->_2878[3][i] = maxHp3 ? hp3 * 100 / maxHp3 : 0;
-            if ((u16)fn_8000DFC4(arg0, 0, i, 5, 0) && hp0) {
+            if (readPokemon(arg0, 0, i, MON_DATA_SPECIES) && hp0) {
                 (*arg1)++;
             }
-            if ((u16)fn_8000DFC4(arg0, 2, i, 5, 0) && hp2) {
+            if (readPokemon(arg0, 2, i, MON_DATA_SPECIES) && hp2) {
                 (*arg1)++;
             }
-            if ((u16)fn_8000DFC4(arg0, 1, i, 5, 0) && hp1) {
+            if (readPokemon(arg0, 1, i, MON_DATA_SPECIES) && hp1) {
                 (*arg2)++;
             }
-            if ((u16)fn_8000DFC4(arg0, 3, i, 5, 0) && hp3) {
+            if (readPokemon(arg0, 3, i, MON_DATA_SPECIES) && hp3) {
                 (*arg2)++;
             }
         }
         for (u8 i = 0; i < 4; i++) {
-            BattleSystem *battleSys = fn_803AC828();
-            u8 slot = BattleContext_Get(battleSys,
-                                        BattleSystem_GetBattleContext(battleSys),
-                                        BATTLECTX_SELECTED_PARTY_SLOT,
-                                        i);
-            u16 hp = fn_8000DFC4(arg0, i, slot, 0xa2, 0);
-            if (slot < 6 && hp) {
-                u16 species = fn_8000DFC4(arg0, i, slot, 5, 0);
-                arg3[i] = species;
-                u16 status = BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_STATUS, NULL);
-                arg4[i] = status;
-                u32 volatileStatus =
-                    BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_VOLATILE_STATUS, NULL);
-                arg5[i] = volatileStatus;
-                arg6[i] = hp;
-                u16 maxHp = fn_8000DFC4(arg0, i, slot, 0xa3, 0);
-                arg7[i] = (f32)hp / (f32)maxHp;
-            } else {
-                arg3[i] = 0;
-                arg4[i] = 0;
-                arg5[i] = 0;
-                arg6[i] = 0;
-                arg7[i] = 0.0f;
-            }
+            readBattler(arg0, i, i, arg3, arg4, arg5, arg6, arg7);
         }
     }
 }
+#pragma pop
 
 // TODO Ends a step of the object.
 void fn_80016580(Unk8063E970 *bp) {
@@ -5881,14 +5825,13 @@ void fn_80019380(Unk80019380 *out, int k, Unk80035CB0 *q) {
 // TODO Name: queues the commentary messages of a turn: one about the hits of the first entry of _9a58, then the ones of
 // each entry, in a random order when it does not matter; returns 0 when _28dc is null or _9a54 is 0, else 1. The log
 // strings call these entries "Turn Topic Action".
-// TODO Does not match yet: hitCount and power (r30 and r29), first in the second draw (r30), the pointer to order,
-// index and the base of _9a58 (r28, r29 and r30), and i, the offset and move in the last loop (r26, r21 and r22) are in
-// other registers.
 int fn_800195A8(Unk8063E970 *arg0) {
     u8 power;
     u16 range;
+    u8 *turns;
     char *str;
     Unk80035CB0Sub *sub;
+    int i;
     str = lbl_80405FC0;
     Unk8011C974 *info = fn_8011C974();
     u32 isRule3 = info->_0014 == 3;
@@ -6150,10 +6093,11 @@ int fn_800195A8(Unk8063E970 *arg0) {
                 break;
         }
     }
+    turns = order;
     u8 last = 0;
     for (u8 i = 0; i < count; i++) {
         if (i < arg0->_9a54) {
-            u8 index = order[i];
+            u8 index = turns[i];
             if (index < arg0->_9a54) {
                 if (last > index) {
                     fn_8000C52C(str + 0x1C2C);
@@ -6170,7 +6114,7 @@ int fn_800195A8(Unk8063E970 *arg0) {
                     fn_8000C52C(str + 0x1CA9, index);
                     last = index;
                     int next = i + 1;
-                    if (next < count && fn_8001A544(&arg0->_9a58[order[next]]) != 1) {
+                    if (next < count && fn_8001A544(&arg0->_9a58[turns[next]]) != 1) {
                         switch (i) {
                             case 0:
                                 if (random0 == 1) {
@@ -6190,11 +6134,13 @@ int fn_800195A8(Unk8063E970 *arg0) {
         }
     }
     if (queued == arg0->_1170) {
-        for (int i = arg0->_9a54 - 1; i >= 0; i--) {
+        for (i = arg0->_9a54 - 1; i >= 0; i--) {
             Unk8000CC84 *entry = &arg0->_9a58[i];
             if ((entry->_28 & 1) == 1 && entry->_0a == 0 && entry->_0b == 0 && entry->_0c >= 1) {
-                u8 slot = entry->_1d;
-                u16 move = entry->_20;
+                u16 move;
+                u8 slot;
+                slot = entry->_1d;
+                move = entry->_20;
                 if (entry->_24 != 0 && entry->_0e[0] + entry->_0e[1] + entry->_0e[2] + entry->_0e[3] > 0 &&
                     entry->_04 && fn_80035F68(entry->_04) == 0) {
                     fn_800210FC(arg0, 0x1BA, i, slot, move, 0, 0xFF, 1);
@@ -6216,20 +6162,18 @@ u32 fn_8001A544(Unk8000CC84 *p) {
 
 // TODO Name: queues the commentary messages of the entry arg1 of _9a58, from what its move did; returns 1 when it
 // queued one, and also in some cases where it queued none, for instance when fn_8001ECE4 gives no message.
-// TODO Does not match yet: entry, result, queued and hit are in r21, r20, r19 and r18, one register lower than here,
-// and some loop counters differ too. The stores at the entry are in another order. In the first loop that adds the
-// values of _0e, r0 and r4 are swapped and the additions are in another order; in the second one clients, lost0 and the
-// address of lbl_8063CE34 are in other registers. The target reads _2c again on each turn of the loop on its bits 4
-// to 7 (0x2C70 bytes instead of 0x2C74).
 u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
-    u16 lost0;
+    u8 clients;
     u16 lost1;
+    u16 lost0;
+    Unk8063CE34 *data;
     u8 hitCount;
     u8 power;
     u16 move;
     u8 slot;
     char *str;
     Unk80035CB0Sub *sub;
+    int i;
     Unk8000CC84 *entry;
     Unk80035CB0 *result;
     int queued;
@@ -6238,17 +6182,17 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
     int id;
     str = lbl_80405FC0;
     entry = &arg0->_9a58[arg1];
-    result = entry->_04;
-    if (!result) {
+    if (!entry->_04) {
         return 0;
     }
     Unk8002267C *hits[4] = {0};
+    result = entry->_04;
     sub = result->_970;
-    u32 range = entry->_26;
     hitCount = entry->_09;
     queued = arg0->_1170;
     slot = entry->_1d;
     move = entry->_20;
+    u32 range = entry->_26;
     power = entry->_24;
     for (int i = 0; i < hitCount; i++) {
         hits[i] = &result->_970->_2c[i];
@@ -6411,19 +6355,21 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
                     }
                 }
                 if (arg0->_003d == 1 && entry->_24 != 0 && arg1 == 3) {
-                    u8 clients = 0;
-                    lost0 = 0;
-                    lost1 = 0;
+                    u16 total1;
+                    u16 total0;
+                    clients = 0;
+                    total0 = 0;
+                    total1 = 0;
                     for (int i = 0; i <= arg1; i++) {
                         if (arg0->_9a58[i]._24 != 0 && (arg0->_9a58[i]._28 & 1) == 1) {
                             clients |= arg0->_9a58[i]._0d;
-                            lost0 = lost0 + (arg0->_9a58[i]._0e[0] + arg0->_9a58[i]._0e[2]);
-                            lost1 = lost1 + (arg0->_9a58[i]._0e[1] + arg0->_9a58[i]._0e[3]);
+                            total0 = total0 + (arg0->_9a58[i]._0e[0] + arg0->_9a58[i]._0e[2]);
+                            total1 = total1 + (arg0->_9a58[i]._0e[1] + arg0->_9a58[i]._0e[3]);
                         }
                     }
                     if ((clients & 1) + ((clients >> 1) & 1) + ((clients >> 2) & 1) + ((clients >> 3) & 1) >= 3 &&
                         hit->_06 != 0) {
-                        if (lost0 >= 20 && lost1 >= 20) {
+                        if (total0 >= 20 && total1 >= 20) {
                             if ((hit->_02 - hit->_04) * 100 / hit->_06 >= 20) {
                                 if (fn_800210FC(arg0,
                                                 fn_8000FECC(100) < 50 ? 0x112 : 0x113,
@@ -6440,7 +6386,7 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
                                     return 1;
                                 }
                             }
-                        } else if (lost0 != 0 && lost0 < 20 && lost1 != 0 && lost1 < 20) {
+                        } else if (total0 != 0 && total0 < 20 && total1 != 0 && total1 < 20) {
                             if (fn_800210FC(arg0, 0x114, arg1, slot, move, 0, 0xFF, 1) == 1) {
                                 return 1;
                             }
@@ -6493,16 +6439,17 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
                     return queued != arg0->_1170;
                 }
                 if (arg0->_003d == 0 && arg1 == 1) {
+                    data = &lbl_8063CE34;
                     u8 found = 0;
                     u8 clients = 0;
                     lost0 = 0;
                     lost1 = 0;
-                    for (int i = 0; i <= arg1; i++) {
+                    for (i = 0; i <= arg1; i++) {
                         if (arg0->_9a58[i]._24 != 0 && (arg0->_9a58[i]._28 & 1) == 1) {
                             clients |= arg0->_9a58[i]._0d;
                             lost0 = lost0 + arg0->_9a58[i]._0e[0];
                             lost1 = lost1 + arg0->_9a58[i]._0e[1];
-                            if (arg0->_9a58[i]._26 == 8 || lbl_8063CE34.moveData.fn_80392C3C(move) == 5) {
+                            if (arg0->_9a58[i]._26 == 8 || data->moveData.fn_80392C3C(move) == 5) {
                                 found = 1;
                             }
                         }
@@ -6759,9 +6706,10 @@ u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1) {
             return 1;
         }
         if (((entry->_2c & 0xF0) ? true : false) == true) {
+            u32 &flags = entry->_2c;
             for (int i = 0; i < hitCount; i++) {
                 Unk8002267C *current = hits[i];
-                if (((((entry->_2c & 0xF0) >> 4) & (1 << current->_00)) ? true : false) == true) {
+                if (((((flags & 0xF0) >> 4) & (1 << current->_00)) ? true : false) == true) {
                     fn_800210FC(arg0, 0x172, arg1, slot, move, 0, 0xFF, 1);
                     return 1;
                 }
@@ -7334,8 +7282,6 @@ u32 fn_8001D544(Unk8063E970 *arg0, u8 arg1, int arg2) {
 
 // TODO Name: queues the commentary messages of the move of entry arg1 when it failed (0x100, 0x102, 0x151 to 0x170,
 // 0x1B5 and 0x1B6) through fn_800210FC; returns whether the move was handled
-// TODO Does not match yet: in the 0xF case the target reads arg0->_9bb8[target] again before it compares the move with
-// 0xC5 (0xC80 bytes instead of 0xC88).
 u32 fn_8001DF6C(Unk8063E970 *arg0, u8 arg1, int arg2) {
     u8 count;
     u16 move;
@@ -7538,11 +7484,12 @@ u32 fn_8001DF6C(Unk8063E970 *arg0, u8 arg1, int arg2) {
         case 0xF: {
             u8 target = sub->_2c[0]._00;
             if (target <= 3) {
-                Unk8000CC84 *current = arg0->_9bb8[target];
+                Unk8000CC84 *&targetEntry = arg0->_9bb8[target];
+                Unk8000CC84 *current = targetEntry;
                 if (current && (current->_28 & 1) == 1 && current->_08 < entry->_08 &&
                     (current->_20 == 0xB6 || current->_20 == 0xC5)) {
                     bool detect = false;
-                    if (arg0->_9bb8[target]->_20 == 0xC5) {
+                    if (targetEntry->_20 == 0xC5) {
                         detect = true;
                     }
                     if (arg0->_003d == 0) {
@@ -7820,13 +7767,13 @@ int fn_8001F024(void *arg0, int arg1, int arg2, u8 arg3) {
 // TODO Name: queues the message (0x189 to 0x19A) of the condition in record for entry arg1; returns 1 when queued. The
 // prints name the cases: SleepBeginMine, MahiMine (paralysis), DokuMine (poison), YakedoMine (burn), KonranMine
 // (confusion)
-// TODO Does not match yet: i and species swap registers r25 and r27.
 u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
     u16 move;
     u8 slot;
     char *str = lbl_80405FC0;
-    int i;
+    s16 species;
     Unk8000CC84 *entry = &arg0->_9a58[arg1];
+    int i;
     slot = entry->_1d;
     move = entry->_20;
     for (i = 0; i < 2; i++) {
@@ -7837,7 +7784,7 @@ u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record) {
                 }
                 if (record->_00 <= 3) {
                     int id;
-                    s16 species = entry->_32[record->_00];
+                    species = entry->_32[record->_00];
                     if (entry->_08 < arg0->_9a54 - 1 && species >= 1 && species <= 0x1ed) {
                         id = fn_8000FECC(100) < 50 ? 0x189 : 0x18a;
                         if (id == 0x189 && arg0->_1170 > 0 && fn_800241D4(arg0, arg0->_1174[arg0->_1170 - 1]) == 1) {
@@ -8042,8 +7989,8 @@ void fn_8001FC94(Unk8063E970 *p) {
 // one about the HP left (0x1D3 or 0x1D4)
 // The test for 0x1CE (less than 20 and more than 30 percent) is never true in the game either, like two tests of
 // fn_800138FC.
-// TODO Does not match yet: the record table, slotNow and nextIndex take other volatile registers (r5, r6 and r4 in the
-// target).
+// TODO Does not match yet: the record table, slotNow, nextIndex, _04 and _14 take other volatile registers (r5, r6, r4,
+// r4 and r5 in the target), one subi is in another place, and the operands of one cmplw are swapped.
 void fn_8001FCAC(Unk8063E970 *arg0) {
     char *str = lbl_80405FC0;
     int out;
@@ -8583,13 +8530,12 @@ void fn_80020E34(Unk8063E970 *p) {
 }
 
 // TODO Plays queued message k.
-// TODO Does not match yet: the target computes the addresses indexed by k again at each use (0x1FC bytes instead of
-// 0x214).
 void fn_80020EB8(Unk8063E970 *p, int k) {
     int buf1[4];
     int buf2[4];
     u8 n;
     int i;
+    int &index = k; // the compiler merges the addresses indexed by k without a reference to it
     n = fn_80024AEC(p->_1174[k]);
     for (i = 0; i < n; i++) {
         s16 id = fn_80024A70(p->_1174[k], i);
@@ -8626,7 +8572,7 @@ void fn_80020EB8(Unk8063E970 *p, int k) {
             fn_8000CD70(p);
         }
     }
-    p->_1264 |= 1 << k;
+    p->_1264 |= 1 << index;
 }
 
 // TODO Plays queued message n when it is the last one.
@@ -9038,12 +8984,11 @@ void fn_80021FE8(Unk8063E970 *p) {
 }
 
 // TODO Handles message msg.
-// TODO Does not match yet: a and v swap registers r29 and r27.
 void fn_800220F0(Unk8063E970 *p, u32 m) {
     u32 b = ((Unk800220F0 *)&m)->b31_28;
-    u32 v = m & 0xFFFF;
-    u32 k = (m >> 16) & 0xFF;
     u32 a = (m >> 24) & 0xF;
+    u32 k = (m >> 16) & 0xFF;
+    u32 v = m & 0xFFFF;
     fn_8000C52C(lbl_80408A51, m >> 28, a, k, v);
     switch (k) {
         case 2:
@@ -9074,7 +9019,7 @@ void fn_800220F0(Unk8063E970 *p, u32 m) {
                 int flag = 0;
                 if (p->_28cf == 1) {
                     Unk80035CB0 *x = fn_80035D9C();
-                    u8 r;
+                    u32 r;
                     if (!x) {
                         return;
                     }

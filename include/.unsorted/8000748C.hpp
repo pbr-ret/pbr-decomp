@@ -12,7 +12,11 @@ struct Unk8000748C {
     // size: unknown
 };
 
+void fn_800074C0();
 void fn_800074D4();
+void fn_800074E8();
+void fn_80007500();
+void fn_80007524(BOOL arg0, BOOL arg1);
 u32 fn_80007578(u32 arg0);
 
 extern "C" {

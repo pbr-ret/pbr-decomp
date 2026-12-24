@@ -5,12 +5,12 @@
 extern "C" {
 
 /* lbl_8063E918 */ extern Unk8000748C *lbl_8063E918;
+}
 
-void fn_800074C0(void) {
+void fn_800074C0() {
     if (lbl_8063E918 != NULL) {
         fn_8000764C(lbl_8063E918);
     }
-}
 }
 
 void fn_800074D4() {
@@ -19,13 +19,13 @@ void fn_800074D4() {
     }
 }
 
-extern "C" {
-
-void fn_800074E8(void) {
+void fn_800074E8() {
     if (lbl_8063E918 != NULL) {
         lbl_8063E918->_00 = 1;
     }
 }
+
+extern "C" {
 
 void fn_80007564(u8 v) {
     if (lbl_8063E918 != NULL) {

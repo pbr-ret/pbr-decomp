@@ -479,19 +479,19 @@ void fn_8008AFB4(s32 round, Unk8011C974 *arg1) {
             break;
         case 4: opponent = arg1->_0148._c[1]; break;
     }
-    arg1->_3bac[1][0] = arg1->_6c0c[opponent];
-    arg1->_0118[0] = arg1->_0158[opponent]._0;
-    arg1->_0118[1] = arg1->_0158[opponent]._2;
-    arg1->_011c[0] = arg1->_0158[opponent]._4[0];
-    arg1->_011c[1] = arg1->_0158[opponent]._4[1];
-    arg1->_011c[2] = arg1->_0158[opponent]._4[2];
-    arg1->_011c[3] = arg1->_0158[opponent]._4[3];
-    arg1->_0120[0] = arg1->_0158[opponent]._8[0];
-    arg1->_0120[1] = arg1->_0158[opponent]._8[1];
-    arg1->_0120[2] = arg1->_0158[opponent]._8[2];
-    arg1->_0120[3] = arg1->_0158[opponent]._8[3];
-    arg1->_0124 = arg1->_0158[opponent]._c;
-    fn_8011C99C(2, &arg1->_3bac[1][0]);
+    arg1->_4984[0] = arg1->_6c0c[opponent];
+    arg1->_0118._00[0] = arg1->_0158[opponent]._0;
+    arg1->_0118._00[1] = arg1->_0158[opponent]._2;
+    arg1->_0118._04[0] = arg1->_0158[opponent]._4[0];
+    arg1->_0118._04[1] = arg1->_0158[opponent]._4[1];
+    arg1->_0118._04[2] = arg1->_0158[opponent]._4[2];
+    arg1->_0118._04[3] = arg1->_0158[opponent]._4[3];
+    arg1->_0118._08[0] = arg1->_0158[opponent]._8[0];
+    arg1->_0118._08[1] = arg1->_0158[opponent]._8[1];
+    arg1->_0118._08[2] = arg1->_0158[opponent]._8[2];
+    arg1->_0118._08[3] = arg1->_0158[opponent]._8[3];
+    arg1->_0118._0c = arg1->_0158[opponent]._c;
+    fn_8011C99C(2, &arg1->_4984[0]);
 }
 
 // TODO Name: fn_800834E0 calls fn_8008B3A8 when it is TRUE, and fn_80081308 gives it to fn_800E69A4
@@ -651,7 +651,7 @@ BOOL fn_8008B678(u32 maxHp, u32 hp, f32 *lowest) {
 s32 fn_8008B6D4() {
     s32 count = 0;
     for (u32 i = 0; i < lbl_8063ED40; i++) {
-        if (Pokemon_GetValue(lbl_8063ED90->_575c[0][0]._004[i].mon(), MON_DATA_HP, NULL) != 0) {
+        if (Pokemon_GetValue(lbl_8063ED90->_575c[0]._004[i].mon(), MON_DATA_HP, NULL) != 0) {
             count++;
         }
     }
@@ -669,7 +669,7 @@ u32 fn_8008B754(s32 *arg0) {
     s32 count = 0;
     memset(slots, 0, sizeof(slots));
     for (i = 0; i < lbl_8063ED40; i++) {
-        mon = &lbl_8063ED90->_575c[0][0]._004[i];
+        mon = &lbl_8063ED90->_575c[0]._004[i];
         if (Pokemon_GetValue(mon->mon(), MON_DATA_HP, NULL) != 0) {
             u8 status = Pokemon_GetValue(mon->mon(), MON_DATA_STATUS, NULL);
             if (status != 0) {
@@ -696,7 +696,7 @@ u32 fn_8008B754(s32 *arg0) {
     f32 lowest = 1.0f;
     s32 slot = -1;
     for (i = 0; i < count; i++) {
-        mon = &lbl_8063ED90->_575c[0][0]._004[slots[i]];
+        mon = &lbl_8063ED90->_575c[0]._004[slots[i]];
         Pokemon_GetBoxPokemon(mon->mon());
         if (fn_8008B678(Pokemon_GetValue(mon->mon(), MON_DATA_MAX_HP, NULL),
                         Pokemon_GetValue(mon->mon(), MON_DATA_HP, NULL),
@@ -707,7 +707,7 @@ u32 fn_8008B754(s32 *arg0) {
     if (slot < 0) {
         slot = slots[(s32)drawRandom() % count];
     }
-    mon = &lbl_8063ED90->_575c[0][0]._004[slot];
+    mon = &lbl_8063ED90->_575c[0]._004[slot];
     *arg0 = slot;
     fn_8008B620(lbl_8047B060, fn_8005697C(&mon->mon()->box), ARRAY_LENGTH(lbl_8047B060));
     return (1 << slot) | 0xF00;
@@ -723,7 +723,7 @@ u32 fn_8008B970(s32 *arg0) {
     Unk8011C974_575C_004 *mon;
     s32 slot = (s32)drawRandom() % (s32)lbl_8063ED40;
     for (u16 i = 0; i < lbl_8063ED40; i++) {
-        mon = &lbl_8063ED90->_575c[0][0]._004[slot];
+        mon = &lbl_8063ED90->_575c[0]._004[slot];
         boxMon = Pokemon_GetBoxPokemon(mon->mon());
         if (Pokemon_GetValue(mon->mon(), MON_DATA_HP, NULL) != 0) {
             u8 status = Pokemon_GetValue(mon->mon(), MON_DATA_STATUS, NULL);
@@ -752,7 +752,7 @@ u32 fn_8008BAA8(s32 *arg0) {
     u16 i;
     f32 lowest = 1.0f;
     for (i = 0; i < lbl_8063ED40; i++) {
-        mon = &lbl_8063ED90->_575c[0][0]._004[i];
+        mon = &lbl_8063ED90->_575c[0]._004[i];
         Pokemon_GetBoxPokemon(mon->mon());
         if (fn_8008B678(Pokemon_GetValue(mon->mon(), MON_DATA_MAX_HP, NULL),
                         Pokemon_GetValue(mon->mon(), MON_DATA_HP, NULL),
@@ -763,9 +763,7 @@ u32 fn_8008BAA8(s32 *arg0) {
     if (slot < 0) {
         return 0;
     }
-    fn_8008B620(lbl_8047B060,
-                fn_8005697C(&lbl_8063ED90->_575c[0][0]._004[slot].mon()->box),
-                ARRAY_LENGTH(lbl_8047B060));
+    fn_8008B620(lbl_8047B060, fn_8005697C(&lbl_8063ED90->_575c[0]._004[slot].mon()->box), ARRAY_LENGTH(lbl_8047B060));
     *arg0 = slot;
     return (1 << slot) | 0x100;
 }
@@ -776,7 +774,7 @@ u32 fn_8008BBA0(s32 *arg0) {
     f32 lowest = 1.0f;
     s32 slot = -1;
     for (u16 i = 0; i < lbl_8063ED40; i++) {
-        Unk8011C974_575C_004 *mon = &lbl_8063ED90->_575c[0][0]._004[i];
+        Unk8011C974_575C_004 *mon = &lbl_8063ED90->_575c[0]._004[i];
         Pokemon_GetBoxPokemon(mon->mon());
         sum = 0.0f;
         s32 count = 0;
@@ -817,9 +815,7 @@ u32 fn_8008BBA0(s32 *arg0) {
     if (slot < 0) {
         return 0;
     }
-    fn_8008B620(lbl_8047B060,
-                fn_8005697C(&lbl_8063ED90->_575c[0][0]._004[slot].mon()->box),
-                ARRAY_LENGTH(lbl_8047B060));
+    fn_8008B620(lbl_8047B060, fn_8005697C(&lbl_8063ED90->_575c[0]._004[slot].mon()->box), ARRAY_LENGTH(lbl_8047B060));
     *arg0 = slot;
     return (1 << slot) | 0x200;
 }
@@ -834,8 +830,8 @@ u32 fn_8008BE4C(s32 *arg0) {
     Unk8011C974_575C_004 *mon;
     s32 slot = (s32)drawRandom() % (s32)lbl_8063ED40;
     for (u16 i = 0; i < lbl_8063ED40; i++) {
-        Unk80058EA0_1FC *original = &lbl_8063ED90->_1ffc[0][0]._1fc[slot];
-        mon = &lbl_8063ED90->_575c[0][0]._004[slot];
+        Unk80058EA0_1FC *original = &lbl_8063ED90->_1ffc[0]._1fc[slot];
+        mon = &lbl_8063ED90->_575c[0]._004[slot];
         boxMon = Pokemon_GetBoxPokemon(mon->mon());
         if (Pokemon_GetValue(mon->mon(), MON_DATA_HP, NULL) != 0) {
             u32 originalItem = BoxPokemon_GetValue(original->boxMon(), MON_DATA_HELD_ITEM, NULL);
@@ -1746,18 +1742,11 @@ u16 fn_8008BFAC(u32 from, s32 direction) {
 }
 
 // TODO Name: whether no battle pass has enough Pokemon that the rules allow
-// TODO Does not match yet: allowed is in r16 instead of r25, and the offset of the slot in the two arrays in r25
-// instead of r20.
 BOOL fn_8008D5D8() {
     u8 i;
-    BOOL uniqueSpecies;
-    BOOL uniqueItems;
     u8 slot;
-    u8 minLevel;
     Unk80058EA0_1FC *member;
     u8 other;
-    BOOL duplicate;
-    BOOL allowed;
     Unk80058EA0_1FC *mon;
     u8 count;
     Unk8011C974 *obj;
@@ -1771,8 +1760,8 @@ BOOL fn_8008D5D8() {
     for (pass = 0; pass < 104; pass++) {
         u16 items[MAX_PARTY_SIZE];
         u8 maxLevel = 0;
-        minLevel = 100;
-        allowed = TRUE;
+        u8 minLevel = 100;
+        BOOL allowed = TRUE;
         count = 0;
         if (!fn_800E5AD0(pass)->_545_4) {
             continue;
@@ -1810,14 +1799,12 @@ BOOL fn_8008D5D8() {
             }
         }
         if (flags) {
-            duplicate = FALSE;
-            uniqueSpecies = flags & 0x800;
-            uniqueItems = flags & 0x1000;
+            BOOL duplicate = FALSE;
             for (slot = 0; slot < MAX_PARTY_SIZE; slot++) {
                 member = fn_800E5DEC(slot, pass);
                 if (member->_8a_7) {
                     if (fn_80056BD4(member->boxMon()) && !fn_80056E2C(member->boxMon())) {
-                        if (uniqueSpecies) {
+                        if (flags & 0x800) {
                             for (other = 0; other < MAX_PARTY_SIZE; other++) {
                                 if (other != slot &&
                                     species[other] == BoxPokemon_GetValue(member->boxMon(), MON_DATA_SPECIES, NULL)) {
@@ -1826,7 +1813,7 @@ BOOL fn_8008D5D8() {
                                 }
                             }
                         }
-                        if (uniqueItems) {
+                        if (flags & 0x1000) {
                             for (other = 0; other < MAX_PARTY_SIZE; other++) {
                                 if (other != slot && items[other] != 0 &&
                                     items[other] == BoxPokemon_GetValue(member->boxMon(), MON_DATA_HELD_ITEM, NULL)) {

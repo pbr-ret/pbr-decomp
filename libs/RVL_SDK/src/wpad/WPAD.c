@@ -840,7 +840,8 @@ void __WPADShutdown() {
     OSRestoreInterrupts(enabled);
 }
 
-BOOL WPADStartSimpleSync() {
+// TODO: called with the channel of the wireless driver, which it does not use.
+BOOL fn_802A7AE0(u8 channel) {
     return TRUE;
 }
 

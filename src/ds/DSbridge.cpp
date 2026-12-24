@@ -2,6 +2,7 @@
 
 #include ".unsorted/80035CB0.hpp"
 #include ".unsorted/8016A25C.hpp"
+#include ".unsorted/8016E2B8.hpp"
 #include ".unsorted/8016EFCC.hpp"
 #include ".unsorted/8017CC8C.hpp"
 #include ".unsorted/8038F1CC.hpp"
@@ -19,10 +20,6 @@
 
 // TODO Replace with proper imports
 extern "C" {
-void fn_8016E2DC();
-void fn_8016E70C(Unk806405F4 *params);
-void fn_8016ECC0(Unk806405F4 *params);
-void fn_8016EEC8(Unk806405F4 *params);
 BOOL fn_803AB534(ApplicationManager *appMan, s32 *state);
 
 extern ItemData *gItemTable;

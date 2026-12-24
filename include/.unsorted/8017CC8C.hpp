@@ -603,9 +603,9 @@ inline Unk8017CE00 *fn_8017CE00(Unk8048DFA8 *arg0, u32 idx) {
 
 inline Unk80058EA0 *fn_8017CE20(Unk8011C974 *arg0, u32 trainer) {
     if (trainer & 1) {
-        return &arg0->_044c[1][(trainer >> 1) & 1];
+        return &arg0->_1224[(trainer >> 1) & 1];
     }
-    return &arg0->_044c[0][(trainer >> 1) & 1];
+    return &arg0->_044c[(trainer >> 1) & 1];
 }
 
 inline u32 fn_8017D100(Unk8063F24C *arg0) {
