@@ -94,7 +94,7 @@ struct Unk8024AA80 {
 
 typedef void (*Unk80249D38Callback0)(Unk8015AAF0 *track);
 typedef void (*Unk80249D38Callback1)(s32 id, const void *data);
-typedef u32 (*Unk80249D38Callback2)(u32 id);
+typedef u32 (*Unk80249D38Callback2)(s32 id);
 
 // The texts of the game: the tables of texts, the bitmap fonts with a cache of their glyphs in a texture, the font made
 // of polygons, and the texts on screen.
@@ -153,7 +153,7 @@ struct Unk80249D38 {
                      Unk80249D38Callback1 arg3,
                      Unk80249D38Callback2 arg4,
                      u16 *heights,
-                     s16 *lineHeights);
+                     const s16 *lineHeights);
     void fn_8024A464(void *file);
     s32 fn_8024A758(void *file);
     s32 fn_8024A978();
@@ -220,7 +220,7 @@ void fn_8024FFC4(const u16 *glyphs,
                  Unk80249D38Callback1 arg3,
                  Unk80249D38Callback2 arg4,
                  u16 *heights,
-                 s16 *lineHeights);
+                 const s16 *lineHeights);
 void fn_8025004C(void *file);
 void fn_8025005C(void *file);
 void fn_8025006C(u32 *file);
