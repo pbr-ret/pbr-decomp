@@ -4612,22 +4612,6 @@ static inline u32 fn_8014B634Color(Unk802540F8 *arg0, int arg1) {
     return color;
 }
 
-// TODO Returns the _5 of arg0, the low byte of the text colors.
-static inline u32 fn_8014B634Alpha(const Unk8025402C *arg0) {
-    return arg0->_5;
-}
-
-// TODO Adds the three high bytes of a color to alpha.
-static inline u32 fn_8014B634Tint(u32 alpha, u32 color) {
-    return alpha | color;
-}
-
-// TODO Converts the left edge of a text to an integer.
-static inline int fn_8014B634Left(f32 arg0) {
-    int left = arg0;
-    return left;
-}
-
 // TODO Second element callback of layout 13; draws the texts and icons of its elements.
 void fn_8014B634(s16 a, Unk802540F8 *b) {
     u32 color;
@@ -4645,10 +4629,10 @@ void fn_8014B634(s16 a, Unk802540F8 *b) {
         case 2: {
             fn_80253EDC(a, b, 6, buf);
             x = buf[0];
+            color = b->_0c._5 | 0xFFFFFF00;
             y = buf[4];
             w = buf[1] - buf[0];
             h = buf[6] - buf[4];
-            color = b->_0c._5 | 0xFFFFFF00;
             if (lbl_8063D578->_0fc != 0) {
                 fn_8015C308(0x1b, reinterpret_cast<const void *>(lbl_8063D578->_0f8 + lbl_8063D578->_102));
             } else {
@@ -4717,29 +4701,29 @@ void fn_8014B634(s16 a, Unk802540F8 *b) {
     }
     if (idxB < (lbl_8063D578->_0fc)) {
         fn_80253EDC(a, b, 6, buf);
-        u32 alpha = fn_8014B634Alpha(&b->_0c);
-        x = fn_8014B634Left(buf[0]);
+        color = b->_0c._5;
+        x = buf[0];
         y = buf[4];
         w = buf[1] - buf[0];
         h = buf[6] - buf[4];
         if (lbl_8063D578->_104[idxB] == 0) {
-            fn_80250134(0x50f0, x, y, w, h, fn_8014B634Tint(alpha, 0xffcf5f00));
+            fn_80250134(0x50f0, x, y, w, h, color | 0xffcf5f00);
         } else {
             fn_8015C308(0xe, lbl_8063D578->_17c[idxB]);
-            fn_80250134(0x50ee, x, y, w, h, fn_8014B634Tint(alpha, 0xFFFFFF00));
+            fn_80250134(0x50ee, x, y, w, h, color | 0xFFFFFF00);
         }
     }
     if (idxC < (lbl_8063D578->_0fc)) {
         fn_80253EDC(a, b, 6, buf);
-        u32 alpha = fn_8014B634Alpha(&b->_0c);
-        x = fn_8014B634Left(buf[0]);
+        u32 alpha = b->_0c._5;
+        x = buf[0];
         y = buf[4];
         w = buf[1] - buf[0];
         h = buf[6] - buf[4];
         if (lbl_8063D578->_104[idxC] == 0) {
-            fn_80250134(0x50f8, x, y, w, h, fn_8014B634Tint(alpha, 0xffcf5f00));
+            fn_80250134(0x50f8, x, y, w, h, alpha | 0xffcf5f00);
         } else {
-            color = fn_8014B634Tint(alpha, 0xFFFFFF00);
+            color = alpha | 0xFFFFFF00;
             if (lbl_8063D578->_1f4[idxC] == 0) {
                 fn_80250134(0x50f9, x, y, w, h, color);
             } else {
