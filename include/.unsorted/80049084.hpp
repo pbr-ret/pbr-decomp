@@ -45,7 +45,7 @@ public:
     // Called once all the nodes of the sequence exist
     /* 0x20 */ virtual void fn_8004819C();
     // Duration
-    /* 0x24 */ virtual f32 fn_800491FC();
+    /* 0x24 */ virtual f32 fn_800491FC() const;
 
     void fn_80049128(Unk80048B54 *data, Unk800478E4 *sequence);
     void fn_80049218();
@@ -70,7 +70,7 @@ public:
     /* 0x18 */ virtual ~EftSeqNodeModel();
     /* 0x1C */ virtual void fn_8004911C();
     /* 0x20 */ virtual void fn_8004819C();
-    /* 0x24 */ virtual f32 fn_800491FC();
+    /* 0x24 */ virtual f32 fn_800491FC() const;
 
     void fn_80049918(bool arg0);
 };
@@ -88,7 +88,7 @@ public:
     /* 0x14 */ virtual void fn_800491F8(Unk80048B54 *data, Unk800478E4 *sequence);
     /* 0x18 */ virtual ~EftSeqNodeParticle();
     /* 0x1C */ virtual void fn_8004911C();
-    /* 0x24 */ virtual f32 fn_800491FC();
+    /* 0x24 */ virtual f32 fn_800491FC() const;
 };
 
 // size: 0x30
@@ -104,7 +104,7 @@ public:
     /* 0x14 */ virtual void fn_800491F8(Unk80048B54 *data, Unk800478E4 *sequence);
     /* 0x18 */ virtual ~EftSeqNodeLensFlare();
     /* 0x1C */ virtual void fn_8004911C();
-    /* 0x24 */ virtual f32 fn_800491FC();
+    /* 0x24 */ virtual f32 fn_800491FC() const;
 };
 
 // size: 0x2C
@@ -118,7 +118,7 @@ public:
     /* 0x14 */ virtual void fn_800491F8(Unk80048B54 *data, Unk800478E4 *sequence);
     /* 0x18 */ virtual ~EftSeqNodeEvent();
     /* 0x1C */ virtual void fn_8004911C();
-    /* 0x24 */ virtual f32 fn_800491FC();
+    /* 0x24 */ virtual f32 fn_800491FC() const;
 };
 
 // size: 0x2C
@@ -132,7 +132,7 @@ public:
     /* 0x14 */ virtual void fn_800491F8(Unk80048B54 *data, Unk800478E4 *sequence);
     /* 0x18 */ virtual ~EftSeqNodeSound();
     /* 0x1C */ virtual void fn_8004911C();
-    /* 0x24 */ virtual f32 fn_800491FC();
+    /* 0x24 */ virtual f32 fn_800491FC() const;
 };
 
 } // namespace eftseq
