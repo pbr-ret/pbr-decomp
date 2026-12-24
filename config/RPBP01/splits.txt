@@ -1712,6 +1712,12 @@ src/gs/GSlinkedList.cpp:
 src/.unsorted/80249D38.cpp:
 	.text       start:0x80249D38 end:0x80250F18
 	.ctors      start:0x803E21D8 end:0x803E21DC
+	.rodata     start:0x803FD8C8 end:0x803FD928
+	.data       start:0x80424A80 end:0x80424D88
+	.bss        start:0x80497FE0 end:0x804FDAA0
+	.sdata      start:0x8063D9A8 end:0x8063D9C0
+	.sbss       start:0x8063F8C8 end:0x8063F8E8
+	.sdata2     start:0x806424D0 end:0x80642520
 
 src/.unsorted/80250F18.cpp:
 	.text       start:0x80250F18 end:0x80253FEC
