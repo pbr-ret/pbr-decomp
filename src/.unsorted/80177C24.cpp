@@ -1422,8 +1422,8 @@ static inline s32 parseDigits(const u16 *text) {
 // TODO Whether today is the date of the object returned by fn_8015F6E0.
 BOOL Battle::fn_8017B378() {
     Unk8015F6E0 *object = fn_8015F6E0();
-    s32 month = parseDigits(object->_00030);
-    s32 day = parseDigits(object->_00038);
+    s32 month = parseDigits(object->_00010._20);
+    s32 day = parseDigits(&object->_00010._20[4]);
     OSCalendarTime time;
     OSTicksToCalendarTime(OSGetTime(), &time);
     if (time.mday == day && time.mon + 1 == month) {
