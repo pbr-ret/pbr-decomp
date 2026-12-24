@@ -111,7 +111,7 @@ void Unk80249D38::fn_80249D38(const u16 *glyphs,
                               Unk80249D38Callback1 arg3,
                               Unk80249D38Callback2 arg4,
                               u16 *heights,
-                              const s16 *lineHeights) {
+                              s16 *lineHeights) {
     if (_D2C != NULL) {
         fn_8024FF4C(_D2C);
         _D2C = NULL;
@@ -2044,14 +2044,14 @@ void fn_8024FFC4(const u16 *glyphs,
                  Unk80249D38Callback1 arg3,
                  Unk80249D38Callback2 arg4,
                  u16 *heights,
-                 const s16 *lineHeights) {
+                 s16 *lineHeights) {
     u16 *usedHeights = heights;
-    const s16 *usedLineHeights = lineHeights;
+    s16 *usedLineHeights = lineHeights;
     if (usedHeights == NULL) {
         usedHeights = const_cast<u16 *>(lbl_803FD8F0);
     }
     if (usedLineHeights == NULL) {
-        usedLineHeights = lbl_803FD8DC;
+        usedLineHeights = const_cast<s16 *>(lbl_803FD8DC);
     }
     lbl_80497FEC.fn_80249D38(glyphs, messageIndex, arg2, arg3, arg4, usedHeights, usedLineHeights);
 }

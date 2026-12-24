@@ -278,7 +278,7 @@ void fn_80006ED4() {
     u16 *glyphs = (u16 *)GScache::getCachedFile(10, 0x880000);
     u32 *messageIndex = (u32 *)GScache::getCachedFile(10, 0x8B0000);
     if (glyphs != NULL && messageIndex != NULL) {
-        fn_8024FFC4(glyphs, messageIndex, fn_8015C320, fn_8015C308, fn_8015C35C, NULL, lbl_803E22C0);
+        fn_8024FFC4(glyphs, messageIndex, fn_8015C320, fn_8015C308, fn_8015C35C, NULL, const_cast<s16 *>(lbl_803E22C0));
     }
     GScache::freeFileCacheEntry(10, 0x880000);
     GScache::freeFileCacheEntry(10, 0x8B0000);

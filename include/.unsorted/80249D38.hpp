@@ -153,7 +153,7 @@ struct Unk80249D38 {
                      Unk80249D38Callback1 arg3,
                      Unk80249D38Callback2 arg4,
                      u16 *heights,
-                     const s16 *lineHeights);
+                     s16 *lineHeights);
     void fn_8024A464(void *file);
     s32 fn_8024A758(void *file);
     s32 fn_8024A978();
@@ -220,7 +220,7 @@ void fn_8024FFC4(const u16 *glyphs,
                  Unk80249D38Callback1 arg3,
                  Unk80249D38Callback2 arg4,
                  u16 *heights,
-                 const s16 *lineHeights);
+                 s16 *lineHeights);
 void fn_8025004C(void *file);
 void fn_8025005C(void *file);
 void fn_8025006C(u32 *file);
