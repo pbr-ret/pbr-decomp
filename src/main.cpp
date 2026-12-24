@@ -322,12 +322,12 @@ BOOL fn_80007084() {
     return lbl_8063E8FD;
 }
 
-// TODO Name: fn_800563EC plays a sound only when this is set.
+// TODO Name: fn_8000A814, fn_800563EC (unless its arg1 is TRUE) and fn_800C5968 test this before they play a sound.
 BOOL fn_8000708C() {
     return fn_8000B2C8();
 }
 
-// TODO Name: restarts the game after the reset button, unless a load or a save runs.
+// TODO Name: restarts the game after the reset button, once no load or save runs.
 void fn_800071F8() {
     if (!fn_8015D4EC()) {
         GSinput::fn_802448BC();
@@ -341,7 +341,7 @@ void fn_800071F8() {
     }
 }
 
-// TODO Name: turns the console off after the power button, unless a load or a save runs.
+// TODO Name: turns the console off after the power button, once no load or save runs.
 void fn_80007260() {
     if (!fn_8015D4EC()) {
         GSinput::fn_802448BC();
