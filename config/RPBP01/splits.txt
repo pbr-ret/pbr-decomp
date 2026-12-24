@@ -45,6 +45,11 @@ src/.unsorted/80007AC4.cpp:
 src/.unsorted/800097D8.cpp:
 	.text       start:0x800097D8 end:0x8000A7C4
 	.ctors      start:0x803E1E70 end:0x803E1E74
+	.rodata     start:0x803FB718 end:0x803FB738
+	.data       start:0x80405DA0 end:0x80405E98
+	.sdata      start:0x8063D2D8 end:0x8063D2E0
+	.sbss       start:0x8063E928 end:0x8063E938
+	.sdata2     start:0x80640628 end:0x80640670
 
 src/.unsorted/8000A7C4.cpp:
 	.text       start:0x8000A7C4 end:0x8000AAC4
