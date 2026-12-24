@@ -92,7 +92,7 @@ u32 lbl_8063F600;
 /* 0x803E22C0 */ static const s16 lbl_803E22C0[10] = {33, 25, 17, 33, 25, 17, 25, 17, 25, 17};
 
 // "main render"
-void fn_80006980(void) {
+void fn_80006980(u32, void *) {
     // TODO(samm) Single inline?
     u8 refreshRate = GSvideo::getInstance()->getRefreshRate();
     f32 deltaTime = GSvideo::getInstance()->fn_8023FFEC() / refreshRate;
