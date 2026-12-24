@@ -80,6 +80,9 @@ src/.unsorted/8002A910.cpp:
 src/.unsorted/8002ABE8.cpp:
 	.text       start:0x8002ABE8 end:0x8002BB44
 	.ctors      start:0x803E1E90 end:0x803E1E94
+	.data       start:0x80409A90 end:0x80409C10
+	.sbss       start:0x8063E9D8 end:0x8063E9E0
+	.sdata2     start:0x80640728 end:0x80640738
 
 src/.unsorted/8002BB44.cpp:
 	.text       start:0x8002BB44 end:0x8002CB00
