@@ -5,6 +5,7 @@
 
 #include "common.hpp"
 
+struct BoxPokemon;
 struct Unk80058EA0_1FC;
 struct Unk8011C974;
 
@@ -19,11 +20,11 @@ struct Unk8011C974;
 /* 0x8047AB08 */ extern s32 lbl_8047AB08[12]; // darts on each part of the wheel of twelve Pokemon
 /* 0x8047ABB8 */ extern Unk80058EA0_1FC lbl_8047ABB8[4]; // Pokemon drawn on the wheel by the player
 /* 0x8047ADE8 */ extern Unk80058EA0_1FC lbl_8047ADE8[4]; // Pokemon drawn on the wheel by the opponent
-/* 0x8047B018 */ extern s32 lbl_8047B018[18]; // frames since each of the two elements of fn_80094974 began to move
+/* 0x8047B018 */ extern s32 lbl_8047B018[10]; // frames since each of the two elements of fn_80094974 began to move
 /* 0x8047B060 */ extern u16 lbl_8047B060[32]; // name of the Pokemon that fn_8008B3FC heals
 /* 0x8047B0A0 */ extern GScolor<u8> lbl_8047B0A0[12][2]; // colors of the types of the Pokemon of each part of the wheel
 /* 0x8047B100 */ extern Unk80058EA0_1FC lbl_8047B100[12];
-/* 0x8063ECE0 */ extern s16 lbl_8063ECE0;
+/* 0x8063ECE0 */ extern s16 lbl_8063ECE0[1];
 /* 0x8063ECE2 */ extern u16 lbl_8063ECE2; // state of scene 0x898
 /* 0x8063ECE4 */ extern u16 lbl_8063ECE4;
 /* 0x8063ECE8 */ extern u32 lbl_8063ECE8; // result of fn_80059A6C
@@ -82,8 +83,29 @@ struct Unk8011C974;
 /* 0x8063EE32 */ extern u16 lbl_8063EE32; // message of the reward of fn_8008B3FC
 /* 0x8063EE3C */ extern u8 lbl_8063EE3C;
 
+s32 fn_8007F8C4(u16 arg0);
+void fn_8007F90C();
+void fn_8007FA58();
+void fn_8007FF20();
+void fn_8007FFFC();
+void fn_800800E8();
+void fn_800801D4();
+void fn_8008029C();
+void fn_80080658();
+void fn_80080B58();
 void fn_80080D90();
+void fn_80080F0C();
+void fn_80081268();
+void fn_80081308();
+u8 fn_80082B58(u32 arg0);
 u8 fn_80082CA0(u8 arg0);
 u8 fn_80083184(u8 arg0);
+void fn_800834E0(f32 deltaTime);
+void fn_80089BE8();
 void fn_80089C20();
+void fn_80089C24(u16 arg0, s32 index);
+BoxPokemon *fn_80089D50(BoxPokemon *boxMon, u32 *index, BOOL isPrevious);
+BoxPokemon *fn_80089E24(BoxPokemon *boxMon, u32 *index, BOOL isPrevious);
 void fn_80089F50(u32 arg0);
+BOOL fn_8008A124(s32 step);
+void fn_8008A27C();
