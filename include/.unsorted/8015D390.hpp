@@ -1,5 +1,6 @@
 #pragma once
 
+#include ".unsorted/800559D4.hpp"
 #include ".unsorted/8011C974.hpp"
 #include ".unsorted/8038F424.hpp"
 #include "ds/pokemon.hpp"
@@ -26,12 +27,14 @@ struct Unk8015F690 {
 // One of the four objects behind the first 0x380 bytes of the buffer that lbl_80488300 points to.
 // size: 0x6FF00
 struct Unk8015F6E0 {
-    /* 0x00000 */ u8 _unk0[0x10];
-    /* 0x00010 */ u16 _00010[0x10]; // name that fn_80166D6C takes
-    // The digits of a month and of a day, that fn_8017B378 compares with the current date.
-    /* 0x00030 */ u16 _00030[4];
-    /* 0x00038 */ u16 _00038[4];
-    /* 0x00040 */ u8 _unk40[0x5B8];
+    /* 0x00000 */ u32 _0_31 : 1;
+    /* 0x00000 */ u32 _unk0_30_0 : 31;
+    /* 0x00004 */ u8 _4; // language of the game
+    /* 0x00005 */ u8 _unk5[0xB];
+    // Profile of the player: fn_80166D6C takes its name, and fn_8017B378 compares its month and day with the current
+    // date.
+    /* 0x00010 */ Unk80058EA0_548 _00010;
+    /* 0x000C8 */ u8 _unkC8[0x530];
     /* 0x005F8 */ BoxPokemon _005f8[540]; // the storage
     // Bit fields that the rows of lbl_8063CE34._44 describe. The length is the largest possible one: the entries of
     // 0x6EC bytes that fn_800E4234 fills start at 0x134D8.
@@ -51,7 +54,9 @@ u32 fn_8015F660();
 Unk8015F690 *fn_8015F690();
 Unk8015F6E0 *fn_8015F6B0(u8 arg0);
 Unk8015F6E0 *fn_8015F6E0();
+u32 fn_8015F748();
 void fn_8015F758(f64 arg0);
 f64 fn_8015F7A0();
 void fn_80161164();
+void fn_80161208(u8 index);
 void fn_80162210(Unk80058EA0 *arg0);
