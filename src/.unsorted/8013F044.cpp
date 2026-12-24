@@ -56,7 +56,6 @@ static inline const wchar_t *fn_8014DCF4Inline(void) {
 // TODO Replace with proper imports
 extern "C" {
 void fn_8011F050();
-void fn_802504A0(int, int, int, GXColor, int, f32);
 }
 
 extern const f32 lbl_8064144C;
@@ -4388,7 +4387,7 @@ void fn_8014AB70(s16 a, Unk802540F8 *b) {
         case 0:
             if (v == 5) {
                 Unk8063D578 *g = lbl_8063D578;
-                GXColor col;
+                GScolor<u8> col;
                 u16 arr[15];
                 col.r = 0xff;
                 col.g = 0xff;
@@ -4403,7 +4402,7 @@ void fn_8014AB70(s16 a, Unk802540F8 *b) {
                 arr[9] = 0x2d;
                 arr[14] = 0;
                 fn_8015C308(0xe, arr);
-                fn_802504A0(0x510b, 0x140, 0xe6, col, 0x84, lbl_80641444);
+                fn_802504A0(0x510b, 0x140, 0xe6, col, lbl_80641444, 0x84);
             }
             break;
     }
