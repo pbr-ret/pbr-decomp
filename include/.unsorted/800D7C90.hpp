@@ -13,6 +13,7 @@ s32 fn_800D9F64();
 s32 fn_800DD7F8();
 s32 fn_800DEC68();
 s32 fn_800DF7B0();
+void fn_800E0244(f32 *arg0);
 s32 fn_800E027C();
 void fn_800E0C80(s16 handle, Unk8025402C *element);
 void fn_800E0D78(s16 handle, Unk8025402C *element);

@@ -6,6 +6,7 @@
 #include <revolution.h>
 #include <revolution/kpad.h>
 
+class GSobject;
 struct Unk80058FD4;
 
 namespace eftseq {
@@ -142,12 +143,22 @@ private:
 void fn_80054158();
 void fn_800541AC();
 
+// TODO Loads and shows one of four scenes.
 // size: 0x78
 class Unk80475338 {
 public:
-    /* 0x00 */ u8 _unk0[0x78];
+    /* 0x00 */ u8 _unk00[0x3C];
+    /* 0x3C */ GSobject *_3c;
+    /* 0x40 */ u8 _unk40[0x38];
 
+    // TODO Name: frees the current scene, then loads the scene arg0, 0 to 3.
+    void fn_80054A34(int arg0);
+    // TODO Name: shows the scene that fn_80054A34 loaded.
+    void fn_80054E58();
+    // TODO Name: frees the scene.
     void fn_80055064();
+    // TODO Name: returns the object of the scene.
+    GSobject *fn_80055278();
 };
 
 /* 0x80475338 */ extern Unk80475338 lbl_80475338;

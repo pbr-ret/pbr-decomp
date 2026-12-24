@@ -459,9 +459,13 @@ u32 fn_800547F4(u8 *p) {
 u32 fn_8005498C(u8 *p) {
     return *(u32 *)(p + 0x40);
 }
-u32 fn_80055278(u8 *p) {
-    return *(u32 *)(p + 0x3c);
 }
+
+GSobject *Unk80475338::fn_80055278() {
+    return _3c;
+}
+
+extern "C" {
 s32 fn_80055474(void) {
     return 0;
 }

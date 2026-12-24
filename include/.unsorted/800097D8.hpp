@@ -25,4 +25,6 @@ void fn_80009808(u8 v);
 // TODO Replace with proper imports
 void fn_8000A0F0(Unk800097D8 *obj);
 void fn_8000A54C(Unk800097D8 *obj);
+void fn_8000A72C(Unk800097D8 *obj, u32 v);
+Unk800097D8 *fn_8000A734();
 }
