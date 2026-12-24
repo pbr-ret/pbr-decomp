@@ -14,6 +14,7 @@
 #include <revolution/os.h>
 #include <revolution/os/OSCond.h>
 #include <revolution/soex.h>
+#include <revolution/wpad.h>
 
 #include "common.hpp"
 
@@ -41,9 +42,15 @@ enum {
 };
 
 enum {
-    NCD_PROFILE_WIRED = 0x1,
-    NCD_PROFILE_DHCP  = (1 << NCD_DHCP_FLAG) | (1 << NCD_DNS_FLAG),
-    NCD_PROFILE_PROXY = 0x10,
+    NCD_PROFILE_WIRED   = 0x1,
+    NCD_PROFILE_DHCP    = (1 << NCD_DHCP_FLAG) | (1 << NCD_DNS_FLAG),
+    NCD_PROFILE_PROXY   = 0x10,
+    NCD_PROFILE_ENABLED = 0x80,
+};
+
+// Values of NCDWirelessProfile::configMethod.
+enum {
+    NCD_CONFIG_METHOD_1 = 1, // in a list of its own
 };
 
 enum {
@@ -125,13 +132,17 @@ enum {
     SO_IOCTL_CLOSE              = 3,
     SO_IOCTL_CONNECT            = 4,
     SO_IOCTL_FCNTL              = 5,
+    SO_IOCTL_GET_SOCK_NAME      = 7,
     SO_IOCTL_GET_SOCK_OPT       = 8,
     SO_IOCTL_SET_SOCK_OPT       = 9,
     SO_IOCTL_10                 = 10,
     SO_IOCTL_POLL               = 11,
+    SO_IOCTLV_RECV_FROM         = 12,
+    SO_IOCTLV_SEND_TO           = 13,
     SO_IOCTL_SHUTDOWN           = 14,
     SO_IOCTL_SOCKET             = 15,
     SO_IOCTL_GET_HOST_ID        = 16,
+    SO_IOCTL_GET_HOST_BY_NAME   = 17,
     SO_IOCTL_INET_ATON          = 21,
     SO_IOCTLV_GET_ADDR_INFO     = 24,
     SO_IOCTLV_GET_INTERFACE_OPT = 28,
@@ -143,6 +154,8 @@ enum {
     SO_MEMORY_ADDR_INFO = 10,
     SO_MEMORY_HOST_ENT  = 11,
     SO_MEMORY_REQUEST   = 12,
+    SO_MEMORY_RECEIVE   = 13,
+    SO_MEMORY_SEND      = 14,
 };
 
 enum {
@@ -212,6 +225,7 @@ enum {
     MPDL_ERR_NOT_RUNNING = -236, // fn_802F4650 also returns it when MPDL is already running
 };
 
+extern Unk802F4B30 lbl_80579200[16];
 extern Unk802F433C lbl_80579480;
 extern Unk802F13A0 lbl_80579540;
 extern u8 lbl_80579580[];
@@ -583,6 +597,43 @@ NCDErr NCDUnlockWirelessDriver(s32 lockId) {
     return result;
 }
 
+s32 NCDiGetEnabledConfigList(u32 *wired, u32 *wireless, u32 *other) {
+    s32 result;
+    u32 wiredList = 0;
+    u32 wirelessList = 0;
+    u32 otherList = 0;
+
+    LockRight();
+    result = ExecConfigCommand("NCDiGetEnabledConfigList", NULL, NCD_IOCTLV_READ_CONFIG);
+    if (result == 0) {
+        for (s32 i = 0; i < 3; i++) {
+            const NCDProfile *profile = &sWork->mConfig.profiles[i];
+            if (profile->flags & NCD_PROFILE_ENABLED) {
+                if (profile->flags & NCD_PROFILE_WIRED) {
+                    wiredList |= 1 << i;
+                } else if (profile->netif.wireless.configMethod != NCD_CONFIG_METHOD_1) {
+                    wirelessList |= 1 << i;
+                } else {
+                    otherList |= 1 << i;
+                }
+            }
+        }
+    }
+    OSUnlockMutex(&sMutex);
+
+    if (wired != NULL) {
+        *wired = wiredList;
+    }
+    if (wireless != NULL) {
+        *wireless = wirelessList;
+    }
+    if (other != NULL) {
+        *other = otherList;
+    }
+
+    return result;
+}
+
 static NCDErr ExecConfigCommand(const char *caller, NCDConfig *config, s32 command) {
     s32 result = 0;
 
@@ -876,6 +927,20 @@ void fn_802EE6D8(u32 *table, u32 polynomial) {
         }
         table[i] = value;
     }
+}
+
+static inline u32 getCrc8(const u8 *table, const u8 *data, u32 size) {
+    u32 crc = 0;
+
+    for (u32 i = 0; i < size; i++) {
+        crc = table[(crc ^ *data++) & 0xFF];
+    }
+    return crc;
+}
+
+// TODO: CRC-8 of a buffer, with the table of fn_802EE638.
+u8 fn_802EE778(const u8 *table, const u8 *data, u32 size) {
+    return getCrc8(table, data, size);
 }
 
 // TODO: CRC-32 of a buffer, with the table of fn_802EE6D8.
@@ -1736,10 +1801,16 @@ s32 fn_802F0F80(const void *data, u32 size, const Unk802EE180 *arg2) {
     return result < 0 ? result : 0;
 }
 
-// TODO Does not match yet: receives a block and returns its size or an error. The game also compares the result with 0,
-// without a branch that depends on it.
+// TODO: receives a block. Returns its size or an error.
 s32 fn_802F0FAC(void *buffer, u32 size) {
-    return fn_802EE464(buffer, size);
+    s32 result = fn_802EE464(buffer, size);
+    u32 received;
+
+    if (result < 0) {
+        return result;
+    }
+    received = result;
+    return received;
 }
 
 // TODO: calls fn_802EDFC4 with the time of fn_802F3F18. Returns 0 or an error.
@@ -1759,6 +1830,44 @@ s32 fn_802F1014() {
 s32 fn_802F1044(const u8 *address) {
     s32 result = fn_802EE0EC(address);
     return result == MP_RESULT_WD_ILLEGAL_PARAMETER ? MP_RESULT_ILLEGAL_PARAMETER : result;
+}
+
+// TODO: sets the parameters of the wireless driver, unless the channel of the configuration is not allowed, calls
+// fn_802EDE50, waits until fn_802EDED8 no longer returns 0 and gives WPAD the channel that the driver uses.
+s32 fn_802F107C() {
+    s32 result;
+    OSTime end;
+    u8 *block;
+
+    if (lbl_80643030->mChannels == 0 || (lbl_80643030->mConfiguration._18 != 0 &&
+                                         (lbl_80643030->mChannels & (1 << lbl_80643030->mConfiguration._18)) == 0)) {
+        return MP_RESULT_NOT_ALLOWED;
+    }
+    result = setParameters();
+    if (result < 0) {
+        return result;
+    }
+    result = fn_802F3D40();
+    if (result < 0) {
+        return result;
+    }
+    result = fn_802EDE50(1);
+    if (result < 0) {
+        return result;
+    }
+    end = OSGetTime() + OSMillisecondsToTicks(MP_WAIT);
+    while (fn_802EDED8() == 0) {
+        OSSleepMilliseconds(10);
+        if (OSGetTime() > end) {
+            return MP_RESULT_235;
+        }
+    }
+    block = (u8 *)OSRoundDown32B(OSPhysicalToCached(OS_ADDR_WIFI_AFH_CHANNEL));
+    DCInvalidateRange(block, 0x20);
+    if (block[2] != 0) {
+        fn_802A7AE0(block[2]);
+    }
+    return 0;
 }
 
 // TODO: sets the data that MP announces, up to 112 bytes.
@@ -1893,7 +2002,90 @@ void fn_802F1628() {
 }
 
 static inline u16 swap16(u16 value) {
-    return ((value & 0xFF00) >> 8) | ((value & 0xFF) << 8);
+    return ((value >> 8) & 0xFF) | ((value << 8) & 0xFF00);
+}
+
+// last is twice the last number received, or 1 before the first one.
+static inline BOOL isNewNumber(u16 last, u32 number) {
+    if (last & 1) {
+        return TRUE;
+    }
+    return (u16)(last - (number << 1)) >= 256;
+}
+
+// TODO: reads the messages that a station sent in one block and calls fn_802F361C for each one that is for this console
+// and new. The first two bytes of the block come separately, in header.
+void fn_802F1688(u32 station, u16 header, const u8 *data, s32 size) {
+    s32 remaining;
+    u16 word;
+    BOOL first;
+    const u8 *cursor;
+    u32 own;
+    u32 length;
+    u32 port;
+    u32 number;
+    u32 stations;
+    BOOL hasNumber;
+    BOOL hasStations;
+    const u8 *payload;
+    u32 extra;
+    u32 total;
+
+    if (size != 0 && (size & 1) == 0) {
+        remaining = size;
+        cursor = data;
+        word = header;
+        own = 1 << lbl_80643030->mStation;
+        first = TRUE;
+        while (remaining > 0) {
+            if (!first) {
+                word = swap16(*(const u16 *)cursor);
+                cursor += 2;
+                remaining -= 2;
+            } else {
+                first = FALSE;
+            }
+            length = (word & 0xFF) << 1;
+            if (length == 0) {
+                length = 512;
+            }
+            port = (word >> 8) & 0xF;
+            hasStations = (word >> 12) & 1;
+            hasNumber = (word >> 11) & 1;
+            extra = (hasStations ? 2 : 0) + (hasNumber ? 2 : 0);
+            total = length;
+            total += extra;
+            if (total > remaining) {
+                return;
+            }
+            payload = cursor;
+            cursor += length;
+            remaining -= length;
+            if (hasNumber) {
+                number = swap16(*(const u16 *)cursor);
+                cursor += 2;
+                remaining -= 2;
+            } else {
+                number = 0;
+            }
+            if (hasStations) {
+                stations = swap16(*(const u16 *)cursor);
+                cursor += 2;
+                remaining -= 2;
+            } else {
+                stations = 0xFFFF;
+            }
+            if (stations & own) {
+                if (hasNumber) {
+                    if (!isNewNumber(lbl_80643030->mReceived[port & 7][station], number)) {
+                        continue;
+                    }
+                    lbl_80643030->mReceived[port & 7][station] = number << 1;
+                }
+                fn_802F361C(port, station, (void *)payload, length, number);
+            }
+        }
+    }
 }
 
 static inline void requeue(OSMessageQueue *queue, Unk802F13A0 *message) {
@@ -1934,6 +2126,75 @@ static inline BOOL receiveAny(OSMessageQueue *first, OSMessageQueue *second, OSM
         found = OSReceiveMessage(second, message, 0);
     }
     return found;
+}
+
+// TODO: writes the next message of the queues, or an empty one, to a buffer. Returns its size or an error.
+s32 fn_802F18FC(u8 *buffer, u32 size, u32 stations, BOOL last) {
+    OSMessage received;
+    Unk802F13A0 *message;
+    BOOL found;
+    const void *data;
+    u32 dataSize;
+    u32 destinations;
+    u32 flags;
+    u32 number;
+    BOOL hasStations;
+    u32 total;
+    u8 length;
+    BOOL hasNumber;
+    u16 header;
+    u32 index;
+
+    found = receiveAny(&lbl_80643030->mResendQueue, &lbl_80643030->mSendQueue, &received);
+    if (found) {
+        message = (Unk802F13A0 *)received;
+        if (message->mRemaining == 0) {
+            fn_802F3604(0, message);
+            found = FALSE;
+        } else if ((message->mRemaining & ~stations) == 0) {
+            data = message->mData;
+            dataSize = message->mSize;
+            flags = message->mFlags;
+            destinations = message->mStations;
+            number = message->mNumber;
+            hasStations = (destinations & 0xFFFE) != 0xFFFE;
+            OSSendMessage(&lbl_80643030->mSentQueue, message, 0);
+        } else {
+            found = FALSE;
+            requeue(&lbl_80643030->mResendQueue, message);
+        }
+    }
+    if (!found) {
+        data = NULL;
+        destinations = 0xFFFF;
+        dataSize = 0;
+        flags = 0;
+        number = 0;
+        hasStations = FALSE;
+    }
+    hasNumber = (flags & 8) != 0;
+    total = 2 + dataSize + (hasNumber ? 2 : 0) + (hasStations ? 2 : 0);
+    if (total > size) {
+        return MP_RESULT_ILLEGAL_PARAMETER;
+    }
+    length = (dataSize + 1) >> 1;
+    header = swap16((hasStations ? 0x1000 : 0) | ((flags << 8) & 0xF00) | length);
+    *(u16 *)buffer = swap16(header);
+    if (data != NULL) {
+        memcpy(buffer + 2, data, dataSize);
+    }
+    index = length + 1;
+    if (hasNumber) {
+        ((u16 *)buffer)[index] = swap16(number);
+        index++;
+    }
+    if (hasStations) {
+        ((u16 *)buffer)[index] = swap16(destinations);
+    }
+    if (last) {
+        *(u16 *)buffer |= 0x8000;
+    }
+    return total;
 }
 
 // TODO: ends the next messages without sending them, up to a number of them.
@@ -2133,6 +2394,30 @@ void fn_802F2018(u32 station, const u8 *address, const u8 *arg2, u32 arg3) {
     addStation(station, address, arg2, arg3);
 }
 
+// TODO: forgets a station and calls fn_802F37DC if it was connected.
+void fn_802F2158(u32 station, u32 reason, const u8 *address) {
+    if (station >= MP_STATIONS) {
+        return;
+    }
+    bool connected;
+    BOOL enabled = OSDisableInterrupts();
+    fn_802F35CC(station);
+    connected = ((1 << station) & lbl_80643030->mStations) != 0;
+    if (connected && fn_802F0B14(lbl_80643030->mAddresses[station], address) && lbl_80643030->mReasons[station] != 0) {
+        reason = lbl_80643030->mReasons[station];
+    }
+    memset(lbl_80643030->mAddresses[station], 0, sizeof(lbl_80643030->mAddresses[station]));
+    lbl_80643030->mReasons[station] = 0;
+    lbl_80643030->mStations &= ~(1 << station);
+    memset(lbl_80643030->mLevels[station], 0, sizeof(lbl_80643030->mLevels[station]));
+    lbl_80643030->mLevelIndices[station] = 0;
+    lbl_80643030->mLastTicks[station] = 0;
+    OSRestoreInterrupts(enabled);
+    if (connected) {
+        fn_802F37DC(station, reason, address);
+    }
+}
+
 // TODO: keeps a level of a station.
 void fn_802F2280(u32 station, s32 level) {
     u32 index = lbl_80643030->mLevelIndices[station];
@@ -2309,6 +2594,116 @@ void *fn_802F28AC(void *arg) {
         block->mSize = size;
         OSSendMessage(received, block, OS_MESSAGE_BLOCK);
     }
+    return NULL;
+}
+
+static inline BOOL hasNoStations() {
+    return lbl_80643030->mStations == 0;
+}
+
+static inline void pauseOneMillisecond() {
+    OSSetAlarm(&lbl_80643030->mPauseAlarm, OSMicrosecondsToTicks(1000), fn_802F3078);
+    OSWaitSemaphore(&lbl_80643030->mPauseSemaphore);
+}
+
+// TODO Does not match yet: thread that sends the blocks to the stations and waits for their answers. The game has a
+// conditional branch over a jump where the compiler makes one branch, at the continue, the goto and the two breaks.
+void *fn_802F2958(void *arg) {
+    u32 stations = 0;
+    BOOL last;
+    Unk802F28AC *block;
+    Unk802F2DFC *data;
+    s32 size;
+    u16 asked;
+    u32 answered;
+    s32 count;
+    s32 result;
+
+    while (TRUE) {
+        OSMessage message;
+
+        while (hasNoStations()) {
+            if (OSReceiveMessage(&lbl_80643030->mReceivedQueue, &message, 0) && message == (void *)NULL) {
+                goto end;
+            }
+            fn_802F1B0C(32);
+            pauseOneMillisecond();
+            OSWaitSemaphore(&lbl_80643030->mPeriodSemaphore);
+        }
+        if (OSReceiveMessage(&lbl_80643030->mCheckQueue, &message, 0)) {
+            fn_802F2CA0();
+            if (lbl_80643030->mConfiguration._38 == 0) {
+                fn_802F1014();
+            }
+        }
+        if (OSReceiveMessage(&lbl_80643030->mPeriodQueue, &message, 0)) {
+            if (lbl_80643030->mConfiguration._38 != 0) {
+                fn_802F1014();
+            }
+            count = lbl_80643030->mConfiguration._38;
+            if (count <= 0 || count > 6) {
+                count = 6;
+            }
+            lbl_80643030->_6DE0 = count;
+            stations = (u16)lbl_80643030->mStations;
+        }
+        if (lbl_80643030->_6DE0 <= 1) {
+            last = TRUE;
+        } else {
+            last = FALSE;
+        }
+        result = fn_802F18FC(lbl_80643030->mSendBuffer, sizeof(lbl_80643030->mSendBuffer), stations, last);
+        if (result < 0) {
+            continue;
+        }
+        size = result;
+        memset(&lbl_80643030->_5540, 0, sizeof(lbl_80643030->_5540));
+        lbl_80643030->_5540._0 = 0;
+        lbl_80643030->_5540._2 = 0;
+        lbl_80643030->_5540._4 = 0;
+        lbl_80643030->_5540._6 = lbl_80643030->mConfiguration._2C + 4;
+        lbl_80643030->_5540.mStations = stations;
+        if (last) {
+            lbl_80643030->_5540._A = fn_802F2FA8(size, lbl_80643030->_5540._6, lbl_80643030->_5540.mStations);
+        } else {
+            lbl_80643030->_5540._A = 0;
+        }
+        lbl_80643030->_5540._C = 0;
+        asked = lbl_80643030->_5540.mStations;
+        if (fn_802F0F80(lbl_80643030->mSendBuffer, size, &lbl_80643030->_5540) == 0) {
+            OSMessage received;
+
+            OSReceiveMessage(&lbl_80643030->mReceivedQueue, &received, OS_MESSAGE_BLOCK);
+            block = (Unk802F28AC *)received;
+            if (block == (void *)NULL) {
+                break;
+            }
+            data = block->mData;
+            size = block->mSize;
+            memset(block, 0, sizeof(*block));
+            OSSendMessage(&lbl_80643030->mBlockQueue, block, OS_MESSAGE_BLOCK);
+            answered = fn_802F2DFC(data, size, asked);
+        } else {
+            OSMessage received;
+
+            if (OSReceiveMessage(&lbl_80643030->mReceivedQueue, &received, 0) == TRUE && received == (void *)NULL) {
+                break;
+            }
+            answered = 0;
+        }
+        if ((asked & 0xFFFE) == answered) { // without station 0
+            BOOL enabled = OSDisableInterrupts();
+            lbl_80643030->_6DE0--;
+            OSRestoreInterrupts(enabled);
+        } else if (last) {
+            stations &= ~answered;
+        }
+        pauseOneMillisecond();
+        if (lbl_80643030->_6DE0 <= 0) {
+            OSWaitSemaphore(&lbl_80643030->mPeriodSemaphore);
+        }
+    }
+end:
     return NULL;
 }
 
@@ -2856,6 +3251,55 @@ void *fn_802F4008(void *dest, int value, u32 size) {
 // TODO: memcpy for wdp_parent.c, with the source first.
 void *fn_802F400C(const void *source, void *dest, u32 size) {
     return memcpy(dest, source, size);
+}
+
+static inline void setInformation(Unk802EF150 *parent, u16 index) {
+    Unk802EEB88 *text = &parent->mEntries[index]._8.mText;
+    Unk802F4B30 *information = &lbl_80579200[index];
+
+    information->_00 = text->_0_4;
+    information->_04 = text->_0_0;
+    information->_08 = text->mLength;
+    memcpy(information->_0A, text->mText, sizeof(information->_0A));
+    information->_24 = 0;
+}
+
+// TODO: callback of the parent.
+void fn_802F40FC(Unk802EF150 *parent, s32 event, u32 arg) {
+    u16 index;
+
+    switch (event) {
+        case 0:
+            index = arg;
+            switch (parent->mEntries[index].mState) {
+                case 2:
+                    if (!lbl_80640208) {
+                        fn_802F0418(parent, index, 3);
+                        setInformation(parent, index);
+                    } else {
+                        fn_802F0418(parent, index, 0);
+                    }
+                    break;
+                case 3:
+                    if (lbl_80640208) {
+                        fn_802F0418(parent, index, 4);
+                    }
+                    break;
+                case 4:
+                    lbl_80579200[index]._24 =
+                        parent->mEntries[index].mBlock * 100 / parent->mEntries[index].mTransfer->mBlocks.mBlockCount;
+                    break;
+                case 5:
+                    lbl_80579200[index]._24 = 100;
+                    fn_802F0418(parent, index, 6);
+                    break;
+            }
+            break;
+        case 1:
+        case 2:
+        case 3: break;
+        case 8: lbl_8064020C |= 1 << (u16)arg; break;
+    }
 }
 
 // TODO: copies a block to dest.
@@ -3621,6 +4065,46 @@ int SOConnect(int s, const void *sockAddr) {
     return result;
 }
 
+// TODO Does not match yet: before the first memcpy, the target sets r3 after r4 and r5, the compiler before them. It
+// matches with a second pointer to the block of the answer, which nothing else supports.
+int SOGetSockName(int s, void *sockAddr) {
+    s32 fd;
+    u32 size;
+    int result;
+    SOGetSockNameWork *request;
+    SOSockAddr *address;
+
+    result = SOiPrepare(NULL, &fd);
+    if (result == SO_SUCCESS) {
+        if (sockAddr == NULL || SO_IS_INVALID_ADDRESS(sockAddr)) {
+            result = SO_ERR_INVALID_ARGUMENT;
+        } else {
+            size = OSRoundUp32B(((const SOSockAddr *)sockAddr)->len + offsetof(SOGetSockNameWork, mAddress));
+            request = (SOGetSockNameWork *)SOiAlloc(SO_MEMORY_REQUEST, size);
+            if (request == NULL) {
+                result = SO_ERR_NO_MEMORY;
+            } else {
+                request->mSocket = s;
+                address = &request->mAddress;
+                memcpy(address, sockAddr, ((const SOSockAddr *)sockAddr)->len);
+                result = IOS_Ioctl(fd,
+                                   SO_IOCTL_GET_SOCK_NAME,
+                                   request,
+                                   sizeof(request->mSocket),
+                                   address,
+                                   ((const SOSockAddr *)sockAddr)->len);
+                if (result >= 0) {
+                    memcpy(sockAddr, address, address->len);
+                }
+                SOiFree(SO_MEMORY_REQUEST, request, size);
+            }
+        }
+        result = SOiConclude(NULL, result);
+    }
+
+    return result;
+}
+
 int SORecvFrom(int s, void *buf, int len, int flags, void *sockFrom) {
     return fn_802F6D84(NULL, s, buf, len, flags, sockFrom);
 }
@@ -3775,6 +4259,123 @@ u16 SOHtoNs(u16 hostshort) {
     return hostshort;
 }
 
+// Whether the driver can use the caller's buffer without a copy.
+static inline BOOL isUsableByDriver(const void *buffer, int length) {
+    return (u32)buffer % 32 == 0 && length % 32 == 0 && (!SOiIsBufferAddrCheck() || SO_IS_MEM2(buffer));
+}
+
+// TODO: receives data for a caller, and the address of the sender if one is asked for.
+int fn_802F6D84(const char *caller, int s, void *buf, int len, int flags, void *sockFrom) {
+    s32 fd;
+    BOOL isDirect;
+    u8 *data;
+    u32 size;
+    int result;
+    SORecvFromWork *request;
+    SOSockAddr *address;
+    SORecvFromBlocks *blocks;
+
+    result = SOiPrepare(caller, &fd);
+    if (result == SO_SUCCESS) {
+        if (sockFrom != NULL && SO_IS_INVALID_ADDRESS(sockFrom)) {
+            result = SO_ERR_INVALID_ARGUMENT;
+        } else if (len < 0 || (len > 0 && buf == NULL)) {
+            result = SO_ERR_INVALID_ARGUMENT;
+        } else {
+            isDirect = len == 0 || isUsableByDriver(buf, len);
+            size = OSRoundUp32B((sockFrom == NULL ? 0 : ((const SOSockAddr *)sockFrom)->len) +
+                                offsetof(SORecvFromWork, mBlocks.mAddress));
+            request = (SORecvFromWork *)SOiAlloc(SO_MEMORY_REQUEST, size);
+            data = (u8 *)(!isDirect ? SOiAlloc(SO_MEMORY_RECEIVE, OSRoundUp32B(len)) : buf);
+            if (request == NULL || data == NULL) {
+                result = SO_ERR_NO_MEMORY;
+            } else {
+                blocks = &request->mBlocks;
+                address = &blocks->mAddress;
+                blocks->mInput.mSocket = s;
+                blocks->mInput.mFlags = flags;
+                request->mVectors[0].base = (u8 *)&blocks->mInput;
+                request->mVectors[0].length = sizeof(SORecvFromInput);
+                request->mVectors[1].base = data;
+                request->mVectors[1].length = len;
+                if (sockFrom == NULL) {
+                    request->mVectors[2].base = NULL;
+                    request->mVectors[2].length = 0;
+                    result = IOS_Ioctlv(fd, SO_IOCTLV_RECV_FROM, 1, 2, request->mVectors);
+                } else {
+                    memcpy(address, sockFrom, ((const SOSockAddr *)sockFrom)->len);
+                    request->mVectors[2].base = (u8 *)address;
+                    request->mVectors[2].length = ((const SOSockAddr *)sockFrom)->len;
+                    result = IOS_Ioctlv(fd, SO_IOCTLV_RECV_FROM, 1, 2, request->mVectors);
+                    if (result >= 0) {
+                        u32 length = ((const SOSockAddr *)sockFrom)->len;
+                        memcpy(sockFrom, address, length > address->len ? address->len : length);
+                    }
+                }
+                if (result >= 0 && !isDirect) {
+                    memcpy(buf, data, len);
+                }
+            }
+            if (!isDirect) {
+                SOiFree(SO_MEMORY_RECEIVE, data, OSRoundUp32B(len));
+            }
+            SOiFree(SO_MEMORY_REQUEST, request, size);
+        }
+        result = SOiConclude(caller, result);
+    }
+    return result;
+}
+
+// TODO: sends data for a caller, to an address if one is given.
+int fn_802F7024(const char *caller, int s, const void *buf, int len, int flags, const void *sockTo) {
+    s32 fd;
+    BOOL isDirect;
+    u8 *data;
+    SOSendToInput *input;
+    SOSendToWork *request;
+    int result;
+
+    result = SOiPrepare(caller, &fd);
+    if (result == SO_SUCCESS) {
+        if (sockTo != NULL && SO_IS_INVALID_ADDRESS(sockTo)) {
+            result = SO_ERR_INVALID_ARGUMENT;
+        } else if (len < 0 || (len > 0 && buf == NULL)) {
+            result = SO_ERR_INVALID_ARGUMENT;
+        } else {
+            isDirect = len == 0 || isUsableByDriver(buf, len);
+            request = (SOSendToWork *)SOiAlloc(SO_MEMORY_REQUEST, OSRoundUp32B(sizeof(SOSendToWork)));
+            data = (u8 *)(!isDirect ? SOiAlloc(SO_MEMORY_SEND, OSRoundUp32B(len)) : (void *)buf);
+            if (request == NULL || data == NULL) {
+                result = SO_ERR_NO_MEMORY;
+            } else {
+                input = &request->mInput;
+                input->mSocket = s;
+                input->mFlags = flags;
+                if (sockTo == NULL) {
+                    input->mHasAddress = FALSE;
+                } else {
+                    input->mHasAddress = TRUE;
+                    memcpy(input->mAddress, sockTo, ((const SOSockAddr *)sockTo)->len);
+                }
+                if (!isDirect) {
+                    memcpy(data, buf, len);
+                }
+                request->mVectors[0].base = data;
+                request->mVectors[0].length = len;
+                request->mVectors[1].base = (u8 *)input;
+                request->mVectors[1].length = sizeof(SOSendToInput);
+                result = IOS_Ioctlv(fd, SO_IOCTLV_SEND_TO, 2, 0, request->mVectors);
+            }
+            if (!isDirect) {
+                SOiFree(SO_MEMORY_SEND, data, OSRoundUp32B(len));
+            }
+            SOiFree(SO_MEMORY_REQUEST, request, OSRoundUp32B(sizeof(SOSendToWork)));
+        }
+        result = SOiConclude(caller, result);
+    }
+    return result;
+}
+
 s32 SOGetHostID() {
     s32 fd;
     int result;
@@ -3788,6 +4389,50 @@ s32 SOGetHostID() {
     }
 
     return hostId;
+}
+
+SOHostEnt *SOGetHostByName(const char *name) {
+    s32 fd;
+    int result;
+    int length;
+    u32 size;
+    s32 offset;
+    SOHostEnt *hostEnt = NULL;
+    char *request;
+    SOHostEntBuffer *buffer;
+
+    result = SOiPrepare(NULL, &fd);
+    if (result == SO_SUCCESS) {
+        if (name == NULL) {
+            result = SO_ERR_INVALID_ARGUMENT;
+        } else {
+            length = strlen(name);
+            size = OSRoundUp32B(length + 1);
+            request = (char *)SOiAlloc(SO_MEMORY_REQUEST, size);
+            buffer = SOiGetSysWork()->mHostEnt;
+            if (request == NULL) {
+                result = SO_ERR_NO_MEMORY;
+            } else {
+                strcpy(request, name);
+                result = IOS_Ioctl(fd, SO_IOCTL_GET_HOST_BY_NAME, request, length + 1, buffer, sizeof(SOHostEntBuffer));
+                if (result >= 0) {
+                    // The driver gives addresses of its own. The name is at the start of the data.
+                    offset = buffer->mData - (u8 *)buffer->mHostEnt.name;
+                    for (u8 **address = buffer->mAddresses; *address != NULL; address++) {
+                        *address += offset;
+                    }
+                    buffer->mHostEnt.aliases = (char **)((u8 *)buffer->mHostEnt.aliases + offset);
+                    buffer->mHostEnt.name += offset;
+                    buffer->mHostEnt.addrList = (u8 **)((u8 *)buffer->mHostEnt.addrList + offset);
+                    hostEnt = &buffer->mHostEnt;
+                }
+                SOiFree(SO_MEMORY_REQUEST, request, size);
+            }
+        }
+        SOiConclude(NULL, result);
+    }
+
+    return hostEnt;
 }
 
 // The size of the service name is taken from the node name, except in its vector.
