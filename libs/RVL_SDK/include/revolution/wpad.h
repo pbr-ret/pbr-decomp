@@ -308,7 +308,7 @@ typedef void (*WPADSaveCallback)(int status);
 void WPADInit(void);
 void WPADShutdown(void);
 
-BOOL WPADStartSimpleSync(void);
+BOOL fn_802A7AE0(u8 channel);
 BOOL WPADStartFastSimpleSync(void);
 BOOL WPADStopSimpleSync(void);
 BOOL WPADStartClearDevice(void);
