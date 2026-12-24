@@ -396,6 +396,7 @@ int SOiWaitForDHCPEx(int timeOut);
 int fn_802F61FC(int pf, int type, int protocol);
 int fn_802F6374(int s, int arg1);
 int fn_802F6428(int s, void *sockAddr);
+int SOGetSockName(int s, void *sockAddr);
 int fn_802F6D84(const char *caller, int s, void *buf, int len, int flags, void *sockFrom);
 int fn_802F7024(const char *caller, int s, const void *buf, int len, int flags, const void *sockTo);
 void fn_80300C10(Unk80300C10 *state, const u8 *key, u32 keySize);
