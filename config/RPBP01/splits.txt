@@ -865,6 +865,7 @@ src/.unsorted/801CCBCC.cpp:
 	extab       start:0x80006638 end:0x80006640
 	extabindex  start:0x80006894 end:0x800068A0
 	.text       start:0x801CCBCC end:0x801CCD64
+	.sdata      start:0x8063D6A8 end:0x8063D6B0
 
 libs/MSL_C/src/scanf.c:
 	extab       start:0x80006640 end:0x80006658
@@ -891,6 +892,7 @@ src/.unsorted/801CFC00.cpp:
 	extab       start:0x80006670 end:0x80006678
 	extabindex  start:0x800068E8 end:0x800068F4
 	.text       start:0x801CFC00 end:0x801CFC84
+	.sdata2     start:0x80641778 end:0x80641790
 
 libs/MSL_C/src/strtoul.c:
 	extab       start:0x80006678 end:0x800066A0
