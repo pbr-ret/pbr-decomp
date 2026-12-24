@@ -40,13 +40,14 @@ struct Unk8015F6E0 {
     /* 0x134D8 */ u8 _unk134D8[0x45114];
     /* 0x585EC */ Unk8011C974 _585ec;
     /* 0x660B8 */ Unk803978A8 _660b8[3];
-    /* 0x660E2 */ u8 _660e2[0x48];
+    /* 0x660E2 */ u16 _660e2[3][12]; // names of _660b8
     /* 0x6612A */ u8 _unk6612A[0x9DD6];
 };
 
 int fn_8015E610();
 void fn_8015E634(int arg0, int arg1);
 int fn_8015E784();
+u32 fn_8015F660();
 Unk8015F690 *fn_8015F690();
 Unk8015F6E0 *fn_8015F6B0(u8 arg0);
 Unk8015F6E0 *fn_8015F6E0();
