@@ -13,6 +13,8 @@ struct Unk8000748C {
 };
 
 void fn_800074D4();
+// TODO Name: sets whether fn_8000764C looks for the current floor in lbl_803E22D8.
+void fn_80007564(u8 arg0);
 u32 fn_80007578(u32 arg0);
 
 extern "C" {

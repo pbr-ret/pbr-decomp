@@ -1,11 +1,16 @@
 #pragma once
 
+#include ".unsorted/80226364.hpp"
 #include "gs/GScolor.hpp"
 #include "gs/GSmath.hpp"
 
 #include <revolution.h>
 #include <revolution/kpad.h>
 
+class GSobject;
+class GSparticle;
+class GSscene;
+struct GSsceneData;
 struct Unk80058FD4;
 
 namespace eftseq {
@@ -139,5 +144,103 @@ private:
     /* 0x228 */ Unk800513B8_228 mButtons[100];
 };
 
+// TODO The scenes of the title: the logo, the language's title and the background.
+// size: 0x78
+class Unk80475338 {
+public:
+    /* 0x00 */ f64 mTime;
+    /* 0x08 */ u8 _unk08[0x4];
+    // Texts of the three buttons.
+    /* 0x0C */ u16 _0C[4];
+    /* 0x14 */ u16 _14[4];
+    /* 0x1C */ u16 _1C[4];
+    /* 0x24 */ u8 mIsVisible;
+    /* 0x28 */ GSscene *mScene;
+    /* 0x2C */ GSscene *mLanguageScene;
+    /* 0x30 */ GSscene *mBackgroundScene;
+    /* 0x34 */ GSscene *mPreviousScene;
+    /* 0x38 */ GSobject *mObject;
+    /* 0x3C */ GSobject *mBackgroundObject;
+    /* 0x40 */ GSobject *mLanguageObject;
+    /* 0x44 */ u32 _44;
+    /* 0x48 */ u32 _48;
+    // Cameras to give back to the render targets 4 and 2.
+    /* 0x4C */ u32 mPreviousCamera;
+    /* 0x50 */ u32 mPreviousBackgroundCamera;
+    /* 0x54 */ GSsceneData *mSceneData;
+    /* 0x58 */ GSsceneData *mLanguageSceneData;
+    /* 0x5C */ GSsceneData *mBackgroundSceneData;
+    /* 0x60 */ GSparticle *mBackgroundParticle;
+    /* 0x64 */ GSparticle *mParticle;
+    /* 0x68 */ s32 mLensFlare;
+    /* 0x6C */ u8 _unk6C[0x4];
+    // Background: 0 title, 1 and 2 archive 111, 3 archive 1030.
+    /* 0x70 */ u16 mBackground : 2;
+    // 0 none, 1 loaded, 2 shown
+    /* 0x70 */ u16 mBackgroundState : 2;
+
+    // TODO Name: loads the scene of the logo.
+    void fn_80054498();
+    // TODO Name: frees what fn_80054498 loads.
+    void fn_80054730();
+    // TODO Name: returns mObject.
+    GSobject *fn_800547F4();
+    // TODO Name: loads the scene of the title in the current language.
+    void fn_800547FC();
+    // TODO Name: frees what fn_800547FC loads.
+    void fn_80054914();
+    // TODO Name: returns mLanguageObject.
+    GSobject *fn_8005498C();
+    // TODO Name: shows or hides the objects of the scene of the logo.
+    void fn_80054994(u32 isVisible);
+    // TODO Name: loads a background.
+    void fn_80054A34(int background);
+    // TODO Name: shows the background loaded by fn_80054A34.
+    void fn_80054E58();
+    // TODO Name: frees the background.
+    void fn_80055064();
+    // TODO Name: returns mBackgroundObject.
+    GSobject *fn_80055278();
+    // TODO Name: clears the object.
+    void fn_80055280();
+    // TODO Name: starts mParticle.
+    void fn_800552D8();
+    // TODO Name: returns the archive of the title in the current language.
+    u32 fn_800552F8();
+    // TODO Name: the next four return the ids of files of that archive: scene, particles, background scene, layout.
+    u32 fn_80055328();
+    u32 fn_80055358();
+    u32 fn_8005538C();
+    u32 fn_800553C0();
+    // TODO Name: loads that archive.
+    void fn_800553F4();
+    // TODO Name: frees that archive.
+    void fn_80055428();
+};
+
+// Name known from RTTI.
+// size: 0x4
+class FloorModule_MenuTitle : public gsapi::FloorModuleInterface {
+public:
+    FloorModule_MenuTitle();
+
+    // vtable pointer: 0x0
+    /* 0x08 */ virtual ~FloorModule_MenuTitle();
+    /* 0x0C */ virtual void fn_80169888(u32 id, u32 arg1);
+    /* 0x10 */ virtual void fn_801698C0(u32 id, u32 arg1);
+    /* 0x14 */ virtual void fn_80169E88(u32 id, u32 arg1);
+    /* 0x18 */ virtual void fn_80169E8C(u32 id, u32 arg1);
+    /* 0x1C */ virtual void fn_8016A088(u32 id, u32 arg1);
+};
+
+extern Unk80475338 lbl_80475338;
+extern Unk80475338 *lbl_8063D488;
+
+// TODO Name: hides the layouts of the title.
 void fn_80054158();
+// TODO Name: shows the layouts of the title.
 void fn_800541AC();
+// TODO Name: called with 0 to 3 when the buttons of the title are ready.
+void fn_80054490(int arg0);
+// TODO Name: called with the opacity of the states 2 to 7 of the title.
+void fn_80054494(u8 alpha);

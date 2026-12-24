@@ -41,9 +41,15 @@ struct Unk8015F6E0 {
     /* 0x6612A */ u8 _unk6612A[0x9DD6];
 };
 
+// TODO Name: the title calls it at each frame until it returns TRUE.
+BOOL fn_8015D580();
 int fn_8015E610();
+// TODO Name: once fn_8015D580 returns TRUE, the title goes to its state 30 if this is TRUE, and to 35 otherwise.
+BOOL fn_8015E62C();
 void fn_8015E634(int arg0, int arg1);
 int fn_8015E784();
+// TODO Name: returns the message that the title shows in its states 30 and 35, or 0xFFFFFFFF for none.
+u32 fn_8015F660();
 Unk8015F690 *fn_8015F690();
 Unk8015F6E0 *fn_8015F6B0(u8 arg0);
 Unk8015F6E0 *fn_8015F6E0();

@@ -26,12 +26,13 @@ void fn_800074E8(void) {
         lbl_8063E918->_00 = 1;
     }
 }
-
-void fn_80007564(u8 v) {
-    if (lbl_8063E918 != NULL) {
-        lbl_8063E918->_01 = v;
-    }
 }
+
+// TODO Name: sets whether fn_8000764C looks for the current floor in lbl_803E22D8.
+void fn_80007564(u8 arg0) {
+    if (lbl_8063E918 != NULL) {
+        lbl_8063E918->_01 = arg0;
+    }
 }
 
 // TODO Name: replaces _10 and returns its old value, 0 without an object
