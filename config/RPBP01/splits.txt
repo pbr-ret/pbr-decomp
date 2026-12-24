@@ -135,6 +135,9 @@ src/.unsorted/800310D8.cpp:
 src/.unsorted/80031544.cpp:
 	.text       start:0x80031544 end:0x800321E4
 	.ctors      start:0x803E1EB0 end:0x803E1EB4
+	.data       start:0x8040A0F0 end:0x8040A194
+	.sbss       start:0x8063EA28 end:0x8063EA30
+	.sdata2     start:0x80640788 end:0x806407A8
 
 src/.unsorted/800321E4.cpp:
 	.text       start:0x800321E4 end:0x800324A8
