@@ -529,6 +529,11 @@ src/.unsorted/8013A930.cpp:
 src/.unsorted/8013F044.cpp:
 	.text       start:0x8013F044 end:0x8014FEA8
 	.ctors      start:0x803E1F9C end:0x803E1FA0
+	.data       start:0x8041D438 end:0x8041E210
+	.bss        start:0x80485E00 end:0x804872A0
+	.sdata      start:0x8063D578 end:0x8063D588
+	.sbss       start:0x8063EFB0 end:0x8063EFB8
+	.sdata2     start:0x80641410 end:0x80641480
 
 src/.unsorted/8014FEA8.cpp:
 	.text       start:0x8014FEA8 end:0x80151474
