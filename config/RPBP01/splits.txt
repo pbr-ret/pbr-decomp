@@ -2263,6 +2263,8 @@ libs/RVL_SDK/src/axfx/AXFXChorus.c:
 
 src/.unsorted/802959F8.cpp:
 	.text       start:0x802959F8 end:0x80296480
+	.data       start:0x8043A770 end:0x8043A970
+	.sdata2     start:0x80642938 end:0x80642968
 
 libs/RVL_SDK/src/axfx/AXFXSrcCoef.c:
 	.text       start:0x80296480 end:0x80296494
