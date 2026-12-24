@@ -53,11 +53,6 @@ static inline const wchar_t *fn_8014DCF4Inline(void) {
     return lbl_8063D578->_17c[lbl_8063D578->_d49];
 }
 
-// TODO Replace with proper imports
-extern "C" {
-void fn_8011F050();
-}
-
 extern const f32 lbl_8064144C;
 extern const u16 lbl_80641470;
 extern const u16 lbl_80641472;
