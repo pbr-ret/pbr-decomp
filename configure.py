@@ -741,7 +741,7 @@ config.libs = [
             Object(Matching, "gx/GXBump.c"),
             Object(Matching, "gx/GXTev.c"),
             Object(Matching, "gx/GXPixel.c"),
-            Object(NonMatching, "gx/GXDraw.c"),
+            Object(Matching, "gx/GXDraw.c"),
             Object(Matching, "gx/GXDisplayList.c"),
             Object(NonMatching, "gx/GXTransform.c"),
             Object(Matching, "gx/GXPerf.c"),
