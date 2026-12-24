@@ -80,7 +80,6 @@ double cos(double);
 extern f32 lbl_8064105C;
 extern f32 lbl_8064106C;
 extern f32 lbl_80641080;
-extern u16 lbl_8063EEEE;
 double sin(double);
 
 // TODO GSvideo has no accessor for this member yet. Only the helper below reads it at its offset; it goes away once the

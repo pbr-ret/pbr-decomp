@@ -7,6 +7,7 @@ struct Unk8025402C;
 struct Unk802540F8;
 
 /* 0x8047D1D8 */ extern u16 lbl_8047D1D8[16][32]; // texts of the layouts
+/* 0x8063EEEE */ extern u16 lbl_8063EEEE;         // elements of the layout 12 that are shown
 
 s32 fn_800C5968();
 s32 fn_800CACF8();

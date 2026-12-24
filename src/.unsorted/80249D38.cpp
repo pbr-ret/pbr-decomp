@@ -225,7 +225,7 @@ void Unk80249D38::fn_8024A464(void *file) {
         u32 size = glyph[1] << 16 | glyph[2];
         _D40[i]._4 = size;
         if (size != 0) {
-            _D40[i]._8 = reinterpret_cast<s16 *>(glyph + 3);
+            _D40[i]._8 = reinterpret_cast<Unk80249D38_D40_8 *>(glyph + 3);
             _D44[i]._0 = glyph[3];
             _D44[i]._2 = glyph[4];
             _D44[i]._4 = glyph[5];
@@ -1494,25 +1494,25 @@ u32 Unk80249D38::fn_8024D918(const u16 *text, s32 x, s32 y, u16 scale, const GSc
 }
 
 // TODO Name: draws the outline of a glyph as line strips.
-// TODO Does not match yet: the game does not move the reads of a point before the vertex of the previous one.
 void fn_8024E338(
-    const s16 *outline, const GSvec2 &position, const GScolor<u8> &color, const GSvec2 &scale, const GSvec2 &offset) {
+    s16 *outline, const GSvec2 &position, const GScolor<u8> &color, const GSvec2 &scale, const GSvec2 &offset) {
     GSvec2 point;
+    s16 *data = outline;
+    s32 i;
     GSvec2 origin(lbl_8063F8DC / 32.0f, lbl_8063F8E0 / 32.0f);
     origin += position;
     origin += offset;
     GSrender::sInstance->setPrimitiveType(GX_LINESTRIP);
-    u16 stripCount = *outline++;
+    u16 stripCount = *data++;
     if (stripCount == 0xFFFF) {
         return;
     }
-    for (s32 i = 0; i < stripCount; i++) {
-        u16 pointCount = *outline++;
+    for (i = 0; i < stripCount; i++) {
+        u16 pointCount = *data++;
         GSrender::sInstance->fn_8023352C(pointCount);
         for (s32 j = 0; j < pointCount; j++) {
-            point.x = outline[0] / 32.0f;
-            point.y = outline[1] / 32.0f;
-            outline += 2;
+            point.x = *data++ / 32.0f;
+            point.y = *data++ / 32.0f;
             point.x *= scale.x;
             point.y *= scale.y;
             point += origin;
@@ -1532,7 +1532,316 @@ void fn_8024E338(
 /* 0x80424D40 */ static s16 lbl_80424D40[8] = {-64, 64, 64, -64, -96, 96, 0, 0};
 /* 0x80424D50 */ static s16 lbl_80424D50[8] = {-64, -64, 64, 64, 0, 0, 96, -96};
 
-// TODO fn_8024E7F8: draws a glyph made of polygons, and moves the position to the next one.
+// TODO Name: sets the width of lines.
+static inline void setLineWidth(u8 width, GXTexOffset texOffsets) {
+    GSrender *render = GSrender::sInstance;
+    render->getState()->mCurr.mLineWidth = width;
+    render->getState()->mCurr.mLineTexOffsets = texOffsets;
+    render->getState()->_4 |= 1 << 2;
+    render->getState()->_0 |= 1 << 0;
+}
+
+// TODO Name: draws a glyph made of polygons if arg5 is set, and moves the position to the next one.
+// TODO Does not match yet: the registers of the locals and the order of a few instructions.
+void Unk80249D38::fn_8024E7F8(u16 code, s16 dx, s16 dy, s16 scale, u8 flags, BOOL arg5) {
+    s16 spacing = _D54;
+    Unk80249D38_D40_8 *shape;
+    GSvec2 offset;
+    GSvec2 position(dx, dy);
+    GSvec2 scales;
+    GScolor<u8> color;
+    f32 u;
+    f32 v;
+    f32 uScale;
+    f32 vScale;
+    f32 scaleX;
+    f32 scaleY;
+    s16 advance;
+    f32 left;
+    s16 width;
+    u16 *outline;
+    s16 i;
+    s16 j;
+    u16 pointCount;
+    u16 count;
+    f32 px;
+    f32 py;
+    f32 x;
+    f32 y;
+    if (!(flags & 0x10)) {
+        u = 0.0f;
+        v = 0.0f;
+        uScale = 1.0f;
+        vScale = 1.0f;
+    } else {
+        u = _D5C;
+        v = _D60;
+        uScale = _D64;
+        vScale = _D68;
+    }
+    shape = NULL;
+    for (s16 glyph = 0; glyph < _D3C; glyph++) {
+        if (code == _D40[glyph]._0) {
+            shape = _D40[glyph]._8;
+            break;
+        }
+    }
+    if (lbl_8063F8E4 != 0) {
+        spacing *= 3;
+        scaleX = scale / 16384.0f * lbl_8063F8D8;
+        scaleY = scale / 16384.0f;
+    } else {
+        scaleY = scale / 16384.0f;
+        scaleX = scaleY;
+    }
+    scales.x = scaleX;
+    scales.y = scaleY;
+    if (shape == NULL) {
+        advance = (spacing + 4800) * scaleX;
+        color = _D48;
+        if (arg5) {
+            f32 screenX = lbl_8063F8DC / 32.0f + dx;
+            f32 screenY = lbl_8063F8E0 / 32.0f + dy;
+            if (screenX >= -790.0f && screenX <= 790.0f && screenY >= -630.0f && screenY <= 630.0f) {
+                GSrender::sInstance->setPrimitiveType(GX_TRIANGLESTRIP);
+                GSrender::sInstance->fn_8023352C(4);
+                left = -75.0f * scaleX;
+                px = -75.0f;
+                py = 75.0f;
+                x = px * scaleX;
+                x += dx;
+                x += lbl_8063F8DC / 32.0f - left;
+                y = py * scaleY;
+                y += dy;
+                y += lbl_8063F8E0 / 32.0f;
+                GXPosition2f32(x, y);
+                GXColor1u32(*(const u32 *)&color);
+                px = -75.0f;
+                py = -75.0f;
+                x = px * scaleX;
+                x += dx;
+                x += lbl_8063F8DC / 32.0f - left;
+                y = py * scaleY;
+                y += dy;
+                y += lbl_8063F8E0 / 32.0f;
+                GXPosition2f32(x, y);
+                GXColor1u32(*(const u32 *)&color);
+                px = 75.0f;
+                py = 75.0f;
+                x = px * scaleX;
+                x += dx;
+                x += lbl_8063F8DC / 32.0f - left;
+                y = py * scaleY;
+                y += dy;
+                y += lbl_8063F8E0 / 32.0f;
+                GXPosition2f32(x, y);
+                GXColor1u32(*(const u32 *)&color);
+                px = 75.0f;
+                py = -75.0f;
+                x = px * scaleX;
+                x += dx;
+                x += lbl_8063F8DC / 32.0f - left;
+                y = py * scaleY;
+                y += dy;
+                y += lbl_8063F8E0 / 32.0f;
+                GXPosition2f32(x, y);
+                GXColor1u32(*(const u32 *)&color);
+                GSrender::sInstance->fn_80233580();
+            }
+        }
+        lbl_8063F8DC += advance;
+        return;
+    }
+    left = shape->_0 / 32 * scaleX;
+    width = shape->_2 - shape->_0;
+    if (lbl_8063F8E4 == 0 && width != 4800) {
+        width = 4800;
+        left = -75.0f * scaleX;
+    }
+    advance = (s16)(width + spacing) * scaleX;
+    if (arg5) {
+        f32 screenX = lbl_8063F8DC / 32.0f + dx;
+        f32 screenY = lbl_8063F8E0 / 32.0f + dy;
+        if (screenX >= -790.0f && screenX <= 790.0f && screenY >= -630.0f && screenY <= 630.0f) {
+            // The outline follows the strips.
+            count = shape->_8;
+            outline = shape->_A;
+            for (i = 0; i < count; i++) {
+                pointCount = *outline++;
+                for (j = 0; j < pointCount; j++) {
+                    outline += 3;
+                }
+            }
+            if (flags & 1) {
+                color = _D4C;
+                color.a = color.a * _D48.a / 255;
+                GSrender::sInstance->setPrimitiveType(GX_TRIANGLESTRIP);
+                u16 *point = shape->_A;
+                count = shape->_8;
+                for (i = 0; i < count; i++) {
+                    pointCount = *point++;
+                    GSrender::sInstance->fn_8023352C(pointCount);
+                    for (j = 0; j < pointCount; j++) {
+                        px = (s16)point[0] / 32.0f;
+                        py = (s16)point[1] / 32.0f;
+                        px += 15.0f;
+                        py += 12.0f;
+                        point += 3;
+                        x = px * scaleX;
+                        x += dx;
+                        x += lbl_8063F8DC / 32.0f - left;
+                        y = py * scaleY;
+                        y += dy;
+                        y += lbl_8063F8E0 / 32.0f;
+                        GXPosition2f32(x, y);
+                        GXColor1u32(*(const u32 *)&color);
+                    }
+                    GSrender::sInstance->fn_80233580();
+                }
+            }
+            if (flags & 4) {
+                color = _D50;
+                color.a = color.a * _D48.a / 255;
+                setLineWidth(12, GX_TO_ZERO);
+                for (u32 corner = 0; corner < 4; corner++) {
+                    GSvec2 direction(lbl_80424D20[corner][0], lbl_80424D20[corner][1]);
+                    offset.x = direction.x * scales.x - left;
+                    offset.y = direction.y * scales.y;
+                    fn_8024E338(reinterpret_cast<s16 *>(outline), position, color, scales, offset);
+                }
+            }
+            if (flags & 0x20) {
+                color = _D50;
+                color.a = color.a * _D48.a / 255;
+                GSrender::sInstance->setPrimitiveType(GX_TRIANGLESTRIP);
+                for (u32 copy = 0; copy < 8; copy++) {
+                    count = shape->_8;
+                    u16 *point = shape->_A;
+                    for (i = 0; i < count; i++) {
+                        pointCount = *point++;
+                        GSrender::sInstance->fn_8023352C(pointCount);
+                        s32 penX = lbl_8063F8DC;
+                        s32 penY = lbl_8063F8E0;
+                        s16 offsetX = lbl_80424D40[copy];
+                        s16 offsetY = lbl_80424D50[copy];
+                        for (j = 0; j < pointCount; j++) {
+                            px = (s16)point[0] / 32.0f;
+                            py = (s16)point[1] / 32.0f;
+                            // Bug of the original: the vertices of the strips are three values long.
+                            point += 2;
+                            x = px * scaleX;
+                            x += dx;
+                            x += penX / 32.0f - left;
+                            x += offsetX;
+                            y = py * scaleY;
+                            y += dy;
+                            y += penY / 32.0f;
+                            y += offsetY;
+                            GXPosition2f32(x, y);
+                            GXColor1u32(*(const u32 *)&color);
+                        }
+                        GSrender::sInstance->fn_80233580();
+                    }
+                }
+            }
+            color = _D48;
+            GSrender::sInstance->setPrimitiveType(GX_TRIANGLESTRIP);
+            u16 *point = shape->_A;
+            count = shape->_8;
+            if (!(flags & 8)) {
+                for (i = 0; i < count; i++) {
+                    pointCount = *point++;
+                    GSrender::sInstance->fn_8023352C(pointCount);
+                    for (j = 0; j < pointCount; j++) {
+                        px = (s16)point[0] / 32.0f;
+                        py = (s16)point[1] / 32.0f;
+                        point += 3;
+                        x = px * scaleX;
+                        x += dx;
+                        x += lbl_8063F8DC / 32.0f - left;
+                        y = py * scaleY;
+                        y += dy;
+                        y += lbl_8063F8E0 / 32.0f;
+                        GXPosition2f32(x, y);
+                        GXColor1u32(*(const u32 *)&color);
+                    }
+                    GSrender::sInstance->fn_80233580();
+                }
+                if ((flags & 0x44) == 4) {
+                    color = _D50;
+                    color.a = color.a * _D48.a / 255;
+                    u32 alpha = color.a;
+                    color.a = (s32)alpha / 2;
+                    offset.x = -left;
+                    offset.y = 0.0f;
+                    setLineWidth(6, GX_TO_ZERO);
+                    fn_8024E338(reinterpret_cast<s16 *>(outline), position, color, scales, offset);
+                }
+            } else {
+                fn_802380BC(GSrender::sInstance, _D24);
+                GSrender::sInstance->setTexture(0, _D58);
+                for (i = 0; i < count; i++) {
+                    pointCount = *point++;
+                    GSrender::sInstance->fn_8023352C(pointCount);
+                    for (j = 0; j < pointCount; j++) {
+                        px = (s16)point[0] / 32.0f;
+                        py = (s16)point[1] / 32.0f;
+                        const Unk80249D38_Vertex *vertex = reinterpret_cast<const Unk80249D38_Vertex *>(point);
+                        u32 s = vertex->_4;
+                        u32 t = vertex->_5;
+                        f32 textureU = (f32)s / _D58->getWidth();
+                        f32 textureV = (f32)t / _D58->getHeight();
+                        x = px * scaleX;
+                        x += dx;
+                        x += lbl_8063F8DC / 32.0f - left;
+                        y = py * scaleY;
+                        y += dy;
+                        y += lbl_8063F8E0 / 32.0f;
+                        textureU *= uScale;
+                        textureU += u;
+                        textureV *= vScale;
+                        textureV += v;
+                        point += 3;
+                        GXPosition2f32(x, y);
+                        GXColor1u32(*(const u32 *)&color);
+                        GXTexCoord2f32(textureU, textureV);
+                    }
+                    GSrender::sInstance->fn_80233580();
+                }
+                fn_802380BC(GSrender::sInstance, _D20);
+            }
+            if (!(flags & 0xE)) {
+                count = *outline;
+                if (count != 0xFFFF) {
+                    u16 *point = outline + 1;
+                    color = _D48;
+                    color.a /= 2;
+                    GSrender::sInstance->setPrimitiveType(GX_LINESTRIP);
+                    setLineWidth(6, GX_TO_ZERO);
+                    for (i = 0; i < count; i++) {
+                        pointCount = *point++;
+                        GSrender::sInstance->fn_8023352C(pointCount);
+                        for (j = 0; j < pointCount; j++) {
+                            px = (s16)point[0] / 32.0f;
+                            py = (s16)point[1] / 32.0f;
+                            point += 2;
+                            x = px * scaleX;
+                            x += dx;
+                            x += lbl_8063F8DC / 32.0f - left;
+                            y = py * scaleY;
+                            y += dy;
+                            y += lbl_8063F8E0 / 32.0f;
+                            GXPosition2f32(x, y);
+                            GXColor1u32(*(const u32 *)&color);
+                        }
+                        GSrender::sInstance->fn_80233580();
+                    }
+                }
+            }
+        }
+    }
+    lbl_8063F8DC += advance;
+}
 
 // TODO Name: sets the color of the shadow with 0, of the outline with 1.
 void Unk80249D38::fn_8024F86C(u32 index, GScolor<u8> color) {
