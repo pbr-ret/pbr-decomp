@@ -321,7 +321,7 @@ void fn_8000EEBC(Unk8063E970 *p);
 int fn_8000EEF4(Unk8063E970 *arg0, int *arg1, int *arg2, int arg3);
 u32 fn_8000FE58(void *p, u32 a, u32 b, u32 c, u32 d);
 u32 fn_8000FECC(u32 n);
-u32 fn_8000FF40(u32 *p);
+u16 fn_8000FF40(u32 *p);
 int fn_8000FF64(Unk8063E970 *p, int x);
 int fn_80010078(void *p, int *a, int *b, int *c, int k);
 int fn_800101FC(Unk8063E970 *arg0, int *arg1, int *arg2, int *arg3, int arg4);

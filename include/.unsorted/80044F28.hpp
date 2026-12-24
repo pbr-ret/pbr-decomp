@@ -25,7 +25,8 @@ struct Unk80044F28 {
 
 // size: 0x16C
 struct Unk8063EAB8 {
-    /* 0x000 */ u8 _unk000[0xC];
+    /* 0x000 */ s32 _000;
+    /* 0x004 */ u8 _unk004[0x8];
     /* 0x00C */ Unk80044F28 _00C[4];
     /* 0x11C */ u8 _unk11C[0x50];
 };
