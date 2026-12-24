@@ -80,8 +80,7 @@ void EftSeqNodeProgram::fn_8004911C() {
     EftSeqNode::fn_8004911C();
 }
 
-// TODO Does not match yet: _2c is loaded after r31 is saved, in the original before (same instructions).
-f32 EftSeqNodeProgram::fn_800491FC() {
+f32 EftSeqNodeProgram::fn_800491FC() const {
     ProgramEffect *effect = _2c;
     f32 duration = 0.f;
     if (effect != NULL) {
