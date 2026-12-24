@@ -1052,8 +1052,6 @@ void fn_800D1E50(s16 a, Unk8025402C *b) {
 
 extern "C" {
 
-u8 fn_800E64BC(int);
-
 void fn_800D7704(void) {
     u8 n;
     u8 count;
