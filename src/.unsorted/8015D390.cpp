@@ -16,6 +16,6 @@ u8 fn_8015E62C(void) {
 extern u8 lbl_80488300[];
 
 // TODO Name
-u32 fn_8015F660(void) {
+u32 fn_8015F660() {
     return *(u32 *)(lbl_80488300 + 0x18);
 }
