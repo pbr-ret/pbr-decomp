@@ -19,6 +19,8 @@ struct Unk8063EAF0 {
     Unk80048728 *fn_8004DA88(char *name);
     // TODO Name; the same for a file of an fsys archive
     Unk80048728 *fn_8004DBE8(u32 fsysId, u32 fileId);
+    // TODO Name; takes a free effect sequence, or returns NULL
+    Unk800478E4 *fn_8004DD98();
     // TODO Name; gives a sequence back to the pool
     void fn_8004DDCC(Unk800478E4 *sequence);
 };

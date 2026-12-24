@@ -136,8 +136,8 @@ struct Unk80058EA0_1FC_00 {
 // size: 0x8C
 struct Unk80058EA0_1FC {
     /* 0x00 */ Unk80058EA0_1FC_00 _00;
-    /* 0x88 */ s8 _88;
-    /* 0x89 */ u8 _89;
+    /* 0x88 */ s8 _88; // where the Pokemon was found: 0 the party, 1 to 18 a box, -1 nowhere
+    /* 0x89 */ s8 _89; // its place in the party or in the box
     /* 0x8A */ u8 _8a_7 : 1;
     /* 0x8A */ u8 _8a_6 : 1;
     /* 0x8A */ u8 _8a_5 : 1;
@@ -158,7 +158,7 @@ struct Unk80058EA0_548 {
     /* 0x32 */ u16 _32;
     /* 0x34 */ u16 _34[54];
     /* 0xA0 */ u32 _a0;
-    /* 0xA4 */ u8 _a4;
+    /* 0xA4 */ u8 _a4; // one bit for each row of lbl_8063CE34._28
     /* 0xA5 */ u8 _a5;
     /* 0xA6 */ u8 _a6;
     /* 0xA7 */ u8 _a7;

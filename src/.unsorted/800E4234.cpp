@@ -676,7 +676,7 @@ void fn_800E59D4(s32 arg0, u8 arg1) {
 }
 
 // TODO Sets _1ee of the current record.
-void fn_800E59FC(u8 arg0) {
+void fn_800E59FC(s8 arg0) {
     lbl_8047D604._00[lbl_8047D604._0c]._000._1ee = arg0;
 }
 
