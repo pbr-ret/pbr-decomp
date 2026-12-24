@@ -30,7 +30,8 @@ struct Unk8015F6E0 {
     /* 0x00000 */ u32 _0_31 : 1;
     /* 0x00000 */ u32 _unk0_30_0 : 31;
     /* 0x00004 */ u8 _4; // language of the game
-    /* 0x00005 */ u8 _unk5[0xB];
+    /* 0x00005 */ u8 _unk5[0x3];
+    /* 0x00008 */ f64 _8;
     // Profile of the player: fn_80166D6C takes its name, and fn_8017B378 compares its month and day with the current
     // date.
     /* 0x00010 */ Unk80058EA0_548 _00010;
