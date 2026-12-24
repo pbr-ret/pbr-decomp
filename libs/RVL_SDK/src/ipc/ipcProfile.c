@@ -14,7 +14,13 @@ static u32 IpcReqPtrArray[MAX_REQUEST];
 static void AddReqInfo(void* ptr, s32 fd);
 static void DelReqInfo(void* ptr, s32 fd);
 
-DECOMP_FORCE_ACTIVE(ipcProfile_c, IpcFdArray);  // Force `IpcFdArray` to be first
+// From SMGCommunity/Petari (CC0), src/RVL_SDK/ipc/ipcProfile.c
+s32 IPCGetQueueStatus(u32 i) {
+    if (i > 32) {
+        return -1;
+    }
+    return IpcFdArray[i];
+}
 
 void IPCiProfInit() {
     u32 i;

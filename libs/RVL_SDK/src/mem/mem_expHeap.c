@@ -350,7 +350,7 @@ u32 MEMResizeForMBlockExpHeap(MEMHeapHandle heap, void* block, u32 size) {
         }
 
         if (!search || size > head->blockSize + search->blockSize + sizeof(MEMiExpHeapMBlockHead)) {
-            UnlockHeap(heap);
+            // This SDK version does not unlock the heap here.
             return 0;
         } else {
             Region region;
@@ -452,6 +452,18 @@ u32 MEMGetAllocatableSizeForExpHeapEx(MEMHeapHandle heap, int align) {
 
     UnlockHeap(heap);
     return maxSize;
+}
+
+// Not in the imported source: written from the original binary.
+u16 MEMSetGroupIDForExpHeap(MEMHeapHandle heap, u16 groupID) {
+    MEMiExpHeapHead* ext = GetExpHeapHeadPtrFromHandle_(heap);
+    BOOL enabled = OSDisableInterrupts();
+    u16 prevGroupID = ext->groupID;
+
+    ext->groupID = groupID;
+    OSRestoreInterrupts(enabled);
+
+    return prevGroupID;
 }
 
 void MEMVisitAllocatedForExpHeap(MEMHeapHandle heap, void (*visitor)(void*, MEMHeapHandle, u32), u32 param) {

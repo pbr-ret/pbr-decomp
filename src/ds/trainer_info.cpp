@@ -1,17 +1,12 @@
 #include "ds/trainer_info.hpp"
 
+#include ".unsorted/8016A25C.hpp"
 #include "ds/charcode_util.hpp"
 
 #include <cstring>
 
-// TODO Replace with proper imports
-extern "C" {
-void *fn_8016DF70(u32 heapId, u32 size);
-void fn_8016E0A0(void *ptr);
-}
-
-// TODO Always returns 0; the battle code switches on the result.
-s32 fn_803DA018(const TrainerInfo *info) {
+// Always 0: this game does not analyse the recorded cry.
+s32 Sound_GetChatterActivationParameter(const void *chatotCry) {
     return 0;
 }
 

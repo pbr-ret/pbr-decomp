@@ -113,21 +113,21 @@ private:
 
 private:
     SeqPlayer mSeqPlayer;                     // at 0xD8
-    SeqSoundHandle* mTempSpecialHandle;       // at 0x1F4
-    SoundInstanceManager<SeqSound>* mManager; // at 0x1F8
+    SeqSoundHandle* mTempSpecialHandle;       // at 0x20C
+    SoundInstanceManager<SeqSound>* mManager; // at 0x210
 
-    s32 mSeqOffset;                         // at 0x1FC
-    SeqPlayer::OffsetType mStartOffsetType; // at 0x200
-    int mStartOffset;                       // at 0x204
+    s32 mSeqOffset;                         // at 0x214
+    SeqPlayer::OffsetType mStartOffsetType; // at 0x218
+    int mStartOffset;                       // at 0x21C
 
-    bool mLoadingFlag;           // at 0x208
-    volatile bool mPreparedFlag; // at 0x209
+    bool mLoadingFlag;           // at 0x220
+    volatile bool mPreparedFlag; // at 0x221
 
-    ut::FileStream* mFileStream;                     // at 0x20C
-    char mFileStreamBuffer[FILE_STREAM_BUFFER_SIZE]; // at 0x210
+    ut::FileStream* mFileStream;                     // at 0x224
+    char mFileStreamBuffer[FILE_STREAM_BUFFER_SIZE]; // at 0x228
 
-    SeqLoadTask mSeqLoadTask; // at 0x410
-    mutable OSMutex mMutex;   // at 0x434
+    SeqLoadTask mSeqLoadTask; // at 0x428
+    mutable OSMutex mMutex;   // at 0x44C
 };
 
 } // namespace detail

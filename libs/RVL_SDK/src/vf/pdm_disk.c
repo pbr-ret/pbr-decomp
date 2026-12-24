@@ -132,6 +132,14 @@ s32 VFipdm_disk_get_handle(struct PDM_INIT_DISK *p_init_disk_tbl,
     return 0;
 }
 
+static s32 VFipdm_disk_release_handle(struct PDM_DISK *p_disk) {
+    if (p_disk->open_disk_cnt == 1) {
+        p_disk->status &= ~1;
+        VFipdm_disk_set.num_allocated_disk--;
+    }
+    return 0;
+}
+
 static s32 VFipdm_disk_search_handle(struct PDM_DISK *p_disk, struct PDM_DISK *lp_disk, u16 *p_handle_no) {
     u16 handle_no;
 
@@ -233,10 +241,7 @@ s32 VFipdm_disk_open_disk(struct PDM_INIT_DISK *p_init_disk_tbl, struct PDM_DISK
     if (p_disk->open_disk_cnt == 1) {
         err = p_disk->disk_tbl.p_func->init(*pp_disk);
         if (err != 0) {
-            if (p_disk->open_disk_cnt == 1) {
-                p_disk->status &= ~1;
-                VFipdm_disk_set.num_allocated_disk--;
-            }
+            VFipdm_disk_release_handle(p_disk);
             p_disk->open_disk_cnt--;
             VFipdm_disk_set.disk_handle[handle_no].handle = NULL;
             return 0x15;
@@ -285,9 +290,9 @@ s32 VFipdm_disk_close_disk(struct PDM_DISK *p_disk) {
         }
     }
 
-    if (lp_disk->open_disk_cnt == 1) {
-        lp_disk->status &= ~1;
-        VFipdm_disk_set.num_allocated_disk--;
+    err = VFipdm_disk_release_handle(lp_disk);
+    if (err != 0) {
+        return err;
     }
 
     lp_disk->open_disk_cnt--;
@@ -315,24 +320,8 @@ s32 VFipdm_disk_get_part_permission(struct PDM_DISK *p_disk) {
     return err;
 }
 
-s32 VFipdm_disk_release_part_permission(struct PDM_DISK *p_disk, u32 mode) {
+static s32 VFipdm_disk_do_release_permission(struct PDM_DISK *p_disk, struct PDM_DISK *lp_disk, u32 mode) {
     s32 err;
-    struct PDM_DISK *lp_disk;
-
-    if (p_disk == NULL) {
-        return 1;
-    }
-
-    err = VFipdm_disk_check_disk_handle(p_disk);
-    if (err != 0) {
-        return err;
-    }
-
-    lp_disk = &VFipdm_disk_set.disk[(u32)p_disk & 0xFF];
-
-    if (lp_disk->disk_lock_cnt == 0) {
-        return 14;
-    }
 
     err = 0;
     if (lp_disk->disk_lock_cnt == 1) {
@@ -352,6 +341,29 @@ s32 VFipdm_disk_release_part_permission(struct PDM_DISK *p_disk, u32 mode) {
         }
     }
 
+    return err;
+}
+
+s32 VFipdm_disk_release_part_permission(struct PDM_DISK *p_disk, u32 mode) {
+    s32 err;
+    struct PDM_DISK *lp_disk;
+
+    if (p_disk == NULL) {
+        return 1;
+    }
+
+    err = VFipdm_disk_check_disk_handle(p_disk);
+    if (err != 0) {
+        return err;
+    }
+
+    lp_disk = &VFipdm_disk_set.disk[(u32)p_disk & 0xFF];
+
+    if (lp_disk->disk_lock_cnt == 0) {
+        return 14;
+    }
+
+    err = VFipdm_disk_do_release_permission(p_disk, lp_disk, mode);
     return err;
 }
 

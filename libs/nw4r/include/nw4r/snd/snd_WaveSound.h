@@ -55,9 +55,9 @@ public:
 
 private:
     WsdPlayer mWsdPlayer;                      // at 0xD8
-    WaveSoundHandle* mTempSpecialHandle;       // at 0x1B0
-    SoundInstanceManager<WaveSound>* mManager; // at 0x1B4
-    bool mPreparedFlag;                        // at 0x1B8
+    WaveSoundHandle* mTempSpecialHandle;       // at 0x1C8
+    SoundInstanceManager<WaveSound>* mManager; // at 0x1CC
+    bool mPreparedFlag;                        // at 0x1D0
 };
 
 } // namespace detail

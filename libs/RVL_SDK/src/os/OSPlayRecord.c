@@ -6,12 +6,10 @@
 
 #include <string.h>
 
-static OSPlayRecord PlayRecord ALIGN32;
+static OSPlayRecord PlayRecord ALIGN32 = {0};
 static NANDFileInfo FileInfo;
 static NANDCommandBlock Block ALIGN32;
 static OSAlarm PlayRecordAlarm;
-
-DECOMP_FORCE_ACTIVE(OSPlayRecord_c, PlayRecord);
 
 static BOOL PlayRecordGet = FALSE;
 static s32 PlayRecordState = OS_RECORD_STATE_STOPPED;

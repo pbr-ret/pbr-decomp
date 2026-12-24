@@ -1,6 +1,37 @@
 #pragma once
 
 #include "ds/battle/battle_io_command.hpp"
+#include "ds/party.hpp"
+#include "ds/pokemon.hpp"
+
+// TODO What the target selection request sends to the Wii controls (see fn_8016E330).
+// size: 0x10
+struct Unk803AA178 {
+    /* 0x0 */ u8 battlerTypes[MAX_BATTLERS];
+    /* 0x4 */ u8 partySlots[MAX_BATTLERS];
+    /* 0x8 */ u8 targetingLayout;
+    /* 0x9 */ u8 unk9[0x7];
+};
+
+// Only the fields used so far (pokeplatinum BattlePartyContext; the player party task sends it to the Wii controls).
+// size: 0x28
+struct BattlePartyContext {
+    /* 0x0 */ Party *party;
+    /* 0x4 */ BattleSystem *battleSys;
+    /* 0x8 */ u8 unk8;
+    /* 0x9 */ u8 doubleBattleFirstSelectedPartySlot;
+    /* 0xA */ u8 playerPokemonPartySlot;
+    /* 0xB */ u8 partnerPokemonPartySlot;
+    /* 0xC */ u8 selectedPartyIndex;
+    /* 0xD */ u8 _0D; // The slot that fn_8016D948 finds a message for
+    /* 0xE */ u8 _0E;
+    /* 0xF */ u8 _0F;
+    /* 0x10 */ u32 _10[2];
+    /* 0x18 */ u16 selectedBattleBagItem;
+    /* 0x1A */ u16 moveToLearn;
+    /* 0x1C */ u32 battler;
+    /* 0x20 */ u8 pokemonPartySlots[MAX_PARTY_SIZE];
+};
 
 void BattleDisplay_InitTaskSetupUI(void);
 void BattleDisplay_InitTaskSetEncounter(BattleSystem *battleSys,
@@ -96,9 +127,8 @@ void BattleDisplay_PlayMusic(BattleSystem *battleSys, BattlerData *battlerData, 
 
 void BattlerData_SetTaskFuncs(BattleSystem *battleSys, BattlerData *battlerData);
 
-extern "C" {
+u8 BattlerData_GetBattlerType(BattlerData *battlerData);
 u8 BattlerData_GetBootState(BattlerData *battlerData);
 HealthBox *BattlerData_GetHealthBox(BattlerData *battlerData);
 void fn_803AB52C(BattleSystem *battleSys);
 void fn_803AB530(BattleSystem *battleSys, int recipient, int battler, void *message, u8 size);
-}

@@ -193,6 +193,8 @@ BOOL __DVDGetAutoFatalMessaging();
 void __DVDClearWaitingQueue();
 
 DVDCommandBlock* __DVDPopWaitingQueue();
+void StampCommand(u32 command, u32 param1, u32 param2);
+
 BOOL __DVDPushWaitingQueue(s32 prio, DVDCommandBlock* block);
 BOOL __DVDDequeueWaitingQueue(DVDCommandBlock* block);
 

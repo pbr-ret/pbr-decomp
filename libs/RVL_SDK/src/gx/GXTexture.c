@@ -1,4 +1,5 @@
 // Imported from koopthekoopa/wii-ipl (CC0), libs/RVL_SDK/src/gx/GXTexture.c
+// GXGetTexObjTlut adapted from SMGCommunity/Petari (CC0), src/RVL_SDK/gx/GXTexture.c
 #include <private/os.h>
 #include <revolution/os.h>
 
@@ -331,6 +332,12 @@ GXBool GXGetTexObjMipMap(const GXTexObj* to) {
     const __GXTexObjInt* t = (const __GXTexObjInt*)to;
 
     return (t->flags & 1) == 1;
+}
+
+u32 GXGetTexObjTlut(const GXTexObj* to) {
+    const __GXTexObjInt* t = (const __GXTexObjInt*)to;
+
+    return t->tlutName;
 }
 
 void GXLoadTexObjPreLoaded(const GXTexObj* obj, const GXTexRegion* region, GXTexMapID id) {

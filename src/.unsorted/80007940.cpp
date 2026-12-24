@@ -1,29 +1,32 @@
 #include ".unsorted/80007940.hpp"
 
-#include "gs/GSfsys.hpp"
+#include <revolution/sc.h>
 
-#include "common.hpp"
+// Textures compressed with LZ, one for each language.
+static const u8 lbl_803E22E8[] = {
+#include ".unsorted/lbl_803E22E8.inc"
+};
+static const u8 lbl_803E3328[] = {
+#include ".unsorted/lbl_803E3328.inc"
+};
+static const u8 lbl_803E40E4[] = {
+#include ".unsorted/lbl_803E40E4.inc"
+};
+static const u8 lbl_803E5098[] = {
+#include ".unsorted/lbl_803E5098.inc"
+};
+static const u8 lbl_803E5C68[] = {
+#include ".unsorted/lbl_803E5C68.inc"
+};
 
-extern "C" {
-
-void fn_80007B14(void) {}
-s32 fn_800081A0(void) {
-    return 1;
-}
-s32 fn_80009218(void) {
-    return 1;
-}
-
-bool fn_80009640(void) {
-    return GSfsys::fn_802499E4();
-}
-bool fn_80009644(u32 fsysId) {
-    return GSfsys::fn_802499EC(fsysId);
-}
-void *fn_80009648(u32 fsysId, u32 fileId, u32 size) {
-    return GSfsys::fn_80249A28(fsysId, fileId, size);
-}
-void *fn_8000964C(u32 fsysId, u32 fileId, u32 size) {
-    return GSfsys::fn_80249A44(fsysId, fileId, size);
-}
+// TODO Name: the compressed texture that GSrender shows while the cover is open, or without the right disc, in the
+// language of the console
+const void *fn_80007940() {
+    switch (SCGetLanguage()) {
+        case SC_LANG_GERMAN:  return lbl_803E40E4;
+        case SC_LANG_FRENCH:  return lbl_803E3328;
+        case SC_LANG_SPANISH: return lbl_803E5C68;
+        case SC_LANG_ITALIAN: return lbl_803E5098;
+        default:              return lbl_803E22E8;
+    }
 }

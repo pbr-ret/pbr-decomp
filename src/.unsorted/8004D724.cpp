@@ -4,10 +4,14 @@
 
 extern "C" {
 
-extern u32 lbl_8063EAF0;
+extern Unk8063EAF0 *lbl_8063EAF0;
+}
 
-u32 fn_8004D80C(void) {
+// TODO Name: returns the object at lbl_8063EAF0
+Unk8063EAF0 *fn_8004D80C() {
     return lbl_8063EAF0;
 }
+
+extern "C" {
 void fn_8004DA84(void) {}
 }

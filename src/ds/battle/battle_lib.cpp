@@ -1,8 +1,13 @@
 #include "ds/battle/battle_lib.hpp"
 
-#include ".unsorted/8038F424.hpp"
+#include ".unsorted/8016EFCC.hpp"
+#include ".unsorted/8017E954.hpp"
+#include ".unsorted/8038F1CC.hpp"
+#include ".unsorted/8039A068.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_common.hpp"
+#include "ds/battle/battle_controller.hpp"
+#include "ds/battle/battle_display.hpp"
 #include "ds/charcode_util.hpp"
 #include "ds/constants/abilities.hpp"
 #include "ds/constants/items.hpp"
@@ -17,14 +22,13 @@
 
 #include <cstring>
 
-// TODO Replace with proper imports
-extern "C" {
-u16 fn_80391DEC(u8 **h, s32 i);
-BOOL fn_80180618(void *party, void *mon, u16 ability);
-}
-extern Unk8063CE34 lbl_8063CE34;
-extern void *lbl_8048DFA8[];
-extern void *lbl_8048DFB8[];
+extern Unk8048DFA8 *lbl_8048DFA8[4];
+extern Unk8048DFB8 *lbl_8048DFB8[4];
+
+static BOOL MoveCannotTriggerAnticipation(BattleContext *battleCtx, int move);
+
+// Forward declaration, as in Platinum: C++ has no tentative definition for a static
+extern const Fraction sStatStageBoosts[];
 
 void BattleSystem_InitBattleMon(BattleSystem *battleSys, BattleContext *battleCtx, int battler, int partySlot) {
     Pokemon *mon = BattleSystem_GetPartyPokemon(battleSys, battler, partySlot);
@@ -94,7 +98,7 @@ void BattleSystem_InitBattleMon(BattleSystem *battleSys, BattleContext *battleCt
     battleCtx->battleMons[battler].OTGender = Pokemon_GetValue(mon, MON_DATA_OT_GENDER, NULL);
     battleCtx->battleMons[battler].capturedBall = Pokemon_GetValue(mon, MON_DATA_POKEBALL, NULL);
     battleCtx->battleMons[battler].weight =
-        fn_80391DEC(&lbl_8063CE34.speciesData, Pokemon_GetValue(mon, MON_DATA_SPECIES, NULL));
+        lbl_8063CE34.speciesData.fn_80391DEC(Pokemon_GetValue(mon, MON_DATA_SPECIES, NULL));
 
     Pokemon_GetValue(mon, MON_DATA_NICKNAME, battleCtx->battleMons[battler].nickname);
     Pokemon_GetValue(mon, MON_DATA_OT_NAME, battleCtx->battleMons[battler].OTName);
@@ -490,8 +494,9 @@ int BattleMon_Get(BattleContext *battleCtx, int battler, enum BattleMonParam par
 
 void BattleMon_Set(BattleContext *battleCtx, int battler, enum BattleMonParam paramID, const void *buf) {
     BattleMon *mon = &battleCtx->battleMons[battler];
-    // Values come as 32-bit words: 16-bit fields take their low half.
+    // Values come as big-endian 32-bit words: narrower fields read their low bytes.
     const u16 *buf16 = (const u16 *)buf + 1;
+    const u8 *buf8 = (const u8 *)buf + 3;
 
     switch (paramID) {
         case BATTLEMON_SPECIES:          mon->species = *buf16; break;
@@ -511,21 +516,21 @@ void BattleMon_Set(BattleContext *battleCtx, int battler, enum BattleMonParam pa
         case BATTLEMON_MOVE_3:
         case BATTLEMON_MOVE_4:           mon->moves[paramID - BATTLEMON_MOVE_1] = *buf16; break;
 
-        case BATTLEMON_HP_IV:            mon->hpIV = *((const u8 *)buf + 3); break;
+        case BATTLEMON_HP_IV:            mon->hpIV = *buf8; break;
 
-        case BATTLEMON_ATTACK_IV:        mon->attackIV = *((const u8 *)buf + 3); break;
+        case BATTLEMON_ATTACK_IV:        mon->attackIV = *buf8; break;
 
-        case BATTLEMON_DEFENSE_IV:       mon->defenseIV = *((const u8 *)buf + 3); break;
+        case BATTLEMON_DEFENSE_IV:       mon->defenseIV = *buf8; break;
 
-        case BATTLEMON_SPEED_IV:         mon->speedIV = *((const u8 *)buf + 3); break;
+        case BATTLEMON_SPEED_IV:         mon->speedIV = *buf8; break;
 
-        case BATTLEMON_SP_ATTACK_IV:     mon->spAttackIV = *((const u8 *)buf + 3); break;
+        case BATTLEMON_SP_ATTACK_IV:     mon->spAttackIV = *buf8; break;
 
-        case BATTLEMON_SP_DEFENSE_IV:    mon->spDefenseIV = *((const u8 *)buf + 3); break;
+        case BATTLEMON_SP_DEFENSE_IV:    mon->spDefenseIV = *buf8; break;
 
-        case BATTLEMON_IS_EGG:           mon->isEgg = *((const u8 *)buf + 3); break;
+        case BATTLEMON_IS_EGG:           mon->isEgg = *buf8; break;
 
-        case BATTLEMON_HAS_NICKNAME:     mon->hasNickname = *((const u8 *)buf + 3); break;
+        case BATTLEMON_HAS_NICKNAME:     mon->hasNickname = *buf8; break;
 
         case BATTLEMON_HP_STAGE:
         case BATTLEMON_ATTACK_STAGE:
@@ -534,36 +539,36 @@ void BattleMon_Set(BattleContext *battleCtx, int battler, enum BattleMonParam pa
         case BATTLEMON_SP_ATTACK_STAGE:
         case BATTLEMON_SP_DEFENSE_STAGE:
         case BATTLEMON_ACCURACY_STAGE:
-        case BATTLEMON_EVASION_STAGE:    mon->statBoosts[paramID - BATTLEMON_HP_STAGE] = *((const s8 *)buf + 3); break;
+        case BATTLEMON_EVASION_STAGE:    mon->statBoosts[paramID - BATTLEMON_HP_STAGE] = *buf8; break;
 
-        case BATTLEMON_ABILITY:          mon->ability = *((const u8 *)buf + 3); break;
+        case BATTLEMON_ABILITY:          mon->ability = *buf8; break;
 
-        case BATTLEMON_TYPE_1:           mon->type1 = *((const u8 *)buf + 3); break;
+        case BATTLEMON_TYPE_1:           mon->type1 = *buf8; break;
 
-        case BATTLEMON_TYPE_2:           mon->type2 = *((const u8 *)buf + 3); break;
+        case BATTLEMON_TYPE_2:           mon->type2 = *buf8; break;
 
-        case BATTLEMON_GENDER:           mon->gender = *((const u8 *)buf + 3); break;
+        case BATTLEMON_GENDER:           mon->gender = *buf8; break;
 
-        case BATTLEMON_IS_SHINY:         mon->isShiny = *((const u8 *)buf + 3); break;
+        case BATTLEMON_IS_SHINY:         mon->isShiny = *buf8; break;
 
         case BATTLEMON_CUR_PP_1:
         case BATTLEMON_CUR_PP_2:
         case BATTLEMON_CUR_PP_3:
-        case BATTLEMON_CUR_PP_4:         mon->ppCur[paramID - BATTLEMON_CUR_PP_1] = *((const u8 *)buf + 3); break;
+        case BATTLEMON_CUR_PP_4:         mon->ppCur[paramID - BATTLEMON_CUR_PP_1] = *buf8; break;
 
         case BATTLEMON_PP_UPS_1:
         case BATTLEMON_PP_UPS_2:
         case BATTLEMON_PP_UPS_3:
-        case BATTLEMON_PP_UPS_4:         mon->ppUps[paramID - BATTLEMON_PP_UPS_1] = *((const u8 *)buf + 3); break;
+        case BATTLEMON_PP_UPS_4:         mon->ppUps[paramID - BATTLEMON_PP_UPS_1] = *buf8; break;
 
         case BATTLEMON_MAX_PP_1:
         case BATTLEMON_MAX_PP_2:
         case BATTLEMON_MAX_PP_3:
         case BATTLEMON_MAX_PP_4:         fn_803D989C(FALSE, "Put\x82\xc5\x82\xab\x82\xdc\x82\xb9\x82\xf1\n"); break;
 
-        case BATTLEMON_LEVEL:            mon->level = *((const u8 *)buf + 3); break;
+        case BATTLEMON_LEVEL:            mon->level = *buf8; break;
 
-        case BATTLEMON_FRIENDSHIP:       mon->friendship = *((const u8 *)buf + 3); break;
+        case BATTLEMON_FRIENDSHIP:       mon->friendship = *buf8; break;
 
         case BATTLEMON_NICKNAME:
             for (int i = 0; i < MON_NAME_LEN + 1; i++) {
@@ -581,108 +586,104 @@ void BattleMon_Set(BattleContext *battleCtx, int battler, enum BattleMonParam pa
             }
             break;
 
-        case BATTLEMON_EXP:                   mon->exp = *(u32 *)buf; break;
+        case BATTLEMON_EXP:                      mon->exp = *(u32 *)buf; break;
 
-        case BATTLEMON_PERSONALITY:           mon->personality = *(u32 *)buf; break;
+        case BATTLEMON_PERSONALITY:              mon->personality = *(u32 *)buf; break;
 
-        case BATTLEMON_STATUS:                mon->status = *(u32 *)buf; break;
+        case BATTLEMON_STATUS:                   mon->status = *(u32 *)buf; break;
 
-        case BATTLEMON_VOLATILE_STATUS:       mon->statusVolatile = *(u32 *)buf; break;
+        case BATTLEMON_VOLATILE_STATUS:          mon->statusVolatile = *(u32 *)buf; break;
 
-        case BATTLEMON_OT_ID:                 mon->OTId = *(u32 *)buf; break;
+        case BATTLEMON_OT_ID:                    mon->OTId = *(u32 *)buf; break;
 
-        case BATTLEMON_HELD_ITEM:             mon->heldItem = *buf16; break;
+        case BATTLEMON_HELD_ITEM:                mon->heldItem = *buf16; break;
 
-        case BATTLEMON_TIMES_DAMAGED:         mon->timesDamaged = *((const u8 *)buf + 3); break;
+        case BATTLEMON_TIMES_DAMAGED:            mon->timesDamaged = *buf8; break;
 
-        case BATTLEMON_TRAINER_MESSAGE_FLAGS: mon->trainerMessageFlags = *((const u8 *)buf + 3); break;
+        case BATTLEMON_TRAINER_MESSAGE_FLAGS:    mon->trainerMessageFlags = *buf8; break;
 
-        case BATTLEMON_OT_GENDER:             mon->OTGender = *((const u8 *)buf + 3); break;
-        case BATTLEMON_MOVE_EFFECTS_MASK:     mon->moveEffectsMask = *(u32 *)buf; break;
+        case BATTLEMON_OT_GENDER:                mon->OTGender = *buf8; break;
+        case BATTLEMON_MOVE_EFFECTS_MASK:        mon->moveEffectsMask = *(u32 *)buf; break;
 
-        case BATTLEMON_MOVE_EFFECTS_TEMP:     mon->moveEffectsTemp = *(u32 *)buf; break;
+        case BATTLEMON_MOVE_EFFECTS_TEMP:        mon->moveEffectsTemp = *(u32 *)buf; break;
 
-        case BATTLEMON_DISABLED_TURNS:        mon->moveEffectsData.disabledTurns = *((const u8 *)buf + 3); break;
+        case BATTLEMON_DISABLED_TURNS:           mon->moveEffectsData.disabledTurns = *buf8; break;
 
-        case BATTLEMON_ENCORED_TURNS:         mon->moveEffectsData.encoredTurns = *((const u8 *)buf + 3); break;
+        case BATTLEMON_ENCORED_TURNS:            mon->moveEffectsData.encoredTurns = *buf8; break;
 
-        case BATTLEMON_CHARGED_TURNS:         mon->moveEffectsData.chargedTurns = *((const u8 *)buf + 3); break;
+        case BATTLEMON_CHARGED_TURNS:            mon->moveEffectsData.chargedTurns = *buf8; break;
 
-        case BATTLEMON_TAUNTED_TURNS:         mon->moveEffectsData.tauntedTurns = *((const u8 *)buf + 3); break;
+        case BATTLEMON_TAUNTED_TURNS:            mon->moveEffectsData.tauntedTurns = *buf8; break;
 
-        case BATTLEMON_SUCCESSFUL_PROTECT_TURNS:
-            mon->moveEffectsData.protectSuccessTurns = *((const u8 *)buf + 3);
-            break;
+        case BATTLEMON_SUCCESSFUL_PROTECT_TURNS: mon->moveEffectsData.protectSuccessTurns = *buf8; break;
 
-        case BATTLEMON_PERISH_SONG_TURNS:    mon->moveEffectsData.perishSongTurns = *((const u8 *)buf + 3); break;
+        case BATTLEMON_PERISH_SONG_TURNS:        mon->moveEffectsData.perishSongTurns = *buf8; break;
 
-        case BATTLEMON_ROLLOUT_COUNT:        mon->moveEffectsData.rolloutCount = *((const u8 *)buf + 3); break;
+        case BATTLEMON_ROLLOUT_COUNT:            mon->moveEffectsData.rolloutCount = *buf8; break;
 
-        case BATTLEMON_FURY_CUTTER_COUNT:    mon->moveEffectsData.furyCutterCount = *((const u8 *)buf + 3); break;
+        case BATTLEMON_FURY_CUTTER_COUNT:        mon->moveEffectsData.furyCutterCount = *buf8; break;
 
-        case BATTLEMON_STOCKPILE_COUNT:      mon->moveEffectsData.stockpileCount = *((const u8 *)buf + 3); break;
+        case BATTLEMON_STOCKPILE_COUNT:          mon->moveEffectsData.stockpileCount = *buf8; break;
 
-        case BATTLEMON_STOCKPILE_DEF_BOOSTS: mon->moveEffectsData.stockpileDefBoosts = *((const u8 *)buf + 3); break;
+        case BATTLEMON_STOCKPILE_DEF_BOOSTS:     mon->moveEffectsData.stockpileDefBoosts = *buf8; break;
 
-        case BATTLEMON_STOCKPILE_SPDEF_BOOSTS:
-            mon->moveEffectsData.stockpileSpDefBoosts = *((const u8 *)buf + 3);
-            break;
+        case BATTLEMON_STOCKPILE_SPDEF_BOOSTS:   mon->moveEffectsData.stockpileSpDefBoosts = *buf8; break;
 
-        case BATTLEMON_TRUANT:                  mon->moveEffectsData.truant = *((const u8 *)buf + 3); break;
+        case BATTLEMON_TRUANT:                   mon->moveEffectsData.truant = *buf8; break;
 
-        case BATTLEMON_FLASH_FIRE:              mon->moveEffectsData.flashFire = *((const u8 *)buf + 3); break;
+        case BATTLEMON_FLASH_FIRE:               mon->moveEffectsData.flashFire = *buf8; break;
 
-        case BATTLEMON_LOCK_ON_TARGET:          mon->moveEffectsData.lockOnTarget = *((const u8 *)buf + 3); break;
+        case BATTLEMON_LOCK_ON_TARGET:           mon->moveEffectsData.lockOnTarget = *buf8; break;
 
-        case BATTLEMON_MIMICKED_MOVE_SLOT:      mon->moveEffectsData.mimickedMoveSlot = *((const u8 *)buf + 3); break;
+        case BATTLEMON_MIMICKED_MOVE_SLOT:       mon->moveEffectsData.mimickedMoveSlot = *buf8; break;
 
-        case BATTLEMON_BIND_TARGET:             mon->moveEffectsData.bindTarget = *((const u8 *)buf + 3); break;
+        case BATTLEMON_BIND_TARGET:              mon->moveEffectsData.bindTarget = *buf8; break;
 
-        case BATTLEMON_MEAN_LOOK_TARGET:        mon->moveEffectsData.meanLookTarget = *((const u8 *)buf + 3); break;
+        case BATTLEMON_MEAN_LOOK_TARGET:         mon->moveEffectsData.meanLookTarget = *buf8; break;
 
-        case BATTLEMON_LAST_RESORT_COUNT:       mon->moveEffectsData.lastResortCount = *((const u8 *)buf + 3); break;
+        case BATTLEMON_LAST_RESORT_COUNT:        mon->moveEffectsData.lastResortCount = *buf8; break;
 
-        case BATTLEMON_MAGNET_RISE_TURNS:       mon->moveEffectsData.magnetRiseTurns = *((const u8 *)buf + 3); break;
+        case BATTLEMON_MAGNET_RISE_TURNS:        mon->moveEffectsData.magnetRiseTurns = *buf8; break;
 
-        case BATTLEMON_HEAL_BLOCK_TURNS:        mon->moveEffectsData.healBlockTurns = *((const u8 *)buf + 3); break;
+        case BATTLEMON_HEAL_BLOCK_TURNS:         mon->moveEffectsData.healBlockTurns = *buf8; break;
 
-        case BATTLEMON_EMBARGO_TURNS:           mon->moveEffectsData.embargoTurns = *((const u8 *)buf + 3); break;
+        case BATTLEMON_EMBARGO_TURNS:            mon->moveEffectsData.embargoTurns = *buf8; break;
 
-        case BATTLEMON_CAN_UNBURDEN:            mon->moveEffectsData.canUnburden = *((const u8 *)buf + 3); break;
+        case BATTLEMON_CAN_UNBURDEN:             mon->moveEffectsData.canUnburden = *buf8; break;
 
-        case BATTLEMON_METRONOME_TURNS:         mon->moveEffectsData.metronomeTurns = *((const u8 *)buf + 3); break;
+        case BATTLEMON_METRONOME_TURNS:          mon->moveEffectsData.metronomeTurns = *buf8; break;
 
-        case BATTLEMON_MICLE_BERRY:             mon->moveEffectsData.micleBerry = *((const u8 *)buf + 3); break;
+        case BATTLEMON_MICLE_BERRY:              mon->moveEffectsData.micleBerry = *buf8; break;
 
-        case BATTLEMON_CUSTAP_BERRY:            mon->moveEffectsData.custapBerry = *((const u8 *)buf + 3); break;
+        case BATTLEMON_CUSTAP_BERRY:             mon->moveEffectsData.custapBerry = *buf8; break;
 
-        case BATTLEMON_QUICK_CLAW:              mon->moveEffectsData.quickClaw = *((const u8 *)buf + 3); break;
+        case BATTLEMON_QUICK_CLAW:               mon->moveEffectsData.quickClaw = *buf8; break;
 
-        case BATTLEMON_RECHARGE_TURN_NUMBER:    mon->moveEffectsData.rechargeTurnNumber = *(u32 *)buf; break;
+        case BATTLEMON_RECHARGE_TURN_NUMBER:     mon->moveEffectsData.rechargeTurnNumber = *(u32 *)buf; break;
 
-        case BATTLEMON_FAKE_OUT_TURN_NUMBER:    mon->moveEffectsData.fakeOutTurnNumber = *(u32 *)buf; break;
+        case BATTLEMON_FAKE_OUT_TURN_NUMBER:     mon->moveEffectsData.fakeOutTurnNumber = *(u32 *)buf; break;
 
-        case BATTLEMON_SLOW_START_TURN_NUMBER:  mon->moveEffectsData.slowStartTurnNumber = *(u32 *)buf; break;
+        case BATTLEMON_SLOW_START_TURN_NUMBER:   mon->moveEffectsData.slowStartTurnNumber = *(u32 *)buf; break;
 
-        case BATTLEMON_SUBSTITUTE_HP:           mon->moveEffectsData.substituteHP = *(u32 *)buf; break;
+        case BATTLEMON_SUBSTITUTE_HP:            mon->moveEffectsData.substituteHP = *(u32 *)buf; break;
 
-        case BATTLEMON_TRANSFORMED_PERSONALITY: mon->moveEffectsData.transformedPID = *(u32 *)buf; break;
+        case BATTLEMON_TRANSFORMED_PERSONALITY:  mon->moveEffectsData.transformedPID = *(u32 *)buf; break;
 
-        case BATTLEMON_DISABLED_MOVE:           mon->moveEffectsData.disabledMove = *buf16; break;
+        case BATTLEMON_DISABLED_MOVE:            mon->moveEffectsData.disabledMove = *buf16; break;
 
-        case BATTLEMON_ENCORED_MOVE:            mon->moveEffectsData.encoredMove = *buf16; break;
+        case BATTLEMON_ENCORED_MOVE:             mon->moveEffectsData.encoredMove = *buf16; break;
 
-        case BATTLEMON_BINDING_MOVE:            mon->moveEffectsData.bindingMove = *buf16; break;
+        case BATTLEMON_BINDING_MOVE:             mon->moveEffectsData.bindingMove = *buf16; break;
 
-        case BATTLEMON_ITEM_HP_RECOVERY:        mon->moveEffectsData.itemHPRecovery = *(u32 *)buf; break;
+        case BATTLEMON_ITEM_HP_RECOVERY:         mon->moveEffectsData.itemHPRecovery = *(u32 *)buf; break;
 
-        case BATTLEMON_SLOW_START_ANNOUNCED:    mon->slowStartAnnounced = *((const u8 *)buf + 3); break;
+        case BATTLEMON_SLOW_START_ANNOUNCED:     mon->slowStartAnnounced = *buf8; break;
 
-        case BATTLEMON_SLOW_START_FINISHED:     mon->slowStartFinished = *((const u8 *)buf + 3); break;
+        case BATTLEMON_SLOW_START_FINISHED:      mon->slowStartFinished = *buf8; break;
 
         case BATTLEMON_TEMP: BattleMon_Set(battleCtx, battler, (enum BattleMonParam)battleCtx->scriptTemp, buf); break;
 
-        case BATTLEMON_FORM_NUM: mon->formNum = *((const u8 *)buf + 3); break;
+        case BATTLEMON_FORM_NUM: mon->formNum = *buf8; break;
 
         default:
             fn_803D989C(FALSE,
@@ -838,22 +839,6 @@ static const u8 sSpeedHalvingItemEffects[] = {
     HOLD_EFFECT_LVLUP_SPDEF_EV_UP,
 };
 
-static const Fraction sStatStageBoosts[] = {
-    {10, 40},
-    {10, 35},
-    {10, 30},
-    {10, 25},
-    {10, 20},
-    {10, 15},
-    {10, 10},
-    {15, 10},
-    {20, 10},
-    {25, 10},
-    {30, 10},
-    {35, 10},
-    {40, 10},
-};
-
 u8 BattleSystem_CompareBattlerSpeed(
     BattleSystem *battleSys, BattleContext *battleCtx, int battler1, int battler2, BOOL ignoreQuickClaw) {
     u8 result = COMPARE_SPEED_FASTER;
@@ -881,9 +866,9 @@ u8 BattleSystem_CompareBattlerSpeed(
 
     battler1Ability = Battler_Ability(battleCtx, battler1);
     battler2Ability = Battler_Ability(battleCtx, battler2);
-    battler1ItemEffect = ITEM_DATA(Battler_HeldItem(battleCtx, battler1), ITEM_PARAM_HOLD_EFFECT);
+    battler1ItemEffect = Battler_HeldItemEffect(battleCtx, battler1);
     battler1ItemParam = Battler_HeldItemPower(battleCtx, battler1, ITEM_POWER_CHECK_ALL);
-    battler2ItemEffect = ITEM_DATA(Battler_HeldItem(battleCtx, battler2), ITEM_PARAM_HOLD_EFFECT);
+    battler2ItemEffect = Battler_HeldItemEffect(battleCtx, battler2);
     battler2ItemParam = Battler_HeldItemPower(battleCtx, battler2, ITEM_POWER_CHECK_ALL);
     battler1SpeedStage = battleCtx->battleMons[battler1].statBoosts[BATTLE_STAT_SPEED];
     battler2SpeedStage = battleCtx->battleMons[battler2].statBoosts[BATTLE_STAT_SPEED];
@@ -931,7 +916,7 @@ u8 BattleSystem_CompareBattlerSpeed(
 
     for (i = 0; i < (sizeof(sSpeedHalvingItemEffects) / sizeof(sSpeedHalvingItemEffects[0])); i++) {
         // The speed-halving effect of these items are not ignored by any negation effect
-        if (ITEM_DATA(battleCtx->battleMons[battler1].heldItem, ITEM_PARAM_HOLD_EFFECT) ==
+        if (BattleSystem_GetItemData(battleCtx, battleCtx->battleMons[battler1].heldItem, ITEM_PARAM_HOLD_EFFECT) ==
             sSpeedHalvingItemEffects[i]) {
             battler1Speed /= 2;
             break;
@@ -986,7 +971,7 @@ u8 BattleSystem_CompareBattlerSpeed(
 
     for (i = 0; i < (sizeof(sSpeedHalvingItemEffects) / sizeof(sSpeedHalvingItemEffects[0])); i++) {
         // The speed-halving effect of these items are not ignored by any negation effect
-        if (ITEM_DATA(battleCtx->battleMons[battler2].heldItem, ITEM_PARAM_HOLD_EFFECT) ==
+        if (BattleSystem_GetItemData(battleCtx, battleCtx->battleMons[battler2].heldItem, ITEM_PARAM_HOLD_EFFECT) ==
             sSpeedHalvingItemEffects[i]) {
             battler2Speed /= 2;
             break;
@@ -1267,12 +1252,10 @@ static inline int CalcMoveType(BattleSystem *battleSys, BattleContext *battleCtx
     int type;
 
     switch (move) {
-        case MOVE_NATURAL_GIFT:
-            type = ITEM_DATA(Battler_HeldItem(battleCtx, battler), ITEM_PARAM_NATURAL_GIFT_TYPE);
-            break;
+        case MOVE_NATURAL_GIFT: type = Battler_NaturalGiftType(battleCtx, battler); break;
 
         case MOVE_JUDGMENT:
-            switch (ITEM_DATA(Battler_HeldItem(battleCtx, battler), ITEM_PARAM_HOLD_EFFECT)) {
+            switch (Battler_HeldItemEffect(battleCtx, battler)) {
                 case HOLD_EFFECT_ARCEUS_FIGHTING: type = TYPE_FIGHTING; break;
                 case HOLD_EFFECT_ARCEUS_FLYING:   type = TYPE_FLYING; break;
                 case HOLD_EFFECT_ARCEUS_POISON:   type = TYPE_POISON; break;
@@ -2002,7 +1985,7 @@ void BattleSystem_SetupNextTurn(BattleSystem *battleSys, BattleContext *battleCt
 
 int BattleSystem_CheckInvalidMoves(
     BattleSystem *battleSys, BattleContext *battleCtx, int battler, int invalidMoves, int opMask) {
-    int itemEffect = ITEM_DATA(Battler_HeldItem(battleCtx, battler), ITEM_PARAM_HOLD_EFFECT);
+    int itemEffect = Battler_HeldItemEffect(battleCtx, battler);
 
     for (int i = 0; i < LEARNED_MOVES_MAX; i++) {
         if (battleCtx->battleMons[battler].moves[i] == MOVE_NONE && (opMask & CHECK_INVALID_NO_MOVE)) {
@@ -2260,7 +2243,7 @@ static const u8 sTypeMatchupMultipliers[][3] = {
 };
 
 static BOOL BasicTypeMulApplies(BattleContext *battleCtx, int attacker, int defender, int chartEntry) {
-    int itemEffect = ITEM_DATA(Battler_HeldItem(battleCtx, defender), ITEM_PARAM_HOLD_EFFECT);
+    int itemEffect = Battler_HeldItemEffect(battleCtx, defender);
     BOOL result = TRUE;
 
     if ((itemEffect == HOLD_EFFECT_SPEED_DOWN_GROUNDED ||
@@ -2312,9 +2295,9 @@ int BattleSystem_ApplyTypeChart(BattleSystem *battleSys,
         return damage;
     }
 
-    attackerItemEffect = ITEM_DATA(Battler_HeldItem(battleCtx, attacker), ITEM_PARAM_HOLD_EFFECT);
+    attackerItemEffect = Battler_HeldItemEffect(battleCtx, attacker);
     attackerItemPower = Battler_HeldItemPower(battleCtx, attacker, ITEM_POWER_CHECK_ALL);
-    defenderItemEffect = ITEM_DATA(Battler_HeldItem(battleCtx, defender), ITEM_PARAM_HOLD_EFFECT);
+    defenderItemEffect = Battler_HeldItemEffect(battleCtx, defender);
     defenderItemPower = Battler_HeldItemPower(battleCtx, defender, ITEM_POWER_CHECK_ALL);
 
     if (Battler_Ability(battleCtx, attacker) == ABILITY_NORMALIZE) {
@@ -2451,9 +2434,9 @@ int fn_803BED40(BattleSystem *battleSys,
         return damage;
     }
 
-    attackerItemEffect = ITEM_DATA(Battler_HeldItem(battleCtx, attacker), ITEM_PARAM_HOLD_EFFECT);
+    attackerItemEffect = Battler_HeldItemEffect(battleCtx, attacker);
     attackerItemPower = Battler_HeldItemPower(battleCtx, attacker, ITEM_POWER_CHECK_ALL);
-    defenderItemEffect = ITEM_DATA(Battler_HeldItem(battleCtx, defender), ITEM_PARAM_HOLD_EFFECT);
+    defenderItemEffect = Battler_HeldItemEffect(battleCtx, defender);
     defenderItemPower = Battler_HeldItemPower(battleCtx, defender, ITEM_POWER_CHECK_ALL);
 
     if (Battler_Ability(battleCtx, attacker) == ABILITY_NORMALIZE) {
@@ -2852,12 +2835,12 @@ BOOL Battler_IgnorableAbility(BattleContext *battleCtx, int attacker, int defend
 // TODO Variant of Battler_IgnorableAbility used by fn_803BED40, which asks the game code for the abilities
 BOOL fn_803BFC44(BattleContext *battleCtx, int attacker, int defender, int ability) {
     BOOL result = FALSE;
-    void *party = lbl_8048DFA8[fn_803C92C8(BattleSystem_GetBattleType(fn_803AC828()), attacker)];
-    void *attackerMon = lbl_8048DFB8[attacker];
-    void *defenderMon = lbl_8048DFB8[defender];
+    Unk8048DFA8 *trainer = lbl_8048DFA8[fn_803C92C8(BattleSystem_GetBattleType(fn_803AC828()), attacker)];
+    Unk8048DFB8 *attackerMon = lbl_8048DFB8[attacker];
+    Unk8048DFB8 *defenderMon = lbl_8048DFB8[defender];
 
-    if (fn_80180618(party, attackerMon, ABILITY_MOLD_BREAKER) == FALSE &&
-        fn_80180618(party, defenderMon, ability) != FALSE) {
+    if (fn_80180618(trainer, attackerMon, ABILITY_MOLD_BREAKER) == FALSE &&
+        fn_80180618(trainer, defenderMon, (u16)ability) != FALSE) {
         result = TRUE;
     }
 
@@ -2865,15 +2848,15 @@ BOOL fn_803BFC44(BattleContext *battleCtx, int attacker, int defender, int abili
 }
 
 BOOL BattleSystem_AnyReplacementMons(BattleSystem *battleSys, BattleContext *battleCtx, int battler) {
-    u32 battleType;
+    int i;
+    BOOL result;
+    Party *party;
     Pokemon *mon;
+    int partySize;
     int aliveMons = 0, neededAliveMons;
     int start, end;
-    int i;
-    int partySize;
     int selectedSlot1, selectedSlot2;
-    Party *party;
-    BOOL result;
+    u32 battleType;
 
     result = FALSE;
     battleType = BattleSystem_GetBattleType(battleSys);
@@ -2922,7 +2905,7 @@ BOOL Battler_IsTrappedMsg(BattleSystem *battleSys, BattleContext *battleCtx, int
     u8 side;
     int itemEffect;
     u32 battleType = BattleSystem_GetBattleType(battleSys);
-    itemEffect = ITEM_DATA(Battler_HeldItem(battleCtx, battler), ITEM_PARAM_HOLD_EFFECT);
+    itemEffect = Battler_HeldItemEffect(battleCtx, battler);
 
     if (itemEffect == HOLD_EFFECT_FLEE || (battleType & BATTLE_TYPE_NO_EXPERIENCE) ||
         Battler_Ability(battleCtx, battler) == ABILITY_RUN_AWAY) {
@@ -3006,7 +2989,7 @@ BOOL Battler_IsTrappedMsg(BattleSystem *battleSys, BattleContext *battleCtx, int
         }
 
         msgOut->tags = TAG_NONE;
-        msgOut->id = 0x7F00;
+        msgOut->id = 0x31A;
         return TRUE;
     }
 
@@ -3015,7 +2998,7 @@ BOOL Battler_IsTrappedMsg(BattleSystem *battleSys, BattleContext *battleCtx, int
 
 BOOL Battler_CanEscape(BattleSystem *battleSys, BattleContext *battleCtx, int battler) {
     u32 battleType = BattleSystem_GetBattleType(battleSys);
-    int itemEffect = ITEM_DATA(Battler_HeldItem(battleCtx, battler), ITEM_PARAM_HOLD_EFFECT);
+    int itemEffect = Battler_HeldItemEffect(battleCtx, battler);
     BOOL result = FALSE;
 
     if (itemEffect == HOLD_EFFECT_FLEE) {
@@ -3202,18 +3185,6 @@ int Battler_CountMoves(BattleSystem *battleSys, BattleContext *battleCtx, int ba
     return i;
 }
 
-extern "C" {
-
-u32 fn_803C06DC(u32 v) {
-    for (u8 i = 0; i < 12; i++) {
-        if (v == lbl_80473AB4[i]) {
-            return 1;
-        }
-    }
-    return 0;
-}
-}
-
 static u16 sSoundMoves[] = {
     MOVE_GROWL,
     MOVE_ROAR,
@@ -3228,6 +3199,17 @@ static u16 sSoundMoves[] = {
     MOVE_BUG_BUZZ,
     MOVE_CHATTER,
 };
+
+// TODO TRUE for the moves of sSoundMoves; called by the game code (801C6750)
+BOOL fn_803C06DC(u32 move) {
+    for (u8 i = 0; i < (sizeof(sSoundMoves) / sizeof(sSoundMoves[0])); i++) {
+        if (move == sSoundMoves[i]) {
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
 
 int BattleSystem_TriggerImmunityAbility(BattleContext *battleCtx, int attacker, int defender) {
     int subscript = NULL, moveType;
@@ -3386,25 +3368,6 @@ static inline int ChooseTraceTarget(BattleSystem *battleSys, BattleContext *batt
     }
 
     return trace;
-}
-
-static const u16 sMovesCannotTriggerAnticipation[] = {
-    BATTLE_EFFECT_40_DAMAGE_FLAT,
-    BATTLE_EFFECT_LEVEL_DAMAGE_FLAT,
-    BATTLE_EFFECT_RANDOM_DAMAGE_1_TO_150_LEVEL,
-    BATTLE_EFFECT_COUNTER,
-    BATTLE_EFFECT_MIRROR_COAT,
-    BATTLE_EFFECT_METAL_BURST,
-};
-
-static inline BOOL MoveCannotTriggerAnticipation(BattleContext *battleCtx, int move) {
-    for (int i = 0; i < (sizeof(sMovesCannotTriggerAnticipation) / sizeof(sMovesCannotTriggerAnticipation[0])); i++) {
-        if (sMovesCannotTriggerAnticipation[i] == MOVE_DATA(move).effect) {
-            return TRUE;
-        }
-    }
-
-    return FALSE;
 }
 
 enum SwitchInCheckState {
@@ -4305,9 +4268,6 @@ BOOL Ability_ForbidsStatus(BattleContext *battleSys, int ability, int status) {
     return result;
 }
 
-// The game calls Battler_HeldItemEffect here instead of inlining it
-#pragma push
-#pragma dont_inline on
 BOOL BattleSystem_SynchronizeStatus(BattleSystem *battleSys, BattleContext *battleCtx, int controllerCommand) {
     BOOL result = FALSE;
     int nextSeq = 0;
@@ -4382,12 +4342,11 @@ BOOL BattleSystem_SynchronizeStatus(BattleSystem *battleSys, BattleContext *batt
 
     return FALSE;
 }
-#pragma pop
 
 BOOL BattleSystem_TriggerHeldItem(BattleSystem *battleSys, BattleContext *battleCtx, int battler) {
     BOOL result = FALSE;
     int subscript;
-    int itemEffect = ITEM_DATA(Battler_HeldItem(battleCtx, battler), ITEM_PARAM_HOLD_EFFECT);
+    int itemEffect = Battler_HeldItemEffect(battleCtx, battler);
     int itemPower = Battler_HeldItemPower(battleCtx, battler, ITEM_POWER_CHECK_ALL);
 
     if (battleCtx->battleMons[battler].curHP) {
@@ -4747,7 +4706,7 @@ BOOL BattleSystem_TriggerHeldItem(BattleSystem *battleSys, BattleContext *battle
 BOOL BattleSystem_TriggerLeftovers(BattleSystem *battleSys, BattleContext *battleCtx, int battler) {
     BOOL result = 0;
     int subscript;
-    int itemEffect = ITEM_DATA(Battler_HeldItem(battleCtx, battler), ITEM_PARAM_HOLD_EFFECT);
+    int itemEffect = Battler_HeldItemEffect(battleCtx, battler);
     int itemPower = Battler_HeldItemPower(battleCtx, battler, ITEM_POWER_CHECK_ALL);
 
     if (battleCtx->battleMons[battler].curHP) {
@@ -4793,7 +4752,7 @@ BOOL BattleSystem_TriggerHeldItemOnStatus(BattleSystem *battleSys,
                                           int battler,
                                           int *subscript) {
     BOOL result = FALSE;
-    int itemEffect = ITEM_DATA(Battler_HeldItem(battleCtx, battler), ITEM_PARAM_HOLD_EFFECT);
+    int itemEffect = Battler_HeldItemEffect(battleCtx, battler);
     int itemPower = Battler_HeldItemPower(battleCtx, battler, ITEM_POWER_CHECK_ALL);
 
     if (battleCtx->battleMons[battler].curHP) {
@@ -5150,7 +5109,7 @@ BOOL BattleSystem_TriggerHeldItemOnStatus(BattleSystem *battleSys,
 BOOL BattleSystem_TriggerDetrimentalHeldItem(BattleSystem *battleSys, BattleContext *battleCtx, int battler) {
     BOOL result = FALSE;
     int subscript;
-    int itemEffect = ITEM_DATA(Battler_HeldItem(battleCtx, battler), ITEM_PARAM_HOLD_EFFECT);
+    int itemEffect = Battler_HeldItemEffect(battleCtx, battler);
     int itemPower = Battler_HeldItemPower(battleCtx, battler, ITEM_POWER_CHECK_ALL);
 
     if (battleCtx->battleMons[battler].curHP) {
@@ -5207,9 +5166,6 @@ BOOL Battler_MovedThisTurn(BattleContext *battleCtx, int battler) {
     return battleCtx->battlerActions[battler][BATTLE_ACTION_PICK_COMMAND] == BATTLE_CONTROL_MOVE_END;
 }
 
-// The game calls Battler_HeldItemEffect here instead of inlining it
-#pragma push
-#pragma dont_inline on
 BOOL BattleSystem_TriggerHeldItemOnHit(BattleSystem *battleSys, BattleContext *battleCtx, int *subscript) {
     BOOL result = FALSE;
 
@@ -5273,11 +5229,10 @@ BOOL BattleSystem_TriggerHeldItemOnHit(BattleSystem *battleSys, BattleContext *b
 
     return result;
 }
-#pragma pop
 
 s32 Battler_HeldItemEffect(BattleContext *battleCtx, int battler) {
     u16 item = Battler_HeldItem(battleCtx, battler);
-    return ITEM_DATA(item, ITEM_PARAM_HOLD_EFFECT);
+    return BattleSystem_GetItemData(battleCtx, item, ITEM_PARAM_HOLD_EFFECT);
 }
 
 s32 Battler_HeldItemPower(BattleContext *battleCtx, int battler, enum HeldItemPowerOp opcode) {
@@ -5293,21 +5248,21 @@ s32 Battler_HeldItemPower(BattleContext *battleCtx, int battler, enum HeldItemPo
         case ITEM_POWER_CHECK_NONE: item = battleCtx->battleMons[battler].heldItem; break;
     }
 
-    return ITEM_DATA(item, ITEM_PARAM_EFFECT_PARAM);
+    return BattleSystem_GetItemData(battleCtx, item, ITEM_PARAM_EFFECT_PARAM);
 }
 
 s32 Battler_NaturalGiftPower(BattleContext *battleCtx, int battler) {
     u16 item = Battler_HeldItem(battleCtx, battler);
-    return ITEM_DATA(item, ITEM_PARAM_NATURAL_GIFT_POWER);
+    return BattleSystem_GetItemData(battleCtx, item, ITEM_PARAM_NATURAL_GIFT_POWER);
 }
 
 s32 Battler_NaturalGiftType(BattleContext *battleCtx, int battler) {
     u16 item = Battler_HeldItem(battleCtx, battler);
-    return ITEM_DATA(item, ITEM_PARAM_NATURAL_GIFT_TYPE);
+    return BattleSystem_GetItemData(battleCtx, item, ITEM_PARAM_NATURAL_GIFT_TYPE);
 }
 
 s32 Battler_ItemPluckEffect(BattleContext *battleCtx, int battler) {
-    return ITEM_DATA(battleCtx->battleMons[battler].heldItem, ITEM_PARAM_PLUCK_EFFECT);
+    return BattleSystem_GetItemData(battleCtx, battleCtx->battleMons[battler].heldItem, ITEM_PARAM_PLUCK_EFFECT);
 }
 
 s32 Battler_ItemFlingEffect(BattleContext *battleCtx, int battler) {
@@ -5315,7 +5270,7 @@ s32 Battler_ItemFlingEffect(BattleContext *battleCtx, int battler) {
         return FLING_EFFECT_NONE;
     }
 
-    return ITEM_DATA(battleCtx->battleMons[battler].heldItem, ITEM_PARAM_FLING_EFFECT);
+    return BattleSystem_GetItemData(battleCtx, battleCtx->battleMons[battler].heldItem, ITEM_PARAM_FLING_EFFECT);
 }
 
 s32 Battler_ItemFlingPower(BattleContext *battleCtx, int battler) {
@@ -5323,7 +5278,7 @@ s32 Battler_ItemFlingPower(BattleContext *battleCtx, int battler) {
         return 0;
     }
 
-    return ITEM_DATA(battleCtx->battleMons[battler].heldItem, ITEM_PARAM_FLING_POWER);
+    return BattleSystem_GetItemData(battleCtx, battleCtx->battleMons[battler].heldItem, ITEM_PARAM_FLING_POWER);
 }
 
 static inline int CountAbilityTheirSide(BattleSystem *battleSys, BattleContext *battleCtx, int battler, int ability) {
@@ -5361,9 +5316,6 @@ BOOL Battler_IsTrapped(BattleSystem *battleSys, BattleContext *battleCtx, int ba
     return result;
 }
 
-// The game calls Battler_ItemPluckEffect here instead of inlining it
-#pragma push
-#pragma dont_inline on
 BOOL BattleSystem_PluckBerry(BattleSystem *battleSys, BattleContext *battleCtx, int battler) {
     BOOL result = FALSE;
     int nextSeq = 0;
@@ -5707,7 +5659,6 @@ BOOL BattleSystem_PluckBerry(BattleSystem *battleSys, BattleContext *battleCtx, 
 
     return result;
 }
-#pragma pop
 
 BOOL BattleSystem_FlingItem(BattleSystem *battleSys, BattleContext *battleCtx, int battler) {
     int effect = Battler_ItemFlingEffect(battleCtx, battler);
@@ -6048,9 +5999,6 @@ BOOL BattleSystem_FlingItem(BattleSystem *battleSys, BattleContext *battleCtx, i
     return TRUE;
 }
 
-// The game calls Battler_HeldItemEffect here instead of inlining it
-#pragma push
-#pragma dont_inline on
 void BattleSystem_UpdateMetronomeCount(BattleSystem *battleSys, BattleContext *battleCtx) {
     if (Battler_HeldItemEffect(battleCtx, battleCtx->attacker) == HOLD_EFFECT_BOOST_REPEATED) {
         if ((ATTACKING_MON.statusVolatile & VOLATILE_CONDITION_THRASH) == FALSE &&
@@ -6070,11 +6018,7 @@ void BattleSystem_UpdateMetronomeCount(BattleSystem *battleSys, BattleContext *b
         ATTACKING_MON.moveEffectsData.metronomeTurns = 0;
     }
 }
-#pragma pop
 
-// The game calls Battler_HeldItemEffect here instead of inlining it
-#pragma push
-#pragma dont_inline on
 void BattleSystem_VerifyMetronomeCount(BattleSystem *battleSys, BattleContext *battleCtx) {
     if (Battler_HeldItemEffect(battleCtx, battleCtx->attacker) == HOLD_EFFECT_BOOST_REPEATED) {
         if ((battleCtx->moveStatusFlags & MOVE_STATUS_NO_EFFECTS) &&
@@ -6090,7 +6034,6 @@ void BattleSystem_VerifyMetronomeCount(BattleSystem *battleSys, BattleContext *b
         ATTACKING_MON.moveEffectsData.metronomeTurns = 0;
     }
 }
-#pragma pop
 
 // The game plays every cry unmodulated.
 int Battler_CryModulation(BattleContext *battleCtx, int battler, int battlerType, BOOL encounter) {
@@ -6293,9 +6236,10 @@ u32 ApplyStatStage(u8 stage, u32 stat) {
     return stat * sStatStageBoosts[stage].numerator / sStatStageBoosts[stage].denominator;
 }
 
+// size: 0x2
 typedef struct ItemEffectTypePair {
-    u8 itemEffect;
-    u8 type;
+    /* 0x0 */ u8 itemEffect;
+    /* 0x1 */ u8 type;
 } ItemEffectTypePair;
 
 static const ItemEffectTypePair sTypeBoostingItems[] = {
@@ -6334,6 +6278,22 @@ static const ItemEffectTypePair sTypeBoostingItems[] = {
     {       HOLD_EFFECT_ARCEUS_STEEL,    TYPE_STEEL}
 };
 
+static const Fraction sStatStageBoosts[] = {
+    {10, 40},
+    {10, 35},
+    {10, 30},
+    {10, 25},
+    {10, 20},
+    {10, 15},
+    {10, 10},
+    {15, 10},
+    {20, 10},
+    {25, 10},
+    {30, 10},
+    {35, 10},
+    {40, 10},
+};
+
 static const u16 sPunchingMoves[] = {MOVE_ICE_PUNCH,
                                      MOVE_FIRE_PUNCH,
                                      MOVE_THUNDER_PUNCH,
@@ -6350,22 +6310,23 @@ static const u16 sPunchingMoves[] = {MOVE_ICE_PUNCH,
                                      MOVE_BULLET_PUNCH,
                                      MOVE_SKY_UPPERCUT};
 
+// size: 0x1C
 typedef struct DamageCalcParams {
-    u16 species;
-    s16 curHP;
-    u16 maxHP;
-    u16 _padding06;
+    /* 0x00 */ u16 species;
+    /* 0x02 */ s16 curHP;
+    /* 0x04 */ u16 maxHP;
+    /* 0x06 */ u16 _padding06;
 
-    int heldItemEffect;
-    int heldItemPower;
+    /* 0x08 */ int heldItemEffect;
+    /* 0x0C */ int heldItemPower;
 
-    u32 statusMask;
-    int level;
+    /* 0x10 */ u32 statusMask;
 
-    u8 ability;
-    u8 gender;
-    u8 type1;
-    u8 type2;
+    /* 0x14 */ u8 level;
+    /* 0x15 */ u8 ability;
+    /* 0x16 */ u8 gender;
+    /* 0x17 */ u8 type1;
+    /* 0x18 */ u8 type2;
 } DamageCalcParams;
 
 int BattleSystem_CalcMoveDamage(BattleSystem *battleSys,
@@ -6392,6 +6353,7 @@ int BattleSystem_CalcMoveDamage(BattleSystem *battleSys,
     s8 defenseStage;
     s8 spAttackStage;
     s8 spDefenseStage;
+    int attackerLevel;
     u16 movePower;
     u16 itemTmp;
     u32 battleType;
@@ -6406,8 +6368,9 @@ int BattleSystem_CalcMoveDamage(BattleSystem *battleSys,
     defenseStage = BattleMon_Get(battleCtx, defender, BATTLEMON_DEFENSE_STAGE, NULL) - DEFAULT_STAT_STAGE;
     spAttackStage = BattleMon_Get(battleCtx, attacker, BATTLEMON_SP_ATTACK_STAGE, NULL) - DEFAULT_STAT_STAGE;
     spDefenseStage = BattleMon_Get(battleCtx, defender, BATTLEMON_SP_DEFENSE_STAGE, NULL) - DEFAULT_STAT_STAGE;
-    attackerMon = &battleCtx->battleMons[(int)attacker];
-    attackerParams.level = attackerMon->level;
+    attackerMon = fn_803C90D0(battleCtx, attacker);
+    attackerLevel = attackerMon->level;
+    attackerParams.level = attackerLevel;
 
     attackerParams.species = BattleMon_Get(battleCtx, attacker, BATTLEMON_SPECIES, NULL);
     defenderParams.species = BattleMon_Get(battleCtx, defender, BATTLEMON_SPECIES, NULL);
@@ -6427,12 +6390,12 @@ int BattleSystem_CalcMoveDamage(BattleSystem *battleSys,
     defenderParams.type2 = BattleMon_Get(battleCtx, defender, BATTLEMON_TYPE_2, NULL);
 
     itemTmp = Battler_HeldItem(battleCtx, attacker);
-    attackerParams.heldItemEffect = ITEM_DATA(itemTmp, ITEM_PARAM_HOLD_EFFECT);
-    attackerParams.heldItemPower = ITEM_DATA(itemTmp, ITEM_PARAM_EFFECT_PARAM);
+    attackerParams.heldItemEffect = BattleSystem_GetItemData(battleCtx, itemTmp, ITEM_PARAM_HOLD_EFFECT);
+    attackerParams.heldItemPower = BattleSystem_GetItemData(battleCtx, itemTmp, ITEM_PARAM_EFFECT_PARAM);
 
     itemTmp = Battler_HeldItem(battleCtx, defender);
-    defenderParams.heldItemEffect = ITEM_DATA(itemTmp, ITEM_PARAM_HOLD_EFFECT);
-    defenderParams.heldItemPower = ITEM_DATA(itemTmp, ITEM_PARAM_EFFECT_PARAM);
+    defenderParams.heldItemEffect = BattleSystem_GetItemData(battleCtx, itemTmp, ITEM_PARAM_HOLD_EFFECT);
+    defenderParams.heldItemPower = BattleSystem_GetItemData(battleCtx, itemTmp, ITEM_PARAM_EFFECT_PARAM);
 
     battleType = BattleSystem_GetBattleType(battleSys);
     if (inPower == 0) {
@@ -6810,16 +6773,16 @@ int BattleSystem_CalcMoveDamage(BattleSystem *battleSys,
 }
 
 // TODO Identical copy of BattleSystem_CalcMoveDamage called by the game code (801C28F8)
-extern "C" int fn_803C72E0(BattleSystem *battleSys,
-                           BattleContext *battleCtx,
-                           int move,
-                           u32 sideConditions,
-                           u32 fieldConditions,
-                           u16 inPower,
-                           u8 inType,
-                           u8 attacker,
-                           u8 defender,
-                           u8 criticalMul) {
+int fn_803C72E0(BattleSystem *battleSys,
+                BattleContext *battleCtx,
+                int move,
+                u32 sideConditions,
+                u32 fieldConditions,
+                u16 inPower,
+                u8 inType,
+                u8 attacker,
+                u8 defender,
+                u8 criticalMul) {
     BattleMon *attackerMon;
     int i;
     s32 damage = 0;
@@ -6834,6 +6797,7 @@ extern "C" int fn_803C72E0(BattleSystem *battleSys,
     s8 defenseStage;
     s8 spAttackStage;
     s8 spDefenseStage;
+    int attackerLevel;
     u16 movePower;
     u16 itemTmp;
     u32 battleType;
@@ -6848,8 +6812,9 @@ extern "C" int fn_803C72E0(BattleSystem *battleSys,
     defenseStage = BattleMon_Get(battleCtx, defender, BATTLEMON_DEFENSE_STAGE, NULL) - DEFAULT_STAT_STAGE;
     spAttackStage = BattleMon_Get(battleCtx, attacker, BATTLEMON_SP_ATTACK_STAGE, NULL) - DEFAULT_STAT_STAGE;
     spDefenseStage = BattleMon_Get(battleCtx, defender, BATTLEMON_SP_DEFENSE_STAGE, NULL) - DEFAULT_STAT_STAGE;
-    attackerMon = &battleCtx->battleMons[(int)attacker];
-    attackerParams.level = attackerMon->level;
+    attackerMon = fn_803C90D0(battleCtx, attacker);
+    attackerLevel = attackerMon->level;
+    attackerParams.level = attackerLevel;
 
     attackerParams.species = BattleMon_Get(battleCtx, attacker, BATTLEMON_SPECIES, NULL);
     defenderParams.species = BattleMon_Get(battleCtx, defender, BATTLEMON_SPECIES, NULL);
@@ -6869,12 +6834,12 @@ extern "C" int fn_803C72E0(BattleSystem *battleSys,
     defenderParams.type2 = BattleMon_Get(battleCtx, defender, BATTLEMON_TYPE_2, NULL);
 
     itemTmp = Battler_HeldItem(battleCtx, attacker);
-    attackerParams.heldItemEffect = ITEM_DATA(itemTmp, ITEM_PARAM_HOLD_EFFECT);
-    attackerParams.heldItemPower = ITEM_DATA(itemTmp, ITEM_PARAM_EFFECT_PARAM);
+    attackerParams.heldItemEffect = BattleSystem_GetItemData(battleCtx, itemTmp, ITEM_PARAM_HOLD_EFFECT);
+    attackerParams.heldItemPower = BattleSystem_GetItemData(battleCtx, itemTmp, ITEM_PARAM_EFFECT_PARAM);
 
     itemTmp = Battler_HeldItem(battleCtx, defender);
-    defenderParams.heldItemEffect = ITEM_DATA(itemTmp, ITEM_PARAM_HOLD_EFFECT);
-    defenderParams.heldItemPower = ITEM_DATA(itemTmp, ITEM_PARAM_EFFECT_PARAM);
+    defenderParams.heldItemEffect = BattleSystem_GetItemData(battleCtx, itemTmp, ITEM_PARAM_HOLD_EFFECT);
+    defenderParams.heldItemPower = BattleSystem_GetItemData(battleCtx, itemTmp, ITEM_PARAM_EFFECT_PARAM);
 
     battleType = BattleSystem_GetBattleType(battleSys);
     if (inPower == 0) {
@@ -7283,7 +7248,7 @@ int BattleSystem_CalcCriticalMulti(
     int attackerAbility;
 
     item = Battler_HeldItem(battleCtx, attacker);
-    itemEffect = ITEM_DATA(item, ITEM_PARAM_HOLD_EFFECT);
+    itemEffect = BattleSystem_GetItemData(battleCtx, item, ITEM_PARAM_HOLD_EFFECT);
     attackerSpecies = battleCtx->battleMons[attacker].species;
     attackerVolStatus = battleCtx->battleMons[attacker].statusVolatile;
     defenderMoveEffects = battleCtx->battleMons[defender].moveEffectsMask;
@@ -7392,7 +7357,11 @@ BOOL Move_MeFirstCanCopy(BattleContext *battleCtx, u16 move) {
 }
 
 s32 BattleSystem_GetItemData(BattleContext *battleCtx, u16 item, enum ItemDataParam paramID) {
-    return ITEM_DATA(item, paramID);
+    // Platinum maps the item ID to a data file ID here (Item_FileID).
+    u16 dataID = item;
+    ItemData *data = ItemTable_Index(battleCtx->aiContext.itemTable, dataID);
+
+    return Item_Get(data, paramID);
 }
 
 int BattleSystem_SideToBattler(BattleSystem *battleSys, BattleContext *battleCtx, int side) {
@@ -7441,9 +7410,6 @@ BOOL BattleSystem_ShouldShowStatusEffect(BattleContext *battleCtx, int battler, 
     return TRUE;
 }
 
-// The game calls Battler_HeldItemEffect here instead of inlining it
-#pragma push
-#pragma dont_inline on
 BOOL BattleSystem_TriggerHeldItemOnPivotMove(BattleSystem *battleSys, BattleContext *battleCtx, int *subscript) {
     BOOL result = FALSE;
     int attackerItemEffect = Battler_HeldItemEffect(battleCtx, battleCtx->attacker);
@@ -7498,7 +7464,6 @@ BOOL BattleSystem_TriggerHeldItemOnPivotMove(BattleSystem *battleSys, BattleCont
 
     return result;
 }
-#pragma pop
 
 void BattleSystem_DecPPForPressure(BattleContext *battleCtx, int attacker, int defender) {
     if (Battler_Ability(battleCtx, defender) == ABILITY_PRESSURE && defender != BATTLER_NONE &&
@@ -7674,45 +7639,69 @@ static void BattleAI_ClearKnownMoves(BattleContext *battleCtx, u8 battler) {
     }
 }
 
-extern "C" {
+static const u16 sMovesCannotTriggerAnticipation[] = {
+    BATTLE_EFFECT_40_DAMAGE_FLAT,
+    BATTLE_EFFECT_LEVEL_DAMAGE_FLAT,
+    BATTLE_EFFECT_RANDOM_DAMAGE_1_TO_150_LEVEL,
+    BATTLE_EFFECT_COUNTER,
+    BATTLE_EFFECT_MIRROR_COAT,
+    BATTLE_EFFECT_METAL_BURST,
+};
 
-// Accessors used by the game code
+static BOOL MoveCannotTriggerAnticipation(BattleContext *battleCtx, int move) {
+    for (int i = 0; i < (sizeof(sMovesCannotTriggerAnticipation) / sizeof(sMovesCannotTriggerAnticipation[0])); i++) {
+        if (sMovesCannotTriggerAnticipation[i] == MOVE_DATA(move).effect) {
+            return TRUE;
+        }
+    }
 
+    return FALSE;
+}
+
+// TODO Called by fn_8017B980 and fn_8017BBCC
 BattleMon *fn_803C90D0(BattleContext *battleCtx, int battler) {
     return &battleCtx->battleMons[battler];
 }
 
+// TODO Called by fn_8017B980, next to fn_803C90D0
 int fn_803C90E0(void) {
     return sizeof(BattleMon);
 }
 
+// TODO Called by fn_8017CED8
 SideConditions *fn_803C90E8(BattleContext *battleCtx, u8 side) {
     return &battleCtx->sideConditions[side];
 }
 
+// TODO Called by fn_8017D568
 MoveEffectsData *fn_803C90F8(BattleContext *battleCtx, int battler) {
     return &battleCtx->battleMons[battler].moveEffectsData;
 }
 
+// TODO Called by fn_8017CED8
 FieldConditions *fn_803C9108(BattleContext *battleCtx) {
     return &battleCtx->fieldConditions;
 }
 
-u8 fn_803C9110(void) {
+// TODO Called by fn_8016A7E0, fn_8016C178 and fn_80187348
+u32 fn_803C9110(void) {
     BattleSystem *battleSys = fn_803AC828();
 
-    return BattleContext_Get(battleSys, BattleSystem_GetBattleContext(battleSys), BATTLECTX_TOTAL_TURNS, 0);
+    return (u8)BattleContext_Get(battleSys, BattleSystem_GetBattleContext(battleSys), BATTLECTX_TOTAL_TURNS, 0);
 }
 
+// TODO Called by fn_8000E06C, fn_8017CED8 and fn_801C256C
 u32 fn_803C9158(void) {
     return BattleSystem_GetBattleContext(fn_803AC828())->fieldConditionsMask;
 }
 
+// TODO Called by fn_8001297C
 BOOL fn_803C9180(u32 mask) {
     BattleContext *battleCtx = BattleSystem_GetBattleContext(fn_803AC828());
     return (battleCtx->fieldConditionsMask & mask) != 0;
 }
 
+// TODO Party slot at a position of the party order; called by the game code (fn_8018273C, fn_801C1D10)
 u8 fn_803C91C0(int battler, int slot) {
     BattleSystem *battleSys = fn_803AC828();
     BattleContext *battleCtx = BattleSystem_GetBattleContext(battleSys);
@@ -7724,7 +7713,7 @@ u8 fn_803C91C0(int battler, int slot) {
     return battleCtx->partyOrder[(u8)battler][slot];
 }
 
-// Returns the battler sent out by the trainer at the given index into the given slot, or 0xFF.
+// TODO Returns the battler sent out by the trainer at the given index into the given slot, or 0xFF.
 u8 fn_803C922C(int trainer, int slot) {
     u32 battleType = BattleSystem_GetBattleType(fn_803AC828());
 
@@ -7755,7 +7744,7 @@ u8 fn_803C922C(int trainer, int slot) {
     return trainer;
 }
 
-// Returns the index of the trainer who sends out the given battler, or 0xFF.
+// TODO Returns the index of the trainer who sends out the given battler, or 0xFF.
 u8 fn_803C92C8(u32 battleType, u8 battler) {
     if (battleType & BATTLE_TYPE_2vs2) {
         switch (battler) {
@@ -7785,33 +7774,35 @@ u8 fn_803C92C8(u32 battleType, u8 battler) {
     return 0xFF;
 }
 
+// TODO Writes unk314C, which fn_803C93C4 reads; called by fn_8017C9E0, fn_8017CB14, fn_801C3B64 and fn_801C3CF8
 void fn_803C9378(BattleSystem *battleSys, u8 battler, int slot, u8 value) {
     BattleContext *battleCtx = BattleSystem_GetBattleContext(battleSys);
     battleCtx->unk314C[battler][slot] = value;
 }
 
+// TODO Slots 0 to 2 of unk314C hold the command, target and move or party slot chosen (see battle_display)
 u8 fn_803C93C4(BattleSystem *battleSys, u8 battler, int slot) {
     BattleContext *battleCtx = BattleSystem_GetBattleContext(battleSys);
     return battleCtx->unk314C[battler][slot];
 }
 
+// TODO Callers always pass 0 as the second argument; called by fn_8018273C, fn_801C1D10
 Unk803C940C *fn_803C940C(BattleSystem *battleSys, int unused, int battler, int partySlot) {
     return &BattleSystem_GetBattleContext(battleSys)->unk315C[battler][partySlot];
 }
 
+// TODO Called by fn_8017B980 and fn_8017BBCC
 u8 *fn_803C9458(BattleSystem *battleSys, int battler) {
     return BattleSystem_GetBattleContext(battleSys)->partyOrder[battler];
 }
 
+// TODO Called by fn_8017C89C
 void fn_803C9490(BattleMon *battleMon, const u16 *nickname) {
-    if (battleMon == NULL) {
+    if (battleMon == NULL || nickname == NULL) {
         return;
     }
 
-    if (nickname != NULL) {
-        for (int i = 0; i < MON_NAME_LEN + 1; i++) {
-            battleMon->nickname[i] = *nickname++;
-        }
+    for (int i = 0; i < MON_NAME_LEN + 1; i++) {
+        battleMon->nickname[i] = *nickname++;
     }
-}
 }

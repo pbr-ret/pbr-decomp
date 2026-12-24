@@ -66,14 +66,11 @@ u32 VFipf_strlen(const s8 *s) {
 }
 
 s8 *VFipf_strcpy(s8 *dst, const s8 *src) {
-    s8 *d; // Present in DWARF but unused here.
-    goto idk;
-    while ((*src) != '\0') {
-        src++;
-        dst++;
-idk:
-        *dst = *src;
-    }
+    s8 *d;
+
+    for (d = dst; (*d = *src) != '\0'; src++, d++) {}
+
+    return dst;
 }
 
 s32 VFipf_strcmp(const s8 *s1, const s8 *s2) {

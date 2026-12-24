@@ -308,7 +308,7 @@ typedef void (*WPADSaveCallback)(int status);
 void WPADInit(void);
 void WPADShutdown(void);
 
-BOOL WPADStartSimpleSync(void);
+BOOL fn_802A7AE0(u8 channel);
 BOOL WPADStartFastSimpleSync(void);
 BOOL WPADStopSimpleSync(void);
 BOOL WPADStartClearDevice(void);
@@ -321,6 +321,7 @@ void WPADRegisterAllocator(WPADAllocFunc pAllocFunc, WPADFreeFunc pFreeFunc);
 u32 WPADGetWorkMemorySize(void);
 
 s32 WPADGetStatus(void);
+void WPADGetAddress(s32 chan, u8* pAddr);
 u8 WPADGetRadioSensitivity(s32 chan);
 u8 WPADGetSensorBarPosition(void);
 
