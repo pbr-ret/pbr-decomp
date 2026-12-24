@@ -35,3 +35,13 @@ public:
 };
 
 BOOL fn_80027ECC();
+// TODO Name; the vector of the value, the position of a model, or a number in x and y of a static vector
+GSvec *fn_800282E0(Unk8022DD34 *value);
+
+// Out of line in unit 800284B0 as fn_8002A3D8.
+inline GSvec *toVec(Unk8022DD34 *value) {
+    if (value->_0 == 4) {
+        return value->_4.asVec;
+    }
+    return fn_800282E0(value);
+}
