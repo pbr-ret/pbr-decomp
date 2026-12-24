@@ -2,8 +2,11 @@
 
 #include <revolution/types.h>
 
+class GSrender;
 struct Unk8025402C;
 struct Unk802540F8;
+
+/* 0x8047D1D8 */ extern u16 lbl_8047D1D8[16][32]; // texts of the layouts
 
 s32 fn_800C5968();
 s32 fn_800CACF8();
@@ -17,6 +20,7 @@ void fn_800D2A1C(s16 handle, Unk8025402C *element);
 void fn_800D2A20(s16 handle, Unk8025402C *element);
 void fn_800D2BF4(s16 handle, Unk802540F8 *element);
 void fn_800D4300(s16 handle, Unk802540F8 *element);
+void fn_800D642C(GSrender *render, bool colorEnable, bool alphaEnable, bool zEnable);
 f32 fn_800D64BC(s16 value);
 f32 fn_800D64D0(u16 value);
 u16 fn_800D64E4(f32 value);
