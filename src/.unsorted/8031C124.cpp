@@ -814,7 +814,7 @@ u32 fn_8031F02C(u32 max) {
         u64 seed;
         u64 time;
 
-        fn_802F5198(&seed);
+        NETGetWirelessMacAddress(&seed);
         time = OSGetTime();
         seed = (seed >> 24 & 0xFFFFFF) | time << 24;
         lbl_8060FBF0[0] = seed;
