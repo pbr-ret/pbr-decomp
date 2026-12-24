@@ -17,7 +17,8 @@
 
 #include "common.hpp"
 
-// Factors of the points of fn_8013373C: by number of series already won, by _001a of the rules, and by tens of battles.
+// Factors of the points of fn_8013373C: by level of the series (or by set of the place 1009), by _001a of the rules,
+// and by tens of battles.
 /* 0x8041CDA8 */ static f32 lbl_8041CDA8[8] = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f};
 /* 0x8041CDC8 */ static f32 lbl_8041CDC8[8] = {10.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f, 15.0f, 16.0f};
 /* 0x8041CDE8 */ static f32 lbl_8041CDE8[16] = {
@@ -68,14 +69,14 @@ struct Unk8041CE28 {
 void fn_80131CF0() {
     lbl_8063D568->_70 = 0;
     lbl_8063D568->_60 = -1;
-    for (u16 i = 0; i < 16; i++) {
+    for (u16 i = 0; i < ARRAY_LENGTH(lbl_8063D568->_00); i++) {
         lbl_8063D568->_00[i] = NULL;
         lbl_8063D568->_40[i] = -1;
         lbl_8063D568->_74[i] = 0;
     }
 }
 
-// TODO Opens the screen that lists the values of a team, or an empty list for mode 0.
+// TODO Opens the screen that lists the records of a team, or an empty list for mode 0.
 void fn_80131E48(s32 mode, Unk80058EA0 *team) {
     lbl_8063D568->_64 = fn_8015F6E0();
     lbl_8063D568->_68 = team;
@@ -261,7 +262,7 @@ void fn_8013213C(f32) {
     }
 }
 
-// TODO Draws the pointers while the screen waits for a button.
+// TODO Calls fn_8005A44C, which is empty, while the screen waits for a button.
 void fn_80132700() {
     switch (lbl_8063D568->_70) {
         case 3: fn_8005A44C(); break;
@@ -288,7 +289,7 @@ void fn_8013271C(s16 handle, Unk8025402C *element) {
     }
 }
 
-// TODO Lines of the list: the name of a value, then the value.
+// TODO Lines of the list: the name of a record, then its number.
 void fn_80132810(s16 handle, Unk802540F8 *element) {
     s32 id;
     Unk80058FD4 quad;
@@ -375,7 +376,7 @@ void fn_80132810(s16 handle, Unk802540F8 *element) {
     }
 }
 
-// TODO Pointer texture of the close button.
+// TODO Texture of the close button, for the control type.
 void fn_80132B28(s16 handle, Unk8025402C *element) {
     s32 id;
     fn_80253E8C(handle, element, 3, &id);
@@ -436,22 +437,22 @@ void fn_80132CCC(s16 handle, Unk802540F8 *element) {
     }
 }
 
-// TODO Chooses the lines of the list: the first value of the team, then the others that are not zero.
+// TODO Chooses the lines of the list: the number of Colosseum battles, then the other records that are not zero.
 void fn_80132D6C() {
     switch (lbl_8063D568->_6c) {
         case 0:
-            for (u16 i = 0; i < 13; i++) {
+            for (u16 i = 0; i < ARRAY_LENGTH(lbl_8063D568->_94); i++) {
                 lbl_8063D568->_94[i] = 0xFFFF;
             }
             lbl_8063D568->_ae = 0;
             break;
         case 1: {
             Unk80058EA0 *team = lbl_8063D568->_68;
-            for (u16 i = 0; i < 13; i++) {
+            for (u16 i = 0; i < ARRAY_LENGTH(lbl_8063D568->_94); i++) {
                 lbl_8063D568->_94[i] = 0xFFFF;
             }
             lbl_8063D568->_ae = 0;
-            for (u16 i = 0; i < 13; i++) {
+            for (u16 i = 0; i < ARRAY_LENGTH(lbl_8063D568->_94); i++) {
                 switch (i) {
                     case 0:
                         lbl_8063D568->_94[lbl_8063D568->_ae] = i;
@@ -536,8 +537,9 @@ void fn_80132D6C() {
     }
 }
 
-// TODO Fills arg0 with the rows of the table lbl_8063CE34._70 that belong to a group. Returns their number, and in the
-// second byte the number of those whose variable has reached 1, or 2 for the kind 0x83.
+// TODO Fills arg0, first cleared to 0xFFFF over length entries, with the rows of the table lbl_8063CE34._70 that belong
+// to a group. Returns their number, and in the second byte the number of those whose variable is 1, or 2 for the kind
+// 0x83.
 u32 fn_8013314C(u16 *arg0, u8 group, u8 length) {
     u16 count = lbl_8063CE34._70.fn_80398F64();
     u8 found = 0;
@@ -576,8 +578,10 @@ void fn_801332E8(u32 arg0) {
     }
 }
 
-// TODO Counts a battle in _0016 of the rules. In the place _0010, sets _0000_27 and _0000_26_25 to 2 at the last battle
-// of the series, and _0000_26_25 to 1 at the one before.
+// TODO Counts a battle in _0016 of the rules. When _000c is 0, also sets _0000_26_25 to 1 at the last battle but one of
+// the place _0010, and _0000_26_25 to 2 and _0000_27 to 1 at the last one. In the place 1006, the last battle but one
+// is not marked. In the place 1007 with _0014 at 11, only _0000_27 is set, at the 100th battle. In the place 1004,
+// _0004_20 skips the count once.
 void fn_80133344() {
     Unk8011C974 *rules = fn_8011C974();
     BOOL isUnset = fn_80162A90(0x39) == 0;
@@ -708,10 +712,11 @@ void fn_80133344() {
     }
 }
 
-// TODO Points given at the end of the series of a place, from the variables that count its series and from the rules.
+// TODO Points given at the end of the series of a place, from its level, _009a and _001a. In the place 1007 with _0014
+// at 11, the number of battles replaces the level and _001a.
 u32 fn_8013373C() {
     Unk8011C974 *rules = fn_8011C974();
-    fn_80162A90(0x39);
+    BOOL isUnset = fn_80162A90(0x39) == 0;
     f32 base = 1.0f;
     f32 rate = 1.0f;
     f32 factor = lbl_8041CDC8[rules->_001a];
@@ -849,8 +854,8 @@ u32 fn_8013373C() {
     return bonus * (factor * (base * rate)) / 100.0f;
 }
 
-// TODO Records the end of the series of a place and returns the points of fn_8013373C. Adds 1 to the variables that
-// count the series, then sets to 1 those of the rewards, which fn_80135568 and fn_80137448 give and set to 2.
+// TODO Records the end of the series of a place and returns the points of fn_8013373C. Raises the variables of the
+// place, then sets to 1 those of the rewards that are due and of the places that open.
 u32 fn_80133B84() {
     Unk8011C974 *rules = fn_8011C974();
     u32 points = 0;
@@ -858,7 +863,8 @@ u32 fn_80133B84() {
         u32 level = 0;
         bool isUnset = fn_80162A90(0x39) == 0;
         points = fn_8013373C();
-        // Variables that count the series of the place, up to 99 for the totals and to 7 or 3 for the level.
+        // Variables that count the series of the place, up to 99 for the totals and to 7 or 3 for the level. 0x249 is
+        // the number of sets of the place 1009 that are cleared.
         switch (rules->_0010) {
             case 1000:
                 if (fn_80162A90(0xE) != 99) {
@@ -1258,7 +1264,7 @@ u32 fn_80133B84() {
                 fn_80162940(0x22E, 1, TRUE);
             }
         }
-        // Rewards of the first series with _009a other than 1.
+        // Rewards of the first series with _009a at 2, then of the other series of the places 1005, 1000 and 1009.
         if (fn_80162A90(0x40)) {
             if (!fn_80162A90(0x1D1)) {
                 fn_80162940(0x1D1, 1, TRUE);
@@ -1361,7 +1367,7 @@ u32 fn_80133B84() {
                 fn_80162940(0x197, 1, TRUE);
             }
         }
-        // Rewards of 10, 50 and 100 battles in a row, for _0014 at 11.
+        // Rewards at 10, 50 and 100 battles of a series with _0014 at 11.
         if (rules->_0014 == 11) {
             if (rules->_0016 >= 10 && !fn_80162A90(0x219)) {
                 fn_80162940(0x219, 1, TRUE);
@@ -1419,18 +1425,19 @@ u32 fn_80133B84() {
             fn_80162940(0x36, 1, TRUE);
             fn_80162940(0x50, 2, TRUE);
         }
+        // Rewards of the series of the place 1005 with _0014 other than 6, and of the sets of the place 1009.
         if (fn_80162A90(0x257) && !fn_80162A90(0x232)) {
             fn_80162940(0x232, 1, TRUE);
         }
         if (rules->_0010 == 1009 && rules->_0014 == 13) {
-            u32 count = fn_80162A90(0x24A);
+            u32 set = fn_80162A90(0x24A);
             if (!fn_80162A90(0x233)) {
                 fn_80162940(0x233, 1, TRUE);
             }
-            if (count >= 3 && !fn_80162A90(0x234)) {
+            if (set >= 3 && !fn_80162A90(0x234)) {
                 fn_80162940(0x234, 1, TRUE);
             }
-            if (count >= 7 && !fn_80162A90(0x235)) {
+            if (set >= 7 && !fn_80162A90(0x235)) {
                 fn_80162940(0x235, 1, TRUE);
             }
         }
@@ -1490,7 +1497,8 @@ u32 fn_80133B84() {
 }
 
 // TODO Gives the rewards whose variable is at 1 and returns the message to show, or 0. arg0 gets the message of
-// fn_80136604, and arg1 whether fn_801371A8 has unlocked a record.
+// fn_80136604 for the last one, and arg1 whether a record was unlocked. While the variable 9 (trainer ID of the DS
+// game) is 0, arg1 is always FALSE and most records are left to fn_8013A6CC.
 u32 fn_80135568(u16 *arg0, u16 *arg1) {
     Unk8011C974 *rules = fn_8011C974();
     u16 reward = 0;
@@ -1949,7 +1957,7 @@ u32 fn_80135568(u16 *arg0, u16 *arg1) {
 }
 
 // TODO Sets the bits of lbl_8047D604._04 that the reward arg0 gives, for its six rows or for one of them, and returns
-// the message that names the reward.
+// the message that names the reward, or 0 when it gives nothing.
 u16 fn_80136604(u32 arg0) {
     u16 message = 0;
     switch (arg0) {
@@ -2140,6 +2148,7 @@ u16 fn_80136604(u32 arg0) {
             fn_800E5BDC(1, 1, 6, TRUE);
             fn_800E5BDC(1, 1, 7, TRUE);
             break;
+        // These rewards give no item.
         case 17:
         case 18:
         case 19:
@@ -2165,7 +2174,8 @@ u16 fn_80136604(u32 arg0) {
     return message;
 }
 
-// TODO Unlocks the records of lbl_8047D604._00 that the event arg0 gives. Returns FALSE when it gives none.
+// TODO Unlocks the record of lbl_8047D604._00 that the event arg0 gives. The messages call these records Battle Passes.
+// Returns FALSE when the event gives none.
 BOOL fn_801371A8(u32 arg0) {
     BOOL isUnlocked = FALSE;
     switch (arg0) {
@@ -2321,8 +2331,8 @@ BOOL fn_801371A8(u32 arg0) {
     return isUnlocked;
 }
 
-// TODO Applies the rewards 0x20D to 0x248 whose variable is at 1 and sets it to 2. Most set bits of lbl_8047D604._08,
-// for its six rows, and the others set variables to 1.
+// TODO Applies the rewards 0x20D to 0x248 whose variable is at 1 and sets it to 2. 0x20E to 0x220 set bits of
+// lbl_8047D604._08, ten others set variables to 1, and the rest do nothing more.
 void fn_80137448() {
     if (fn_80162A90(0x20D) == 1) {
         fn_80162940(0x20D, 2, TRUE);
@@ -2451,6 +2461,7 @@ void fn_80137448() {
         fn_800E5CE4(3, 3, 16, TRUE);
         fn_800E5CE4(3, 4, 16, TRUE);
         fn_800E5CE4(4, 3, 16, TRUE);
+        // Bug of the original: the columns should be 4 and 3. The bits set are those of items of other columns.
         fn_800E5CE4(4, 8, 16, TRUE);
         fn_800E5CE4(5, 4, 16, TRUE);
     }
@@ -2750,7 +2761,7 @@ void fn_80137448() {
         fn_800E5CE4(3, 8, 5, TRUE);
         fn_800E5CE4(4, 8, 11, TRUE);
         fn_800E5CE4(5, 8, 9, TRUE);
-        // The row stays 0 here, while the other rewards go through the six rows.
+        // Bug of the original: the row stays 0 where it should go from 0 to 5, so only the row 0 gets these items.
         fn_800E5CE4(0, 0, 16, TRUE);
         fn_800E5CE4(0, 3, 11, TRUE);
         fn_800E5CE4(0, 4, 11, TRUE);
@@ -3087,7 +3098,7 @@ BOOL fn_8013A6CC() {
         0x1DE, 0x1E0, 0x1E2, 0x1E4, 0x1E6, 0x1E8, 0x1EA, 0x1EC, 0x1EE, 0x1F0, 0x1F2, 0x1F4, 0x1F6, 0x1F8, 0x1FA,
     };
     BOOL isUnlocked = FALSE;
-    for (u8 i = 1; i < 40; i++) {
+    for (u8 i = 1; i < ARRAY_LENGTH(variables); i++) {
         if (!variables[i - 1]) {
             break;
         }
@@ -3099,7 +3110,7 @@ BOOL fn_8013A6CC() {
         }
     }
     const u16 lastVariables[5] = {0x283, 0x284, 0x285, 0x286, 0x287};
-    for (u8 i = 0; i < 5; i++) {
+    for (u8 i = 0; i < ARRAY_LENGTH(lastVariables); i++) {
         u16 variable = lastVariables[i];
         if (fn_80162A90(variable) == 1) {
             if (fn_801371A8((u8)(i + 50))) {

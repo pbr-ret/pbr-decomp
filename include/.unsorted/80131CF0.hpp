@@ -7,7 +7,7 @@ struct Unk8015F6E0;
 struct Unk8025402C;
 struct Unk802540F8;
 
-// The screen that lists the results of a team.
+// The screen that lists the records of a team: its battles and the Colosseums it cleared.
 // size: 0xB0
 struct Unk80131CF0 {
     /* 0x00 */ void *_00[16]; // files of the layouts
