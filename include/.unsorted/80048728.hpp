@@ -51,7 +51,13 @@ struct Unk80048B54 {
     // EftSeqNodeModel::fn_80049918 reads a value, 1: translation, 2: rotation, 3: scale, 4: translation and rotation,
     // 5: rotation and scale, 6: translation and scale, 7: all three.
     /* 0x0D */ u8 _0d;
-    /* 0x0E */ u8 _unk0e[0xE];
+    // The node starts _10 times its own duration after its parent, or after its track. _14 is then added if _0e is 1,
+    // else subtracted, and if _0f is 1, the start of section _18 of the animation of the track is added.
+    /* 0x0E */ u8 _0e;
+    /* 0x0F */ u8 _0f;
+    /* 0x10 */ f32 _10;
+    /* 0x14 */ f32 _14;
+    /* 0x18 */ s32 _18;
     /* 0x1C */ Unk80048B54 *_1c;
     /* 0x20 */ Unk80048B54 *_20; // next node
     /* 0x24 */ void *_24;
@@ -243,12 +249,16 @@ struct Unk8004A820 {
 // Track of an effect sequence file. The pointers are offsets like those of a node.
 // size: 0x20
 struct Unk8004879C {
-    /* 0x00 */ u8 _unk00[0x8];
-    /* 0x08 */ void *_08;
-    /* 0x0C */ void *_0c;
+    /* 0x00 */ u32 _00; // Unk800478E4::fn_80048350 uses section 1 of the animation if bit 1 is set, 2 if bit 2 is
+    /* 0x04 */ u8 _unk04[0x1];
+    /* 0x05 */ u8 _05; // which animation of the pokemon
+    /* 0x06 */ u8 _unk06[0x2];
+    /* 0x08 */ Unk8004879C *_08; // previous track
+    /* 0x0C */ Unk8004879C *_0c; // next track
     /* 0x10 */ Unk80048B54 *_10; // first node
     /* 0x14 */ void *_14;
-    /* 0x18 */ u8 _unk18[0x8];
+    /* 0x18 */ f32 _18; // time at which the track starts
+    /* 0x1C */ u8 _unk1c[0x4];
 };
 
 // Header of an effect sequence file.
@@ -287,6 +297,15 @@ public:
 
     Unk80048728();
     ~Unk80048728();
+
+    // TODO Names
+    u32 getTrackCount() const {
+        return _94 != NULL ? _94->_10 : 0;
+    }
+
+    u32 getNodeCount() const {
+        return _94 != NULL ? _94->_14 : 0;
+    }
 
     void fn_8004879C();
     bool fn_80048864(char *fileName);

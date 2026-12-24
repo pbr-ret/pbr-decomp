@@ -82,6 +82,7 @@ struct Unk8063D4A0 {
 };
 
 /* 0x8063D4A0 */ extern Unk8063D4A0 *lbl_8063D4A0;
+/* 0x8063EB6E */ extern u8 lbl_8063EB6E; // whether the copy of the last menu files may start
 
 // size: 0x2C
 struct Unk800570E8 {
@@ -125,6 +126,10 @@ struct Unk80058EA0_000 {
 // size: 0x88
 struct Unk80058EA0_1FC_00 {
     /* 0x00 */ u8 _00[0x88];
+
+    BoxPokemon *boxMon() {
+        return (BoxPokemon *)this;
+    }
 };
 
 // An element of Unk80058EA0::_1fc.
@@ -221,7 +226,7 @@ void fn_80056274();
 void fn_800562BC();
 void fn_800562D0();
 void fn_800562E4();
-BOOL fn_800562F8();
+u32 fn_800562F8();
 void fn_80056330();
 void fn_80056344();
 void fn_80056358(BOOL arg0, BOOL arg1, BOOL arg2, u32 arg3, BOOL arg4);
