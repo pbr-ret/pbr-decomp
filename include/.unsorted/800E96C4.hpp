@@ -105,11 +105,7 @@ struct Unk8047D978 {
 /* 0x8063EF18 */ extern u16 lbl_8063EF18[2];
 /* 0x8063EF1C */ extern u16 lbl_8063EF1C[2];
 /* 0x8063EF20 */ extern u16 lbl_8063EF20[2];
-/* 0x8063EF24 */ extern u8 lbl_8063EF24;  // the selected button of the box
-/* 0x8063EF25 */ extern u8 lbl_8063EF25;  // alpha of the elements of the last drawn box
-/* 0x8063EF28 */ extern f64 lbl_8063EF28; // when the wait at the end of a search started
-/* 0x8063EF30 */ extern u16 lbl_8063EF30; // the button of the chosen group of held items
-/* 0x8063EF32 */ extern u16 lbl_8063EF32; // the value of _00d0_13_11 after that wait
+/* 0x8063EF24 */ extern u8 lbl_8063EF24; // the selected button of the box
 
 void fn_800E9740();
 void fn_800E9838(int arg0);
