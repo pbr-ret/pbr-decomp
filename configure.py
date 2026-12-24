@@ -902,7 +902,7 @@ config.libs = [
             Object(Matching, "lyt/lyt_textBox.cpp"),
             Object(Matching, "lyt/lyt_window.cpp"),
             Object(Matching, "lyt/lyt_bounding.cpp"),
-            Object(NonMatching, "lyt/lyt_material.cpp"),
+            Object(Matching, "lyt/lyt_material.cpp"),
             Object(Matching, "lyt/lyt_texMap.cpp"),
             Object(Matching, "lyt/lyt_drawInfo.cpp"),
             Object(Matching, "lyt/lyt_animation.cpp"),
