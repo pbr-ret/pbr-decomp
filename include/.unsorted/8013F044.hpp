@@ -9,6 +9,8 @@
 struct Unk8025402C;
 struct Unk802540F8;
 struct Unk80058EA0;
+struct Unk80165894;
+class GStexture;
 
 // size: 0x44
 struct Unk8014F2CC {
@@ -20,6 +22,27 @@ struct Unk8014F2CC {
     /* 0x1C */ u16 _1c[20];
 };
 
+// size: 0x4
+struct Unk8063D578_D30 {
+    /* 0x0 */ u32 b31 : 1;
+    /* 0x0 */ u32 b30 : 1;
+    /* 0x0 */ u32 b29 : 1;
+    /* 0x0 */ u32 b28 : 1;
+    /* 0x0 */ u32 b27 : 1;
+    /* 0x0 */ u32 b26 : 1;
+    /* 0x0 */ u32 b25 : 1;
+    /* 0x0 */ u32 b24_23 : 2;
+    /* 0x0 */ u32 b22 : 1;
+    /* 0x0 */ u32 b21 : 1;
+    /* 0x0 */ u32 b20 : 1;
+    /* 0x0 */ u32 b19 : 1;
+    /* 0x0 */ u32 b18 : 1;
+    /* 0x0 */ u32 b17 : 1;
+    /* 0x0 */ u32 b16 : 1;
+    /* 0x0 */ u32 b15 : 1;
+    /* 0x0 */ u32 b14_0 : 15;
+};
+
 // size: >= 0xF28
 struct Unk8063D578 {
     /* 0x000 */ void *_000[32];
@@ -29,7 +52,7 @@ struct Unk8063D578 {
     /* 0x0C6 */ u16 _0c6;
     /* 0x0C8 */ u8 unk0c8[0x8];
     /* 0x0D0 */ u16 _0d0;
-    /* 0x0D4 */ s32 _0d4;
+    /* 0x0D4 */ u32 _0d4;
     /* 0x0D8 */ u16 _0d8[14];
     /* 0x0F4 */ u8 unk0f4[0x4];
     /* 0x0F8 */ u16 _0f8;
@@ -54,8 +77,8 @@ struct Unk8063D578 {
     /* 0xD22 */ s16 _d22;
     /* 0xD24 */ Unk8015F6E0 *_d24;
     /* 0xD28 */ Unk8011C974 *_d28;
-    /* 0xD2C */ u8 unkd2c[0x4];
-    /* 0xD30 */ u32 _d30;
+    /* 0xD2C */ u32 _d2c;
+    /* 0xD30 */ Unk8063D578_D30 _d30;
     /* 0xD34 */ u8 unkd34[0x4];
     /* 0xD38 */ f64 _d38;
     /* 0xD40 */ u8 _d40;
@@ -77,12 +100,12 @@ struct Unk8063D578 {
     /* 0xD78 */ u8 _unkd78[0x8];
     /* 0xD80 */ u16 _d80;
     /* 0xD82 */ u16 _d82;
-    /* 0xD84 */ u8 unkd84[0x4];
+    /* 0xD84 */ u16 _d84;
+    /* 0xD86 */ u8 _d86;
     /* 0xD88 */ Unk8014F2CC _d88;
     /* 0xDCC */ u8 _dcc[0xE];
-    /* 0xDDA */ u8 _dda;
-    /* 0xDDB */ u8 _ddb;
-    /* 0xDDC */ u8 unkddc[0x14];
+    /* 0xDDA */ u8 _dda[16];
+    /* 0xDEC */ Unk80165894 *_dec;
     /* 0xDF0 */ u8 _df0;
     /* 0xDF1 */ u8 _df1[12];
     /* 0xDFD */ u8 _dfd[12];
@@ -90,15 +113,16 @@ struct Unk8063D578 {
     /* 0xE89 */ u8 unke89[0x3];
     /* 0xE8C */ BoxPokemon *_e8c[12];
     /* 0xEBC */ BoxPokemon *_ebc[6];
-    /* 0xED4 */ u8 *_ed4[2];
+    /* 0xED4 */ u16 *_ed4[2];
     /* 0xEDC */ u8 _edc[6];
     /* 0xEE2 */ u8 _ee2[6];
-    /* 0xEE8 */ s32 _ee8[2];
-    /* 0xEF0 */ void *_ef0;
-    /* 0xEF4 */ u8 *_ef4;
+    /* 0xEE8 */ GStexture *_ee8[2];
+    /* 0xEF0 */ u32 _ef0;
+    /* 0xEF4 */ BoxPokemon *_ef4;
     /* 0xEF8 */ u16 _ef8;
     /* 0xEFA */ u8 _efa;
-    /* 0xEFB */ u8 unkefb[0x2];
+    /* 0xEFB */ u8 _efb;
+    /* 0xEFC */ u8 _efc;
     /* 0xEFD */ u8 _efd;
     /* 0xEFE */ u16 _efe[20];
 };
@@ -115,6 +139,7 @@ extern Unk8063D578 *lbl_8063D578;
 void fn_8013F044();
 void fn_8013F31C();
 void fn_8013FFB8();
+void fn_80140068();
 void fn_80149234();
 void fn_80149348(s16 a, Unk8025402C *b);
 void fn_80149374(s16 a, Unk802540F8 *b);
@@ -181,7 +206,7 @@ void fn_8014E79C(s16 a, Unk802540F8 *b);
 void fn_8014E80C(int a);
 void fn_8014E8AC(int a);
 void fn_8014E94C(u16 i, int b);
-void fn_8014E964(u16 i, int b);
+void fn_8014E964(u16 i, u8 b);
 int fn_8014E980(u16 i);
 void fn_8014E9C8();
 void fn_8014EAD0();
@@ -193,7 +218,7 @@ void fn_8014F270();
 void fn_8014F2CC(u32 a, Unk8014F2CC *b);
 int fn_8014F2F8();
 void fn_8014F488();
-void fn_8014F5A4();
+void fn_8014F5A4(int arg0);
 void fn_8014F748(int x);
 int fn_8014F8BC(int slot, int b);
 void fn_8014FC00(Unk80058EA0 *p);

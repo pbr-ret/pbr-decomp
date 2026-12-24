@@ -87,8 +87,8 @@ BOOL fn_80031544(AppScript *script, s32 command, Unk8022DD34 *args, Unk8022DD34 
             break;
         }
         case 0x23:
-            request._0 = 10;
-            request._4 = entry->_50;
+            request._0 = REQUEST_PARTICLE;
+            request._4.asInt = entry->_50;
             request._8 = args[1].toInt();
             request._C[0] = args[2].toInt();
             lbl_8063E9C0->push(request);

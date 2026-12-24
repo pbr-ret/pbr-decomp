@@ -19,7 +19,6 @@
 extern "C" {
 
 extern u32 lbl_8063DEC0;
-extern u32 lbl_8064020C;
 extern u8 lbl_80445BB0[];
 
 #define NCD_DEVICE "/dev/net/ncd/manage"
@@ -71,6 +70,7 @@ union NCDWork {
 
 static NCDErr ExecConfigCommand(const char *caller, NCDConfig *config, s32 command);
 static void LockRight();
+static int GetStartupErrorCode(int error, int connectionType);
 
 /* 0x80579060 */ static OSMutex sMutex;
 /* 0x80579080 */ static NCDResult sResult ALIGN32;
@@ -93,31 +93,35 @@ enum {
     SO_ERR_45               = -45,
     SO_ERR_48               = -48,
     SO_ERR_NO_MEMORY        = -49,
+    SO_ERR_62               = -62,
+    SO_ERR_68               = -68,
     SO_ERR_TIMEOUT          = -76,
+    SO_ERR_100              = -100,
+    SO_ERR_101              = -101,
+    SO_ERR_102              = -102,
+    SO_ERR_111              = -111,
     SO_ERR_112              = -112,
     SO_ERR_121              = -121,
     SO_ERR_FATAL            = 0x80000000,
 };
 
 enum {
-    SO_IOCTL_1            = 1,
-    SO_IOCTL_BIND         = 2,
-    SO_IOCTL_CLOSE        = 3,
-    SO_IOCTL_CONNECT      = 4,
-    SO_IOCTL_FCNTL        = 5,
-    SO_IOCTL_GET_SOCK_OPT = 8,
-    SO_IOCTL_SET_SOCK_OPT = 9,
-    SO_IOCTL_10           = 10,
-    SO_IOCTL_POLL         = 11,
-    SO_IOCTL_SHUTDOWN     = 14,
-    SO_IOCTL_SOCKET       = 15,
-    SO_IOCTL_GET_HOST_ID  = 16,
-    SO_IOCTL_INET_ATON    = 21,
-    SO_IOCTL_31           = 31,
-};
-
-enum {
-    SO_ADDR_INFO_SIZE = 0x840,
+    SO_IOCTL_1                  = 1,
+    SO_IOCTL_BIND               = 2,
+    SO_IOCTL_CLOSE              = 3,
+    SO_IOCTL_CONNECT            = 4,
+    SO_IOCTL_FCNTL              = 5,
+    SO_IOCTL_GET_SOCK_OPT       = 8,
+    SO_IOCTL_SET_SOCK_OPT       = 9,
+    SO_IOCTL_10                 = 10,
+    SO_IOCTL_POLL               = 11,
+    SO_IOCTL_SHUTDOWN           = 14,
+    SO_IOCTL_SOCKET             = 15,
+    SO_IOCTL_GET_HOST_ID        = 16,
+    SO_IOCTL_INET_ATON          = 21,
+    SO_IOCTLV_GET_ADDR_INFO     = 24,
+    SO_IOCTLV_GET_INTERFACE_OPT = 28,
+    SO_IOCTL_31                 = 31,
 };
 
 // First argument of the allocator, one for each use.
@@ -149,6 +153,25 @@ extern BOOL lbl_8063DECC;
 extern u8 lbl_80640218;
 extern s32 lbl_8064021C;
 extern BOOL lbl_80640220;
+
+// Values of 16 and 32 bits are stored with the least significant byte first.
+#define LOAD_LE16(bytes) ((bytes)[0] | (bytes)[1] << 8)
+#define LOAD_LE32(bytes) ((bytes)[0] | (bytes)[1] << 8 | (bytes)[2] << 16 | (bytes)[3] << 24)
+
+enum {
+    MPDL_ERR_NOT_RUNNING = -236, // fn_802F4650 also returns it when MPDL is already running
+};
+
+extern Unk802F433C lbl_80579480;
+extern Unk802F13A0 lbl_80579540;
+extern u8 lbl_80579580[];
+extern OSThread lbl_805797A0;
+extern Unk802F4910 *volatile lbl_80640200;
+extern u32 lbl_80640204;
+extern BOOL lbl_80640208;
+extern u32 lbl_8064020C;
+extern s32 lbl_80640210;           // number of entries put in state 1 and not back in state 0
+extern volatile BOOL lbl_80640214; // set by fn_802F4650, even when it fails, and cleared by fn_802F4910
 
 static inline void setLastError(int error) {
     OSThread *thread = OSGetCurrentThread();
@@ -633,10 +656,735 @@ u32 fn_802EE848(const u32 *table, const u8 *data, u32 size) {
     return ~crc;
 }
 
+// TODO: number of bits set.
+u8 fn_802EE98C(u32 value) {
+    u32 count = value - ((value >> 1) & 0x55555555);
+
+    count = (count & 0x33333333) + ((count >> 2) & 0x33333333);
+    count += count >> 4;
+    count &= 0x0F0F0F0F;
+    count += count >> 8;
+    count += count >> 16;
+    return count;
+}
+
+// TODO: checksum of 51 values of 16 bits: complement of their sum, with the carries added back.
+u16 fn_802EE9E4(const u8 *data) {
+    u32 sum = 0;
+
+    for (s32 i = 0; i < 51; i++) {
+        sum += LOAD_LE16(data);
+        data += 2;
+    }
+    sum = (sum >> 16) + (sum & 0xFFFF);
+    sum = (sum >> 16) + (sum & 0xFFFF);
+    return ~sum;
+}
+
+// TODO: compares two buffers. Returns the difference of the first bytes that differ, or 0.
+int fn_802EEB4C(const u8 *left, const u8 *right, u32 size) {
+    int difference = 0;
+
+    for (u32 i = 0; difference == 0 && i < size; i++) {
+        difference = left[i] - right[i];
+    }
+    return difference;
+}
+
+// TODO: copies a text and fills the rest with zeros. Returns its length.
+u32 fn_802EEB88(u8 *dest, u32 size, const u16 *text) {
+    u32 maxLength = size / 2;
+    u32 i;
+    u32 length;
+
+    for (i = 0; i < maxLength; i++) {
+        u16 character = *text++;
+        if (character == 0) {
+            break;
+        }
+        *dest++ = character;
+        *dest++ = character >> 8;
+    }
+    length = i;
+    for (; i < maxLength; i++) {
+        *dest++ = 0;
+        *dest++ = 0;
+    }
+    return length;
+}
+
+static inline BOOL isInside(u32 address, u32 size, u32 start, u32 end) {
+    return address >= start && address + size <= end;
+}
+
+// TODO: checks the region of a segment. With arg3, segment 2 may also lie in two regions further up, and *arg4 tells
+// that it does. arg4 may be NULL.
+BOOL fn_802EEC4C(s32 segment, u32 address, u32 size, BOOL arg3, BOOL *arg4) {
+    BOOL result = FALSE;
+
+    if (arg4 != NULL) {
+        *arg4 = FALSE;
+    }
+    if (segment < UNK802EEC4C_COUNT && ((address | size) & 0x80000000) == 0) {
+        switch (segment) {
+            case UNK802EEC4C_0: result = isInside(address, size, 0x027FFE00, 0x027FFF60); break;
+            case UNK802EEC4C_1: result = isInside(address, size, 0x02000000, 0x022C0000); break;
+            case UNK802EEC4C_2:
+                if (isInside(address, size, 0x02000000, 0x02300000)) {
+                    result = TRUE;
+                } else if (arg3) {
+                    if (isInside(address, size, 0x02300000, 0x023FE800) && size <= 0x40000) {
+                        result = TRUE;
+                        if (arg4 != NULL) {
+                            *arg4 = TRUE;
+                        }
+                    } else if (isInside(address, size, 0x037F8000, 0x0380F000)) {
+                        result = TRUE;
+                        if (arg4 != NULL) {
+                            *arg4 = TRUE;
+                        }
+                    }
+                }
+                break;
+        }
+    }
+    return result;
+}
+
+// TODO: creates the block-transfer information. A message holds 6 bytes besides the block. Returns the number of
+// blocks, 0 when it fails.
+u32 fn_802EEDC8(Unk802EEDC8 *blocks, const Unk802EEDC8Header *header, u32 messageSize) {
+    Unk802EEC4C i;
+    u32 blockCount;
+    u32 blockSize;
+
+    blockSize = messageSize - 6;
+    blockCount = 0;
+    for (i = UNK802EEC4C_0; i < UNK802EEC4C_COUNT; i = (Unk802EEC4C)(i + 1)) {
+        const Unk802EEDC8Segment *segment = &header->mSegments[i];
+        u32 size = LOAD_LE32(segment->mSize);
+        u32 address = LOAD_LE32(segment->mAddress);
+        if (!fn_802EEC4C(i, address, size, TRUE, NULL)) {
+            blockCount = 0;
+            break;
+        }
+        blocks->mFirstBlock[i] = blockCount;
+        blockCount += (size + blockSize - 1) / blockSize;
+    }
+    if (blockCount >= 0x3000) {
+        blockCount = 0;
+    }
+    blocks->mBlockCount = blockCount;
+    blocks->mBlockSize = (u16)blockSize;
+    fn_802F400C(header, &blocks->mHeader, sizeof(blocks->mHeader));
+    return blockCount;
+}
+
+// TODO: finds the segment, the offset and the size of a block. Returns FALSE when there is no such block.
+BOOL fn_802EEEC8(const Unk802EEDC8 *blocks, u32 block, Unk802EEEC8 *result) {
+    BOOL isFound = FALSE;
+
+    if (block < blocks->mBlockCount) {
+        for (s32 i = UNK802EEC4C_COUNT; --i >= 0;) {
+            s32 index = block - blocks->mFirstBlock[i];
+            if (index >= 0) {
+                result->mSegment = i;
+                u32 size = LOAD_LE32(blocks->mHeader.mSegments[i].mSize);
+                result->mOffset = index * blocks->mBlockSize;
+                result->mSize = size - result->mOffset;
+                if (result->mSize > blocks->mBlockSize) {
+                    result->mSize = blocks->mBlockSize;
+                }
+                isFound = TRUE;
+                break;
+            }
+        }
+    }
+    return isFound;
+}
+
+// TODO: sets a bit. Returns FALSE when it was already set or is out of range, TRUE when there are no bits.
+BOOL fn_802EEF54(u32 *bits, u32 count, u32 index) {
+    BOOL result = bits == (void *)NULL;
+
+    if (!result && index < count) {
+        u32 bit = 1 << (index % 32);
+        result = (bits[index / 32] & bit) == 0;
+        if (result) {
+            bits[index / 32] |= bit;
+        }
+    }
+    return result;
+}
+
+static inline Unk802EF9A0 *getNextTransfer(Unk802EF150 *parent, Unk802EF9A0 *transfer) {
+    if (transfer != NULL && transfer->mNext != NULL) {
+        return transfer->mNext;
+    }
+    return parent->mFirst;
+}
+
+// TODO: takes the next transfer of the list for _10. Returns FALSE when the list is empty.
+BOOL fn_802EEFA0(Unk802EF150 *parent) {
+    BOOL result = FALSE;
+
+    if (parent->mFirst == NULL) {
+        parent->_10 = NULL;
+    } else {
+        Unk802EF9A0 *transfer = getNextTransfer(parent, parent->_10);
+        parent->_10 = transfer;
+        parent->_16 = 0;
+        parent->_17 = transfer->_36A;
+        parent->_14 = 1;
+        result = TRUE;
+    }
+    return result;
+}
+
+// TODO: changes the state of an entry and calls the callback with event 0.
+void fn_802EF004(Unk802EF150 *parent, s32 index, s32 state) {
+    Unk802EF004 *entry = &parent->mEntries[index];
+    Unk802EF9A0 *transfer = entry->mTransfer;
+    s32 bit = 1 << index;
+    u16 mask = bit;
+
+    switch (entry->mState) {
+        case 1: parent->_368 &= ~mask; break;
+        case 7:
+            transfer->_5D4 &= ~mask;
+            parent->_36A &= ~mask;
+            break;
+        case 6: parent->_36E &= ~mask; break;
+    }
+    entry->mState = state;
+    switch (state) {
+        case 1: parent->_368 |= mask; break;
+        case 7:
+            transfer->_5D4 |= mask;
+            parent->_36A |= mask;
+            transfer->mEntries |= bit;
+            transfer->_4DA |= bit;
+            transfer->_5D2 |= (u16)bit;
+            break;
+        case 4:
+            transfer->_5D0 |= bit;
+            transfer->mBlock = 0;
+            break;
+        case 6: parent->_36E |= mask; break;
+    }
+    if (parent->mCallback != NULL) {
+        parent->mCallback(parent, 0, index);
+    }
+}
+
+static inline void resetEntry(Unk802EF150 *parent, s32 index) {
+    Unk802EF004 *entry = &parent->mEntries[index];
+
+    fn_802EF004(parent, index, 0);
+    entry->mTransfer = NULL;
+    fn_802F4008(&entry->_8, 0, sizeof(entry->_8));
+    fn_802F4008(entry->mReceivedParts, 0, sizeof(entry->mReceivedParts));
+    entry->mReceivedPartCount = 0;
+    entry->mBlock = 0;
+}
+
+static inline void lockParent(Unk802EF150 *parent) {
+    BOOL enabled = OSDisableInterrupts();
+
+    if (++parent->mLockCount == 1) {
+        parent->mInterrupts = enabled;
+    }
+}
+
+static inline void unlockParent(Unk802EF150 *parent) {
+    if (--parent->mLockCount == 0) {
+        OSRestoreInterrupts(parent->mInterrupts);
+    }
+}
+
+// TODO: initializes the parent. The text goes to the first entry.
+void fn_802EF150(Unk802EF150 *parent, Unk802EF150Callback callback, const u16 *text, u32 arg3, u32 messageSize) {
+    parent->mCallback = callback;
+    parent->mMessageSize = messageSize;
+    parent->mFirst = NULL;
+    parent->_10 = NULL;
+    parent->_18 = NULL;
+    parent->_1C = NULL;
+    parent->_17 = 0;
+    parent->_20 = 0;
+    parent->_368 = 0;
+    parent->_36A = 0;
+    parent->_36C = 0;
+    parent->_36E = 0;
+    parent->_370 = 0;
+    parent->_372 = 0;
+    parent->mLockCount = 0;
+    parent->mEntries[0]._8.mText.mLength =
+        fn_802EEB88(parent->mEntries[0]._8.mText.mText, sizeof(parent->mEntries[0]._8.mText.mText), text);
+    parent->mEntries[0]._8.mText._0_0 = arg3;
+    for (s32 i = 1; i < (s32)ARRAY_LENGTH(parent->mEntries); i++) {
+        resetEntry(parent, i);
+    }
+}
+
+// TODO: puts an entry in state 1.
+void fn_802EF76C(Unk802EF150 *parent, s32 index) {
+    lockParent(parent);
+    resetEntry(parent, index);
+    parent->_20 |= 1 << index;
+    fn_802EF004(parent, index, 1);
+    unlockParent(parent);
+}
+
+static inline void removeFromTransfer(Unk802EF004 *entry, u32 bit) {
+    Unk802EF9A0 *transfer = entry->mTransfer;
+
+    if (transfer != NULL) {
+        transfer->mEntries &= ~bit;
+        transfer->_5D2 &= ~bit;
+        transfer->_5D0 &= ~bit;
+        transfer->_4DA |= bit;
+    }
+}
+
+static inline void notifyEntry(Unk802EF150 *parent, s32 index) {
+    const Unk802EF004 *entry = &parent->mEntries[index];
+
+    if (entry->mState == 6 && parent->mCallback != NULL) {
+        parent->mCallback(parent, 8, index);
+    }
+}
+
+// TODO: puts an entry back in state 0.
+void fn_802EF850(Unk802EF150 *parent, s32 index) {
+    u32 bit = 1 << index;
+    Unk802EF004 *entry = &parent->mEntries[index];
+
+    lockParent(parent);
+    parent->_36C &= ~bit;
+    parent->_370 &= ~bit;
+    fn_802F4008(&entry->_8.mText, 0, sizeof(entry->_8.mText));
+    removeFromTransfer(entry, bit);
+    notifyEntry(parent, index);
+    resetEntry(parent, index);
+    unlockParent(parent);
+}
+
+// TODO: writes the next message to send, and the set of entries that receive it.
+void fn_802EF9A0(Unk802EF150 *parent, Unk802EF9A0Message *message) {
+    u8 *data = message->mData;
+
+    lockParent(parent);
+    data[0] = 0;
+    message->mSize = 1;
+    message->mEntries = 0xFFFF;
+    if (parent->_36E != 0) {
+        data[0] = 5;
+        message->mEntries = parent->_36E;
+    } else if (parent->_368 != 0) {
+        data[0] = 1;
+        message->mEntries = parent->_368;
+    } else if (parent->_370 != 0) {
+        data[0] = 6;
+        message->mEntries = parent->_370;
+    } else if (parent->_36C != 0) {
+        data[0] = 2;
+        message->mEntries = parent->_36C;
+    } else if (parent->_36A != 0) {
+        Unk802EF9A0 *transfer;
+        s32 i;
+        u32 mask;
+
+        transfer = parent->_18 != NULL ? parent->_18 : parent->mFirst;
+        mask = 0;
+        for (i = 1; i < (s32)ARRAY_LENGTH(parent->mEntries); i++) {
+            const Unk802EF004 *entry = &parent->mEntries[i];
+            if (parent->_36A & (1 << i)) {
+                mask = 1 << entry->_8._1C;
+                break;
+            }
+        }
+        if (transfer != NULL) {
+            do {
+                transfer = transfer->mNext != NULL ? transfer->mNext : parent->mFirst;
+            } while ((mask & (1 << transfer->_368_2)) == 0);
+            parent->_18 = transfer;
+            data[0] = 3;
+            fn_802F400C(&transfer->mBlocks.mHeader, data + 1, sizeof(transfer->mBlocks.mHeader));
+            message->mSize += sizeof(transfer->mBlocks.mHeader);
+            message->mEntries = transfer->_5D4;
+        }
+    } else {
+        Unk802EF9A0 *first = parent->_1C != NULL ? parent->_1C : parent->mFirst;
+        Unk802EF9A0 *transfer = first;
+
+        if (transfer != NULL) {
+            do {
+                transfer = transfer->mNext != NULL ? transfer->mNext : parent->mFirst;
+            } while (transfer->_5D0 == 0 && transfer != first);
+            if (transfer->_5D0 != 0) {
+                Unk802EEEC8 block;
+
+                parent->_1C = transfer;
+                if (parent->_372 & (1 << transfer->_368_2)) {
+                    s32 difference = transfer->mBlock - transfer->mLastBlock;
+                    if (difference >= 0 && difference <= 2) {
+                        transfer->mBlock++;
+                        if (transfer->mBlock >= transfer->mBlocks.mBlockCount) {
+                            transfer->mBlock = transfer->mLastBlock;
+                        }
+                    } else {
+                        transfer->mBlock = transfer->mLastBlock;
+                    }
+                }
+                u16 index = transfer->mBlock;
+                if (fn_802EEEC8(&transfer->mBlocks, index, &block) && transfer->mRead(transfer, data + 5, &block)) {
+                    data[0] = 4;
+                    s32 number = transfer->_368_2;
+                    data[1] = number;
+                    data[2] = number >> 8;
+                    data[3] = index;
+                    data[4] = index >> 8;
+                    message->mSize += block.mSize + 4;
+                    message->mEntries = transfer->_5D0;
+                }
+            }
+        }
+    }
+    message->mSize = (message->mSize + 1) & ~1;
+    for (Unk802EF9A0 *transfer = parent->mFirst; transfer != NULL; transfer = transfer->mNext) {
+        transfer->mLastBlock = 0;
+    }
+    parent->_372 = 0;
+    unlockParent(parent);
+}
+
+// Puts an entry in a set, takes it out of _368 and calls the callback with event 1.
+static inline void sendEvent1(Unk802EF150 *parent, s32 index, u16 *entries, s32 arg3) {
+    Unk802F0418 argument;
+    argument.mEntry = index;
+    argument._4 = arg3;
+    u32 bit = 1 << index;
+    *entries |= bit;
+    parent->_368 &= ~bit;
+    if (parent->mCallback != NULL) {
+        parent->mCallback(parent, 1, (u32)&argument);
+    }
+}
+
+// TODO: handles a message from an entry.
+void fn_802EFCD0(Unk802EF150 *parent, s32 index, const Unk802EF9A0Message *message) {
+    Unk802EF004 *entry = &parent->mEntries[index];
+    const u8 *data = message->mData;
+    s32 state = entry->mState;
+
+    lockParent(parent);
+    switch (data[0]) {
+        case 7:
+            if (state == 1) {
+                u32 part = data[1];
+                if (fn_802EEF54(entry->mReceivedParts, 5, part)) {
+                    u8 *dest = (u8 *)&entry->_8;
+                    u32 offset = part * 6;
+                    fn_802F400C(data + 2, dest + offset, 30 - offset < 6 ? 30 - offset : 6);
+                    entry->mReceivedPartCount++;
+                    if (entry->mReceivedPartCount >= 5) {
+                        Unk802EF9A0 *transfer = parent->mFirst;
+                        while (transfer != NULL &&
+                               (fn_802EEB4C(transfer->_364, entry->_8._0, sizeof(transfer->_364)) != 0 ||
+                                transfer->_368_2 != entry->_8._1C)) {
+                            transfer = transfer->mNext;
+                        }
+                        entry->mTransfer = transfer;
+                        entry->_8.mText._0_4 = index;
+                        if (transfer == NULL) {
+                            sendEvent1(parent, index, &parent->_36C, 5);
+                        } else if (fn_802EE98C(transfer->mEntries) >= transfer->mMaxEntries) {
+                            sendEvent1(parent, index, &parent->_370, 6);
+                        } else {
+                            fn_802EF004(parent, index, 2);
+                        }
+                    }
+                }
+            }
+            break;
+        case 8:
+            if (state == 7) {
+                fn_802EF004(parent, index, 3);
+            }
+            break;
+        case 9:
+            if (state == 4) {
+                Unk802EF9A0 *transfer = entry->mTransfer;
+                if (transfer != NULL) {
+                    u16 block = LOAD_LE16(&data[1]);
+                    entry->mBlock = LOAD_LE16(&data[3]);
+                    if (transfer->mLastBlock < block) {
+                        transfer->mLastBlock = block;
+                    }
+                    parent->_372 |= 1 << transfer->_368_2;
+                    if (parent->mCallback != NULL) {
+                        parent->mCallback(parent, 0, index);
+                    }
+                }
+            }
+            break;
+        case 10:
+            if (state == 4) {
+                Unk802EF9A0 *transfer = entry->mTransfer;
+                transfer->_5D0 &= ~(1 << index);
+                entry->mBlock = transfer->mBlocks.mBlockCount;
+                fn_802EF004(parent, index, 5);
+            }
+            break;
+    }
+    unlockParent(parent);
+}
+
+// TODO: moves an entry on from state 2, 3 or 5. arg2 is the choice. Returns FALSE when it does not apply.
+BOOL fn_802F0418(Unk802EF150 *parent, s32 index, s32 arg2) {
+    BOOL result = FALSE;
+
+    lockParent(parent);
+    switch (parent->mEntries[index].mState) {
+        case 2:
+            if (arg2 == 3) {
+                fn_802EF004(parent, index, 7);
+                result = TRUE;
+            } else if (arg2 == 0) {
+                sendEvent1(parent, index, &parent->_36C, 6);
+                result = TRUE;
+            }
+            break;
+        case 3:
+            if (arg2 == 4) {
+                fn_802EF004(parent, index, 4);
+                result = TRUE;
+            }
+            break;
+        case 5:
+            if (arg2 == 6) {
+                fn_802EF004(parent, index, 6);
+                result = TRUE;
+            }
+            break;
+    }
+    unlockParent(parent);
+    return result;
+}
+
 void fn_802F3264(void) {}
-u32 fn_802F4CF8(void) {
+
+// TODO: memset for wdp_parent.c.
+void *fn_802F4008(void *dest, int value, u32 size) {
+    return memset(dest, value, size);
+}
+
+// TODO: memcpy for wdp_parent.c, with the source first.
+void *fn_802F400C(const void *source, void *dest, u32 size) {
+    return memcpy(dest, source, size);
+}
+
+// TODO: copies a block to dest.
+BOOL fn_802F428C(Unk802EF9A0 *transfer, u8 *dest, const Unk802EEEC8 *block) {
+    const Unk802F428C *source = transfer->mSource;
+    const u8 *segment = NULL;
+
+    switch (block->mSegment) {
+        case UNK802EEC4C_0: segment = (const u8 *)source; break;
+        case UNK802EEC4C_1: segment = (const u8 *)source + LOAD_LE32(source->_20); break;
+        case UNK802EEC4C_2: segment = (const u8 *)source + LOAD_LE32(source->_30); break;
+    }
+    memcpy(dest, segment + block->mOffset, block->mSize);
+    return TRUE;
+}
+
+static inline Unk802F4910 *getWork() {
+    return lbl_80640200;
+}
+
+// TODO: thread of MPDL. Runs until lbl_80640214 is FALSE.
+void *fn_802F433C(void *arg) {
+    while (lbl_80640214) {
+        BOOL enabled = OSDisableInterrupts();
+        fn_802F1234(lbl_80579480._50, fn_802EF244(getWork()->mParent, &lbl_80579480));
+        fn_802F1308(!lbl_80640208 && getWork()->_38);
+        fn_802F1354(getWork()->_3C);
+        OSRestoreInterrupts(enabled);
+        fn_802F38A8();
+        OSSleepTicks(OSMillisecondsToTicks((s64)100));
+    }
+    return NULL;
+}
+
+// TODO: sends the next message of the parent while there are entries. It is also the callback of that sending.
+void fn_802F4420(s32 result, Unk802F13A0 *sent) {
+    if (lbl_80640214 && lbl_80640210 > 0) {
+        Unk802EF9A0Message message;
+
+        message.mData = lbl_80579580;
+        message.mSize = getWork()->mMessageSize;
+        message.mEntries = 0xFFFE;
+        fn_802EF9A0(getWork()->mParent, &message);
+        fn_802F13A0(message.mData, message.mSize, message.mEntries, 1, &lbl_80640204, fn_802F4420, &lbl_80579540);
+    }
+}
+
+// TODO: stops MPDL and frees its memory.
+s32 fn_802F4910() {
+    s32 result;
+    Unk802F4910 *work = lbl_80640200;
+
+    if (!lbl_80640214) {
+        OSReport("MPDL is not running now.\n");
+        result = MPDL_ERR_NOT_RUNNING;
+    } else {
+        lbl_80640214 = FALSE;
+        OSJoinThread(&lbl_805797A0, NULL);
+        result = fn_802F0760();
+        work->mFree(work->mParent);
+        work->mParent = NULL;
+        work->mFree(work->mTransfer);
+        work->mTransfer = NULL;
+        lbl_80640200 = NULL;
+    }
+    return result;
+}
+
+// Set of the entries in the states 2 to 6.
+static inline u32 getActiveEntries() {
+    u32 entries = 0;
+
+    if (lbl_80640214) {
+        const Unk802EF150 *parent = getWork()->mParent;
+        for (s32 i = 1; i < (s32)ARRAY_LENGTH(parent->mEntries); i++) {
+            if (parent->mEntries[i].mState >= 2 && parent->mEntries[i].mState <= 6) {
+                entries |= 1 << i;
+            }
+        }
+    }
+    return entries;
+}
+
+// TODO: moves the active entries on with choice 4 and sets lbl_80640208. Returns their set.
+u32 fn_802F49BC() {
+    u32 entries = 0;
+    BOOL enabled = OSDisableInterrupts();
+    Unk802F4910 *work = lbl_80640200;
+
+    if (work == NULL) {
+        OSReport("MPDL is not running now.\n");
+    } else {
+        Unk802EF150 *parent = work->mParent;
+        entries = getActiveEntries();
+        for (s32 i = 1; i < (s32)ARRAY_LENGTH(parent->mEntries); i++) {
+            if (entries & (1 << i)) {
+                fn_802F0418(parent, i, 4);
+            }
+        }
+        lbl_80640208 = TRUE;
+    }
+    OSRestoreInterrupts(enabled);
+    return entries;
+}
+
+// TODO: set of the active entries.
+u32 fn_802F4C20() {
+    return getActiveEntries();
+}
+
+// TODO: set of the entries that event 8 was called for.
+u32 fn_802F4CF8() {
     return lbl_8064020C;
 }
+
+// TODO: sets _38 and _3C of the configuration.
+void fn_802F4D00(BOOL arg0, BOOL arg1) {
+    Unk802F4910 *work = lbl_80640200;
+
+    if (work != NULL) {
+        work->_38 = arg0;
+        work->_3C = arg1;
+    }
+}
+
+// TODO: connection type of the first enabled network configuration, 99 when none is enabled, when the enabled ones are
+// of several kinds, or when they cannot be read.
+int fn_802F4D18() {
+    u32 wired;
+    u32 wireless;
+    u32 other;
+    int connectionType = 99;
+
+    if (NCDiGetEnabledConfigList(&wired, &wireless, &other) >= 0) {
+        connectionType = NETiGetConnectionTypeFromConfigList(wired, wireless, other);
+    }
+    return connectionType;
+}
+
+static inline s32 getFirstConfig(u32 list) {
+    s32 i;
+    u32 mask;
+
+    for (i = 0, mask = 1; i < 32; i++, mask <<= 1) {
+        if (list & mask) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int NETiGetConnectionTypeFromConfigList(u32 wired, u32 wireless, u32 other) {
+    int connectionType = 99;
+
+    if (wired != 0) {
+        if (wireless == 0 && other == 0) {
+            connectionType = getFirstConfig(wired) + 20;
+        }
+    } else if (wireless != 0) {
+        if (other == 0) {
+            connectionType = getFirstConfig(wireless) + 30;
+        }
+    } else if (other != 0) {
+        connectionType = getFirstConfig(other) + 40;
+    }
+    return connectionType;
+}
+
+int NETGetStartupErrorCodeEx(int error, int connectionType) {
+    return GetStartupErrorCode(error, connectionType) - connectionType;
+}
+
+static int GetStartupErrorCode(int error, int connectionType) {
+    if (error >= 0) {
+        return 0;
+    }
+    switch (error) {
+        case SO_ERR_45:               return -50200;
+        case SO_ERR_INVALID_ARGUMENT: return -50300;
+        case SO_ERR_62:               return -50400;
+        case SO_ERR_111:              return -52700;
+        case SO_ERR_121:
+            if (connectionType >= 20 && connectionType < 30) {
+                return -51400;
+            }
+            return -51000;
+        case SO_ERR_NOT_INITIALIZED:
+        case SO_ERR_48:
+        case SO_ERR_TIMEOUT:
+        case SO_ERR_112:
+            if (connectionType >= 20 && connectionType < 30) {
+                return -51400;
+            }
+            return -51300;
+        case SO_ERR_100:
+        case SO_ERR_101:
+        case SO_ERR_102:   return -52000;
+        case SO_ERR_FATAL: return -50100;
+        default:           OSReport("Unknown SOStartup Error: %d\n", error); return -50100;
+    }
+}
+
 u32 fn_802F5190(void) {
     return lbl_8063DEC0;
 }
@@ -1366,11 +2114,97 @@ s32 SOGetHostID() {
     return hostId;
 }
 
+// The size of the service name is taken from the node name, except in its vector.
+int SOGetAddrInfo(const char *nodeName, const char *servName, const SOAddrInfo *hints, SOAddrInfo **res) {
+    s32 fd;
+    int result;
+    u32 size;
+    SOAddrInfo *info;
+    SOAddrInfoBuffer *buffer;
+    IOSIoVector *vectors;
+    char *node;
+    char *service;
+    SOAddrInfo *request;
+    u32 servSize;
+    u32 nodeSize;
+    u8 *address;
+
+    result = SOiPrepare(NULL, &fd);
+
+    if (result == SO_SUCCESS) {
+        servSize = servName == NULL ? 0 : strlen(nodeName) + 1;
+        nodeSize = nodeName == NULL ? 0 : strlen(nodeName) + 1;
+        size = OSRoundUp32B(OSRoundUp32B(nodeSize) + OSRoundUp32B(servSize) + 64);
+        vectors = (IOSIoVector *)SOiAlloc(SO_MEMORY_REQUEST, size);
+        if (vectors == NULL) {
+            result = SO_ERR_NO_MEMORY;
+        } else {
+            buffer = (SOAddrInfoBuffer *)SOiAlloc(SO_MEMORY_ADDR_INFO, OSRoundUp32B(sizeof(SOAddrInfoBuffer)));
+            if (buffer == NULL) {
+                SOiFree(SO_MEMORY_REQUEST, vectors, size);
+                result = SO_ERR_NO_MEMORY;
+            } else {
+                node = (char *)vectors + 32;
+                service = node + OSRoundUp32B(nodeName == NULL ? 0 : strlen(nodeName) + 1);
+                request = (SOAddrInfo *)(service + OSRoundUp32B(servName == NULL ? 0 : strlen(nodeName) + 1));
+
+                if (nodeName != NULL) {
+                    strcpy(node, nodeName);
+                }
+                vectors[0].base = (u8 *)(nodeName != NULL ? node : NULL);
+                vectors[0].length = nodeName == NULL ? 0 : strlen(nodeName);
+                if (servName != NULL) {
+                    strcpy(service, servName);
+                }
+                vectors[1].base = (u8 *)(servName != NULL ? service : NULL);
+                vectors[1].length = servName == NULL ? 0 : strlen(servName);
+                if (hints != NULL) {
+                    memcpy(request, hints, sizeof(SOAddrInfo));
+                } else {
+                    memset(request, 0, sizeof(SOAddrInfo));
+                }
+                if (request->family == 0) {
+                    request->family = SO_PF_INET;
+                }
+                if (request->family == 23) {
+                    *res = NULL;
+                    result = SO_ERR_68;
+                    SOiFree(SO_MEMORY_ADDR_INFO, buffer, OSRoundUp32B(sizeof(SOAddrInfoBuffer)));
+                } else {
+                    vectors[2].base = (u8 *)request;
+                    vectors[2].length = sizeof(SOAddrInfo);
+                    vectors[3].base = (u8 *)buffer;
+                    vectors[3].length = sizeof(SOAddrInfoBuffer);
+                    result = IOS_Ioctlv(fd, SO_IOCTLV_GET_ADDR_INFO, 3, 1, vectors);
+                    if (result >= 0) {
+                        *res = buffer->mInfos;
+                        address = buffer->mAddresses[0];
+                        for (info = buffer->mInfos; info != NULL; info = info->next) {
+                            info->addr = address;
+                            if (info->next != NULL) {
+                                info->next = info + 1;
+                            }
+                            address += sizeof(buffer->mAddresses[0]);
+                        }
+                    } else {
+                        *res = NULL;
+                        SOiFree(SO_MEMORY_ADDR_INFO, buffer, OSRoundUp32B(sizeof(SOAddrInfoBuffer)));
+                    }
+                }
+                SOiFree(SO_MEMORY_REQUEST, vectors, size);
+            }
+        }
+        result = SOiConclude(NULL, result);
+    }
+
+    return result;
+}
+
 void SOFreeAddrInfo(SOAddrInfo *head) {
     BOOL enabled = OSDisableInterrupts();
 
     if (SOiIsInitialized() == TRUE && head != NULL) {
-        SOiFree(SO_MEMORY_ADDR_INFO, head, SO_ADDR_INFO_SIZE);
+        SOiFree(SO_MEMORY_ADDR_INFO, head, OSRoundUp32B(sizeof(SOAddrInfoBuffer)));
     }
     OSRestoreInterrupts(enabled);
 }
@@ -1435,6 +2269,64 @@ int SOSetSockOpt(int s, int level, int optname, const void *optval, int optlen) 
             }
         }
         result = SOiConclude(NULL, result);
+    }
+
+    return result;
+}
+
+static inline int getLength(const int *optlen) {
+    return optlen == NULL || *optlen < 0 ? 0 : *optlen;
+}
+
+int SOGetInterfaceOpt(void *unk, int level, int optname, void *optval, int *optlen) {
+    s32 fd;
+    BOOL isTemporary;
+    u32 size;
+    int result;
+    SOInterfaceOptRequest *request;
+    s32 *length;
+    u8 *value;
+    s32 *input;
+
+    result = SOiPrepareTempRm(NULL, &fd, &isTemporary);
+    if (result == SO_SUCCESS) {
+        if (optname == SO_CONFIG_FILTER_INPUT || optname == SO_CONFIG_FILTER_OUTPUT) {
+            result = SO_ERR_INVALID_ARGUMENT;
+        } else {
+            size = OSRoundUp32B(getLength(optlen) + 96);
+            request = (SOInterfaceOptRequest *)SOiAlloc(SO_MEMORY_REQUEST, size);
+            if (request == NULL) {
+                result = SO_ERR_NO_MEMORY;
+            } else {
+                request->mLevel = level;
+                request->mName = optname;
+                // The length and the value lie at the next multiples of 32 bytes.
+                input = &request->mLevel;
+                length = input + 8;
+                value = (u8 *)(length + 8);
+                *length = getLength(optlen);
+                request->mVectors[0].base = (u8 *)input;
+                request->mVectors[0].length = 8;
+                request->mVectors[1].base = value;
+                request->mVectors[1].length = getLength(optlen);
+                request->mVectors[2].base = (u8 *)length;
+                request->mVectors[2].length = sizeof(*length);
+                result = IOS_Ioctlv(fd, SO_IOCTLV_GET_INTERFACE_OPT, 1, 2, request->mVectors);
+                if (result >= 0 && optlen != NULL) {
+                    if (*optlen >= *length) {
+                        if (optval != NULL) {
+                            memcpy(optval, value, *length);
+                        }
+                        *optlen = *length;
+                    } else {
+                        *optlen = *length;
+                        result = SO_ERR_INVALID_ARGUMENT;
+                    }
+                }
+                SOiFree(SO_MEMORY_REQUEST, request, size);
+            }
+        }
+        result = SOiConcludeTempRm(NULL, result, isTemporary);
     }
 
     return result;
@@ -1749,7 +2641,7 @@ void *NHTTPi_CommThreadProc(void *arg) {
     return NULL;
 }
 
-static inline Unk802F8AF8 *findHeaderBlock(NHTTPResponse *response, s32 position, s32 *offset) {
+static inline Unk802F8AF8 *findHeaderBlock(const NHTTPResponse *response, s32 position, s32 *offset) {
     if (position < (s32)sizeof(response->mHeader)) {
         *offset = position;
         return NULL;
@@ -1764,7 +2656,7 @@ static inline Unk802F8AF8 *findHeaderBlock(NHTTPResponse *response, s32 position
 }
 
 // Reads one character. *block is NULL while the position is in mHeader.
-static inline char readHeaderCharacter(NHTTPResponse *response, Unk802F8AF8 **block, s32 *offset) {
+static inline char readHeaderCharacter(const NHTTPResponse *response, Unk802F8AF8 **block, s32 *offset) {
     if (*block == NULL) {
         if (*offset < (s32)sizeof(response->mHeader)) {
             s32 c = response->mHeader[(*offset)++];
@@ -1781,7 +2673,7 @@ static inline char readHeaderCharacter(NHTTPResponse *response, Unk802F8AF8 **bl
 
 // Position of the line after start, 0 when the header ends there, -1 without a line end.
 // *colon receives the position of the first colon of the line, or -1.
-s32 NHTTPi_findNextLineHdrRecvBuf(NHTTPResponse *response, s32 start, s32 end, s32 *colon, s32 *lineEndSize) {
+s32 NHTTPi_findNextLineHdrRecvBuf(const NHTTPResponse *response, s32 start, s32 end, s32 *colon, s32 *lineEndSize) {
     if (colon != NULL) {
         *colon = -1;
     }
@@ -1824,7 +2716,7 @@ s32 NHTTPi_findNextLineHdrRecvBuf(NHTTPResponse *response, s32 start, s32 end, s
     return -1;
 }
 
-s32 NHTTPi_skipSpaceHdrRecvBuf(NHTTPResponse *response, s32 start, s32 end) {
+s32 NHTTPi_skipSpaceHdrRecvBuf(const NHTTPResponse *response, s32 start, s32 end) {
     s32 offset;
     if (start < end) {
         Unk802F8AF8 *block = findHeaderBlock(response, start, &offset);
@@ -1838,7 +2730,7 @@ s32 NHTTPi_skipSpaceHdrRecvBuf(NHTTPResponse *response, s32 start, s32 end) {
 }
 
 // Copies a part of the header, which mHeader and the chain of blocks hold.
-BOOL NHTTPi_loadFromHdrRecvBuf(NHTTPResponse *response, char *dest, s32 position, s32 size) {
+BOOL NHTTPi_loadFromHdrRecvBuf(const NHTTPResponse *response, char *dest, s32 position, s32 size) {
     s32 copySize;
     Unk802F8AF8 *block;
     if (position + size <= response->mHeaderSize) {
@@ -2229,6 +3121,40 @@ void NHTTP_DestroyResponse(Unk802FFEEC *lock, NHTTPResponse *response) {
     NHTTPi_free(response);
 }
 
+// TODO: finds a field of the header. Returns the size of its value and gives its position, -1 without the field.
+// Returns 0 without writing *position when the colon is the last character of the header.
+s32 fn_802F974C(const NHTTPResponse *response, const char *name, s32 *position) {
+    s32 colon;
+    s32 lineEndSize = 0;
+    s32 start = NHTTPi_findNextLineHdrRecvBuf(response, UNK802F974C_START, response->mHeaderSize, &colon, &lineEndSize);
+    while (start > 0) {
+        s32 next = NHTTPi_findNextLineHdrRecvBuf(response, start, response->mHeaderSize, &colon, &lineEndSize);
+        if (colon > 0 && fn_802F8908(response, start, colon, name, '\0') == 0) {
+            if (colon + 1 < response->mHeaderSize) {
+                s32 end;
+                s32 result =
+                    NHTTPi_findNextLineHdrRecvBuf(response, colon + 1, response->mHeaderSize, NULL, &lineEndSize);
+                if (result <= 0) {
+                    end = response->mHeaderSize;
+                } else if (result < lineEndSize) {
+                    return -1;
+                } else {
+                    end = result - lineEndSize;
+                }
+                s32 value = NHTTPi_skipSpaceHdrRecvBuf(response, colon + 1, end);
+                if (value < 0) {
+                    value = end;
+                }
+                *position = value;
+                return end - value;
+            }
+            return 0;
+        }
+        start = next;
+    }
+    return -1;
+}
+
 s32 NHTTPi_SocOpen(NHTTPRequest *request) {
     s32 socket = fn_802F61FC(SO_PF_INET, SO_SOCK_STREAM, 0);
     int receiveBufferSize = 0;
@@ -2367,6 +3293,30 @@ s32 fn_802F9B80(s32 socket, char *dest, s32 size, s32 flags) {
     return total;
 }
 
+// TODO: receives data, through SSL when mSslId is set. The three errors UNK802F9D24 return 0.
+s32 fn_802F9D24(const NHTTPRequest *request, s32 socket, char *dest, s32 size, s32 flags) {
+    s32 received;
+    if (request->mSslId > 0) {
+        received = fn_803001CC(request->mSslId, dest, size);
+    } else {
+        received = fn_802F9B80(socket, dest, size, flags);
+    }
+    if (received < 0) {
+        if (request->mIsCanceled) {
+            return UNK802F9978_CANCELED;
+        }
+        if (request->mSslId > 0) {
+            if (received == UNK802F9D24_SSL_7 || received == UNK802F9D24_SSL_6) {
+                return 0;
+            }
+        } else if (received == UNK802F9D24_SOCKET_56) {
+            return 0;
+        }
+        return UNK802F9978_FAILED;
+    }
+    return received;
+}
+
 // Sends data. The parts that are not aligned to 32 bytes go through an aligned buffer.
 s32 NHTTPi_SocSend_sub(s32 socket, const char *data, s32 size, s32 flags) {
     char buffer[DEFAULT_ALIGN] ALIGN32;
@@ -2427,6 +3377,30 @@ s32 NHTTPi_SocSend_sub(s32 socket, const char *data, s32 size, s32 flags) {
         }
     }
     return total;
+}
+
+// Sends data, through SSL when mSslId is set. The three errors UNK802F9D24 return 0.
+s32 NHTTPi_SocSend(const NHTTPRequest *request, s32 socket, const char *data, s32 size, s32 flags) {
+    s32 sent;
+    if (request->mSslId > 0) {
+        sent = fn_8030048C(request->mSslId, data, size);
+    } else {
+        sent = NHTTPi_SocSend_sub(socket, data, size, flags);
+    }
+    if (sent < 0) {
+        if (request->mIsCanceled) {
+            return UNK802F9978_CANCELED;
+        }
+        if (request->mSslId > 0) {
+            if (sent == UNK802F9D24_SSL_7 || sent == UNK802F9D24_SSL_6) {
+                return 0;
+            }
+        } else if (sent == UNK802F9D24_SOCKET_56) {
+            return 0;
+        }
+        return UNK802F9978_FAILED;
+    }
+    return sent;
 }
 
 void NHTTPi_SocCancel(Unk802FFEEC *lock, NHTTPRequest *, s32 socket) {

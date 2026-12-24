@@ -44,7 +44,7 @@ Unk8017C604::Unk8017C604() {
 }
 
 // TODO Name
-u8 Unk8017C604::fn_8017C648() {
+BOOL Unk8017C604::fn_8017C648() {
     return _00;
 }
 
@@ -70,7 +70,7 @@ void Unk8017C604::fn_8017C6D8(Unk8011C974 *arg0) {
     }
 
     for (s32 i = 0; i < MAX_PARTY_SIZE; i++) {
-        BoxPokemon *boxMon = arg0->_044c[1][0]._1fc[i].boxMon();
+        BoxPokemon *boxMon = arg0->_1224[0]._1fc[i].boxMon();
         char text[0x20];
         u16 name[0x20];
 

@@ -434,7 +434,9 @@ extern "C" {
 void fn_802502C8(void) {
     fn_8024B3D4(&lbl_80497FEC);
 }
+}
 
+// TODO Name: removes a message. 8005CEAC.cpp gives it the text id that it gave to fn_8025009C.
 u32 fn_802502D4(u32 value) {
     return fn_8024B440(&lbl_80497FEC, value);
 }
@@ -443,6 +445,8 @@ u32 fn_802502D4(u32 value) {
 BOOL fn_802502E4(u32 value) {
     return fn_8024B4B0(&lbl_80497FEC, value);
 }
+
+extern "C" {
 
 void fn_8025032C(Unk8015AAF0 *track) {
     fn_8024C504(&lbl_80497FEC, track);
@@ -497,18 +501,18 @@ void fn_802503F0(Unk8015AAF0 *track) {
 void fn_80250400(u32 a, u32 b, u32 c) {
     fn_8024B9C4(&lbl_80497FEC, a, b, c);
 }
-
-void fn_80250644(u32 a) {
-    fn_8024F8C8(&lbl_80497FEC, a);
 }
+
+// TODO Name
+void fn_80250644(GStexture *texture, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
+    fn_8024F8C8(&lbl_80497FEC, texture, arg1, arg2, arg3, arg4);
 }
 
 void fn_80250654(u8 v) {
     fn_8024F958(&lbl_80497FEC, v);
 }
 
-extern "C" {
-
+// TODO Name
 u8 fn_80250664(void) {
     return fn_8024F964(&lbl_80497FEC);
 }
@@ -518,7 +522,7 @@ void fn_80250ECC(f32 v) {
     lbl_8063F8D8 = v;
 }
 
-void fn_80250ED4(void) {
+// TODO Name: fn_8024A464 calls it, and fn_8005D640 after the 0.6 that fn_8005CEEC gives to fn_80250ECC.
+void fn_80250ED4() {
     lbl_8063F8D8 = 0.59f;
-}
 }
