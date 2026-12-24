@@ -113,7 +113,7 @@ static inline const f64 &get_a0(const GSvideo *video) {
 // Links the page buttons, 2 and 3, to the teams of the page. rest is the number of teams of the last page, 0 for a full
 // page.
 static inline void setPageLinks(s8 rest, u16 down) {
-    fn_800599C8(2, 0, rest > 1 || rest == 0 ? 0x15 : 0x14, 3, down, 0);
+    fn_800599C8(2, 0, static_cast<u16>(rest > 1 || rest == 0 ? 0x15 : 0x14), 3, down, 0);
     fn_800599C8(3, 0, 2, 0x14, down, 0);
 }
 
@@ -413,12 +413,17 @@ s32 fn_800C5968() {
                                         0,
                                         3,
                                         rest > 1 || rest == 0 ? 0x15 : 2,
-                                        rest > 2 || rest == 0 ? 0x16 :
-                                        left == 0             ? 0xC :
-                                                                0xB,
+                                        static_cast<u16>(rest > 2 || rest == 0 ? 0x16 :
+                                                         left == 0             ? 0xC :
+                                                                                 0xB),
                                         0);
                             fn_800599C8(0x15, 0, 0x14, 2, rest == 0 ? 0x17 : 0xC, 0);
-                            fn_800599C8(0x16, 0x14, 3, rest == 0 ? 0x17 : 2, left == 0 ? 0xC : 0xB, 0);
+                            fn_800599C8(0x16,
+                                        0x14,
+                                        3,
+                                        rest == 0 ? 0x17 : 2,
+                                        static_cast<u16>(left == 0 ? 0xC : 0xB),
+                                        0);
                             fn_800599C8(0x17, 0x15, 0x16, 2, 0xC, 0);
                         } else if (fn_800E5224(6, 0)) {
                             fn_800599C8(1, 0x14, 0, 0, 0, 0);
@@ -1286,12 +1291,12 @@ s32 fn_800C5968() {
                                     0,
                                     3,
                                     rest > 1 || rest == 0 ? 0x15 : 2,
-                                    rest > 2 || rest == 0 ? 0x16 :
-                                    left == 0             ? 0xC :
-                                                            0xB,
+                                    static_cast<u16>(rest > 2 || rest == 0 ? 0x16 :
+                                                     left == 0             ? 0xC :
+                                                                             0xB),
                                     0);
                         fn_800599C8(0x15, 0, 0x14, 2, rest == 0 ? 0x17 : 0xC, 0);
-                        fn_800599C8(0x16, 0x14, 3, rest == 0 ? 0x17 : 2, left == 0 ? 0xC : 0xB, 0);
+                        fn_800599C8(0x16, 0x14, 3, rest == 0 ? 0x17 : 2, static_cast<u16>(left == 0 ? 0xC : 0xB), 0);
                         fn_800599C8(0x17, 0x15, 0x16, 2, 0xC, 0);
                         break;
                     case 1:
