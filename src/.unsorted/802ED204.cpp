@@ -1801,10 +1801,16 @@ s32 fn_802F0F80(const void *data, u32 size, const Unk802EE180 *arg2) {
     return result < 0 ? result : 0;
 }
 
-// TODO Does not match yet: receives a block and returns its size or an error. The game also compares the result with 0,
-// without a branch that depends on it.
+// TODO: receives a block. Returns its size or an error.
 s32 fn_802F0FAC(void *buffer, u32 size) {
-    return fn_802EE464(buffer, size);
+    s32 result = fn_802EE464(buffer, size);
+    u32 received;
+
+    if (result < 0) {
+        return result;
+    }
+    received = result;
+    return received;
 }
 
 // TODO: calls fn_802EDFC4 with the time of fn_802F3F18. Returns 0 or an error.
