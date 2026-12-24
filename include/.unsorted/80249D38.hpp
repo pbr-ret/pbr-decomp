@@ -90,6 +90,7 @@ void fn_80250134(u32 message, s32 x, s32 y, s16 arg3, s16 arg4, u32 color);
 void fn_802501AC(const u16 *text, u32 arg1, s32 x, s32 y, s16 arg4, s16 arg5, u32 color);
 void fn_80250220(u32 message, s32 x, s32 y, s16 arg3, s16 arg4, u32 color);
 void fn_802502BC();
+void fn_802502C8();
 u32 fn_802502D4(u32 value);
 BOOL fn_802502E4(u32 value);
 const u16 *fn_802502F4(u32 textID);
