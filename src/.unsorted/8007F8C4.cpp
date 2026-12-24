@@ -3364,22 +3364,22 @@ void fn_80089C24(u16 arg0, s32 index) {
     lbl_8063ED68->_08[index] = fn_8003E1BC(fn_8003E15C());
     if (index == 0) {
         fn_8003D304(lbl_8063ED68->_08[index],
-                    reinterpret_cast<Unk8003D304 *>(&lbl_8063ED90->_3bac[0]._000._020),
+                    &lbl_8063ED90->_3bac[0]._000._020,
                     TRUE,
                     lbl_8063ED90->_3bac[0]._000._1ee);
     } else if (index == 1) {
         fn_8003D304(lbl_8063ED68->_08[index],
-                    reinterpret_cast<Unk8003D304 *>(&lbl_8063ED90->_4984[0]._000._020),
+                    &lbl_8063ED90->_4984[0]._000._020,
                     TRUE,
                     lbl_8063ED90->_4984[0]._000._1ee);
     } else if (index == 2) {
         fn_8003D304(lbl_8063ED68->_08[index],
-                    reinterpret_cast<Unk8003D304 *>(&lbl_8063ED90->_3bac[1]._000._020),
+                    &lbl_8063ED90->_3bac[1]._000._020,
                     TRUE,
                     lbl_8063ED90->_3bac[1]._000._1ee);
     } else if (index == 3) {
         fn_8003D304(lbl_8063ED68->_08[index],
-                    reinterpret_cast<Unk8003D304 *>(&lbl_8063ED90->_4984[1]._000._020),
+                    &lbl_8063ED90->_4984[1]._000._020,
                     TRUE,
                     lbl_8063ED90->_4984[1]._000._1ee);
     }
