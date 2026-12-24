@@ -441,12 +441,12 @@ u32 fn_802502D4(u32 value) {
     return fn_8024B440(&lbl_80497FEC, value);
 }
 
-extern "C" {
-
 // TODO Name: fn_8016A7E0 waits up to 100 frames while it returns TRUE for the text id 0x508A
 BOOL fn_802502E4(u32 value) {
     return fn_8024B4B0(&lbl_80497FEC, value);
 }
+
+extern "C" {
 
 void fn_8025032C(Unk8015AAF0 *track) {
     fn_8024C504(&lbl_80497FEC, track);
