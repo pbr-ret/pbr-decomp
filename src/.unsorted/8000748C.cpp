@@ -5,12 +5,12 @@
 extern "C" {
 
 /* lbl_8063E918 */ extern Unk8000748C *lbl_8063E918;
+}
 
-void fn_800074C0(void) {
+void fn_800074C0() {
     if (lbl_8063E918 != NULL) {
         fn_8000764C(lbl_8063E918);
     }
-}
 }
 
 void fn_800074D4() {
