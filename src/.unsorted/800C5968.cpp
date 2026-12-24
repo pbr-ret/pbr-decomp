@@ -1122,15 +1122,15 @@ void fn_800D7704(void) {
             u8 j, k;
             u32 sum;
             u8 c;
-            if (r->_008a > minLv) {
+            if (r->_008a._00 > minLv) {
                 lbl_8047CE18[t].lo = 1;
                 continue;
             }
-            if (r->_008c < maxLv) {
+            if (r->_008a._02 < maxLv) {
                 lbl_8047CE18[t].lo = 1;
                 continue;
             }
-            switch (r->_0090) {
+            switch (r->_008a._06) {
                 case 0:
                     if (r->_0008 == 2) {
                         need = 1;
@@ -1145,7 +1145,7 @@ void fn_800D7704(void) {
                         need = 4;
                     }
                     break;
-                default: need = r->_0090; break;
+                default: need = r->_008a._06; break;
             }
             for (j = 0; j < 6; j++) {
                 for (k = 5; k > j; k--) {
@@ -1167,14 +1167,14 @@ void fn_800D7704(void) {
                     break;
                 }
             }
-            if (r->_008e < sum) {
+            if (r->_008a._04 < sum) {
                 lbl_8047CE18[t].lo = 1;
                 continue;
             }
-            if (!r->_0096_b15) {
+            if (!r->_008a._0c_0) {
                 flags |= 0x800;
             }
-            if (!r->_0096_b14) {
+            if (!r->_008a._0c_1) {
                 flags |= 0x1000;
             }
         }

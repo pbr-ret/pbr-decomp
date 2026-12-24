@@ -1199,24 +1199,24 @@ BOOL Battle::fn_8017A8CC(s32 coloId, TrainerDeckEntry *trainer, Unk80177C24 *arg
 
     for (u8 i = 0; i < 2; i++) {
         for (s32 j = 0; j < MAX_PARTY_SIZE; j++) {
-            settings->_3bac[1][i]._1fc[j]._8a_6 = FALSE;
-            settings->_3bac[1][i]._1fc[j]._8a_5 = FALSE;
-            settings->_3bac[1][i]._1fc[j]._8a_4 = FALSE;
-            settings->_3bac[1][i]._1fc[j]._8b = 0;
+            settings->_4984[i]._1fc[j]._8a_6 = FALSE;
+            settings->_4984[i]._1fc[j]._8a_5 = FALSE;
+            settings->_4984[i]._1fc[j]._8a_4 = FALSE;
+            settings->_4984[i]._1fc[j]._8b = 0;
         }
     }
     if (team->_1) {
         if (trainer->_60[0] != 0xFF) {
-            settings->_3bac[1][0]._1fc[trainer->_60[0]]._8a_6 = TRUE;
+            settings->_4984[0]._1fc[trainer->_60[0]]._8a_6 = TRUE;
         }
         if (trainer->_60[1] != 0xFF) {
-            settings->_3bac[1][0]._1fc[trainer->_60[1]]._8a_6 = TRUE;
+            settings->_4984[0]._1fc[trainer->_60[1]]._8a_6 = TRUE;
         }
         if (trainer->_60[2] != 0xFF) {
-            settings->_3bac[1][0]._1fc[trainer->_60[2]]._8a_5 = TRUE;
+            settings->_4984[0]._1fc[trainer->_60[2]]._8a_5 = TRUE;
         }
         if (trainer->_60[3] != 0xFF) {
-            settings->_3bac[1][0]._1fc[trainer->_60[3]]._8a_5 = TRUE;
+            settings->_4984[0]._1fc[trainer->_60[3]]._8a_5 = TRUE;
         }
         return fn_8017A754(coloId, team, arg2);
     }
@@ -1233,7 +1233,7 @@ BOOL Battle::fn_8017AB4C(s32 coloId, s32 arg1, s32 arg2, s32 teamSize, s32 arg4,
             isLast = TRUE;
         }
         if (round == 0) {
-            memset(settings->_0127, 0xFF, sizeof(settings->_0127));
+            memset(settings->_0118._0f, 0xFF, sizeof(settings->_0118._0f));
         }
     } else if (isLast) {
         arg4 = 0;
@@ -1254,10 +1254,10 @@ BOOL Battle::fn_8017AC3C(s32 coloId, s32 arg1, s32 arg2, s32 teamSize, s32 arg4,
     }
     _60 = NULL;
     if (!arg5 && arg4 == 0 && lbl_8063CE34._60.fn_80397FE0(coloId) > 1) {
-        memset(settings->_0127, 0xFF, sizeof(settings->_0127));
+        memset(settings->_0118._0f, 0xFF, sizeof(settings->_0118._0f));
     }
     _00._00 = arg5;
-    _78 = settings->_0127;
+    _78 = settings->_0118._0f;
     _7C = coloId;
     _00._18 = arg4;
     _00._14 = arg1;
@@ -1270,9 +1270,9 @@ BOOL Battle::fn_8017AC3C(s32 coloId, s32 arg1, s32 arg2, s32 teamSize, s32 arg4,
         teamSize = MAX_PARTY_SIZE;
     }
     _00._20 = teamSize;
-    _00._2C = &settings->_3bac[1][0];
+    _00._2C = &settings->_4984[0];
     for (s32 i = 0; i < MAX_PARTY_SIZE; i++) {
-        _00._48[i] = &settings->_3bac[1][0]._1fc[i];
+        _00._48[i] = &settings->_4984[0]._1fc[i];
     }
     settings->_0019 = lbl_8063CE34._60.fn_80397F8C(coloId, _00._08 == 1);
     settings->_0008 = _00._08;
@@ -1288,7 +1288,7 @@ BOOL Battle::fn_8017AC3C(s32 coloId, s32 arg1, s32 arg2, s32 teamSize, s32 arg4,
     _00._1C = 0;
     Pokemon *mon = Pokemon_New(0);
     for (s32 i = 0; i < MAX_PARTY_SIZE; i++) {
-        Unk80058EA0_1FC *member = &settings->_1ffc[0][0]._1fc[i];
+        Unk80058EA0_1FC *member = &settings->_1ffc[0]._1fc[i];
         _00._30[i] = member;
         if (member->_8a_7) {
             s32 level = BoxPokemon_GetValue(member->boxMon(), MON_DATA_LEVEL, NULL);
@@ -1376,28 +1376,28 @@ BOOL Battle::fn_8017AC3C(s32 coloId, s32 arg1, s32 arg2, s32 teamSize, s32 arg4,
             trainer->_88[1] = rank + 0x28;
         }
     }
-    settings->_3bac[1][0]._544_7_1 = _60->_02;
-    settings->_3bac[1][0]._545_4 = TRUE;
-    settings->_3bac[1][0]._544_0 = TRUE;
-    settings->_0124 = _60->_5F;
-    settings->_0125 = coloId;
-    settings->_0126 = _00._04;
+    settings->_4984[0]._544_7_1 = _60->_02;
+    settings->_4984[0]._545_4 = TRUE;
+    settings->_4984[0]._544_0 = TRUE;
+    settings->_0118._0c = _60->_5F;
+    settings->_0118._0d = coloId;
+    settings->_0118._0e = _00._04;
     for (s32 i = 0; i < 2; i++) {
-        settings->_0118[i] = trainer->_88[i];
+        settings->_0118._00[i] = trainer->_88[i];
     }
     for (s32 i = 0; i < 4; i++) {
-        settings->_011c[i] = trainer->_8C[i];
+        settings->_0118._04[i] = trainer->_8C[i];
     }
     for (s32 i = 0; i < 4; i++) {
-        settings->_0120[i] = trainer->_90[i];
+        settings->_0118._08[i] = trainer->_90[i];
     }
-    settings->_0137 = _60->_60[0];
+    settings->_0118._1f = _60->_60[0];
     BOOL result = fn_8017A8CC(coloId, trainer, &_00, settings);
     if (_71) {
-        settings->_3bac[0][0] = settings->_1ffc[0][0];
+        settings->_3bac[0] = settings->_1ffc[0];
     }
     if (_00._00 && fn_801C5504(fn_80162A90(0x3B), _00._28)) {
-        fn_800E9554(&settings->_3bac[1][0]._000._020);
+        fn_800E9554(&settings->_4984[0]._000._020);
     }
     return result;
 }
@@ -1422,8 +1422,8 @@ static inline s32 parseDigits(const u16 *text) {
 // TODO Whether today is the date of the object returned by fn_8015F6E0.
 BOOL Battle::fn_8017B378() {
     Unk8015F6E0 *object = fn_8015F6E0();
-    s32 month = parseDigits(object->_00030);
-    s32 day = parseDigits(object->_00038);
+    s32 month = parseDigits(object->_00010._20);
+    s32 day = parseDigits(&object->_00010._20[4]);
     OSCalendarTime time;
     OSTicksToCalendarTime(OSGetTime(), &time);
     if (time.mday == day && time.mon + 1 == month) {

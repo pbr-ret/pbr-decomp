@@ -201,6 +201,11 @@ src/.unsorted/80049084.cpp:
 src/.unsorted/8004ACF4.cpp:
 	.text       start:0x8004ACF4 end:0x8004D724
 	.ctors      start:0x803E1EF4 end:0x803E1EF8
+	.rodata     start:0x803FB760 end:0x803FB778
+	.data       start:0x8040A728 end:0x8040AAF8
+	.sdata      start:0x8063D3E0 end:0x8063D448
+	.sbss       start:0x8063EAE0 end:0x8063EAE8
+	.sdata2     start:0x806409F0 end:0x80640A30
 
 src/.unsorted/8004D724.cpp:
 	.text       start:0x8004D724 end:0x8004DE88
@@ -227,6 +232,9 @@ src/.unsorted/8005018C.cpp:
 src/.unsorted/80050324.cpp:
 	.text       start:0x80050324 end:0x80055504
 	.ctors      start:0x803E1F0C end:0x803E1F10
+	.data       start:0x8040AB08 end:0x8040AF00
+	.sdata      start:0x8063D458 end:0x8063D498
+	.sdata2     start:0x80640A88 end:0x80640B60
 
 src/.unsorted/80055504.cpp:
 	.text       start:0x80055504 end:0x800559D4
@@ -416,6 +424,7 @@ src/.unsorted/8011C954.cpp:
 src/.unsorted/8011C974.cpp:
 	.text       start:0x8011C974 end:0x8011E1FC
 	.ctors      start:0x803E1F88 end:0x803E1F8C
+	.sbss       start:0x8063EF78 end:0x8063EF80
 
 src/.unsorted/8011E1FC.cpp:
 	.text       start:0x8011E1FC end:0x8012F0D8
@@ -440,6 +449,12 @@ src/.unsorted/8013F044.cpp:
 src/.unsorted/8014FEA8.cpp:
 	.text       start:0x8014FEA8 end:0x80151474
 	.ctors      start:0x803E1FA0 end:0x803E1FA4
+	.rodata     start:0x803FC3D0 end:0x803FC3E8
+	.data       start:0x8041E210 end:0x8041E228
+	.bss        start:0x804872A0 end:0x80487380
+	.sdata      start:0x8063D588 end:0x8063D590
+	.sbss       start:0x8063EFB8 end:0x8063EFC0
+	.sdata2     start:0x80641480 end:0x80641488
 
 src/.unsorted/80151474.cpp:
 	.text       start:0x80151474 end:0x80155B50
@@ -2241,6 +2256,10 @@ libs/RVL_SDK/src/wpad/WPAD.c:
 
 src/.unsorted/802AD0D4.cpp:
 	.text       start:0x802AD0D4 end:0x802B1C70
+	.data       start:0x8043C2A0 end:0x8043C700
+	.bss        start:0x8053A468 end:0x8053A480
+	.sbss       start:0x80640128 end:0x80640140
+	.sdata2     start:0x80642A08 end:0x80642A30
 
 libs/RVL_SDK/src/wpad/WPADEncrypt.c:
 	.text       start:0x802B1C70 end:0x802B2D18

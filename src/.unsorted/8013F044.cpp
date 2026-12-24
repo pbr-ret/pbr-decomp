@@ -5,6 +5,7 @@
 #include ".unsorted/800598F8.hpp"
 #include ".unsorted/8005A588.hpp"
 #include ".unsorted/8011E1FC.hpp"
+#include ".unsorted/8014FEA8.hpp"
 #include ".unsorted/80158E50.hpp"
 #include ".unsorted/8015D390.hpp"
 #include ".unsorted/80162784.hpp"
@@ -54,7 +55,6 @@ void fn_801558F0(void *, void *);
 void fn_800E71B0(int, Unk800E71B0);
 void fn_802504A0(int, int, int, GXColor, int, f32);
 u8 fn_800E5410(int);
-u32 fn_801502A0(void *, int, int);
 }
 
 extern const f32 lbl_8064144C;
@@ -290,7 +290,7 @@ void fn_80149234() {
     switch (lbl_8063D578->_0c4) {
         case 0xa4:
             fn_8000B170(0x222, 0, lbl_80641414);
-            lbl_8063D578->_ef4 = lbl_8063D578->_d28->_1ffc[0][0]._1fc[lbl_8063D578->_d4a]._00._00;
+            lbl_8063D578->_ef4 = lbl_8063D578->_d28->_1ffc[0]._1fc[lbl_8063D578->_d4a]._00._00;
             fn_801558F0(lbl_8063D578->_ef0, lbl_8063D578->_ef4);
             g = lbl_8063D578;
             g->_d38 = fn_8015F7A0();
@@ -683,7 +683,7 @@ void fn_8014A2C0(s16 a, Unk802540F8 *b) {
             break;
         case 3: fn_80059A3C(5, buf); break;
         case 9:
-            fn_8015C308(0xe, lbl_8063D578->_d24->_00010);
+            fn_8015C308(0xe, lbl_8063D578->_d24->_00010._00);
             fn_80250134(0x50da, x, y, w, h, color);
             break;
         case 6:
@@ -1902,7 +1902,7 @@ void fn_8014DCF4(s16 a, Unk8025402C *b) {
                     fn_80253EB4(a, b, 2, 0x50ba);
                     break;
                 case 8:
-                    fn_8015C308(0xe, &lbl_8063D578->_d28->_3bac[1][0]._548);
+                    fn_8015C308(0xe, &lbl_8063D578->_d28->_4984[0]._548);
                     fn_80253EB4(a, b, 2, 0x50b9);
                     break;
                 case 11:
@@ -2075,7 +2075,7 @@ void fn_8014E3F0(s16 a, Unk802540F8 *b) {
                     break;
                 case 11: {
                     Unk8011C974 *p = lbl_8063D578->_d28;
-                    u16 k = p->_0090;
+                    u16 k = p->_008a._06;
                     if (k != 0 && k != 7) {
                         fn_8015C308(0x17, reinterpret_cast<const void *>(k));
                     } else {
@@ -2086,7 +2086,7 @@ void fn_8014E3F0(s16 a, Unk802540F8 *b) {
                                 fn_8015C308(0x17, reinterpret_cast<const void *>(3));
                             }
                         }
-                        if (lbl_8063D578->_d28->_0090 == 0) {
+                        if (lbl_8063D578->_d28->_008a._06 == 0) {
                             id1 = 0xe9e;
                         }
                     }
@@ -2374,14 +2374,14 @@ void fn_8014F164() {
 void fn_8014F214() {
     int a = fn_80162A90(0xd);
     int b = fn_80162A90(0x3a);
-    fn_80166D6C(lbl_8063D578->_d24->_00010, 1, b, a, NULL, 0);
+    fn_80166D6C(lbl_8063D578->_d24->_00010._00, 1, b, a, NULL, 0);
 }
 
 // TODO Calls fn_80166D6C with mode 5 on the buffer of the 0xD24 object.
 void fn_8014F270() {
     int a = fn_80162A90(0xd);
     int b = fn_80162A90(0x3a);
-    fn_80166D6C(lbl_8063D578->_d24->_00010, 5, b, a, NULL, 0);
+    fn_80166D6C(lbl_8063D578->_d24->_00010._00, 5, b, a, NULL, 0);
 }
 
 // TODO Copies the 0x1C text of the entry into a local buffer.
@@ -2398,13 +2398,13 @@ int fn_8014F2F8() {
     memcpy(&lbl_8063D578->_d88._0c[0], &lbl_8063D578->_d28->_008a, 0xe);
     lbl_8063D578->_d88._04 = lbl_8063D578->_d28->_0010;
     lbl_8063D578->_d88._08 = lbl_8063D578->_d28->_0008;
-    lbl_8063D578->_d88._1a = lbl_8063D578->_d28->_0004 >> 28;
-    switch (lbl_8063D578->_d28->_0004 >> 28) {
+    lbl_8063D578->_d88._1a = lbl_8063D578->_d28->_0004_31_28;
+    switch (lbl_8063D578->_d28->_0004_31_28) {
         case 0: id = 0x5531; break;
         case 1: id = 0x5532; break;
         case 2: id = 0x5532; break;
         default:
-            fn_8015C308(0xf, lbl_8063D578->_d24->_660e2 + ((lbl_8063D578->_d28->_0004 >> 28) - 3) * 0x18);
+            fn_8015C308(0xf, lbl_8063D578->_d24->_660e2 + (lbl_8063D578->_d28->_0004_31_28 - 3) * 0x18);
             id = 0x3f9;
             break;
     }
@@ -2416,7 +2416,7 @@ int fn_8014F2F8() {
     fn_80168B04(lbl_8063D578->_d88._00);
     int a = fn_80162A90(0xd);
     int b = fn_80162A90(0x3a);
-    fn_80166D6C(lbl_8063D578->_d24->_00010, 4, b, a, &lbl_8063D578->_d88, 0x44);
+    fn_80166D6C(lbl_8063D578->_d24->_00010._00, 4, b, a, &lbl_8063D578->_d88, 0x44);
     fn_8014F2CC(lbl_8063D578->_d88._00, &lbl_8063D578->_d88);
     if (fn_80165354() < 0) {
         fn_8014F214();
@@ -2519,7 +2519,7 @@ void fn_8014F748(int x) {
     }
     if (m & 0x400) {
         Unk8063D578 *g = lbl_8063D578;
-        if (g->_d28->_0090 == 0) {
+        if (g->_d28->_008a._06 == 0) {
             g->_df1[6] = 1;
         } else {
             g->_df1[6] = 2;
