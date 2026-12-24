@@ -174,33 +174,28 @@ void Unk80044F28::fn_800450D8(s32 index, u16 trainer, s32 arg3, s8 arg4, u8 *par
 }
 
 // TODO Name; creates the trainer again, with the same parts
-// TODO Does not match yet: the original compares _50C as unsigned, a switch compares it as signed here.
 void Unk80044F28::fn_80045174(s32 index, s32 arg2) {
     Unk80036F88 *old = _04;
-    if (old == NULL) {
+    if (old == NULL || old->_50C != 2) {
         return;
     }
-    switch (old->_50C) {
-        case 2: {
-            u8 parts[10];
-            u16 trainer = old->_51C._000;
-            s8 arg4 = old->_51C._005;
-            for (s32 i = 0; i < 10; i++) {
-                parts[i] = getPart(getModel(old), i);
-            }
-            fn_8003CF0C(_04);
-            _04 = fn_8003E1BC(fn_8003E15C());
-            if (_04 != NULL) {
-                fn_8003D0C0(_04, trainer, arg2, arg4, parts);
-                _04->_50C = 2;
-                _40 = true;
-            }
-            _10 = false;
-            _3f = true;
-            _00 = index;
-            break;
-        }
+
+    u8 parts[10];
+    u16 trainer = old->_51C._000;
+    s8 arg4 = old->_51C._005;
+    for (s32 i = 0; i < 10; i++) {
+        parts[i] = getPart(getModel(old), i);
     }
+    fn_8003CF0C(_04);
+    _04 = fn_8003E1BC(fn_8003E15C());
+    if (_04 != NULL) {
+        fn_8003D0C0(_04, trainer, arg2, arg4, parts);
+        _04->_50C = 2;
+        _40 = true;
+    }
+    _10 = false;
+    _3f = true;
+    _00 = index;
 }
 
 // TODO Name; creates a pokemon
