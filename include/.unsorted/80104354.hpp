@@ -19,24 +19,31 @@ public:
 };
 
 // The object of the main menu. The layouts of 801166F8 and 8009C1A8 read it too.
+//
+// TODO The constructor was probably inline, but splits.txt has its code at the start of 801166F8, so it is defined
+// there.
+//
 // size: 0x320
 class menuRootMenu : public HomeButtonListener {
 public:
     // The layouts and their handles: 0 and 14 have the four saves, 13 the choice between a new game and a saved one,
     // 1 the main menu, 2 to 6 and 10 to 12 its submenus, 7 the back button, 8 the arrows of the lists, 9 the title,
-    // 15 to 17 yes and no, 20 to 26 the lists of state 0xE5, 27 the two answers to a message, 28 the total of points
-    // (variable 8), 29 the pointers.
+    // 15 to 17 yes and no, 18 and 19 for fn_8009C1A8, 20 to 22 the lists of state 0xE5, 23, 24 and 31 the details of
+    // a line, 25 a notice, 26 arrows, 27 the two answers to a message, 28 the total of Poke Coupons, 29 the pointers,
+    // 30 for fn_8011B19C.
     /* 0x004 */ void *_004[32];
     /* 0x084 */ s16 _084[32];
     /* 0x0C4 */ s32 _0c4; // index of the callbacks given to fn_80253F6C, or -1
     /* 0x0C8 */ Unk8015F6E0 *_0c8[4];
     /* 0x0D8 */ Unk8015F6E0 *_0d8;
-    /* 0x0DC */ u32 _0dc; // state of fn_80106128
+    // The state of the menu, for fn_80106128, fn_80105298, fn_8011B19C (0x5F to 0x82), fn_8009C1A8 (0x83 to 0x8D and
+    // 0x96 to 0xE3) and fn_8011A970 (0x281 to 0x2A0).
+    /* 0x0DC */ u32 _0dc;
     /* 0x0E0 */ u8 _0e0;
     /* 0x0E1 */ u8 _0e1;
     /* 0x0E2 */ u8 _0e2;
     /* 0x0E3 */ u8 _unk0E3[0x5];
-    /* 0x0E8 */ u8 _0e8; // last value given to fn_80114A70
+    /* 0x0E8 */ bool _0e8; // last value given to fn_80114A70
     /* 0x0EC */ u32 _0ec;
     /* 0x0F0 */ GSscene *_0f0;
     /* 0x0F4 */ GSscene *_0f4;
@@ -119,10 +126,12 @@ public:
     void fn_801163A0();
     void fn_80116688(s32 layout, u32 arg1);
     void fn_801166A4(u16 layout, u32 arg1);
+    menuRootMenu();
 };
 
-/* 0x8041AAC8 */ extern u16 lbl_8041AAC8[10][6];
+/* 0x8041AAC8 */ extern u16 lbl_8041AAC8[3][6];
 /* 0x8063D540 */ extern menuRootMenu *lbl_8063D540;
+/* 0x8063EF48 */ extern Unk80058EA0 *lbl_8063EF48; // the record that fn_8011B19C works on
 
 void fn_80104354();
 void fn_801043E0();
