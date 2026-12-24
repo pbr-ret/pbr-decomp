@@ -238,7 +238,7 @@ void fn_8013B094(void *data, int size) {
     u32 swappedSize = SWAP32(size);
     checksum = SWAP16(fn_8013B048(static_cast<u16 *>(data), size));
     u16 key[4];
-    fn_802F5198(key);
+    NETGetWirelessMacAddress(key);
     u16 mask = 0x3FA2;
     key[0] = SWAP16(key[0]);
     key[1] = SWAP16(key[1]);
