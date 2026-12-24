@@ -278,7 +278,7 @@ void fn_8013271C(s16 handle, Unk8025402C *element) {
             if (lbl_8063D568->_6c == 1) {
                 fn_8015C308(0x51, lbl_8063D568->_68->_548._00);
             } else {
-                fn_8015C308(0x51, lbl_8063D568->_64->_00010);
+                fn_8015C308(0x51, lbl_8063D568->_64->_00010._00);
             }
             fn_80253EB4(handle, element, 2, 0x2E0C);
             break;
