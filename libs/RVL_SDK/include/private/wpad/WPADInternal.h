@@ -14,6 +14,8 @@ extern "C" {
 
 void DEBUGPrint(const char* format, ...);
 
+extern u8 _scFlush;
+
 #define RX_BUFFER_SIZE OSRoundUp32B(sizeof(WPADStatusEx))
 
 #define WPAD_CONFIG_BLOCK_CHECKSUM_BIAS 0x55

@@ -1,10 +1,7 @@
 #pragma once
 
-#include <revolution/mtx.h>
-#include <revolution/types.h>
+#include ".unsorted/80025390.hpp"
+#include ".unsorted/8022D72C.hpp"
 
-struct Unk8002BB44 {
-    /* 0x000 */ u8 unk000[0x4E0];
-    /* 0x4E0 */ f32 _4E0;
-    // size: unknown
-};
+// TODO Name; the commands of the scripts for the cameras of unit 800400E8
+BOOL fn_8002BB44(AppScript *script, s32 command, Unk8022DD34 *args, Unk8022DD34 *result);

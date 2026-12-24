@@ -80,10 +80,17 @@ src/.unsorted/8002A910.cpp:
 src/.unsorted/8002ABE8.cpp:
 	.text       start:0x8002ABE8 end:0x8002BB44
 	.ctors      start:0x803E1E90 end:0x803E1E94
+	.data       start:0x80409A90 end:0x80409C10
+	.sbss       start:0x8063E9D8 end:0x8063E9E0
+	.sdata2     start:0x80640728 end:0x80640738
 
 src/.unsorted/8002BB44.cpp:
 	.text       start:0x8002BB44 end:0x8002CB00
 	.ctors      start:0x803E1E94 end:0x803E1E98
+	.data       start:0x80409C10 end:0x80409D50
+	.sdata      start:0x8063D388 end:0x8063D390
+	.sbss       start:0x8063E9E0 end:0x8063E9E8
+	.sdata2     start:0x80640738 end:0x80640748
 
 src/.unsorted/8002CB00.cpp:
 	.text       start:0x8002CB00 end:0x8002DE2C
@@ -184,6 +191,8 @@ src/.unsorted/800447E4.cpp:
 src/.unsorted/80044F28.cpp:
 	.text       start:0x80044F28 end:0x800477E8
 	.ctors      start:0x803E1EE0 end:0x803E1EE4
+	.sbss       start:0x8063EAB0 end:0x8063EAC0
+	.sdata2     start:0x80640988 end:0x806409C0
 
 src/.unsorted/800477E8.cpp:
 	.text       start:0x800477E8 end:0x800478C0
@@ -193,6 +202,9 @@ src/.unsorted/800477E8.cpp:
 src/.unsorted/800478C0.cpp:
 	.text       start:0x800478C0 end:0x80048728
 	.ctors      start:0x803E1EE8 end:0x803E1EEC
+	.data       start:0x8040A448 end:0x8040A468
+	.sbss       start:0x8063EAC8 end:0x8063EAD0
+	.sdata2     start:0x806409C0 end:0x806409D0
 
 src/.unsorted/80048728.cpp:
 	.text       start:0x80048728 end:0x80049084
@@ -242,8 +254,11 @@ src/.unsorted/8005018C.cpp:
 src/.unsorted/80050324.cpp:
 	.text       start:0x80050324 end:0x80055504
 	.ctors      start:0x803E1F0C end:0x803E1F10
+	.rodata     start:0x803FB7A8 end:0x803FB820
 	.data       start:0x8040AB08 end:0x8040AF00
+	.bss        start:0x80475338 end:0x80475428
 	.sdata      start:0x8063D458 end:0x8063D498
+	.sbss       start:0x8063EB20 end:0x8063EB58
 	.sdata2     start:0x80640A88 end:0x80640B60
 
 src/.unsorted/80055504.cpp:
@@ -324,10 +339,18 @@ src/.unsorted/8007CFB0.cpp:
 src/.unsorted/8007F8C4.cpp:
 	.text       start:0x8007F8C4 end:0x8008A2D4
 	.ctors      start:0x803E1F34 end:0x803E1F38
+	.rodata     start:0x803FB950 end:0x803FBB68
+	.data       start:0x8040CFF8 end:0x8040D46C
+	.bss        start:0x8047A9B0 end:0x8047B7A8
+	.sbss       start:0x8063ECD0 end:0x8063EE48
+	.sdata2     start:0x80640CE0 end:0x80640D70
 
 src/.unsorted/8008A2D4.cpp:
 	.text       start:0x8008A2D4 end:0x8008D8CC
 	.ctors      start:0x803E1F38 end:0x803E1F3C
+	.data       start:0x8040D470 end:0x8040D658
+	.sbss       start:0x8063EE48 end:0x8063EE50
+	.sdata2     start:0x80640D70 end:0x80640D88
 
 src/.unsorted/8008D8CC.cpp:
 	.text       start:0x8008D8CC end:0x80091268
@@ -419,6 +442,12 @@ src/.unsorted/800D7C90.cpp:
 src/.unsorted/800E4234.cpp:
 	.text       start:0x800E4234 end:0x800E96C4
 	.ctors      start:0x803E1F6C end:0x803E1F70
+	.rodata     start:0x803FBFE8 end:0x803FC0F8
+	.data       start:0x80417420 end:0x80417570
+	.bss        start:0x8047D5F8 end:0x8047D978
+	.sdata      start:0x8063D528 end:0x8063D530
+	.sbss       start:0x8063EF08 end:0x8063EF10
+	.sdata2     start:0x80641118 end:0x80641180
 
 src/.unsorted/800E96C4.cpp:
 	.text       start:0x800E96C4 end:0x800F8AC4
@@ -440,6 +469,9 @@ src/.unsorted/80104354.cpp:
 src/.unsorted/801166F8.cpp:
 	.text       start:0x801166F8 end:0x8011B19C
 	.ctors      start:0x803E1F7C end:0x803E1F80
+	.data       start:0x8041B8E8 end:0x8041BF08
+	.sbss       start:0x8063EF60 end:0x8063EF68
+	.sdata2     start:0x80641300 end:0x80641310
 
 src/.unsorted/8011B19C.cpp:
 	.text       start:0x8011B19C end:0x8011C954
@@ -459,6 +491,12 @@ src/.unsorted/8011C974.cpp:
 src/.unsorted/8011E1FC.cpp:
 	.text       start:0x8011E1FC end:0x8012F0D8
 	.ctors      start:0x803E1F8C end:0x803E1F90
+	.rodata     start:0x803FC358 end:0x803FC370
+	.data       start:0x8041C088 end:0x8041CCC8
+	.bss        start:0x80481060 end:0x80482B60
+	.sdata      start:0x8063D558 end:0x8063D560
+	.sbss       start:0x8063EF80 end:0x8063EF90
+	.sdata2     start:0x80641330 end:0x80641398
 
 src/.unsorted/8012F0D8.cpp:
 	.text       start:0x8012F0D8 end:0x80131CF0
@@ -499,6 +537,11 @@ src/.unsorted/8014FEA8.cpp:
 src/.unsorted/80151474.cpp:
 	.text       start:0x80151474 end:0x80155B50
 	.ctors      start:0x803E1FA4 end:0x803E1FA8
+	.data       start:0x8041E228 end:0x8041E818
+	.bss        start:0x80487380 end:0x80487558
+	.sdata      start:0x8063D590 end:0x8063D598
+	.sbss       start:0x8063EFC0 end:0x8063EFC8
+	.sdata2     start:0x80641488 end:0x806414E8
 
 src/.unsorted/80155B50.cpp:
 	.text       start:0x80155B50 end:0x80157854
@@ -2206,12 +2249,14 @@ libs/RVL_SDK/src/axfx/AXFXReverbHiDpl2.c:
 
 src/.unsorted/8029259C.cpp:
 	.text       start:0x8029259C end:0x802944C8
+	.data       start:0x8043A380 end:0x8043A6E0
 
 libs/RVL_SDK/src/axfx/AXFXDelay.c:
 	.text       start:0x802944C8 end:0x80294B5C
 
 src/.unsorted/80294B5C.cpp:
 	.text       start:0x80294B5C end:0x80295894
+	.data       start:0x8043A6E0 end:0x8043A770
 
 libs/RVL_SDK/src/axfx/AXFXChorus.c:
 	.text       start:0x80295894 end:0x802959F8
@@ -2250,6 +2295,9 @@ libs/RVL_SDK/src/mem/mem_list.c:
 
 src/.unsorted/80297890.cpp:
 	.text       start:0x80297890 end:0x8029ADF8
+	.data       start:0x8043B170 end:0x8043BD00
+	.bss        start:0x805311E8 end:0x80535568
+	.sbss       start:0x8063FF10 end:0x8063FF24
 
 libs/RVL_SDK/src/dsp/dsp.c:
 	.text       start:0x8029ADF8 end:0x8029B034
@@ -2267,6 +2315,12 @@ libs/RVL_SDK/src/dsp/dsp_task.c:
 
 src/.unsorted/8029B918.cpp:
 	.text       start:0x8029B918 end:0x802A270C
+	.rodata     start:0x803FD9D8 end:0x803FDA68
+	.data       start:0x8043BEC0 end:0x8043BF90
+	.bss        start:0x80535580 end:0x80536B60
+	.sdata      start:0x8063DBC8 end:0x8063DC48
+	.sbss       start:0x8063FF60 end:0x806400A8
+	.sdata2     start:0x80642978 end:0x80642A00
 
 libs/RVL_SDK/src/cx/CXUncompression.c:
 	.text       start:0x802A270C end:0x802A2880
@@ -2277,6 +2331,9 @@ libs/RVL_SDK/src/ipc/ipcMain.c:
 
 src/.unsorted/802A2904.cpp:
 	.text       start:0x802A2904 end:0x802A4004
+	.bss        start:0x80536B60 end:0x80536BB0
+	.sdata      start:0x8063DC48 end:0x8063DC50
+	.sbss       start:0x806400C0 end:0x806400D0
 
 libs/RVL_SDK/src/ipc/memory.c:
 	.text       start:0x802A4004 end:0x802A4528
@@ -2337,6 +2394,11 @@ libs/RVL_SDK/src/usb/usb.c:
 
 src/.unsorted/802B4CC0.cpp:
 	.text       start:0x802B4CC0 end:0x802E7450
+	.data       start:0x8043E048 end:0x8043F130
+	.bss        start:0x8053A4E0 end:0x8053C2C0
+	.sdata      start:0x8063DC80 end:0x8063DC88
+	.sbss       start:0x80640168 end:0x80640188
+	.sdata2     start:0x80642A30 end:0x80642A38
 
 libs/RVL_SDK/src/nand/nand.c:
 	.text       start:0x802E7450 end:0x802E82F4

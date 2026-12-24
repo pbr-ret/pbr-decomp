@@ -41,16 +41,10 @@
 
 #include "common.hpp"
 
-// Passed by value to fn_800E71B0.
-// size: 0x20
-struct Unk800E71B0 {
-    /* 0x00 */ u32 _00[8];
-};
-
 // Filled by the layout query 6 and passed to fn_80059A3C or fn_800E71B0.
 // size: 0x28
 struct Unk80149630 {
-    /* 0x00 */ Unk800E71B0 _00;
+    /* 0x00 */ Unk80058FD4 _00;
     /* 0x20 */ u32 _20[2];
 };
 
@@ -61,9 +55,6 @@ static inline const wchar_t *fn_8014DCF4Inline(void) {
 
 // TODO Replace with proper imports
 extern "C" {
-void fn_8011F050();
-void fn_800E7044();
-void fn_800E71B0(int, Unk800E71B0);
 void fn_802504A0(int, int, int, GXColor, int, f32);
 }
 
