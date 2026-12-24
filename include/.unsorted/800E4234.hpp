@@ -46,7 +46,7 @@ u8 fn_800E64BC(u32 index);
 void fn_800E64E0();
 void fn_800E69A4(int arg0, int arg1, int arg2, int arg3);
 void fn_800E7044();
-void fn_800E71B0(u32 index, Unk80058FD4 quad);
+void fn_800E71B0(u8 index, Unk80058FD4 quad);
 u16 fn_800E8AA0(u8 category);
 u32 fn_800E8B74(u8 category, u16 index);
 u16 fn_800E8C98(u8 category, u16 index);
