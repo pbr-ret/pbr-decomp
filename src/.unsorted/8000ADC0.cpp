@@ -2,6 +2,7 @@
 
 #include ".unsorted/800097D8.hpp"
 #include ".unsorted/80024914.hpp"
+#include ".unsorted/80036F88.hpp"
 #include ".unsorted/80044F28.hpp"
 #include ".unsorted/8005CEAC.hpp"
 #include ".unsorted/8007F8C4.hpp"
@@ -532,8 +533,8 @@ s16 fn_8000BCA4(int x) {
 
 // TODO Returns 1 when the 0x51C value of table entry idx is 4, 5, 6 or 8.
 int fn_8000BCB0(int idx) {
-    Unk8000BCB0 *s = fn_80045590()->_00C[idx]._04;
-    switch (s->_51c) {
+    Unk80036F88 *s = fn_80045590()->_00C[idx]._04;
+    switch (s->_51C._000) {
         case 1:
         case 2:
         case 3:
