@@ -1173,6 +1173,8 @@ libs/MetroTRK/src/gamedev/cust_connection/utils/gc/MWCriticalSection_gc.c:
 
 src/.unsorted/801D9F70.cpp:
 	.text       start:0x801D9F70 end:0x801DAA30
+	.sdata      start:0x8063D6C8 end:0x8063D6D0
+	.sbss       start:0x8063F2B0 end:0x8063F2C8
 
 src/gs/operators.cpp:
 	.text       start:0x801DAA30 end:0x801DAAE0
