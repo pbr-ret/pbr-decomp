@@ -115,3 +115,6 @@ void fn_8011DDA8(u16 arg0);
 void fn_8011DFFC(BoxPokemon *boxMon, s32 level);
 void fn_8011E0AC(int level);
 void fn_8011E158(int level);
+
+// TODO Messages of the default names of the player, for each language of the game.
+/* 0x8041C028 */ extern u16 lbl_8041C028[6][8];

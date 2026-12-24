@@ -683,7 +683,7 @@ void fn_8014A2C0(s16 a, Unk802540F8 *b) {
             break;
         case 3: fn_80059A3C(5, buf); break;
         case 9:
-            fn_8015C308(0xe, lbl_8063D578->_d24->_00010);
+            fn_8015C308(0xe, lbl_8063D578->_d24->_00010._00);
             fn_80250134(0x50da, x, y, w, h, color);
             break;
         case 6:
@@ -2374,14 +2374,14 @@ void fn_8014F164() {
 void fn_8014F214() {
     int a = fn_80162A90(0xd);
     int b = fn_80162A90(0x3a);
-    fn_80166D6C(lbl_8063D578->_d24->_00010, 1, b, a, NULL, 0);
+    fn_80166D6C(lbl_8063D578->_d24->_00010._00, 1, b, a, NULL, 0);
 }
 
 // TODO Calls fn_80166D6C with mode 5 on the buffer of the 0xD24 object.
 void fn_8014F270() {
     int a = fn_80162A90(0xd);
     int b = fn_80162A90(0x3a);
-    fn_80166D6C(lbl_8063D578->_d24->_00010, 5, b, a, NULL, 0);
+    fn_80166D6C(lbl_8063D578->_d24->_00010._00, 5, b, a, NULL, 0);
 }
 
 // TODO Copies the 0x1C text of the entry into a local buffer.
@@ -2416,7 +2416,7 @@ int fn_8014F2F8() {
     fn_80168B04(lbl_8063D578->_d88._00);
     int a = fn_80162A90(0xd);
     int b = fn_80162A90(0x3a);
-    fn_80166D6C(lbl_8063D578->_d24->_00010, 4, b, a, &lbl_8063D578->_d88, 0x44);
+    fn_80166D6C(lbl_8063D578->_d24->_00010._00, 4, b, a, &lbl_8063D578->_d88, 0x44);
     fn_8014F2CC(lbl_8063D578->_d88._00, &lbl_8063D578->_d88);
     if (fn_80165354() < 0) {
         fn_8014F214();
