@@ -3,6 +3,8 @@
 #include ".unsorted/8038F424.hpp"
 
 // TODO The game data tables. fn_80008814 opens each one when its file is read, and fn_80008260 closes it.
+// The destructor was probably implicit in the original, but splits.txt has its code at the start of 8038F424, so it is
+// defined there.
 // size: 0x84
 struct Unk8063CE34 {
     /* 0x00 */ Unk80390F10 _00;
@@ -38,9 +40,11 @@ struct Unk8063CE34 {
     /* 0x78 */ Unk803995AC _78;
     /* 0x7C */ Unk803999EC _7c;
     /* 0x80 */ Unk80399CA8 _80;
+
+    ~Unk8063CE34();
 };
 
-extern Unk8063CE34 lbl_8063CE34;
+/* 0x8063CE34 */ extern Unk8063CE34 lbl_8063CE34;
 
 // TODO Name; stores in each row of _30 the length of its range
 void fn_8038F1CC(Unk8063CE34 *tables);
