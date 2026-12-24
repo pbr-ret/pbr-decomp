@@ -1,5 +1,6 @@
 #include "ds/battle/battle_lib.hpp"
 
+#include ".unsorted/8016EFCC.hpp"
 #include ".unsorted/8017E954.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include ".unsorted/8039A068.hpp"

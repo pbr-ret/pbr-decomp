@@ -109,7 +109,7 @@ s32 WiFiMPDL::fn_802645C4() {
 }
 
 // TODO Name: gets the address of station idx
-s32 WiFiMPDL::fn_802672E0(s32 idx, u8 *address) {
+s32 WiFiMPDL::fn_802672E0(u16 idx, u8 *address) {
     Unk802F4B30 info;
     if (!fn_802F4B30(idx, &info)) {
         return -1;
