@@ -19,9 +19,6 @@
 
 extern "C" {
 
-extern u32 lbl_8063DEC0;
-extern u8 lbl_80445BB0[];
-
 #define NCD_DEVICE "/dev/net/ncd/manage"
 
 enum {
@@ -79,6 +76,22 @@ static int GetStartupErrorCode(int error, int connectionType);
 /* 0x8063DEA8 */ const char *__NCDVersion = "<< RVL_SDK - NCD \trelease build: Mar  9 2007 15:08:17 (0x4199_60831) >>";
 /* 0x806401F0 */ static u32 sFlags;
 /* 0x806401F4 */ static NCDWork *sWork;
+
+extern WDi_Work_ wdifWork;
+
+#define WDi_Work WDi_GetWork()
+#define WDi_WorkSize sizeof(WDi_Work_)
+
+enum {
+    WD_IOCTLV_1002 = 0x1002,
+    WD_IOCTLV_1003 = 0x1003,
+    WD_IOCTLV_1006 = 0x1006,
+    WD_IOCTLV_1007 = 0x1007,
+    WD_IOCTLV_1010 = 0x1010,
+    WD_IOCTLV_8000 = 0x8000,
+};
+
+extern const char *lbl_8063DEC0;
 
 #define SO_DEVICE "/dev/net/ip/top"
 
@@ -147,6 +160,23 @@ enum {
 
 #define SO_IS_MEM2(address) (((u32)(address) & 0x1FFFFFFF) >= 0x10000000 && ((u32)(address) & 0x1FFFFFFF) < 0x18000000)
 
+#define OPEN_SSL_IOS() IOS_Open("/dev/net/ssl", 0)
+
+enum {
+    SSL_IOCTL_NEW = 1,
+    SSL_IOCTL_CONNECT,
+    SSL_IOCTL_DO_HANDSHAKE,
+    SSL_IOCTL_READ,
+    SSL_IOCTL_WRITE,
+    SSL_IOCTL_SHUTDOWN,
+    SSL_IOCTL_SET_CLIENT_CERT,
+    SSL_IOCTL_8,
+    SSL_IOCTL_SET_ROOT_CA = 10,
+    SSL_IOCTL_11,
+};
+
+#define MAX_IOS_VECS 4
+
 extern SOSysWork lbl_8057AAB8;
 extern char lbl_8057AAD0[16];
 extern const char *lbl_8063DEC8;
@@ -168,7 +198,7 @@ enum {
 #define MP_PERIOD 16720 // of mPeriodAlarm, in microseconds
 #define MP_WAIT 30000   // for the wireless driver, in milliseconds
 
-extern Unk802EE2B8 lbl_805790C0;
+extern WD_Info lbl_805790C0;
 extern Unk802EE38C lbl_80579160;
 extern const char *lbl_8063DEB0;
 extern s32 lbl_8063DEB4; // result of NCDLockWirelessDriver, -1 when the driver is not locked
@@ -628,11 +658,194 @@ static void LockRight() {
     OSLockMutex(&sMutex);
 }
 
-u8 *fn_802EDD5C(void) {
-    return lbl_80445BB0;
+// Imported from koopthekoopa/wii-ipl (CC0), libs/RevoEX/src/wd/wd_misc.c
+struct WDi_Work_ *WDi_GetWork() {
+    return &wdifWork;
 }
-s32 fn_802EDE48(void) {
-    return 0;
+
+s32 WDi_Ioctlv(s32 cmd, u32 readCount, u32 writeCount, IOSIoVector *vec) {
+    s32 fd;
+    if (wdifWork.IOSFd < 0) {
+        return WD_INTERNAL_ERR_INVALID_FD;
+    }
+    fd = wdifWork.IOSFd;
+    return IOS_Ioctlv(fd, cmd, readCount, writeCount, vec);
+}
+
+s32 WDi_SetupHeap(u32 size) {
+    u8 *lo = (u8 *)IPCGetBufferLo();
+
+    if (wdifWork.IOSHeap == -1) {
+        u8 *hi = (u8 *)IPCGetBufferHi();
+        if ((lo + size) > hi) {
+            return IPC_RESULT_ALLOC_FAILED;
+        }
+
+        wdifWork.IOSHeap = iosCreateHeap(lo, size);
+        if (wdifWork.IOSHeap < 0) {
+            return wdifWork.IOSHeap;
+        }
+        IPCSetBufferLo((void *)((u32)lo + size));
+    }
+
+    return WD_INTERNAL_ERR_OK;
+}
+
+s32 WDi_CleanupHeap() {
+    return WD_INTERNAL_ERR_OK;
+}
+
+// Written from the binary, on the model of WD_GetInfo in koopthekoopa/wii-ipl (CC0),
+// libs/RevoEX/src/wd/wd_request.c
+
+// TODO: the MP library calls it with 1 when it starts and with 0 when it stops, then polls fn_802EDED8.
+s32 fn_802EDE50(u32 arg0) {
+    s32 result;
+    struct Request {
+        IOSIoVector vec[1];
+        u32 arg0;
+    } *request;
+
+    request = (Request *)iosAllocAligned(WDi_Work->IOSHeap, sizeof(*request), DEFAULT_ALIGN);
+
+    request->vec[0].base = (u8 *)&request->arg0;
+    request->arg0 = arg0;
+
+    request->vec[0].length = sizeof(request->arg0);
+
+    result = WDi_Ioctlv(WD_IOCTLV_1002, 1, 0, request->vec);
+
+    iosFree(WDi_Work->IOSHeap, request);
+
+    return result;
+}
+
+// TODO: returns the state that fn_802EDE50 sets.
+s32 fn_802EDED8() {
+    return WDi_Ioctlv(WD_IOCTLV_1003, 0, 0, NULL);
+}
+
+// TODO: sends a number and a block of 0x80 bytes.
+s32 fn_802EDFC4(u16 arg0, const void *arg1) {
+    s32 result;
+    struct Request {
+        IOSIoVector vec[2];
+        u16 arg0;
+    } *request;
+
+    request = (Request *)iosAllocAligned(WDi_Work->IOSHeap, sizeof(*request), DEFAULT_ALIGN);
+
+    request->vec[0].base = (u8 *)&request->arg0;
+    request->arg0 = arg0;
+    request->vec[1].base = (u8 *)arg1;
+
+    request->vec[0].length = sizeof(request->arg0);
+    request->vec[1].length = 0x80;
+
+    result = WDi_Ioctlv(WD_IOCTLV_1006, 2, 0, request->vec);
+
+    iosFree(WDi_Work->IOSHeap, request);
+
+    return result;
+}
+
+// TODO: sends the number that fn_802EDFC4 also takes.
+s32 fn_802EE064(u16 arg0) {
+    s32 result;
+    struct Request {
+        IOSIoVector vec[1];
+        u16 arg0;
+    } *request;
+
+    request = (Request *)iosAllocAligned(WDi_Work->IOSHeap, sizeof(*request), DEFAULT_ALIGN);
+
+    request->arg0 = arg0;
+    request->vec[0].base = (u8 *)&request->arg0;
+    request->vec[0].length = sizeof(request->arg0);
+
+    result = WDi_Ioctlv(WD_IOCTLV_1010, 1, 0, request->vec);
+
+    iosFree(WDi_Work->IOSHeap, request);
+
+    return result;
+}
+
+// TODO: the MP library passes the MAC address of a station.
+s32 fn_802EE0EC(const u8 *macAddr) {
+    s32 result;
+    struct Request {
+        IOSIoVector vec[1];
+        u8 macAddr[WD_BSSID_LENGTH];
+    } *request;
+
+    request = (Request *)iosAllocAligned(WDi_Work->IOSHeap, sizeof(*request), DEFAULT_ALIGN);
+
+    request->vec[0].base = request->macAddr;
+    memcpy(request->macAddr, macAddr, WD_BSSID_LENGTH);
+
+    request->vec[0].length = WD_BSSID_LENGTH;
+
+    result = WDi_Ioctlv(WD_IOCTLV_1007, 1, 0, request->vec);
+
+    iosFree(WDi_Work->IOSHeap, request);
+
+    return result;
+}
+
+// TODO: fills a buffer for the receiving thread of the MP library.
+s32 fn_802EE464(void *buffer, u16 size) {
+    s32 result;
+    IOSIoVector *vec;
+
+    vec = (IOSIoVector *)iosAllocAligned(WDi_Work->IOSHeap, sizeof(IOSIoVector), DEFAULT_ALIGN);
+
+    vec[0].base = (u8 *)buffer;
+    vec[0].length = size;
+
+    result = WDi_Ioctlv(WD_IOCTLV_8000, 0, 1, vec);
+
+    iosFree(WDi_Work->IOSHeap, vec);
+
+    return result;
+}
+
+// Imported from koopthekoopa/wii-ipl (CC0), libs/RevoEX/src/wd/wd_init.c
+s32 WD_Startup(u32 flags) {
+    s32 result;
+
+    BOOL enabled = OSDisableInterrupts();
+
+    if (!(WDi_Work->IOSFd < 0)) {
+        result = WD_INTERNAL_ERR_ALREADY_INITIALIZED;
+    } else {
+        if (!WDi_Work->initialized) {
+            memset(WDi_Work, 0, WDi_WorkSize);
+            WDi_Work->initialized = TRUE;
+            WDi_Work->IOSHeap = -1;
+        }
+        WDi_Work->IOSFd = IOS_Open("/dev/net/wd/command", flags | 0x10000);
+        if (WDi_Work->IOSFd < 0) {
+            result = WDi_Work->IOSFd;
+        } else {
+            result = WDi_SetupHeap(0x1000);
+        }
+    }
+
+    OSRestoreInterrupts(enabled);
+    return result;
+}
+
+s32 WD_Cleanup() {
+    BOOL enabled = OSDisableInterrupts();
+
+    s32 result = IOS_Close(WDi_Work->IOSFd);
+    if (result >= 0) {
+        WDi_Work->IOSFd = -1;
+        result = WDi_CleanupHeap(); // always OK.
+    }
+
+    OSRestoreInterrupts(enabled);
+    return result;
 }
 
 // TODO: fills the table of a CRC-8, most significant bit first.
@@ -1402,12 +1615,12 @@ u8 fn_802F0BD8(u32 value) {
 }
 
 static inline s32 readInformation() {
-    s32 result = fn_802EE2B8(&lbl_805790C0);
+    s32 result = WD_GetInfo(&lbl_805790C0);
     if (result < 0) {
         return result;
     }
-    memcpy(lbl_80643030->mAddress, lbl_805790C0.mAddress, sizeof(lbl_80643030->mAddress));
-    lbl_80643030->mChannels = lbl_805790C0.mChannels;
+    memcpy(lbl_80643030->mAddress, lbl_805790C0.MAC, sizeof(lbl_80643030->mAddress));
+    lbl_80643030->mChannels = lbl_805790C0.NTRallowedChannel;
     return 0;
 }
 
@@ -1423,7 +1636,7 @@ s32 fn_802F0C30() {
     }
     end = OSGetTime() + OSMillisecondsToTicks(MP_WAIT);
     while (TRUE) {
-        result = fn_802EE4E8(mode);
+        result = WD_Startup(mode);
         if (result != -6) {
             break;
         }
@@ -1438,7 +1651,7 @@ s32 fn_802F0C30() {
     readInformation();
     result = fn_802F107C();
     if (result < 0) {
-        fn_802EE5CC();
+        WD_Cleanup();
         return result;
     }
     return 0;
@@ -1514,7 +1727,7 @@ void fn_802F0D74() {
     if (fn_802EDED8() == 1) {
         stop();
     }
-    fn_802EE5CC();
+    WD_Cleanup();
 }
 
 // TODO: calls fn_802EE180. Returns 0 or an error.
@@ -2845,11 +3058,14 @@ static int GetStartupErrorCode(int error, int connectionType) {
     }
 }
 
-u32 fn_802F5190(void) {
+// Imported from doldecomp/ogws (CC0), src/revolution/NET/NETVersion.c
+const char *NETGetRexPPCVersionPrintable(void) {
     return lbl_8063DEC0;
 }
-void fn_802F5198(void *arg0) {
-    NCDiGetWirelessMacAddress((u8 *)arg0);
+
+// Imported from koopthekoopa/wii-ipl (CC0), libs/RevoEX/src/net/wireless_macaddr.c
+int NETGetWirelessMacAddress(void *data) {
+    return NCDiGetWirelessMacAddress((u8 *)data);
 }
 
 int SOInit(SOLibraryConfig *config) {
@@ -4630,7 +4846,7 @@ s32 NHTTPi_SocOpen(NHTTPRequest *request) {
 s32 NHTTPi_SocClose(Unk802FFEEC *lock, NHTTPRequest *request, s32 socket) {
     NHTTPi_lockReqList(lock);
     if (request->mSslId > 0) {
-        fn_8030074C(request->mSslId);
+        SSLShutdown(request->mSslId);
         request->mSslId = -1;
     }
     NHTTPi_unlockReqList(lock);
@@ -4655,27 +4871,27 @@ s32 NHTTPi_SocConnect(Unk802FFED0 *arg0, Unk802FFEEC *lock, NHTTPRequest *reques
 // TODO: starts SSL on a connected socket.
 s32 fn_802F9A38(Unk802FFED0 *arg0, Unk802FFEEC *lock, NHTTPRequest *request, s32 socket) {
     BOOL isDone = FALSE;
-    request->mSslId = fn_802FFF1C(request->mVerifyOption, request->mHostName);
+    request->mSslId = SSLNew(request->mVerifyOption, request->mHostName);
     if (request->_C8 == 1) {
         fn_80300964(request->mSslId);
     } else if (request->mClientCert != NULL && request->mPrivateKey != NULL) {
-        fn_803007F8(request->mSslId,
-                    request->mClientCert,
-                    request->mClientCertSize,
-                    request->mPrivateKey,
-                    request->mPrivateKeySize);
+        SSLSetClientCert(request->mSslId,
+                         request->mClientCert,
+                         request->mClientCertSize,
+                         request->mPrivateKey,
+                         request->mPrivateKeySize);
     }
     if (request->mRootCA != NULL) {
-        fn_80300A10(request->mSslId, request->mRootCA, request->mRootCASize);
+        SSLSetRootCA(request->mSslId, request->mRootCA, request->mRootCASize);
     } else {
         fn_80300B58(request->mSslId);
     }
-    if (fn_80300058(request->mSslId, socket) < -1) {
+    if (SSLConnect(request->mSslId, socket) < -1) {
         return UNK802F9978_FAILED;
     }
     while (!isDone) {
         Unk802FEB18 *connection = NHTTPi_Request2Connection(lock, request);
-        s32 result = fn_80300120(request->mSslId);
+        s32 result = SSLDoHandshake(request->mSslId);
         NHTTPi_SetSSLError(arg0, result);
         if (connection != NULL) {
             connection->mSslError = result;
@@ -4757,7 +4973,7 @@ s32 fn_802F9B80(s32 socket, char *dest, s32 size, s32 flags) {
 s32 fn_802F9D24(const NHTTPRequest *request, s32 socket, char *dest, s32 size, s32 flags) {
     s32 received;
     if (request->mSslId > 0) {
-        received = fn_803001CC(request->mSslId, dest, size);
+        received = SSLRead(request->mSslId, dest, size);
     } else {
         received = fn_802F9B80(socket, dest, size, flags);
     }
@@ -4843,7 +5059,7 @@ s32 NHTTPi_SocSend_sub(s32 socket, const char *data, s32 size, s32 flags) {
 s32 NHTTPi_SocSend(const NHTTPRequest *request, s32 socket, const char *data, s32 size, s32 flags) {
     s32 sent;
     if (request->mSslId > 0) {
-        sent = fn_8030048C(request->mSslId, data, size);
+        sent = SSLWrite(request->mSslId, data, size);
     } else {
         sent = NHTTPi_SocSend_sub(socket, data, size, flags);
     }
@@ -6360,6 +6576,427 @@ s32 NHTTPi_GetVirtualContentLength(Unk802FEB18 *connection) {
         return connection->mVirtualContentLength;
     }
     return 0;
+}
+
+// Imported from koopthekoopa/wii-ipl (CC0), libs/RevoEX/src/ssl/ssl_api.c; adapted to the older version in this game
+static inline SSLResult SSL_read(s32 fd, SSLId i_sslId, char *o_buf, u32 i_bufSize);
+static inline SSLResult SSL_write(s32 fd, SSLId i_sslId, const char *i_buf, u32 i_bufSize);
+static inline u32 SSL_strnlen(const char *s, u32 n);
+
+SSLId SSLNew(u32 i_verifyOption, const char *i_serverName) {
+    s32 fd = OPEN_SSL_IOS();
+
+    if (fd < 0) {
+        return SSL_RESULT_INVALID;
+    } else {
+        IOSIoVector vec[MAX_IOS_VECS] ALIGN32;
+        char server_name[SSL_SERVER_NAME_LENGTH];
+        u32 name_len = SSL_strnlen(i_serverName, sizeof(server_name));
+        SSLId ssl_id[SSL_MAX] ALIGN32;
+        u32 verify_option[SSL_MAX] ALIGN32;
+        s32 err;
+
+        if (name_len == 0) {
+            return SSL_RESULT_INVALID;
+        }
+
+        memset(server_name, 0, sizeof(server_name));
+        if (name_len > SSL_SERVER_NAME_LENGTH) {
+            name_len = SSL_SERVER_NAME_LENGTH;
+        }
+
+        memcpy(server_name, i_serverName, name_len);
+
+        ssl_id[0] = SSL_RESULT_INVALID;
+        verify_option[0] = i_verifyOption;
+
+        vec[0].base = (u8 *)ssl_id;
+        vec[0].length = sizeof(ssl_id);
+        vec[1].base = (u8 *)verify_option;
+        vec[1].length = sizeof(verify_option);
+        vec[2].base = (u8 *)server_name;
+        vec[2].length = sizeof(server_name);
+        err = IOS_Ioctlv(fd, SSL_IOCTL_NEW, 1, 2, vec);
+
+        IOS_Close(fd);
+
+        return *(int *)vec[0].base;
+    }
+}
+
+SSLResult SSLConnect(SSLId i_sslId, SSLSocket i_socket) {
+    s32 fd = OPEN_SSL_IOS();
+
+    if (fd < 0) {
+        return SSL_RESULT_INVALID;
+    } else {
+        IOSIoVector vec[MAX_IOS_VECS] ALIGN32;
+        SSLId ssl_id[SSL_MAX] ALIGN32;
+        SSLSocket socket[SSL_MAX] ALIGN32;
+        SSLResult result[SSL_MAX] ALIGN32;
+        s32 err;
+
+        *ssl_id = i_sslId;
+        *socket = i_socket;
+        *result = SSL_RESULT_INVALID;
+
+        vec[0].base = (u8 *)result;
+        vec[0].length = sizeof(result);
+        vec[1].base = (u8 *)ssl_id;
+        vec[1].length = sizeof(ssl_id);
+        vec[2].base = (u8 *)socket;
+        vec[2].length = sizeof(socket);
+        err = IOS_Ioctlv(fd, SSL_IOCTL_CONNECT, 1, 2, vec);
+
+        IOS_Close(fd);
+
+        return *result;
+    }
+}
+
+SSLResult SSLDoHandshake(SSLId i_sslId) {
+    s32 fd = OPEN_SSL_IOS();
+
+    if (fd < 0) {
+        return SSL_RESULT_INVALID;
+    } else {
+        IOSIoVector vec[MAX_IOS_VECS] ALIGN32;
+        SSLId ssl_id[SSL_MAX] ALIGN32;
+        SSLResult result[SSL_MAX] ALIGN32;
+        s32 err;
+
+        *ssl_id = i_sslId;
+        *result = SSL_RESULT_INVALID;
+
+        vec[0].base = (u8 *)result;
+        vec[0].length = sizeof(result);
+        vec[1].base = (u8 *)ssl_id;
+        vec[1].length = sizeof(ssl_id);
+        err = IOS_Ioctlv(fd, SSL_IOCTL_DO_HANDSHAKE, 1, 1, vec);
+
+        IOS_Close(fd);
+
+        return *result;
+    }
+}
+
+SSLResult SSLRead(SSLId i_sslId, char *o_buf, u32 i_bufSize) {
+    s32 fd = OPEN_SSL_IOS();
+    SSLResult ret = SSL_RESULT_INVALID;
+
+    if (fd < 0) {
+        return SSL_RESULT_INVALID;
+    } else {
+        char tmp[32] ALIGN32;
+        u32 align = (u32)o_buf & 31;
+        u32 front_bytes = align != 0 ? (32 - align) : 0;
+        u32 rest = i_bufSize;
+        int total_read = 0;
+
+        memset(tmp, 0, sizeof(tmp));
+        if (front_bytes != 0) {
+            if (front_bytes > i_bufSize) {
+                front_bytes = i_bufSize;
+            }
+            ret = SSL_read(fd, i_sslId, tmp, front_bytes);
+            if (ret > 0) {
+                total_read += ret;
+                memcpy(o_buf, tmp, ret);
+                if (ret < front_bytes) {
+                    IOS_Close(fd);
+                    return total_read;
+                } else {
+                    o_buf += ret;
+                    rest -= ret;
+                }
+            } else {
+                IOS_Close(fd);
+                return ret;
+            }
+        }
+
+        if (rest != 0) {
+            u32 body_bytes = (rest & ~31);
+            if (body_bytes != 0) {
+                ret = SSL_read(fd, i_sslId, o_buf, body_bytes);
+                if (ret > 0) {
+                    total_read += ret;
+                    if (ret < body_bytes) {
+                        IOS_Close(fd);
+                        return total_read;
+                    } else {
+                        o_buf += ret;
+                        rest -= ret;
+                    }
+                } else {
+                    IOS_Close(fd);
+                    if (total_read > 0) {
+                        return total_read;
+                    } else {
+                        return ret;
+                    }
+                }
+            }
+        }
+        if (rest != 0) {
+            u32 back_bytes = (rest & 31);
+            if (back_bytes != 0) {
+                memset(tmp, 0, sizeof(tmp));
+                ret = SSL_read(fd, i_sslId, tmp, back_bytes);
+                if (ret > 0) {
+                    total_read += ret;
+                    memcpy(o_buf, tmp, ret);
+                } else {
+                    IOS_Close(fd);
+                    if (total_read > 0) {
+                        return total_read;
+                    } else {
+                        return ret;
+                    }
+                }
+            }
+        }
+
+        if (total_read > 0) {
+            ret = total_read;
+        }
+        IOS_Close(fd);
+    }
+    return ret;
+}
+
+SSLResult SSLWrite(SSLId i_sslId, const char *i_buf, u32 i_bufSize) {
+    s32 fd;
+    SSLResult ret;
+
+    fd = OPEN_SSL_IOS();
+    ret = SSL_RESULT_INVALID;
+    if (fd < 0) {
+        return SSL_RESULT_INVALID;
+    } else {
+        char tmp[32] ALIGN32;
+        u32 align;
+        u32 front_bytes;
+        u32 rest;
+        int total_write;
+
+        align = (u32)i_buf & 31;
+        front_bytes = align != 0 ? (32 - align) : 0;
+        rest = i_bufSize;
+        total_write = 0;
+        memset(tmp, 0, sizeof(tmp));
+        if (front_bytes != 0) {
+            if (front_bytes > i_bufSize) {
+                front_bytes = i_bufSize;
+            }
+            memcpy(tmp, i_buf, front_bytes);
+            ret = SSL_write(fd, i_sslId, tmp, front_bytes);
+            if (ret > 0) {
+                total_write += ret;
+                if (ret < front_bytes) {
+                    IOS_Close(fd);
+                    return ret;
+                } else {
+                    i_buf += ret;
+                    rest -= ret;
+                }
+            } else {
+                IOS_Close(fd);
+                return ret;
+            }
+        }
+        if (rest != 0) {
+            u32 body_bytes = (rest & ~31);
+            if (body_bytes != 0) {
+                ret = SSL_write(fd, i_sslId, i_buf, body_bytes);
+                if (ret > 0) {
+                    total_write += ret;
+                    if (ret < body_bytes) {
+                        IOS_Close(fd);
+                        return total_write;
+                    } else {
+                        i_buf += ret;
+                        rest -= ret;
+                    }
+                } else {
+                    IOS_Close(fd);
+                    if (total_write > 0) {
+                        return total_write;
+                    } else {
+                        return ret;
+                    }
+                }
+            }
+        }
+        if (rest != 0) {
+            u32 back_bytes = (rest & 31);
+            if (back_bytes != 0) {
+                memset(tmp, 0, sizeof(tmp));
+                memcpy(tmp, i_buf, back_bytes);
+                ret = SSL_write(fd, i_sslId, tmp, back_bytes);
+                if (ret > 0) {
+                    total_write += ret;
+                } else {
+                    IOS_Close(fd);
+                    if (total_write > 0) {
+                        return total_write;
+                    } else {
+                        return ret;
+                    }
+                }
+            }
+        }
+        if (total_write > 0) {
+            ret = total_write;
+        }
+        IOS_Close(fd);
+    }
+    return ret;
+}
+
+SSLResult SSLShutdown(SSLId i_sslId) {
+    s32 fd = OPEN_SSL_IOS();
+
+    if (fd < 0) {
+        return SSL_RESULT_INVALID;
+    } else {
+        IOSIoVector vec[MAX_IOS_VECS] ALIGN32;
+        SSLId ssl_id[SSL_MAX] ALIGN32;
+        SSLResult result[SSL_MAX] ALIGN32;
+        s32 err;
+
+        *ssl_id = i_sslId;
+        *result = SSL_RESULT_INVALID;
+
+        vec[0].base = (u8 *)result;
+        vec[0].length = sizeof(result);
+        vec[1].base = (u8 *)ssl_id;
+        vec[1].length = sizeof(ssl_id);
+
+        err = IOS_Ioctlv(fd, SSL_IOCTL_SHUTDOWN, 1, 1, vec);
+        IOS_Close(fd);
+
+        return *result;
+    }
+}
+
+// TODO: not in wii-ipl, follows its SSLSetBuiltinClientCert. The HTTP library calls it for a connection that uses the
+// built-in client certificate.
+SSLResult fn_80300964(SSLId i_sslId) {
+    s32 fd = OPEN_SSL_IOS();
+
+    if (fd < 0) {
+        return SSL_RESULT_INVALID;
+    } else {
+        IOSIoVector vec[MAX_IOS_VECS] ALIGN32;
+        SSLResult result[SSL_MAX] ALIGN32;
+        SSLId ssl_id[SSL_MAX] ALIGN32;
+        s32 err;
+
+        *result = SSL_RESULT_INVALID;
+        *ssl_id = i_sslId;
+
+        vec[0].base = (u8 *)result;
+        vec[0].length = sizeof(result);
+        vec[1].base = (u8 *)ssl_id;
+        vec[1].length = sizeof(ssl_id);
+
+        err = IOS_Ioctlv(fd, SSL_IOCTL_8, 1, 1, vec);
+        IOS_Close(fd);
+
+        return *result;
+    }
+}
+
+// TODO: not in wii-ipl, follows its SSLSetBuiltinRootCA. The HTTP library calls it for a connection that has no root
+// certificate of its own.
+SSLResult fn_80300B58(SSLId i_sslId) {
+    s32 fd = OPEN_SSL_IOS();
+
+    if (fd < 0) {
+        return SSL_RESULT_INVALID;
+    } else {
+        IOSIoVector vec[MAX_IOS_VECS] ALIGN32;
+        SSLResult result[SSL_MAX] ALIGN32;
+        SSLId ssl_id[SSL_MAX] ALIGN32;
+        s32 err;
+
+        *result = SSL_RESULT_INVALID;
+        *ssl_id = i_sslId;
+
+        vec[0].base = (u8 *)result;
+        vec[0].length = sizeof(result);
+        vec[1].base = (u8 *)ssl_id;
+        vec[1].length = sizeof(ssl_id);
+
+        err = IOS_Ioctlv(fd, SSL_IOCTL_11, 1, 1, vec);
+        IOS_Close(fd);
+
+        return *result;
+    }
+}
+
+static inline SSLResult SSL_read(s32 fd, SSLId i_sslId, char *o_buf, u32 i_bufSize) {
+    IOSIoVector vec[MAX_IOS_VECS] ALIGN32;
+    SSLId ssl_id[SSL_MAX] ALIGN32;
+    SSLResult result[SSL_MAX] ALIGN32;
+    s32 err;
+
+    *ssl_id = i_sslId;
+    *result = SSL_RESULT_INVALID;
+
+    vec[0].base = (u8 *)result;
+    vec[0].length = sizeof(result);
+    vec[1].base = (u8 *)o_buf;
+    vec[1].length = i_bufSize;
+    vec[2].base = (u8 *)ssl_id;
+    vec[2].length = sizeof(ssl_id);
+
+    err = IOS_Ioctlv(fd, SSL_IOCTL_READ, 2, 1, vec);
+
+    return *result;
+}
+
+static inline SSLResult SSL_write(s32 fd, SSLId i_sslId, const char *i_buf, u32 i_bufSize) {
+    IOSIoVector vec[MAX_IOS_VECS] ALIGN32;
+    SSLId ssl_id[SSL_MAX] ALIGN32;
+    SSLResult result[SSL_MAX] ALIGN32;
+    s32 err;
+
+    *ssl_id = i_sslId;
+    *result = SSL_RESULT_INVALID;
+
+    vec[0].base = (u8 *)result;
+    vec[0].length = sizeof(result);
+    vec[1].base = (u8 *)ssl_id;
+    vec[1].length = sizeof(ssl_id);
+    vec[2].base = (u8 *)i_buf;
+    vec[2].length = i_bufSize;
+
+    err = IOS_Ioctlv(fd, SSL_IOCTL_WRITE, 1, 2, vec);
+
+    return *result;
+}
+
+static inline u32 SSL_strnlen(const char *s, u32 n) {
+    int i;
+    const char *t;
+
+    for (i = 0, t = s; i < n && *t != 0; i++, t += 1) {}
+    return t - s;
+}
+
+// Imported from koopthekoopa/wii-ipl (CC0), libs/RevoEX/src/ssl/ssl_mutex.c
+void SSL_InitMutex(OSMutex *mutex_p) {
+    OSInitMutex(mutex_p);
+}
+
+void SSL_LockMutex(OSMutex *mutex_p) {
+    OSLockMutex(mutex_p);
+}
+
+void SSL_UnlockMutex(OSMutex *mutex_p) {
+    OSUnlockMutex(mutex_p);
 }
 
 // TODO: sets the key of an RC4 stream. Only the first 16 bytes of the key are used.

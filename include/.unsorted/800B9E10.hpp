@@ -49,10 +49,11 @@ struct Unk800B9E10 {
     /* 0x28C */ u32 _28c[10];      // messages
     /* 0x2B4 */ GScamera *_2b4[2]; // camera of the scene, then the one that the render target 4 had before
     /* 0x2BC */ GSscene *_2bc;
-    /* 0x2C0 */ f32 _2c0;
-    /* 0x2C4 */ f32 _2c4; // _2c8 of the frame before
-    /* 0x2C8 */ f32 _2c8;
-    /* 0x2CC */ KPADStatus _2cc;
+    /* 0x2C0 */ f32 _2c0;        // acceleration of the first Wii Remote along x
+    /* 0x2C4 */ f32 _2c4;        // _2c8 of the frame before
+    /* 0x2C8 */ f32 _2c8;        // distance of the first Wii Remote to the sensor bar
+    /* 0x2CC */ KPADStatus _2cc; // state of the first Wii Remote
+
     // Values of fn_800BA61C and fn_800BA7EC.
     /* 0x350 */ u32 _350_31_24 : 8;
     /* 0x350 */ u32 _350_23_16 : 8;
@@ -154,7 +155,7 @@ void fn_800C3948(s16 handle, Unk802540F8 *element);
 void fn_800C3B7C(s16 handle, Unk802540F8 *element);
 void fn_800C42C0();
 void fn_800C4460(s32 key);
-void fn_800C4AD4(u16 index);
+void fn_800C4AD4(u32 index);
 void fn_800C4B54(u16 x, u16 y, u16 width, u16 height, s32 index);
 Unk80036F88 *fn_800C4CF8(s32 index);
 void fn_800C4D54(s32 arg0, u32 arg1, u8 arg2, Unk80058EA0_020 *arg3);
