@@ -1287,7 +1287,7 @@ void fn_800990DC(s16 handle, Unk802540F8 *element) {
     Unk8005AF78 uv;
     Unk8011C974 *obj = lbl_8063ED90;
     uv._0[3][0] = uv._0[1][1] = uv._0[0][0] = uv._0[0][1] = 0.0f;
-    uv._0[2][0] = uv._0[3][1] = uv._0[1][0] = uv._0[2][1] = 1.0f;
+    uv._0[2][0] = uv._0[3][1] = uv._0[1][0] = uv._0[2][1] = 0.5f;
     lbl_8063EDEC = 0x30;
     fn_80253EDC(handle, element, 3, &id);
     switch (id) {
