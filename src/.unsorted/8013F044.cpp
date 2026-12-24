@@ -66,7 +66,6 @@ void fn_800E7044();
 void fn_8009FC9C();
 void fn_800E71B0(int, Unk800E71B0);
 void fn_802504A0(int, int, int, GXColor, int, f32);
-u8 fn_800E5410(int);
 }
 
 extern const f32 lbl_8064144C;
