@@ -211,7 +211,7 @@ void EftSeqNode::fn_80049128(Unk80048B54 *data, Unk800478E4 *sequence) {
 
 void EftSeqNode::fn_800491F8(Unk80048B54 *data, Unk800478E4 *sequence) {}
 
-f32 EftSeqNode::fn_800491FC() {
+f32 EftSeqNode::fn_800491FC() const {
     if (_14 == NULL) {
         return 0.f;
     }
@@ -349,7 +349,7 @@ void EftSeqNodeModel::fn_8004819C() {
     }
 }
 
-f32 EftSeqNodeModel::fn_800491FC() {
+f32 EftSeqNodeModel::fn_800491FC() const {
     if (_14 == NULL) {
         return 0.f;
     }
@@ -496,7 +496,7 @@ void EftSeqNodeParticle::fn_800491F8(Unk80048B54 *data, Unk800478E4 *sequence) {
     _2c = new GSparticle(((Unk80048E04 *)(data + 1))->_0c);
 }
 
-f32 EftSeqNodeParticle::fn_800491FC() {
+f32 EftSeqNodeParticle::fn_800491FC() const {
     if (_14 == NULL) {
         return 0.f;
     }
@@ -554,7 +554,7 @@ void EftSeqNodeEvent::fn_8004911C() {
     EftSeqNode::fn_8004911C();
 }
 
-f32 EftSeqNodeEvent::fn_800491FC() {
+f32 EftSeqNodeEvent::fn_800491FC() const {
     return 0.f;
 }
 
@@ -657,7 +657,7 @@ void EftSeqNodeLensFlare::fn_8004927C() {
     }
 }
 
-f32 EftSeqNodeLensFlare::fn_800491FC() {
+f32 EftSeqNodeLensFlare::fn_800491FC() const {
     if (_14->_04 == 0.f) {
         if (_18->_24 != NULL) {
             return _18->_24->fn_80049058();
@@ -686,7 +686,7 @@ void EftSeqNodeSound::fn_8004911C() {
     EftSeqNode::fn_8004911C();
 }
 
-f32 EftSeqNodeSound::fn_800491FC() {
+f32 EftSeqNodeSound::fn_800491FC() const {
     return 0.f;
 }
 

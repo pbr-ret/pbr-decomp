@@ -71,6 +71,18 @@ struct Unk80040EA4 {
     /* 0x6F8 */ u8 _6f8;
 
     Unk80040EA4();
+
+    // Out of line in unit 8002BB44 as fn_8002CA78 and fn_8002CAB4.
+
+    void set4E0(f32 value) {
+        _4e0 = value;
+        _004[0].fn_80050388();
+        _001 = 1;
+    }
+
+    f32 get4E0() {
+        return _4e0;
+    }
 };
 
 // size: 0x37E4
@@ -113,36 +125,36 @@ void fn_80040E48(Unk800404A8 *controller, Unk80036F88 *object);
 void fn_80040FA0(Unk80040EA4 *camera);
 void fn_80041064(Unk80040EA4 *camera);
 void fn_80041070(Unk80040EA4 *camera, f32 fovY, f32 duration, u32 easing);
-void fn_800410AC(Unk80040EA4 *camera, const GSvec *position);
-void fn_800410BC(Unk80040EA4 *camera, const GSvec *position);
+void fn_800410AC(Unk80040EA4 *camera, const GSvec &position);
+void fn_800410BC(Unk80040EA4 *camera, const GSvec &position);
 void fn_8004111C(Unk80040EA4 *camera, f32 yaw, f32 pitch, f32 distance);
 GSvec *fn_80041204(Unk80040EA4 *camera);
 void fn_8004120C(Unk80040EA4 *camera, f32 height);
 void fn_8004121C(Unk80040EA4 *camera);
 void fn_80041228(Unk80040EA4 *camera, Unk800404A8 *controller);
 f32 fn_80041524(Unk80040EA4 *camera, const Unk800404A8 *controller);
-void fn_80041690(Unk80040EA4 *camera, f32 yaw, f32 threshold, f32 speed, u32 pitchMode, u32 framingMode);
+void fn_80041690(Unk80040EA4 *camera, f32 yaw, u32 pitchMode, f32 threshold, f32 speed, u32 framingMode);
 void fn_800416E8(Unk80040EA4 *camera, f32 yaw, f32 threshold, f32 speed);
-void fn_8004173C(Unk80040EA4 *camera, f32 threshold, f32 speed, u32 pitchMode);
-void fn_80041794(Unk80040EA4 *camera, f32 threshold, f32 speed, u32 framingMode);
+void fn_8004173C(Unk80040EA4 *camera, u32 pitchMode, f32 threshold, f32 speed);
+void fn_80041794(Unk80040EA4 *camera, u32 framingMode, f32 threshold, f32 speed);
 void fn_800417E8(Unk80040EA4 *camera, f32 height, f32 threshold, f32 speed);
 void fn_800418AC(Unk80040EA4 *camera, u32 flags);
 void fn_80041950(Unk80040EA4 *camera, f32 height, f32 duration, u32 easing);
 void fn_8004198C(Unk80040EA4 *camera, Unk80036F88 *object, u32 kind, const GSvec *offset);
 void fn_800419E4(Unk80040EA4 *camera, const GSvec *newOffset);
 void fn_80041A88(Unk80040EA4 *camera, f32 yaw, f32 pitch, f32 distance);
-void fn_80041AE0(Unk80040EA4 *camera, s32 arg1, u32 arg2, f32 arg3, f32 arg4);
-void fn_80041AF8(Unk80040EA4 *camera, s32 arg1, u32 arg2, f32 arg3, f32 arg4);
-void fn_80041B10(Unk80040EA4 *camera, s32 arg1, u32 arg2, f32 arg3, f32 arg4);
-void fn_80041B28(Unk80040EA4 *camera, s32 arg1, u32 arg2, f32 arg3, f32 arg4);
-void fn_80041B40(Unk80040EA4 *camera, s32 arg1, u32 arg2, f32 arg3, f32 arg4);
+void fn_80041AE0(Unk80040EA4 *camera, f32 arg1, s32 arg2, f32 arg3, u32 arg4);
+void fn_80041AF8(Unk80040EA4 *camera, f32 arg1, s32 arg2, f32 arg3, u32 arg4);
+void fn_80041B10(Unk80040EA4 *camera, f32 arg1, s32 arg2, f32 arg3, u32 arg4);
+void fn_80041B28(Unk80040EA4 *camera, f32 arg1, s32 arg2, f32 arg3, u32 arg4);
+void fn_80041B40(Unk80040EA4 *camera, f32 arg1, s32 arg2, f32 arg3, u32 arg4);
 GSvec fn_80041B58(Unk80040EA4 *camera, f32 yawOffset, f32 pitch, f32 distance);
 void fn_80041ED4(GSvec *position, const GSvec *target);
 void fn_8004215C(Unk80040EA4 *camera, f32 yaw, f32 pitch, f32 distance);
 void fn_800421F0(Unk80040EA4 *camera, f32 yaw, f32 height, f32 distance);
-void fn_8004231C(Unk80040EA4 *camera, u32 easing, f32 yaw, f32 pitch, f32 distance, f32 duration);
-void fn_800423D8(Unk80040EA4 *camera, u32 easing, f32 yaw, f32 height, f32 distance, f32 duration);
-void fn_80042534(Unk80040EA4 *camera, const GSvec *position);
+void fn_8004231C(Unk80040EA4 *camera, f32 yaw, f32 pitch, f32 distance, f32 duration, u32 easing);
+void fn_800423D8(Unk80040EA4 *camera, f32 yaw, f32 height, f32 distance, f32 duration, u32 easing);
+void fn_80042534(Unk80040EA4 *camera, const GSvec &position);
 GSvec *fn_80042590(Unk80040EA4 *camera);
 void fn_800425AC(Unk80040EA4 *camera, Unk80036F88 *object, u32 kind, const GSvec *offset);
 void fn_800425FC(Unk80040EA4 *camera, f32 distance);
@@ -152,14 +164,14 @@ void fn_80042710(Unk80040EA4 *camera, f32 roll, f32 duration, u32 easing);
 f32 fn_8004274C(Unk80040EA4 *camera);
 f32 fn_80042794(Unk80040EA4 *camera);
 void fn_8004279C(Unk80040EA4 *camera, f32 distance, f32 duration, u32 easing);
-void fn_8004283C(Unk80040EA4 *camera, const GSvec *position, u32 easing, f32 duration);
+void fn_8004283C(Unk80040EA4 *camera, const GSvec *position, f32 duration, u32 easing);
 f32 fn_80042950(Unk80040EA4 *camera, f32 angle, f32 reference);
 void fn_80042A0C(Unk80040EA4 *camera, f32 height, f32 duration, u32 easing);
-void fn_80042A84(Unk80040EA4 *camera, f32 yaw, f32 duration, u32 easing);
-void fn_80042B34(Unk80040EA4 *camera, f32 yaw, f32 pitch, f32 duration, u32 easing);
-void fn_80042CB0(Unk80040EA4 *camera, f32 yaw, f32 duration, u32 easing);
-void fn_80042DC0(Unk80040EA4 *camera, f32 pitch, f32 duration, u32 easing);
-void fn_80042EA8(Unk80040EA4 *camera, f32 duration, const GSvec *position, u32 easing);
+void fn_80042A84(Unk80040EA4 *camera, f32 yaw, f32 duration, u32 easing, u32 arg4);
+void fn_80042B34(Unk80040EA4 *camera, f32 yaw, f32 pitch, f32 duration, u32 easing, u32 arg5);
+void fn_80042CB0(Unk80040EA4 *camera, f32 yaw, f32 duration, u32 easing, u32 arg4);
+void fn_80042DC0(Unk80040EA4 *camera, f32 pitch, f32 duration, u32 easing, u32 arg4);
+void fn_80042EA8(Unk80040EA4 *camera, const GSvec *position, f32 duration, u32 easing);
 void fn_80042F60(Unk80040EA4 *camera, f32 height, f32 duration, u32 easing);
 void fn_80042FCC(Unk80040EA4 *camera, Unk80036F88 *object, u32 kind, f32 radius, f32 duration, GSvec *offset);
 void fn_80043310(Unk80040EA4 *camera,

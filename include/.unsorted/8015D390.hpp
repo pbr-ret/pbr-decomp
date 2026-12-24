@@ -29,7 +29,7 @@ struct Unk8015F690 {
 // bytes apart.
 // size: 0x68530
 struct Unk8015F6E0 {
-    /* 0x00000 */ u32 _0_31 : 1; // whether the object is used
+    /* 0x00000 */ u32 _0_31 : 1; // set when the save exists
     /* 0x00000 */ u32 _unk0_30_0 : 31;
     /* 0x00004 */ u8 _4; // language of the game
     /* 0x00005 */ u8 _5;
