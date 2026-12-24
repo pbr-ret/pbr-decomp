@@ -14,7 +14,7 @@ struct Unk8015AAF0 {
     /* 0x14 */ u32 _14;         // color
     /* 0x18 */ u8 _18;          // font, 0 to 9
     /* 0x19 */ u8 _19;
-    /* 0x1A */ u8 _1A; // alignment of a line: 1 or 3 right, 2 centered, else left
+    /* 0x1A */ u8 _1A; // alignment of a line: 2 centered, 3 right, else left
     /* 0x1B */ u8 _1B;
     /* 0x1C */ u16 _1C; // number of glyphs shown so far
     /* 0x1E */ s16 _1E; // frames between two glyphs, -1 to show the whole text at once

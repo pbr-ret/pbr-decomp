@@ -1605,7 +1605,6 @@ void Unk80249D38::fn_8024FA5C(Unk8015AAF0 *track) {
 
 // TODO Name: moves the position to the start of a line that is centered or right aligned, from the width of what
 // follows.
-// TODO Does not match yet: the game first tests _1A against 1, not against 0.
 void Unk80249D38::fn_8024FA74(Unk8015AAF0 *track) {
     s16 extent;
     if (track->_10 == 0) {
@@ -1613,10 +1612,9 @@ void Unk80249D38::fn_8024FA74(Unk8015AAF0 *track) {
         return;
     }
     switch (track->_1A) {
-        case 1:
         case 2:
         case 3:  break;
-        case 0:
+        case 1:
         default: track->_2C = track->_08; return;
     }
     if (_64DC4 == NULL || _64DC8 == NULL) {
