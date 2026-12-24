@@ -108,7 +108,8 @@ enum Unk8034D060Result {
     UNK_8034D060_OUT_OF_MEMORY = 1,
     UNK_8034D060_REFUSED       = 2, // the other side ended it, or fn_8034BC4C closed it, before it was open
     UNK_8034D060_SOCKET_ERROR  = 3,
-    UNK_8034D060_BAD_ADDRESS   = 4, // fn_8034DC30 cannot read the address
+    UNK_8034D060_BAD_ADDRESS   = 4, // fn_8034DC30 cannot read the address, or fn_80349A94 does not accept it
+    UNK_8034D060_EXISTS        = 5, // fn_8034D308 finds a connection to the same address and port
     UNK_8034D060_NO_ANSWER     = 6, // time limit, or closed by fn_8034BC4C or fn_8034BE64
     UNK_8034D060_BAD_MESSAGE   = 7, // a message that cannot be right in this state
     UNK_8034D060_NOT_OPEN      = 8, // the state is not UNK_80349DB8_OPEN
@@ -160,6 +161,7 @@ enum Unk8034C1C4Type {
     UNK_8034C1C4_REFUSE              = 5,
     UNK_8034C1C4_END                 = 6,
     UNK_8034C1C4_EMPTY               = 7,   // sent when nothing was sent for 30 seconds
+    UNK_8034C1C4_NUMBERED_COUNT      = 8,   // the types before this one carry a number, see fn_8034B7F0
     UNK_8034C1C4_RECEIVED            = 100, // the next number that is expected
     UNK_8034C1C4_MISSING             = 101, // the number of a message to send again, or the first and the last
     UNK_8034C1C4_TIME                = 102, // "time" and the value of fn_80338FD8
@@ -180,7 +182,8 @@ enum Unk8034DE38Result {
 enum Unk8034EEB4Type {
     UNK_8034EEB4_SERVER    = 0, // callback at 0x88
     UNK_8034EEB4_INDEXED_1 = 1, // callback at 0x8C
-    UNK_8034EEB4_INDEXED_2 = 2  // callback at 0x90
+    UNK_8034EEB4_INDEXED_2 = 2, // callback at 0x90
+    UNK_8034EEB4_COUNT     = 3
 };
 
 // Bits of the byte after the keys in a packet of fn_8034F518.
@@ -501,8 +504,8 @@ typedef void (*Unk80349154Callback)(Unk80349DE8 *socket,
 typedef BOOL (*Unk80349DF0Callback)(Unk80349DE8 *socket, u32 address, u16 port, void *message, s32 length);
 typedef void (*Unk8034DE38KeyCallback)(s32 key, Unk8034E714 *text, void *param);
 typedef void (*Unk8034DE38IndexedKeyCallback)(s32 key, s32 index, Unk8034E714 *text, void *param);
-typedef void (*Unk8034DE38KeyListCallback)(s32 type, Unk8034E6D4 *keys, void *param);
-typedef s32 (*Unk8034DE38CountCallback)(s32 type, void *param);
+typedef void (*Unk8034DE38KeyListCallback)(Unk8034EEB4Type type, Unk8034E6D4 *keys, void *param);
+typedef s32 (*Unk8034DE38CountCallback)(Unk8034EEB4Type type, void *param);
 typedef void (*Unk8034DE38ErrorCallback)(s32 error, const char *text, void *param);
 typedef void (*Unk8034DE38DataCallback)(char *data, s32 length, const SOSockAddrIn *address);
 typedef void (*Unk8034E2A4Callback)(s32 cookie, void *param);
@@ -750,7 +753,7 @@ struct Unk80345290 {
 // size: 0x1C
 struct Unk80345578 {
     /* 0x00 */ s32 _00; // profile id
-    /* 0x04 */ u8 _unk4[0x4];
+    /* 0x04 */ s32 _04;
     /* 0x08 */ Unk8033F178 *_08;
     /* 0x0C */ Unk80343A90 *_0C;
     /* 0x10 */ char *_10;
@@ -789,14 +792,34 @@ struct Unk80345C38 {
     /* 0x4 */ Unk80345578 *_4; // receives the profile
 };
 
+// What a request of type UNK_80343EDC_SEARCH sends.
+enum Unk80345EE4Type {
+    UNK_80345EE4_SEARCH       = 1, // "\search\"
+    UNK_80345EE4_VALID        = 2, // "\valid\"
+    UNK_80345EE4_NICKS        = 3, // "\nicks\"
+    UNK_80345EE4_PMATCH       = 4, // "\pmatch\"
+    UNK_80345EE4_CHECK        = 5, // "\check\"
+    UNK_80345EE4_NEWUSER      = 6, // "\newuser\"
+    UNK_80345EE4_OTHERS       = 7, // "\others\"
+    UNK_80345EE4_UNIQUESEARCH = 8  // "\uniquesearch\"
+};
+
 // Data of a request of type UNK_80343EDC_SEARCH.
 // size: 0x14C
 struct Unk80345EE4 {
-    /* 0x000 */ s32 _000;
-    /* 0x004 */ s32 _004; // socket
-    /* 0x008 */ Unk8033F31C _008;
-    /* 0x018 */ Unk8033F31C _018;
-    /* 0x028 */ u8 _unk28[0x118];
+    /* 0x000 */ Unk80345EE4Type _000;
+    /* 0x004 */ s32 _004;         // socket
+    /* 0x008 */ Unk8033F31C _008; // received
+    /* 0x018 */ Unk8033F31C _018; // to be sent
+    /* 0x028 */ char _028[31];    // sent after "\nick\"
+    /* 0x047 */ char _047[21];    // sent after "\uniquenick\" or "\preferrednick\"
+    /* 0x05C */ char _05C[51];    // sent after "\email\"
+    /* 0x08F */ char _08F[31];    // sent after "\firstname\"
+    /* 0x0AE */ char _0AE[31];    // sent after "\lastname\"
+    /* 0x0CD */ u8 _unkCD[0x67];
+    /* 0x134 */ s32 _134; // sent after "\icquin\"
+    /* 0x138 */ s32 _138; // sent after "\skip\"
+    /* 0x13C */ u8 _unk13C[0x4];
     /* 0x140 */ BOOL _140; // set while fn_80347BEC handles it
     /* 0x144 */ BOOL _144; // to be freed by fn_80347BEC
     /* 0x148 */ u8 _unk148[0x4];
@@ -1061,7 +1084,7 @@ struct Unk8034E714 {
 // What fn_8034F1C8 already sent of an answer that is cut into several packets.
 // size: 0x118
 struct Unk8034F1C8 {
-    /* 0x000 */ s32 _000; // type of the keys, Unk8034EEB4Type
+    /* 0x000 */ Unk8034EEB4Type _000;
     /* 0x004 */ s32 _004; // number of the packet
     /* 0x008 */ s32 _008;
     /* 0x00C */ s32 _00C;
@@ -1657,6 +1680,7 @@ int fn_80345568(const void *element0, const void *element1);
 void fn_80345578(void *element);
 BOOL fn_8034560C(Unk8033DB54 **connection);
 Unk8033FC68Result fn_80345674(Unk8033DB54 **connection, Unk80343EDC *request, const char *text);
+Unk80345578 *fn_803457FC(Unk8033DB54 **connection, s32 profileId);
 BOOL fn_803458D0(Unk8033DB54 **connection, s32 profileId, Unk80345578 **profile);
 Unk8033FC68Result fn_80345924(Unk8033DB54 **connection, Unk80343EDC *request, const char *text);
 void fn_80345A64(Unk8033DB54 **connection, s32 profileId);
@@ -1666,7 +1690,8 @@ BOOL fn_80345BD0(void *element, void *param);
 BOOL fn_80345BF0(Unk8033DB54 **connection, Unk80345BF0Callback callback, void *param);
 BOOL fn_80345C38(Unk8033DB54 **, Unk80345578 *profile, void *param);
 Unk80345CC4Bool fn_80345CC4(const Unk80345578 *profile);
-Unk8033FC68Result fn_80345EE4(Unk8033DB54 **connection, Unk80345EE4 **search, s32 type);
+Unk8033FC68Result fn_80345D14(Unk8033DB54 **connection, Unk80343EDC *request);
+Unk8033FC68Result fn_80345EE4(Unk8033DB54 **connection, Unk80345EE4 **search, Unk80345EE4Type type);
 Unk8033FC68Result fn_80346260(Unk8033DB54 **connection, Unk80343EDC *request);
 Unk8033FC68Result fn_80347BEC(Unk8033DB54 **connection);
 void fn_80347D3C(Unk8033DB54 **connection, Unk80344F40 *peer, s32, const char *text, const char *, s32);
@@ -1678,7 +1703,8 @@ Unk8033FC68Result fn_80348138(Unk8033DB54 **connection, s32 socket, Unk80348138S
 void fn_80348408(Unk8033DB54 **connection, s32 errorCode, const char *text);
 void fn_80348458(Unk8033DB54 **connection, const char *text);
 void fn_80348494(const char *source, char *destination);
-void fn_80348644(u8 *answer, const u8 *question);
+u8 *fn_80348534(u8 *question);
+u8 *fn_80348644(u8 *answer, const u8 *question);
 BOOL fn_80348834(const u8 *answer0, const u8 *answer1);
 BOOL fn_803488F8(Unk80348950 *buffer, s32 size);
 s32 fn_80348950(const Unk80348950 *buffer);
@@ -1742,10 +1768,14 @@ void fn_80349DF8(Unk80349DB8 *connection, Unk803231FC *data);
 Unk803231FC *fn_80349E00(const Unk80349DB8 *connection);
 BOOL fn_80349E08(Unk80349DB8 *connection, u16 number);
 BOOL fn_80349F38(Unk80349DB8 *connection, const u8 *message, s32 length);
+BOOL fn_8034A26C(Unk80349DB8 *connection, u8 *message, s32 length);
+BOOL fn_8034A574(Unk80349DB8 *connection, s32 type, u8 *message, s32 length);
 int fn_8034AD30(const void *element0, const void *element1);
 BOOL fn_8034AD44(Unk80349DB8 *connection, s32 type, u16 number, const u8 *message, s32 length, BOOL *overflow);
+BOOL fn_8034AEF0(Unk80349DB8 *connection, s32 type, u8 *message, s32 length);
 BOOL fn_8034B340(Unk80349DB8 *connection, const u8 *numbers, s32 length);
 BOOL fn_8034B528(Unk80349DB8 *connection, s32 type, u8 *message, s32 length);
+BOOL fn_8034B7F0(Unk80349DE8 *socket, u8 *message, s32 length, u32 address, u16 port);
 BOOL fn_8034BC4C(Unk80349DE8 *socket, u32 address, u16 port);
 BOOL fn_8034BE64(Unk80349DE8 *socket, u32 address, u16 port, BOOL sent);
 BOOL fn_8034BF94(Unk80349DE8 *socket);
@@ -1824,6 +1854,8 @@ BOOL fn_8034E6D4(Unk8034E6D4 *keys, s32 key);
 BOOL fn_8034E714(Unk8034E714 *message, s32 value);
 BOOL fn_8034E7B4(Unk8034E714 *message, const char *text);
 BOOL fn_8034E84C(const char *host, s32 port, SOSockAddrIn *address, SOHostEnt **hostEntry);
+void fn_8034E930(const u8 *data, s32 length, char *text);
+void fn_8034EAC8(const u8 *key, s32 keyLength, u8 *data, s32 length);
 void fn_8034EEB4(Unk8034E5C0 *server, Unk8034E714 *message, Unk8034EEB4Type type, s32 count, const u8 *keys);
 BOOL fn_8034F1C8(Unk8034E5C0 *server, Unk8034E714 *message, Unk8034F1C8 *state);
 void fn_8034F518(Unk8034E5C0 *server, Unk8034E714 *message, const u8 *data, s32 length, const SOSockAddrIn *address);
@@ -1840,6 +1872,7 @@ void fn_80350A5C(Unk80350ABC *buffer);
 BOOL fn_80350ABC(Unk80350ABC *buffer, const char *data, s32 length);
 BOOL fn_80350C2C(Unk80350ABC *buffer, const char *data, s32 length);
 BOOL fn_80350E04(Unk80350ABC *buffer, const char *name, const char *value);
+BOOL fn_80350EAC(Unk80350ABC *buffer, char character);
 BOOL fn_80350FE4(Unk80350ABC *buffer, s32 value);
 void fn_80351030(Unk80350ABC *buffer);
 BOOL fn_80351054(Unk80351284 *request);
@@ -1897,6 +1930,7 @@ s32 fn_803543A0(Unk80351284 *request);
 BOOL fn_80354720(Unk80354720 *element);
 BOOL fn_803547DC(Unk80351284 *request);
 void fn_8035498C(Unk80351284 *request);
+Unk80351638Result fn_80354A68(Unk80354720 *element, Unk80351284 *request);
 Unk80351638Result fn_80354C14(Unk80354720 *element, Unk80351284 *request);
 Unk80351638Result fn_80354DA8(Unk80354720 *element, Unk80351284 *request);
 Unk80351638Result fn_80354EE8(Unk80354720 *element, Unk80351284 *request);
@@ -1923,6 +1957,8 @@ void *fn_803577DC(Unk80336828 **table, const char *name, const void *value);
 void *fn_80357A48(Unk80336828 **table, const char *name, const void *value);
 void *fn_80357CAC(Unk80336828 **table, const char *name, const void *value);
 void *fn_80357F18(Unk80336828 **table, const char *name, const char *text);
+void *fn_803580A0(Unk80336828 **table, const char *name, void *value);
+void fn_80358364();
 void fn_80358A58(const char *text, s32);
 void fn_80359C10(s32 index, s32 success, s64 time, const char *data, s32 length);
 s32 fn_80359D64(Unk80359D64 *arg0, const char *name, Unk80359D64Callback callback, s32 value);
