@@ -34,7 +34,7 @@ public:
     /* 0x14 */ virtual void fn_800491F8(Unk80048B54 *data, Unk800478E4 *sequence);
     /* 0x18 */ virtual ~EftSeqNodeProgram();
     /* 0x1C */ virtual void fn_8004911C();
-    /* 0x24 */ virtual f32 fn_800491FC();
+    /* 0x24 */ virtual f32 fn_800491FC() const;
 };
 
 // NOTE Name known from RTTI, like those of the classes derived from it
