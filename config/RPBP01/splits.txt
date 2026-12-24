@@ -469,6 +469,11 @@ src/.unsorted/800E4234.cpp:
 src/.unsorted/800E96C4.cpp:
 	.text       start:0x800E96C4 end:0x800F8AC4
 	.ctors      start:0x803E1F70 end:0x803E1F74
+	.rodata     start:0x803FC0F8 end:0x803FC1D8
+	.data       start:0x80417570 end:0x80418120
+	.bss        start:0x8047D978 end:0x80480550
+	.sbss       start:0x8063EF10 end:0x8063EF38
+	.sdata2     start:0x80641180 end:0x80641208
 
 src/.unsorted/800F8AC4.cpp:
 	.text       start:0x800F8AC4 end:0x80104354
