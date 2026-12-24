@@ -16,12 +16,32 @@ struct Unk80249D38_D38 {
     /* 0x2 */ u16 _02; // entry, from 1
 };
 
+// A vertex of a strip of triangles.
+// size: 0x6
+struct Unk80249D38_Vertex {
+    /* 0x0 */ s16 _0; // position, in 1/32
+    /* 0x2 */ s16 _2;
+    /* 0x4 */ u16 _4 : 8; // texel
+    /* 0x5 */ u16 _5 : 8;
+};
+
+// The shape of a glyph: strips of triangles, then the same shape as line strips.
+// size: >= 0xC
+struct Unk80249D38_D40_8 {
+    /* 0x0 */ s16 _0; // left, in 1/32
+    /* 0x2 */ s16 _2; // right
+    /* 0x4 */ s16 _4;
+    /* 0x6 */ s16 _6;
+    /* 0x8 */ u16 _8;    // number of strips
+    /* 0xA */ u16 _A[1]; // for each strip, the number of vertices and the vertices
+};
+
 // A glyph made of polygons.
 // size: 0xC
 struct Unk80249D38_D40 {
-    /* 0x0 */ u16 _0; // UTF-16 unit
-    /* 0x4 */ u32 _4; // size of the shape, 0 for none
-    /* 0x8 */ const s16 *_8;
+    /* 0x0 */ u16 _0;                // UTF-16 unit
+    /* 0x4 */ u32 _4;                // size of the shape, 0 for none
+    /* 0x8 */ Unk80249D38_D40_8 *_8; // NULL for none
 };
 
 // size: 0x8
@@ -193,7 +213,7 @@ struct Unk80249D38 {
 bool fn_8024A410(u32 textID);
 void fn_8024C4C0(u16 code);
 void fn_8024E338(
-    const s16 *outline, const GSvec2 &position, const GScolor<u8> &color, const GSvec2 &scale, const GSvec2 &offset);
+    s16 *outline, const GSvec2 &position, const GScolor<u8> &color, const GSvec2 &scale, const GSvec2 &offset);
 void fn_8024FFC4(const u16 *glyphs,
                  u32 *messageIndex,
                  Unk80249D38Callback0 arg2,

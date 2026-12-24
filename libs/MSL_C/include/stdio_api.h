@@ -28,5 +28,6 @@ typedef struct {
 } __wInStrCtrl;
 
 int __StringRead(void *, int, int);
+long double __strtold(int, int (*)(void *, int, int), void *, int *, int *);
 
 #endif // STDIO_API_H
