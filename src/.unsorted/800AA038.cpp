@@ -42,13 +42,13 @@ void fn_800AA084() {
                 for (u32 i = 0; i < SPECIES_EGG; i++) {
                     u32 *seed = GSmath::getRandSeed();
                     *seed = *seed * 0x343FD + 0x269EC3;
-                    BoxPokemon *boxMon = &save->_005f8[(u16)i];
+                    BoxPokemon *boxMon = save->_005f8[(u16)i].boxMon();
                     BoxPokemon_InitWith(boxMon, (u16)i + 1, (s32)(*seed >> 16) % 100 + 1, 32, FALSE, 0, 0, 0);
                     BoxPokemon_SetDefaultMoves(boxMon);
                 }
-                lbl_8063EEAC = BoxPokemon_GetValue(&save->_005f8[0], MON_DATA_SPECIES, NULL);
+                lbl_8063EEAC = BoxPokemon_GetValue(save->_005f8[0].boxMon(), MON_DATA_SPECIES, NULL);
                 lbl_8063EEB0 = fn_80253F6C(NULL, fn_800AA2E8, -1);
-                fn_800F9404(&save->_005f8[0], &save->_005f8[0], 0, fn_800AA354, NULL);
+                fn_800F9404(save->_005f8[0].boxMon(), save->_005f8[0].boxMon(), 0, fn_800AA354, NULL);
                 lbl_8063EEA8++;
                 break;
             }
@@ -107,7 +107,7 @@ BoxPokemon *fn_800AA354(BoxPokemon *, u32 *index, BOOL previous) {
                 slot = ARRAY_LENGTH(save->_005f8);
             }
             slot--;
-            boxMon = &save->_005f8[slot];
+            boxMon = save->_005f8[slot].boxMon();
         } while (BoxPokemon_GetValue(boxMon, MON_DATA_SPECIES, NULL) == SPECIES_NONE);
         *index = slot;
         lbl_8063EEAC = BoxPokemon_GetValue(boxMon, MON_DATA_SPECIES, NULL);
@@ -118,7 +118,7 @@ BoxPokemon *fn_800AA354(BoxPokemon *, u32 *index, BOOL previous) {
         if (slot == ARRAY_LENGTH(save->_005f8)) {
             slot = 0;
         }
-        boxMon = &save->_005f8[slot];
+        boxMon = save->_005f8[slot].boxMon();
     } while (BoxPokemon_GetValue(boxMon, MON_DATA_SPECIES, NULL) == SPECIES_NONE);
     *index = slot;
     lbl_8063EEAC = BoxPokemon_GetValue(boxMon, MON_DATA_SPECIES, NULL);

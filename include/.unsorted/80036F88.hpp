@@ -86,6 +86,22 @@ struct Unk8003D0C0 {
     /* 0x008 */ Unk8003E910 _008;
 };
 
+// TODO Name; the parameters of ModelBreak
+// size: 0x44
+struct Unk8002A5C0 {
+    /* 0x00 */ bool _00;
+    /* 0x01 */ bool _01;
+    /* 0x02 */ bool _02;
+    /* 0x04 */ f32 _04;
+    /* 0x08 */ f32 _08;
+    /* 0x0C */ GScolor<u8> _0C;
+    /* 0x10 */ GSvec _10;
+    /* 0x1C */ GSvec _1C;
+    /* 0x28 */ GSvec _28;
+    /* 0x34 */ f32 _34;
+    /* 0x38 */ GSvec _38;
+};
+
 // TODO Name; a Pokemon, a trainer or another model shown in a battle.
 // size: 0xDF8
 struct Unk80036F88 {
@@ -174,22 +190,209 @@ struct Unk80036F88 {
     /* 0xD90 */ f32 _D90;
     /* 0xD94 */ char _D94[0x20];
     // The parameters of ModelBreak
-    /* 0xDB4 */ u8 _DB4;
-    /* 0xDB5 */ u8 _DB5;
-    /* 0xDB6 */ u8 _DB6;
-    /* 0xDB8 */ f32 _DB8;
-    /* 0xDBC */ f32 _DBC;
-    /* 0xDC0 */ GScolor<u8> _DC0;
-    /* 0xDC4 */ GSvec _DC4;
-    /* 0xDD0 */ GSvec _DD0;
-    /* 0xDDC */ GSvec _DDC;
-    /* 0xDE8 */ f32 _DE8;
-    /* 0xDEC */ f32 _DEC;
-    /* 0xDF0 */ f32 _DF0;
-    /* 0xDF4 */ f32 _DF4;
+    /* 0xDB4 */ Unk8002A5C0 _DB4;
 
     Unk80036F88();
     ~Unk80036F88();
+
+    // Unit 800284B0 has these out of line, from fn_8002A2EC to fn_8002A824.
+
+    BOOL isVisible() {
+        return _00 & 1;
+    }
+
+    s32 getSpecies() {
+        return _510;
+    }
+
+    void setSpecies(u16 species, u8 arg1, u16 arg2, u8 arg3, u32 spotOffsets) {
+        _510 = species;
+        _512 = arg3;
+        _516 = arg1;
+        _514 = arg2;
+        _518 = spotOffsets;
+        _50C = 1;
+    }
+
+    void set50E(u16 value) {
+        _50E = value;
+    }
+
+    u16 get512() {
+        return _512;
+    }
+
+    s32 get516() {
+        return _516;
+    }
+
+    u16 get514() {
+        return _514 & 0xFF;
+    }
+
+    u32 get518() {
+        return _518;
+    }
+
+    void setD80(f32 value) {
+        _D80 = value;
+    }
+
+    void setD84(f32 value) {
+        _D84 = value;
+    }
+
+    void setD88(bool value) {
+        _D88 = value;
+    }
+
+    s32 get50E() {
+        return _50E;
+    }
+
+    void setFlag1000(BOOL set) {
+        if (set) {
+            _00 |= 0x1000;
+        } else {
+            _00 &= ~0x1000;
+        }
+    }
+
+    void setFlag400000(BOOL set) {
+        if (set) {
+            _00 |= 0x400000;
+        } else {
+            _00 &= ~0x400000;
+        }
+    }
+
+    void setFlag800000(BOOL set) {
+        if (set) {
+            _00 |= 0x800000;
+        } else {
+            _00 &= ~0x800000;
+        }
+    }
+
+    BOOL hasFlag1000() {
+        return (_00 & 0x1000) != 0;
+    }
+
+    BOOL hasFlag400000() {
+        return (_00 & 0x400000) != 0;
+    }
+
+    BOOL hasFlag2000() {
+        return (_00 & 0x2000) != 0;
+    }
+
+    BOOL hasFlag4000() {
+        return (_00 & 0x4000) != 0;
+    }
+
+    BOOL hasFlag80000() {
+        return (_00 & 0x80000) != 0;
+    }
+
+    BOOL hasFlag100000() {
+        return (_00 & 0x100000) != 0;
+    }
+
+    BOOL hasFlag800000() {
+        return (_00 & 0x800000) != 0;
+    }
+
+    // Half of the diagonal of the bounding box
+    f32 getRadius() {
+        return 0.5f * PSVECDistance(&_C0C.mMin, &_C0C.mMax);
+    }
+
+    Unk8002A5C0 *getDB4() {
+        return &_DB4;
+    }
+
+    f32 getRadiusXZ() {
+        GSvec size;
+        size = _C0C.mMax - _C0C.mMin;
+        size.y = 0.f;
+        return 0.5f * VECMag(&size);
+    }
+
+    f32 getRadiusXY() {
+        GSvec size;
+        size = _C0C.mMax - _C0C.mMin;
+        size.z = 0.f;
+        return 0.5f * VECMag(&size);
+    }
+
+    f32 getRadiusYZ() {
+        GSvec size;
+        size = _C0C.mMax - _C0C.mMin;
+        size.x = 0.f;
+        return 0.5f * VECMag(&size);
+    }
+
+    f32 getSizeX() {
+        GSboundingBox *box = &_C0C;
+        if (box == NULL) {
+            return 0.f;
+        }
+        GSvec size;
+        size = box->mMax - box->mMin;
+        return size.x;
+    }
+
+    f32 getSizeZ() {
+        GSboundingBox *box = &_C0C;
+        if (box == NULL) {
+            return 0.f;
+        }
+        GSvec size;
+        size = box->mMax - box->mMin;
+        return size.z;
+    }
+
+    f32 getSizeY() {
+        GSboundingBox *box = &_C0C;
+        if (box == NULL) {
+            return 0.f;
+        }
+        GSvec size;
+        size = box->mMax - box->mMin;
+        return size.y;
+    }
+
+    void setFlag8000(BOOL set) {
+        if (set) {
+            _00 |= 0x8000;
+        } else {
+            _00 &= ~0x8000;
+        }
+    }
+
+    BOOL hasFlag8000() {
+        return (_00 & 0x8000) != 0;
+    }
+
+    void set50C(u16 value) {
+        _50C = value;
+    }
+
+    u16 getTrainer() {
+        return _51C._000;
+    }
+
+    s32 get520() {
+        return _51C._004;
+    }
+
+    void setFlag20000(BOOL set) {
+        if (set) {
+            _00 |= 0x20000;
+        } else {
+            _00 &= ~0x20000;
+        }
+    }
 };
 
 static inline f32 getWidth(const GSboundingBox *box) {
@@ -236,13 +439,13 @@ void fn_80038950(Unk80036F88 *object, const GSvec *scale);
 GSvec fn_80038A94(Unk80036F88 *object);
 void fn_80038AD0(Unk80036F88 *object, const GSvec *rotation);
 void fn_80038B8C(Unk80036F88 *object, const GSvec *target);
-void fn_80038D08(Unk80036F88 *object, Unk80036F88 *target, u32 easing, f32 duration);
+void fn_80038D08(Unk80036F88 *object, Unk80036F88 *target, f32 duration, u32 easing);
 void fn_80038E58(Unk80036F88 *object, Unk80036F88 *target);
 void fn_80038FB0(Unk80036F88 *object);
 BOOL fn_80039090(Unk80036F88 *object, s32 animId, f32 startTime);
-void fn_80039200(Unk80036F88 *object, u8 kind, f32 startTime);
+void fn_80039200(Unk80036F88 *object, u16 kind, f32 startTime);
 BOOL fn_8003927C(Unk80036F88 *object, s8 *sequence, f32 startTime, f32 speed);
-u16 fn_80039460(Unk80036F88 *object);
+s32 fn_80039460(Unk80036F88 *object);
 s32 fn_80039468(Unk80036F88 *object, s32 arg1);
 s32 fn_800394F0(Unk80036F88 *object);
 BOOL fn_800394F8(Unk80036F88 *object, s32 animId);
@@ -259,34 +462,34 @@ GSvec fn_8003989C(Unk80036F88 *object, u32 kind);
 GSnull *fn_800398EC(const Unk80036F88 *object, u32 kind);
 GSnull *fn_8003997C(Unk80036F88 *object, s32 index);
 BOOL fn_800399C8(Unk80036F88 *object, s32 arg1, f32 startTime, f32 speed);
-void fn_80039A54(Unk80036F88 *object, BOOL arg1, f32 arg2);
+void fn_80039A54(Unk80036F88 *object, f32 arg1, BOOL arg2);
 void fn_80039C10(Unk80036F88 *object);
 f32 fn_80039CF0(Unk80036F88 *object, u32 arg1, s32 arg2);
 f32 fn_80039DC0(Unk80036F88 *object, u32 kind, s32 arg2);
 f32 fn_80039E80(Unk80036F88 *object, u16 kind, s32 arg2);
 f32 fn_80039F44(Unk80036F88 *object);
-GSvec fn_80039F60(Unk80036F88 *object, u32 arg1, u32 fromKind, u32 toKind, f32 fromTime, f32 toTime);
-f32 fn_8003A1E4(Unk80036F88 *object, u32 arg1, u32 fromKind, u32 toKind, f32 fromTime, f32 toTime);
-f32 fn_8003A230(Unk80036F88 *object, u32 arg1, u32 fromKind, u32 toKind, f32 fromTime, f32 toTime);
-GSvec fn_8003A270(Unk80036F88 *object, u32 arg1, u32 kind, f32 time);
+GSvec fn_80039F60(Unk80036F88 *object, u32 arg1, f32 fromTime, f32 toTime, u16 fromKind, u16 toKind);
+f32 fn_8003A1E4(Unk80036F88 *object, u32 arg1, f32 fromTime, f32 toTime, u16 fromKind, u16 toKind);
+f32 fn_8003A230(Unk80036F88 *object, u32 arg1, f32 fromTime, f32 toTime, u16 fromKind, u16 toKind);
+GSvec fn_8003A270(Unk80036F88 *object, u32 arg1, f32 time, u16 kind);
 GSvec fn_8003A430(Unk80036F88 *object, u32 arg1, f32 time);
 // TODO Name; a length read from the node 0x15 or 0x17, for arg1 0 or 1
 f32 fn_8003A5EC(Unk80036F88 *object, s32 arg1);
 void fn_8003A6C8(Unk80036F88 *object, const GSvec &angles, u32 kind, u32 easing, f32 duration);
 void fn_8003A958(Unk80036F88 *object, const GSvec &angles, u32 kind);
 f32 fn_8003AA74(Unk80036F88 *object, f32 angle, f32 reference);
-void fn_8003AB30(Unk80036F88 *object, const GSvec *position, u32 arg2, u32 easing, f32 duration);
-void fn_8003ABF4(Unk80036F88 *object, u32 arg1, f32 x, f32 z, f32 duration, u32 easing);
-void fn_8003AC9C(Unk80036F88 *object, u32 arg1, f32 y, f32 duration, u32 easing);
-void fn_8003AD04(Unk80036F88 *object, const GSvec *rotation, u32 arg2, u32 easing, f32 duration);
-void fn_8003ADC8(Unk80036F88 *object, u32 arg1, f32 yaw, f32 duration, u32 arg4);
-void fn_8003AE30(Unk80036F88 *object, u32 arg1, f32 yaw, f32 duration, u32 arg4);
-void fn_8003AE84(Unk80036F88 *object, const GSvec *scale, s32 arg2, u32 easing, f32 duration);
-void fn_8003AF50(Unk80036F88 *object, const GSvec *scale, u32 arg2, u32 arg3, f32 arg4, f32 arg5);
+void fn_8003AB30(Unk80036F88 *object, const GSvec *position, f32 duration, u32 arg3, u32 easing);
+void fn_8003ABF4(Unk80036F88 *object, f32 x, f32 z, f32 duration, u32 arg4, u32 easing);
+void fn_8003AC9C(Unk80036F88 *object, f32 y, f32 duration, u32 arg3, u32 easing);
+void fn_8003AD04(Unk80036F88 *object, const GSvec *rotation, f32 duration, u32 arg3, u32 easing);
+void fn_8003ADC8(Unk80036F88 *object, f32 yaw, f32 duration, u32 arg3, u32 arg4);
+void fn_8003AE30(Unk80036F88 *object, f32 yaw, f32 duration, u32 arg3, u32 arg4);
+void fn_8003AE84(Unk80036F88 *object, const GSvec *scale, f32 duration, s32 arg3, u32 easing);
+void fn_8003AF50(Unk80036F88 *object, const GSvec *scale, u32 arg2, f32 arg3, f32 arg4, u32 arg5);
 void fn_8003B044(Unk80036F88 *object, Unk80036F88 *parent, u32 kind, u32 flags);
 void fn_8003B14C(Unk80036F88 *object);
 void fn_8003B1CC(Unk80036F88 *object, f32 arg1, f32 arg2, f32 distance);
-void fn_8003B2D0(Unk80036F88 *object, u32 easing, f32 arg2, f32 arg3, f32 distance, f32 duration);
+void fn_8003B2D0(Unk80036F88 *object, f32 arg1, f32 arg2, f32 distance, f32 duration, u32 easing);
 u32 fn_8003B388(Unk80036F88 *object);
 s32 fn_8003B41C(Unk80036F88 *object);
 BOOL fn_8003B54C(Unk80036F88 *object);
@@ -301,13 +504,13 @@ void fn_8003B8D4(Unk80036F88 *object, f32 deltaTime);
 void fn_8003C224(Unk80036F88 *object, Unk8003C224 callback, u32 arg2, u32 arg3, u32 arg4);
 u16 fn_8003C25C(Unk80036F88 *object, u16 kind);
 void fn_8003C2C4(Unk80036F88 *object, GScolor<u8> &color);
-void fn_8003C41C(Unk80036F88 *object, GScolor<u8> &color, u32 easing, f32 duration);
+void fn_8003C41C(Unk80036F88 *object, GScolor<u8> &color, f32 duration, u32 easing);
 void fn_8003C4BC(Unk80036F88 *object, GScolor<u8> &color);
-void fn_8003C614(Unk80036F88 *object, GScolor<u8> &color, u32 easing, f32 duration);
+void fn_8003C614(Unk80036F88 *object, GScolor<u8> &color, f32 duration, u32 easing);
 void fn_8003C6B4(Unk80036F88 *object, f32 duration);
 void fn_8003C83C(Unk80036F88 *object, BOOL arg1);
 void fn_8003C858(Unk80036F88 *object, u8 alpha);
-void fn_8003C8C4(Unk80036F88 *object, u8 alpha, u32 easing, f32 duration);
+void fn_8003C8C4(Unk80036F88 *object, u8 alpha, f32 duration, u32 easing);
 void fn_8003C91C(Unk8003C91C *arg0);
 void fn_8003C974(Unk80036F88 *object, u32 fsysId, u32 fileId, u32 cameraIndex);
 void fn_8003CB04(Unk80036F88 *object);
@@ -343,7 +546,7 @@ void fn_8003DB34(Unk80036F88 *object, f32 height, f32 interval);
 void fn_8003DB40(Unk80036F88 *object, f32 deltaTime);
 void fn_8003DD90(Unk80036F88 *object);
 void fn_8003DDA4(Unk80036F88 *object, BOOL arg1);
-u8 fn_8003DE50(Unk80036F88 *object);
+s32 fn_8003DE50(Unk80036F88 *object);
 void fn_8003DE58(Unk80036F88 *object);
 void fn_8003DE90(Unk80036F88 *object, BOOL arg1, BOOL arg2);
 void fn_8003DF1C(Unk80036F88 *object, BOOL arg1);

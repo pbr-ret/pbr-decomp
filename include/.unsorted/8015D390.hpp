@@ -3,6 +3,7 @@
 #include ".unsorted/800559D4.hpp"
 #include ".unsorted/8011C974.hpp"
 #include ".unsorted/8038F424.hpp"
+#include "ds/convert_save.hpp"
 #include "ds/pokemon.hpp"
 
 #include <revolution/types.h>
@@ -24,27 +25,39 @@ struct Unk8015F690 {
     /* 0x4C */ s32 _4c;
 };
 
-// One of the four objects behind the first 0x380 bytes of the buffer that lbl_80488300 points to.
-// size: 0x6FF00
+// One of the four objects behind the first 0x380 bytes of the buffer that lbl_80488300 points to, which are 0x6FF00
+// bytes apart.
+// size: 0x68530
 struct Unk8015F6E0 {
-    /* 0x00000 */ u32 _0_31 : 1;
+    /* 0x00000 */ u32 _0_31 : 1; // set when the save exists
     /* 0x00000 */ u32 _unk0_30_0 : 31;
     /* 0x00004 */ u8 _4; // language of the game
-    /* 0x00005 */ u8 _unk5[0x3];
+    /* 0x00005 */ u8 _5;
+    /* 0x00006 */ u8 _6;
+    /* 0x00007 */ u8 _7;
     /* 0x00008 */ f64 _8;
     // Profile of the player: fn_80166D6C takes its name, and fn_8017B378 compares its month and day with the current
     // date.
     /* 0x00010 */ Unk80058EA0_548 _00010;
-    /* 0x000C8 */ u8 _unkC8[0x530];
-    /* 0x005F8 */ BoxPokemon _005f8[540]; // the storage
-    // Bit fields that the rows of lbl_8063CE34._44 describe. The length is the largest possible one: the entries of
-    // 0x6EC bytes that fn_800E4234 fills start at 0x134D8.
+    /* 0x000C8 */ u32 _000c8;
+    /* 0x000CC */ Unk8011C974_575C_004 _000cc[MAX_PARTY_SIZE]; // the party
+    /* 0x005F4 */ u32 _005f4;
+    /* 0x005F8 */ Unk80058EA0_1FC_00 _005f8[540]; // the storage
+    // Bit fields that the rows of lbl_8063CE34._44 describe. The length is the largest possible one.
     /* 0x124D8 */ u32 _124d8[0x400];
-    /* 0x134D8 */ u8 _unk134D8[0x45114];
+    /* 0x134D8 */ Unk80058EA0 _134d8[159]; // fn_800E4234 sets up the first 0x2B
+    /* 0x5816C */ u8 _5816c[6][0x20];      // 6 rows of 0x100 bits
+    /* 0x5822C */ u8 _5822c[6][0x20];      // 6 rows of 0x100 bits
+    /* 0x582EC */ u8 _582ec[8];
+    /* 0x582F4 */ u16 _582f4[MAX_PC_BOXES][PC_BOX_NAME_LEN]; // the names of the boxes
+    /* 0x585C4 */ u16 _585c4[0x14];
     /* 0x585EC */ Unk8011C974 _585ec;
     /* 0x660B8 */ Unk803978A8 _660b8[3];
     /* 0x660E2 */ u16 _660e2[3][12]; // names of _660b8
-    /* 0x6612A */ u8 _unk6612A[0x9DD6];
+    /* 0x6612C */ u32 _6612c;
+    /* 0x66130 */ u8 _66130[0x2000];
+    /* 0x68130 */ u8 _68130[0x3C0];
+    /* 0x684F0 */ u8 _684f0[0x40];
 };
 
 int fn_8015D4EC();
@@ -55,6 +68,7 @@ u32 fn_8015F660();
 Unk8015F690 *fn_8015F690();
 Unk8015F6E0 *fn_8015F6B0(u8 arg0);
 Unk8015F6E0 *fn_8015F6E0();
+void fn_8015F72C(u8 index);
 u32 fn_8015F748();
 void fn_8015F758(f64 arg0);
 f64 fn_8015F7A0();

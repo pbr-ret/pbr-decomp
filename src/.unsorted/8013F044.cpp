@@ -41,16 +41,10 @@
 
 #include "common.hpp"
 
-// Passed by value to fn_800E71B0.
-// size: 0x20
-struct Unk800E71B0 {
-    /* 0x00 */ u32 _00[8];
-};
-
 // Filled by the layout query 6 and passed to fn_80059A3C or fn_800E71B0.
 // size: 0x28
 struct Unk80149630 {
-    /* 0x00 */ Unk800E71B0 _00;
+    /* 0x00 */ Unk80058FD4 _00;
     /* 0x20 */ u32 _20[2];
 };
 
@@ -61,9 +55,6 @@ static inline const wchar_t *fn_8014DCF4Inline(void) {
 
 // TODO Replace with proper imports
 extern "C" {
-void fn_8011F050();
-void fn_800E7044();
-void fn_800E71B0(int, Unk800E71B0);
 void fn_802504A0(int, int, int, GXColor, int, f32);
 }
 
@@ -371,7 +362,6 @@ static inline BOOL fn_80140068Leave() {
 }
 
 // TODO Runs the state of the screen, then the state of the connection.
-// TODO Does not match yet: the order of the two arguments of fn_8014E964 in cases 0x22, 0x70 and 0x7a.
 void fn_80140068() {
     switch (lbl_8063D578->_0c4) {
         case 0x1:
@@ -4594,8 +4584,32 @@ void fn_8014B41C(s16 a, Unk8025402C *b) {
     }
 }
 
+// TODO Color of the text of row arg1: orange when its _104 is 0, else white.
+static inline u32 fn_8014B634Color(Unk802540F8 *arg0, int arg1) {
+    u32 color = arg0->_0c._5 | 0xFFFFFF00;
+    if (lbl_8063D578->_104[arg1] == 0) {
+        color = arg0->_0c._5 | 0xffcf5f00;
+    }
+    return color;
+}
+
+// TODO Returns the _5 of arg0, the low byte of the text colors.
+static inline u32 fn_8014B634Alpha(const Unk8025402C *arg0) {
+    return arg0->_5;
+}
+
+// TODO Adds the three high bytes of a color to alpha.
+static inline u32 fn_8014B634Tint(u32 alpha, u32 color) {
+    return alpha | color;
+}
+
+// TODO Converts the left edge of a text to an integer.
+static inline int fn_8014B634Left(f32 arg0) {
+    int left = arg0;
+    return left;
+}
+
 // TODO Second element callback of layout 13; draws the texts and icons of its elements.
-// TODO Does not match yet: in the last three blocks, the color and the rectangle get other registers.
 void fn_8014B634(s16 a, Unk802540F8 *b) {
     u32 color;
     int x;
@@ -4672,10 +4686,7 @@ void fn_8014B634(s16 a, Unk802540F8 *b) {
         case 32: idxC = lbl_8063D578->_0f8 + 5; break;
     }
     if (idxA < (lbl_8063D578->_0fc)) {
-        color = b->_0c._5 | 0xFFFFFF00;
-        if (lbl_8063D578->_104[idxA] == 0) {
-            color = b->_0c._5 | 0xffcf5f00;
-        }
+        color = fn_8014B634Color(b, idxA);
         fn_80253EDC(a, b, 6, buf);
         x = buf[0];
         y = buf[4];
@@ -4687,29 +4698,29 @@ void fn_8014B634(s16 a, Unk802540F8 *b) {
     }
     if (idxB < (lbl_8063D578->_0fc)) {
         fn_80253EDC(a, b, 6, buf);
-        u32 alpha = b->_0c._5;
-        x = buf[0];
+        u32 alpha = fn_8014B634Alpha(&b->_0c);
+        x = fn_8014B634Left(buf[0]);
         y = buf[4];
         w = buf[1] - buf[0];
         h = buf[6] - buf[4];
         if (lbl_8063D578->_104[idxB] == 0) {
-            fn_80250134(0x50f0, x, y, w, h, alpha | 0xffcf5f00);
+            fn_80250134(0x50f0, x, y, w, h, fn_8014B634Tint(alpha, 0xffcf5f00));
         } else {
             fn_8015C308(0xe, lbl_8063D578->_17c[idxB]);
-            fn_80250134(0x50ee, x, y, w, h, alpha | 0xFFFFFF00);
+            fn_80250134(0x50ee, x, y, w, h, fn_8014B634Tint(alpha, 0xFFFFFF00));
         }
     }
     if (idxC < (lbl_8063D578->_0fc)) {
         fn_80253EDC(a, b, 6, buf);
-        u32 alpha = b->_0c._5;
-        x = buf[0];
+        u32 alpha = fn_8014B634Alpha(&b->_0c);
+        x = fn_8014B634Left(buf[0]);
         y = buf[4];
         w = buf[1] - buf[0];
         h = buf[6] - buf[4];
         if (lbl_8063D578->_104[idxC] == 0) {
-            fn_80250134(0x50f8, x, y, w, h, alpha | 0xffcf5f00);
+            fn_80250134(0x50f8, x, y, w, h, fn_8014B634Tint(alpha, 0xffcf5f00));
         } else {
-            color = alpha | 0xFFFFFF00;
+            color = fn_8014B634Tint(alpha, 0xFFFFFF00);
             if (lbl_8063D578->_1f4[idxC] == 0) {
                 fn_80250134(0x50f9, x, y, w, h, color);
             } else {
@@ -5194,8 +5205,8 @@ void fn_8014D148(s16 a, Unk8025402C *b) {
 
 // TODO Second element callback of layout 24; moves and draws the entries of the other side, their
 // icons and the seconds left.
-// TODO Does not match yet: in the two centred texts, the text id and the int to float constant are
-// loaded in another order.
+// TODO Does not match yet: in the two centred texts, the int to float constant is loaded before the text id
+// and in f2 instead of f1 (0x57C bytes, as in the original).
 void fn_8014D370(s16 arg0, Unk802540F8 *arg1) {
     u8 c;
     u32 color;
@@ -5717,7 +5728,7 @@ void fn_8014E94C(u16 i, int b) {
 }
 
 // TODO Sets property 8 of layout slot i to b.
-void fn_8014E964(u16 i, int b) {
+void fn_8014E964(u16 i, u8 b) {
     fn_80253DF0(lbl_8063D578->_080[i], 8, b);
 }
 
@@ -5890,8 +5901,8 @@ void fn_8014F164() {
         case 1004: id = 0x29ca; break;
         case 1005: id = 0x29cb; break;
         case 1006: id = 0x29cc; break;
-        case 1007: id = 0x29cd; break;
-        case 1008: id = 0x29ce; break;
+        case 1008: id = 0x29cd; break;
+        case 1007: id = 0x29ce; break;
         case 1009: id = 0x29cf; break;
         default:   id = 0x29d0; break;
     }
@@ -6057,15 +6068,18 @@ void fn_8014F748(int x) {
     }
 }
 
+// TODO Returns the place of slot arg0 in the order.
+static inline u8 fn_8014F8BCOrder(int arg0) {
+    return lbl_8063D578->_df1[arg0];
+}
+
 // TODO Selects or unselects entry slot and renumbers the others; returns 1 when it changed.
-// TODO Does not match yet: the original counts the selected entries from lbl_8063D578 instead of
-// order.
 int fn_8014F8BC(int slot, int b) {
     u8 cur;
     u8 *order;
     int ret = 0;
     order = lbl_8063D578->_df1;
-    cur = order[slot];
+    cur = fn_8014F8BCOrder(slot);
     if (cur != 0 && cur != 7) {
         order[slot] = 0;
         ret = 1;
@@ -6080,7 +6094,7 @@ int fn_8014F8BC(int slot, int b) {
     } else if (cur == 0) {
         u8 n = 1;
         for (int k = 0; k < 6; k++) {
-            u8 c = order[k];
+            u8 c = fn_8014F8BCOrder(k);
             if (c != 0 && c != 7) {
                 n++;
             }
@@ -6119,7 +6133,8 @@ void fn_8014FC00(Unk80058EA0 *p) {
 }
 
 // TODO Draws text c centred in the rectangle of element b.
-// TODO Does not match yet: the text id and the int to float constant are loaded in another order.
+// TODO Does not match yet: the int to float constant is loaded before the text id and in f2 instead of f1
+// (0xF0 bytes, as in the original).
 void fn_8014FC0C(int a, Unk802540F8 *b, int c) {
     u32 color = b->_0c._5 | 0xFFFFFF00;
     f32 buf[8];

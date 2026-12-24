@@ -15,8 +15,7 @@ void fn_80025360(Unk80024914 *obj, u32 arg1) {
     obj->_0C = arg1;
 }
 
-extern "C" {
+// TODO Name: the value that fn_80025360 stores, an fsys id
 u32 fn_80025368(Unk80024914 *obj) {
     return obj->_0C;
-}
 }
