@@ -65,6 +65,12 @@ src/.unsorted/80024914.cpp:
 src/.unsorted/80025390.cpp:
 	.text       start:0x80025390 end:0x800284B0
 	.ctors      start:0x803E1E84 end:0x803E1E88
+	.rodata     start:0x803FB748 end:0x803FB760
+	.data       start:0x80409430 end:0x80409720
+	.bss        start:0x80474F28 end:0x80474F38
+	.sdata      start:0x8063D348 end:0x8063D388
+	.sbss       start:0x8063E9B8 end:0x8063E9C8
+	.sdata2     start:0x806406E8 end:0x80640700
 
 src/.unsorted/800284B0.cpp:
 	.text       start:0x800284B0 end:0x8002A910
@@ -254,8 +260,11 @@ src/.unsorted/8005018C.cpp:
 src/.unsorted/80050324.cpp:
 	.text       start:0x80050324 end:0x80055504
 	.ctors      start:0x803E1F0C end:0x803E1F10
+	.rodata     start:0x803FB7A8 end:0x803FB820
 	.data       start:0x8040AB08 end:0x8040AF00
+	.bss        start:0x80475338 end:0x80475428
 	.sdata      start:0x8063D458 end:0x8063D498
+	.sbss       start:0x8063EB20 end:0x8063EB58
 	.sdata2     start:0x80640A88 end:0x80640B60
 
 src/.unsorted/80055504.cpp:
@@ -543,6 +552,9 @@ src/.unsorted/80151474.cpp:
 src/.unsorted/80155B50.cpp:
 	.text       start:0x80155B50 end:0x80157854
 	.ctors      start:0x803E1FA8 end:0x803E1FAC
+	.data       start:0x8041E818 end:0x8041E8C0
+	.sbss       start:0x8063EFC8 end:0x8063EFD8
+	.sdata2     start:0x806414E8 end:0x80641540
 
 src/.unsorted/80157854.cpp:
 	.text       start:0x80157854 end:0x801581B8
@@ -2253,12 +2265,15 @@ libs/RVL_SDK/src/axfx/AXFXDelay.c:
 
 src/.unsorted/80294B5C.cpp:
 	.text       start:0x80294B5C end:0x80295894
+	.data       start:0x8043A6E0 end:0x8043A770
 
 libs/RVL_SDK/src/axfx/AXFXChorus.c:
 	.text       start:0x80295894 end:0x802959F8
 
 src/.unsorted/802959F8.cpp:
 	.text       start:0x802959F8 end:0x80296480
+	.data       start:0x8043A770 end:0x8043A970
+	.sdata2     start:0x80642938 end:0x80642968
 
 libs/RVL_SDK/src/axfx/AXFXSrcCoef.c:
 	.text       start:0x80296480 end:0x80296494

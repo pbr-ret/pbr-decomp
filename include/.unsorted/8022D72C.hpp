@@ -13,9 +13,9 @@ f32 fn_8022DD78(Unk8022DD34 *arg0);
 // A value of the script interpreter.
 // size: 0x8
 struct Unk8022DD34 {
-    // Type of the value: 1 integer, 2 float, 3 string, 4 vector, 0x21 model (Unk80036F88), 0x2A text (Unk80044B64),
-    // 0x2B message (Unk80044A04), 0x2C effect sequence (Unk800478E4), 0x2D particle. 0x2A and 0x2B hold an index, 0x2D
-    // an id.
+    // Type of the value: 1 integer, 2 float, 3 string, 4 vector, 7 array, 0x21 model (Unk80036F88), 0x2A text
+    // (Unk80044B64), 0x2B message (Unk80044A04), 0x2C effect sequence (Unk800478E4), 0x2D particle. 0x2A and 0x2B hold
+    // an index, 0x2D an id.
     /* 0x0 */ s16 _0;
     /* 0x2 */ u16 _2;
     /* 0x4 */ union {
@@ -23,6 +23,7 @@ struct Unk8022DD34 {
         f32 asFloat;
         char *asString;
         GSvec *asVec;
+        void *asArray;
         Unk80036F88 *asModel;
         Unk800478E4 *asSequence;
     } _4;
@@ -31,6 +32,11 @@ struct Unk8022DD34 {
     void setInt(s32 value) {
         _0 = 1;
         _4.asInt = value;
+    }
+
+    void setArray(void *value) {
+        _0 = 7;
+        _4.asArray = value;
     }
 
     // Out of line in unit 800284B0 as fn_8002A34C.

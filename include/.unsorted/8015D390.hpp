@@ -61,7 +61,11 @@ struct Unk8015F6E0 {
 };
 
 int fn_8015D4EC();
+// TODO Name: the title calls it at each frame until it returns TRUE.
+BOOL fn_8015D580();
 int fn_8015E610();
+// TODO Name: once fn_8015D580 returns TRUE, the title goes to its state 30 if this is TRUE, and to 35 otherwise.
+BOOL fn_8015E62C();
 void fn_8015E634(int arg0, int arg1);
 int fn_8015E784();
 u32 fn_8015F660();
