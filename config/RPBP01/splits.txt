@@ -1785,6 +1785,11 @@ src/.unsorted/8025B6AC.cpp:
 src/.unsorted/8025B6E8.cpp:
 	.text       start:0x8025B6E8 end:0x8025D3B8
 	.ctors      start:0x803E2204 end:0x803E2208
+	.rodata     start:0x803FD928 end:0x803FD9A8
+	.data       start:0x80424F60 end:0x80425430
+	.bss        start:0x804FE520 end:0x80502AF8
+	.sdata      start:0x8063D9D8 end:0x8063D9F0
+	.sbss       start:0x8063F958 end:0x8063F978
 
 src/.unsorted/8025D3B8.cpp:
 	.text       start:0x8025D3B8 end:0x8025D7CC
