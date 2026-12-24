@@ -8,6 +8,7 @@
 #include ".unsorted/80044F28.hpp"
 #include ".unsorted/8004D724.hpp"
 #include ".unsorted/8004DE88.hpp"
+#include ".unsorted/800559D4.hpp"
 #include ".unsorted/8021D424.hpp"
 #include ".unsorted/8021EA48.hpp"
 #include ".unsorted/802233C8.hpp"
@@ -2314,7 +2315,7 @@ f32 fn_8003D2A0(Unk80036F88 *object) {
 }
 
 // TODO fn_8003D0C0 for a trainer and its parts in one structure.
-BOOL fn_8003D304(Unk80036F88 *object, Unk8003D304 *trainer, u32 arg2, s8 arg3) {
+BOOL fn_8003D304(Unk80036F88 *object, Unk80058EA0_020 *trainer, u32 arg2, s8 arg3) {
     if (trainer == NULL) {
         return FALSE;
     } else {

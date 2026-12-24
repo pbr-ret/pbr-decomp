@@ -10,6 +10,7 @@
 struct GSsceneData;
 struct Unk80032E60;
 struct Unk8004DF4C;
+struct Unk80058EA0_020;
 class GScamera;
 class GSeffect;
 class GSnull;
@@ -83,12 +84,6 @@ struct Unk8003D0C0 {
     /* 0x004 */ u8 _004;
     /* 0x005 */ u8 _005;
     /* 0x008 */ Unk8003E910 _008;
-};
-
-// size: 0xC
-struct Unk8003D304 {
-    /* 0x0 */ u16 _0;
-    /* 0x2 */ u8 _2[10];
 };
 
 // TODO Name; a Pokemon, a trainer or another model shown in a battle.
@@ -327,7 +322,7 @@ void fn_8003CF0C(Unk80036F88 *object);
 BOOL fn_8003CF54(Unk80036F88 *object, u16 species, u8 arg2, u16 arg3, u16 arg4, u32 spotOffsets);
 BOOL fn_8003D0C0(Unk80036F88 *object, u16 trainer, u32 arg2, s8 arg3, u8 *parts);
 f32 fn_8003D2A0(Unk80036F88 *object);
-BOOL fn_8003D304(Unk80036F88 *object, Unk8003D304 *trainer, u32 arg2, s8 arg3);
+BOOL fn_8003D304(Unk80036F88 *object, Unk80058EA0_020 *trainer, u32 arg2, s8 arg3);
 BOOL fn_8003D32C(Unk80036F88 *object, u32 slot, u32 part);
 BOOL fn_8003D3B8(Unk80036F88 *object, u8 *parts);
 void fn_8003D434(Unk80036F88 *object);
