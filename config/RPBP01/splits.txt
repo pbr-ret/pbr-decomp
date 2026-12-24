@@ -69,6 +69,9 @@ src/.unsorted/80025390.cpp:
 src/.unsorted/800284B0.cpp:
 	.text       start:0x800284B0 end:0x8002A910
 	.ctors      start:0x803E1E88 end:0x803E1E8C
+	.data       start:0x80409720 end:0x80409A00
+	.sbss       start:0x8063E9C8 end:0x8063E9D0
+	.sdata2     start:0x80640700 end:0x80640720
 
 src/.unsorted/8002A910.cpp:
 	.text       start:0x8002A910 end:0x8002ABE8
@@ -77,6 +80,9 @@ src/.unsorted/8002A910.cpp:
 src/.unsorted/8002ABE8.cpp:
 	.text       start:0x8002ABE8 end:0x8002BB44
 	.ctors      start:0x803E1E90 end:0x803E1E94
+	.data       start:0x80409A90 end:0x80409C10
+	.sbss       start:0x8063E9D8 end:0x8063E9E0
+	.sdata2     start:0x80640728 end:0x80640738
 
 src/.unsorted/8002BB44.cpp:
 	.text       start:0x8002BB44 end:0x8002CB00
@@ -2248,6 +2254,9 @@ libs/RVL_SDK/src/mem/mem_list.c:
 
 src/.unsorted/80297890.cpp:
 	.text       start:0x80297890 end:0x8029ADF8
+	.data       start:0x8043B170 end:0x8043BD00
+	.bss        start:0x805311E8 end:0x80535568
+	.sbss       start:0x8063FF10 end:0x8063FF24
 
 libs/RVL_SDK/src/dsp/dsp.c:
 	.text       start:0x8029ADF8 end:0x8029B034
