@@ -79,6 +79,7 @@ struct Unk8011C974 {
     /* 0x0019 */ u8 _0019;
     /* 0x001A */ u8 _001a;
     /* 0x001B */ u8 _001b;
+    // The entries from 50 are the winners of the battles of the knockout mode: 0 or 1, or 0xFF when there is none.
     /* 0x001C */ u8 _001c[0x64];
     /* 0x0080 */ u8 _0080[0xA];
     /* 0x008A */ Unk803978A8 _008a;
