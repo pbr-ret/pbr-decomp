@@ -7,6 +7,7 @@
 #include ".unsorted/800598F8.hpp"
 #include ".unsorted/8005A588.hpp"
 #include ".unsorted/8005B4A4.hpp"
+#include ".unsorted/800E96C4.hpp"
 #include ".unsorted/8011C954.hpp"
 #include ".unsorted/8011C974.hpp"
 #include ".unsorted/80158E50.hpp"
@@ -50,6 +51,8 @@ static inline void setObjectScissor(GSobject *object, u16 x, u16 y, u16 width, u
 static inline GSscene *getScene(const Unk80036F88 *object) {
     return object->_C00;
 }
+
+Unk8047DAE0::~Unk8047DAE0() {}
 
 // TODO For each button that fn_80059A6C gives, the values that fn_80253DB0 takes for the layouts 1 or 3, 2 and 15, and
 // the next button; for the mode 0, then for the others.
