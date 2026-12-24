@@ -2250,6 +2250,10 @@ libs/RVL_SDK/src/wpad/WPAD.c:
 
 src/.unsorted/802AD0D4.cpp:
 	.text       start:0x802AD0D4 end:0x802B1C70
+	.data       start:0x8043C2A0 end:0x8043C700
+	.bss        start:0x8053A468 end:0x8053A480
+	.sbss       start:0x80640128 end:0x80640140
+	.sdata2     start:0x80642A08 end:0x80642A30
 
 libs/RVL_SDK/src/wpad/WPADEncrypt.c:
 	.text       start:0x802B1C70 end:0x802B2D18
