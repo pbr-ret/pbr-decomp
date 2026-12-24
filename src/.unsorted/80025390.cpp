@@ -24,6 +24,7 @@
 #include ".unsorted/8004DE88.hpp"
 #include ".unsorted/8004E9F0.hpp"
 #include ".unsorted/80162784.hpp"
+#include ".unsorted/8016A25C.hpp"
 #include ".unsorted/8022494C.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include "gs/GScache.hpp"
@@ -38,8 +39,6 @@
 #include <string.h>
 
 #include "common.hpp"
-
-extern s32 lbl_8063F170;
 
 /* 0x8063E9BE */ bool lbl_8063E9BE;
 /* 0x8063E9BF */ bool lbl_8063E9BF;

@@ -143,7 +143,8 @@ void fn_800254EC(AppScript *script, u32 fsysId, u32 fileId);
 void fn_8002569C(AppScript *script);
 // TODO Name; writes format to buffer, with args for its conversions; a size of 0 stands for 0x100
 BOOL fn_80027B4C(AppScript *script, char *buffer, u32 size, const char *format, Unk8022DD34 *args);
-// TODO Name; whether the thread fn_80027ED4 has a request
+// TODO Name; whether the thread fn_80027ED4 has a request. fn_8016A7E0 waits until it returns FALSE when a battle ends
+// with the result 7.
 BOOL fn_80027ECC();
 // TODO Name; the thread that loads what the scripts ask for with the requests of lbl_8063E9C0
 void *fn_80027ED4(void *arg0);
