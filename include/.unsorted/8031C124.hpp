@@ -120,6 +120,17 @@ struct Unk80324440 {
     /* 0x8 */ const void *_8;
 };
 
+// Errors returned by fn_8031D0E8. Names from src/http/http.c (pokeplatinum).
+enum {
+    DWC_GHTTP_IN_ERROR            = 0,
+    DWC_GHTTP_UNSPECIFIED_ERROR   = -1,
+    DWC_GHTTP_INVALID_URL         = -2,
+    DWC_GHTTP_INVALID_BUFFER_SIZE = -3,
+    DWC_GHTTP_INVALID_FILE_NAME   = -4,
+    DWC_GHTTP_INSUFFICIENT_MEMORY = -5,
+    DWC_GHTTP_INVALID_POST        = -6
+};
+
 // Header of the blocks of fn_8031C8EC.
 // size: 0x20
 struct Unk8031C8EC {
@@ -689,6 +700,7 @@ void fn_80331168(Unk80349DB8 *connection, s32 latency);
 void fn_803313D4(s32 aid);
 void fn_8033145C(Unk80349DB8 *connection, void *message, s32 size);
 void fn_80331798(u8 aid, const void *data, s32 size);
+void fn_80331A4C(u8 *digest, const u8 *data, u32 size);
 u64 fn_80332B0C(const Unk803331D0 *ids);
 void fn_80332B24(Unk803331D0 *ids, u64 id);
 BOOL fn_80332B4C(const Unk803331D0 *friendData);
