@@ -474,6 +474,7 @@ u32 BoxPokemon_GetDataInternal(BoxPokemon *boxMon, s32 param, void *dest) {
         case MON_DATA_FESTIVAL_RIBBON:
         case MON_DATA_CARNIVAL_RIBBON:
         case MON_DATA_CLASSIC_RIBBON:
+        case MON_DATA_PREMIER_RIBBON:
         case MON_DATA_UNUSED_RIBBON_53:      {
             u64 mask = (u64)1 << (param - MON_DATA_SINNOH_CHAMP_RIBBON);
             result = (blockA->ribbonsDS1 & mask) != 0;

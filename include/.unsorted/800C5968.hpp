@@ -1,1 +1,31 @@
 #pragma once
+
+#include <revolution/types.h>
+
+struct Unk8025402C;
+struct Unk802540F8;
+
+s32 fn_800C5968();
+s32 fn_800CACF8();
+void fn_800D13FC();
+void fn_800D149C(u8 arg0);
+void fn_800D14A4(s16 handle);
+void fn_800D1BB4(s16 handle);
+void fn_800D1E50(s16 handle, Unk8025402C *element);
+void fn_800D2508(s16 handle, Unk8025402C *element);
+void fn_800D2A1C(s16 handle, Unk8025402C *element);
+void fn_800D2A20(s16 handle, Unk8025402C *element);
+void fn_800D2BF4(s16 handle, Unk802540F8 *element);
+void fn_800D4300(s16 handle, Unk802540F8 *element);
+f32 fn_800D64BC(s16 value);
+f32 fn_800D64D0(u16 value);
+u16 fn_800D64E4(f32 value);
+void fn_800D64F8(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4);
+void fn_800D6550(s16 handle, Unk802540F8 *element);
+void fn_800D6DA8(s16 handle, Unk802540F8 *element);
+void fn_800D6F90(s16 handle, Unk802540F8 *element);
+void fn_800D740C(s16 handle, Unk802540F8 *element);
+void fn_800D755C(s16 handle, Unk802540F8 *element);
+void *fn_800D75FC(void *arg0, u32 *index, int direction);
+void fn_800D7704();
+u32 fn_800D7BF8(u32 flags, int arg1);
