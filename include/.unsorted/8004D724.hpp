@@ -34,3 +34,5 @@ void fn_8004DBBC(Unk8063EAF0 *pool, u32 fsysId, u32 fileId);
 Unk8004DF4C *fn_8004DC50(Unk8063EAF0 *pool);
 // TODO Name; gives an entry back to the particle pool
 void fn_8004DCAC(Unk8063EAF0 *pool, Unk8004DF4C *entry);
+// TODO Name; the entry whose _50 is id, or NULL
+Unk8004DF4C *fn_8004DE28(Unk8063EAF0 *pool, u32 id);
