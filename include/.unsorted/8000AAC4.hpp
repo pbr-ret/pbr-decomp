@@ -20,3 +20,6 @@ struct Unk8000AAC4 {
     /* 0x04 */ Unk8000AAC4Sub *_04;
     // size: unknown
 };
+
+u8 fn_8000AB30(Unk8000AAC4 *obj);
+Unk8000AAC4 *fn_8000AB3C();
