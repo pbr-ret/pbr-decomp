@@ -2156,18 +2156,15 @@ u32 fn_8000FE58(void *p, u32 a, u32 b, u32 c, u32 d) {
 #pragma optimize_for_size off
 u32 fn_8000FECC(u32 n) {
     u32 *seed = GSmath::getRandSeed();
-    u32 lo, hi;
     if (n != 0) {
-        lo = (u16)fn_8000FF40(seed);
-        hi = fn_8000FF40(seed);
-        return ((hi << 16) | lo) % n;
+        return (u32)((fn_8000FF40(seed) << 16) | fn_8000FF40(seed)) % n;
     }
     return 0;
 }
 #pragma pop
 
 // TODO Advances the random seed p and returns its high half.
-u32 fn_8000FF40(u32 *p) {
+u16 fn_8000FF40(u32 *p) {
     *p = *p * 0x343FD + 0x269EC3;
     return *p >> 16;
 }
