@@ -9,7 +9,7 @@ extern "C" {
 
 #define CX_COMPRESS_LZ_WORK_SIZE ((4096 + 256 + 256) * sizeof(s16))
 
-u32 CXCompressLZ(const void* srcp, u32 size, void* dstp, void* work);
+u32 CXCompressLZ(const u8* srcp, u32 size, void* dstp, void* work);
 
 #ifdef __cplusplus
 }

@@ -2258,6 +2258,12 @@ libs/RVL_SDK/src/dsp/dsp_task.c:
 
 src/.unsorted/8029B918.cpp:
 	.text       start:0x8029B918 end:0x802A270C
+	.rodata     start:0x803FD9D8 end:0x803FDA68
+	.data       start:0x8043BEC0 end:0x8043BF90
+	.bss        start:0x80535580 end:0x80536B60
+	.sdata      start:0x8063DBC8 end:0x8063DC48
+	.sbss       start:0x8063FF60 end:0x806400A8
+	.sdata2     start:0x80642978 end:0x80642A00
 
 libs/RVL_SDK/src/cx/CXUncompression.c:
 	.text       start:0x802A270C end:0x802A2880
