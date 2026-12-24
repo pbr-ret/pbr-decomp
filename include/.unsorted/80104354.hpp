@@ -9,12 +9,13 @@ class GSobject;
 class GSscene;
 struct Unk8015F6E0;
 
+// Told by fn_8000A0F0 when the HOME menu opens and what it returns.
 // size: 0x4
 class HomeButtonListener {
 public:
     // vtable pointer: 0x0
-    /* 0x08 */ virtual void fn_80116344() = 0;
-    /* 0x0C */ virtual void fn_80116358() = 0;
+    /* 0x08 */ virtual void fn_80116344(s32 channel) = 0;
+    /* 0x0C */ virtual void fn_80116358(s32 arg0, BOOL arg1) = 0;
 };
 
 // The object of the main menu. The layouts of 801166F8 and 8009C1A8 read it too.
@@ -119,8 +120,8 @@ public:
     void fn_80115FAC();
     BOOL fn_801162BC();
     // vtable pointer: 0x0
-    /* 0x08 */ virtual void fn_80116344();
-    /* 0x0C */ virtual void fn_80116358();
+    /* 0x08 */ virtual void fn_80116344(s32 channel);
+    /* 0x0C */ virtual void fn_80116358(s32 arg0, BOOL arg1);
     void fn_8011636C();
     void fn_801163A0();
     void fn_80116688(s32 layout, u32 arg1);

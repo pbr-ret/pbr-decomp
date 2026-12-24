@@ -222,13 +222,38 @@ struct Unk802EE180 {
     /* 0xE */ u8 _unkE[0x2];
 };
 
-// Data of fn_802EE2B8.
+// Imported from koopthekoopa/wii-ipl (CC0), libs/RevoEX/include/revolution/wd.h
+#define WD_BSSID_LENGTH 6
+
 // size: 0x90
-struct Unk802EE2B8 {
-    /* 0x00 */ u8 mAddress[6];
-    /* 0x06 */ u8 _unk6[0x2];
-    /* 0x08 */ u16 mChannels; // one bit for each channel
-    /* 0x0A */ u8 _unkA[0x86];
+typedef struct WD_Info_ {
+    u8 MAC[6];             // 0x00
+    u16 enableChannel;     // 0x06
+    u16 NTRallowedChannel; // 0x08
+    u8 countryCode[4];     // 0x0A
+    u8 channel;            // 0x0E
+    u8 initialized;        // 0x0F
+    u8 version[80];        // 0x10
+    u8 _unk60[0x30];       // 0x60
+} __attribute__((packed)) WD_Info;
+
+// Imported from koopthekoopa/wii-ipl (CC0), libs/RevoEX/include/private/wd.h
+// size: 0xC
+struct WDi_Work_ {
+    vs32 IOSFd;       // 0x00
+    BOOL initialized; // 0x04
+    vs32 IOSHeap;     // 0x08
+};
+
+enum {
+    WD_INTERNAL_ERR_OK                  = 0,
+    WD_INTERNAL_ERR_INVALID_FD          = 0x80008000,
+    WD_INTERNAL_ERR_BAD_ARGUMENTS       = 0x80008001,
+    WD_INTERNAL_ERR_IPC_ERROR           = 0x80008002,
+    WD_INTERNAL_ERR_WL_ERROR            = 0x80008003,
+    WD_INTERNAL_ERR_4                   = 0x80008004,
+    WD_INTERNAL_ERR_ALLOC_FAILED        = 0x80008005,
+    WD_INTERNAL_ERR_ALREADY_INITIALIZED = 0x80008006,
 };
 
 // Station of a notification.
@@ -549,23 +574,36 @@ struct Unk802F4910 {
     /* 0x6C */ u32 mMessageSize;
 };
 
+// Imported from koopthekoopa/wii-ipl (CC0), libs/RevoEX/include/revolution/ssl.h
+typedef int SSLResult;
+typedef int SSLSocket;
+typedef int SSLId;
+
+#define SSL_RESULT_INVALID -1
+#define SSL_MAX 8
+#define SSL_SERVER_NAME_LENGTH 256
+
 // The libraries are C code.
 extern "C" {
 s32 NCDSetNwc24Permission(BOOL permission);
 s32 NCDiGetWirelessMacAddress(u8 *macAddress);
 s32 NCDiGetEnabledConfigList(u32 *wired, u32 *wireless, u32 *other);
+struct WDi_Work_ *WDi_GetWork();
+s32 WDi_Ioctlv(s32 cmd, u32 readCount, u32 writeCount, IOSIoVector *vec);
+s32 WDi_SetupHeap(u32 size);
+s32 WDi_CleanupHeap();
 s32 fn_802EDE50(u32 arg0);
 s32 fn_802EDED8();
 s32 fn_802EDEEC(const Unk802EDEEC *arg0, u64 arg1);
 s32 fn_802EDFC4(u16 arg0, const void *arg1);
 s32 fn_802EE064(u16 arg0);
-s32 fn_802EE0EC(const u8 *address);
+s32 fn_802EE0EC(const u8 *macAddr);
 s32 fn_802EE180(const void *data, u16 size, const Unk802EE180 *arg2);
-s32 fn_802EE2B8(Unk802EE2B8 *result);
+s32 WD_GetInfo(WD_Info *info);
 s32 fn_802EE38C(Unk802EE38C *result);
 s32 fn_802EE464(void *buffer, u16 size);
-s32 fn_802EE4E8(u32 arg0);
-s32 fn_802EE5CC();
+s32 WD_Startup(u32 flags);
+s32 WD_Cleanup();
 void fn_802EE638(u8 *table, u32 polynomial);
 void fn_802EE6D8(u32 *table, u32 polynomial);
 u32 fn_802EE848(const u32 *table, const u8 *data, u32 size);
@@ -681,7 +719,8 @@ void fn_802F4D00(BOOL arg0, BOOL arg1);
 int fn_802F4D18();
 int NETiGetConnectionTypeFromConfigList(u32 wired, u32 wireless, u32 other);
 int NETGetStartupErrorCodeEx(int error, int connectionType);
-void fn_802F5198(void *arg0);
+const char *NETGetRexPPCVersionPrintable(void);
+int NETGetWirelessMacAddress(void *data);
 SOSysWork *SOiGetSysWork();
 BOOL SOiIsBufferAddrCheck();
 BOOL SOiIsInitialized();
@@ -733,7 +772,7 @@ struct Unk802FFED0 {
     /* 0x7C8 */ NHTTPFree mFree;
     /* 0x7CC */ s32 _7CC;
     /* 0x7D0 */ s32 mSocket;   // -1 when there is none
-    /* 0x7D4 */ s32 mSslError; // last result of fn_80300120
+    /* 0x7D4 */ s32 mSslError; // last result of SSLDoHandshake
     /* 0x7D8 */ s32 mError;    // NHTTPErr
     /* 0x7DC */ BOOL mIsThreadStopped;
     /* 0x7E0 */ void *mThreadStack;
@@ -867,7 +906,7 @@ struct NHTTPRequest {
     /* 0x0C0 */ const char *mRootCA;
     /* 0x0C4 */ u32 mRootCASize;
     /* 0x0C8 */ s32 _C8;           // 1: fn_80300964 is called and mClientCert is not used
-    /* 0x0CC */ u32 mVerifyOption; // first argument of fn_802FFF1C
+    /* 0x0CC */ u32 mVerifyOption; // first argument of SSLNew
     /* 0x0D0 */ s32 _D0;
     /* 0x0D4 */ char mProxyHostName[256];
     /* 0x1D4 */ s32 mProxyPort;
@@ -934,7 +973,7 @@ typedef s32 (*Unk802FEB18Callback)(Unk802FEB18 *connection, s32 event, void *arg
 struct Unk802FEB18 {
     /* 0x00 */ s32 _0;
     /* 0x04 */ s32 mError;
-    /* 0x08 */ s32 mSslError; // last result of fn_80300120
+    /* 0x08 */ s32 mSslError; // last result of SSLDoHandshake
     /* 0x0C */ OSCond mCond;
     /* 0x14 */ OSMutex mMutex;
     /* 0x2C */ NHTTPRequest *mRequest;
@@ -1118,14 +1157,18 @@ Unk802FFEE4 *NHTTPi_GetThreadInfoP(Unk8057AAE0 *arg0);
 Unk802FFEEC *NHTTPi_GetMutexInfoP(Unk8057AAE0 *arg0);
 void NHTTPi_SetVirtualContentLength(Unk802FEB18 *connection, s32 virtualContentLength);
 s32 NHTTPi_GetVirtualContentLength(Unk802FEB18 *connection);
-s32 fn_802FFF1C(u32 arg0, const char *arg1);
-s32 fn_80300058(s32 arg0, s32 arg1);
-s32 fn_80300120(s32 arg0);
-s32 fn_803001CC(s32 id, char *dest, s32 size);
-s32 fn_8030048C(s32 id, const char *data, s32 size);
-s32 fn_8030074C(s32 arg0);
-s32 fn_803007F8(s32 arg0, const char *arg1, u32 arg2, const char *arg3, u32 arg4);
-s32 fn_80300964(s32 arg0);
-s32 fn_80300A10(s32 arg0, const char *arg1, u32 arg2);
-s32 fn_80300B58(s32 arg0);
+SSLId SSLNew(u32 verifyOption, const char *serverName);
+SSLResult SSLConnect(SSLId sslId, SSLSocket socket);
+SSLResult SSLDoHandshake(SSLId sslId);
+SSLResult SSLRead(SSLId sslId, char *buf, u32 bufSize);
+SSLResult SSLWrite(SSLId sslId, const char *buf, u32 bufSize);
+SSLResult SSLShutdown(SSLId sslId);
+SSLResult SSLSetClientCert(
+    SSLId sslId, const char *clientCertData, u32 clientCertSize, const char *privateKeyData, u32 privateKeySize);
+SSLResult fn_80300964(SSLId sslId);
+SSLResult SSLSetRootCA(SSLId sslId, const char *rootCAData, u32 rootCASize);
+SSLResult fn_80300B58(SSLId sslId);
+void SSL_InitMutex(OSMutex *mutex);
+void SSL_LockMutex(OSMutex *mutex);
+void SSL_UnlockMutex(OSMutex *mutex);
 }

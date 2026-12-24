@@ -6881,23 +6881,23 @@ BOOL menuRootMenu::fn_801162BC() {
 }
 
 // TODO Clears _220_9.
-void menuRootMenu::fn_80116344() {
+void menuRootMenu::fn_80116344(s32) {
     lbl_8063D540->_220_9 = 0;
 }
 
 // TODO Sets _220_9.
-void menuRootMenu::fn_80116358() {
+void menuRootMenu::fn_80116358(s32, BOOL) {
     lbl_8063D540->_220_9 = 1;
 }
 
 // TODO Registers the menu as the listener of the home button.
 void menuRootMenu::fn_8011636C() {
-    fn_8000A72C(fn_8000A734(), reinterpret_cast<u32>(this));
+    fn_8000A72C(fn_8000A734(), this);
 }
 
 // TODO Removes the listener.
 void menuRootMenu::fn_801163A0() {
-    fn_8000A72C(fn_8000A734(), 0);
+    fn_8000A72C(fn_8000A734(), NULL);
 }
 
 // TODO Prepares an announcement on part 4.
