@@ -226,7 +226,7 @@ s16 fn_802503D8(u32 key, u16 *out);
 void fn_802503F0(Unk8015AAF0 *track);
 void fn_80250400(Unk8015AAF0 *track, const void *arg1, const void *arg2);
 void fn_80250420(const u16 *text, s16 x, s16 y, GScolor<u8> color, f32 scale, u8 arg5);
-void fn_802504A0(u32 message, s32 x, s32 y, GScolor<u8> color, f32 scale, u8 arg5);
+void fn_802504A0(u32 message, s16 x, s16 y, GScolor<u8> color, f32 scale, u8 arg5);
 u16 fn_80250560(const u16 *text, f32 scale);
 u32 fn_80250584(const u16 *text, f32 scale);
 void fn_802505F0(u32 index, GScolor<u8> color);

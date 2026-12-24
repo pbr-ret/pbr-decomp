@@ -24,6 +24,7 @@
 #include "gs/GScolor.hpp"
 #include "gs/GSfsys.hpp"
 #include "gs/GSmem.hpp"
+#include "gs/GSmenuModule.hpp"
 #include "gs/GSrender.hpp"
 #include "gs/GSscene.hpp"
 #include "gs/GSthread.hpp"
@@ -35,9 +36,6 @@
 #include <string.h>
 
 #include "common.hpp"
-
-// TODO GSmenuModule.hpp has it as a static method, but symbols.txt names a plain function.
-void fn_80203950(GSobject *object);
 
 extern "C" {
 // TODO Replace with proper imports: two methods of GSrender, which belong in its header
@@ -678,7 +676,7 @@ void fn_800E59D4(s32 arg0, u8 arg1) {
 }
 
 // TODO Sets _1ee of the current record.
-void fn_800E59FC(u8 arg0) {
+void fn_800E59FC(s8 arg0) {
     lbl_8047D604._00[lbl_8047D604._0c]._000._1ee = arg0;
 }
 
@@ -1210,7 +1208,7 @@ void fn_800E69A4(u32 id, BOOL arg1, BOOL arg2, BOOL arg3) {
         }
         fn_8003D48C(model, TRUE);
         fn_8003B8D4(model, fn_8000739C());
-        fn_80203950(model->_C04);
+        GSmenuModule::fn_80203950(model->_C04);
         GSvec position(0.f, 0.f, 0.f);
         fn_8003881C(model, &position);
         // The animation to start, from the trainer and _544_0.
@@ -1232,7 +1230,7 @@ void fn_800E69A4(u32 id, BOOL arg1, BOOL arg2, BOOL arg3) {
             for (s32 i = 0; i < 50; i++) {
                 GSobject *object = getPart(parts, i / 5, i % 5);
                 if (object) {
-                    fn_80203950(object);
+                    GSmenuModule::fn_80203950(object);
                 }
             }
         }

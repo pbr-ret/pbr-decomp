@@ -1850,7 +1850,7 @@ void fn_80250420(const u16 *text, s16 x, s16 y, GScolor<u8> color, f32 scale, u8
 }
 
 // TODO Name: same as fn_80250420 for a text ID.
-void fn_802504A0(u32 message, s32 x, s32 y, GScolor<u8> color, f32 scale, u8 arg5) {
+void fn_802504A0(u32 message, s16 x, s16 y, GScolor<u8> color, f32 scale, u8 arg5) {
     lbl_80497FEC.fn_8024B364(message, lbl_804FD8A0);
     lbl_80497FEC.fn_8024D918(lbl_804FD8A0, x, y, 16384.0f * scale, GScolor<u8>(color), arg5, TRUE);
 }
