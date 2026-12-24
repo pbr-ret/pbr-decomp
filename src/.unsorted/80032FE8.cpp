@@ -875,8 +875,8 @@ void fn_800353FC(Unk80035380 *viewport, u32 id) {
             camera->_4e0 = (scene->_104 & CAMERA_PROJECTION_MASK) == GS_CAMERA_PERSPECTIVE ? scene->_168 : 0.f;
             camera->_004[0].fn_80050388();
             camera->_001 = 1;
-            fn_800410AC(camera, &viewport->_04->_1ac);
-            fn_80042534(camera, &viewport->_04->_1c4);
+            fn_800410AC(camera, viewport->_04->_1ac);
+            fn_80042534(camera, viewport->_04->_1c4);
         }
     }
     viewport->_08 = id;
@@ -1063,8 +1063,8 @@ void fn_80035AB8(Unk80035380 *viewport) {
                 entry->_4e0 = (camera->_104 & CAMERA_PROJECTION_MASK) == GS_CAMERA_PERSPECTIVE ? camera->_168 : 0.f;
                 entry->_004[0].fn_80050388();
                 entry->_001 = 1;
-                fn_800410AC(entry, &camera->_1ac);
-                fn_80042534(entry, &camera->_1c4);
+                fn_800410AC(entry, camera->_1ac);
+                fn_80042534(entry, camera->_1c4);
             }
         }
     }
