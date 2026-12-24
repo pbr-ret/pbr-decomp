@@ -1137,7 +1137,30 @@ config.libs = [
                 cflags=cflags_runtime,
                 mw_version=config.linker_version,
             ),
-            Object(NonMatching, ".unsorted/801C9584.cpp"),
+            Object(
+                Matching,
+                ".unsorted/801C9584.cpp",
+                cflags=[*cflags_msl, "-lang=c"],
+                mw_version="GC/3.0a3",
+            ),
+            Object(
+                Matching,
+                ".unsorted/801CA0F4.cpp",
+                cflags=[*cflags_msl, "-lang=c"],
+                mw_version="GC/3.0a3",
+            ),
+            Object(
+                Matching,
+                ".unsorted/801CCBCC.cpp",
+                cflags=[*cflags_msl, "-lang=c"],
+                mw_version="GC/3.0a3",
+            ),
+            Object(
+                Matching,
+                ".unsorted/801CFC00.cpp",
+                cflags=[*cflags_msl, "-lang=c"],
+                mw_version="GC/3.0a3",
+            ),
             Object(
                 Matching,
                 ".unsorted/801D8C30.cpp",
