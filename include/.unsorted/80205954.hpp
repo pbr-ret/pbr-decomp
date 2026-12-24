@@ -12,6 +12,7 @@ void fn_80207018(_UnkParticleStruct_1 *arg0);
 void fn_802070E4(_UnkParticleStruct_1 *arg0);
 void fn_8020764C(_UnkParticleStruct_1 *arg0);
 void fn_802077D8(_UnkParticleStruct_1 *arg0);
+f32 fn_80207814(_UnkParticleStruct_1 *arg0);
 // TODO Name; how long the particle effect lasts
 f32 fn_80207840(_UnkParticleStruct_1 *arg0);
 u32 fn_80207864(_UnkParticleStruct_1 *arg0);

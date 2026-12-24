@@ -1505,7 +1505,8 @@ s32 fn_80099AE0(const GSvec2 *position, s32 count, f32 rotation) {
         length = EPSILON;
     }
     direction *= 1.0f / length;
-    f32 angle = 180.0f - 57.29578f * atan2f(direction.x, direction.y);
+    f32 angle = 57.29578f * atan2f(direction.x, direction.y);
+    angle = 180.0f - angle;
     s32 partAngle = 360 / count;
     f32 offset = (s32)(57.29578f * -rotation);
     if (offset < 0.0f) {
