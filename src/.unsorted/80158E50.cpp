@@ -519,9 +519,15 @@ u32 fn_8015BEF0(Unk80158E50 *obj, Unk8015AAF0 *arg) {
     return fn_8015AAF0(obj, arg, obj->_194);
 }
 void fn_8015C0A0(void) {}
+}
+
+// TODO Name: fn_80060B30 gives it the player who chooses, or 0, for its message, and 0 after.
 void fn_8015D340(u8 v) {
     lbl_8048773C._1B8 = v;
 }
+
+extern "C" {
+
 void fn_8015D350(u32 v) {
     lbl_8063EFF0 = v;
 }

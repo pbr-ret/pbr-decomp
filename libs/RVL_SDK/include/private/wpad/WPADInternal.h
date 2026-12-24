@@ -249,6 +249,9 @@ typedef struct WPADCB {
 
 extern WPADCB _wpd[WPAD_MAX_CONTROLLERS];
 extern WPADCB* _wpdcb[WPAD_MAX_CONTROLLERS];
+extern u8 _gametype;
+extern const char* _gamecode;
+extern u16 _gameTitle[16 + 1];
 
 void WPADiInitSub();
 

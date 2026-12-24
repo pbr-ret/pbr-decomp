@@ -25,7 +25,7 @@ BOOL fn_800310D8(AppScript *script, s32 command, Unk8022DD34 *args, Unk8022DD34 
 
     switch (command) {
         case 0x1: {
-            Unk800478E4 *newSequence = fn_8004DD98(pool);
+            Unk800478E4 *newSequence = pool->fn_8004DD98();
             if (newSequence != NULL) {
                 result->_0 = 0x2C;
                 result->_2 = 1;
@@ -35,7 +35,7 @@ BOOL fn_800310D8(AppScript *script, s32 command, Unk8022DD34 *args, Unk8022DD34 
         }
         case 0x2:
             if (sequence != NULL) {
-                fn_8004DDCC(pool, sequence);
+                pool->fn_8004DDCC(sequence);
                 args[0]._0 = 1;
                 args[0]._2 = 0;
                 args[0]._4.asInt = 0;
@@ -44,7 +44,7 @@ BOOL fn_800310D8(AppScript *script, s32 command, Unk8022DD34 *args, Unk8022DD34 
         case 0x11: {
             char path[0x80];
             sprintf(path, "script/esq/%s", toString(&args[1], script->_9A0));
-            if (fn_80047B7C(sequence, path)) {
+            if (sequence->fn_80047B7C(path)) {
                 result->setInt(1);
             } else {
                 result->setInt(0);
@@ -53,23 +53,23 @@ BOOL fn_800310D8(AppScript *script, s32 command, Unk8022DD34 *args, Unk8022DD34 
         }
         case 0x18:
             if (args[1]._0 == 0x21 && args[1]._4.asModel != NULL) {
-                fn_80047EE4(sequence, args[1]._4.asModel);
+                sequence->fn_80047EE4(args[1]._4.asModel);
             } else {
-                fn_80047EE4(sequence, NULL);
+                sequence->fn_80047EE4(NULL);
             }
             break;
-        case 0x12: fn_80048208(sequence, args[1].toFloat()); break;
-        case 0x23: fn_800481EC(sequence); break;
-        case 0x13: fn_800482AC(sequence); break;
-        case 0x15: result->setInt(fn_8004828C(sequence, args[1].toInt())); break;
-        case 0x21: result->setInt(fn_8004828C(sequence, 0)); break;
+        case 0x12: sequence->fn_80048208(args[1].toFloat()); break;
+        case 0x23: sequence->fn_800481EC(); break;
+        case 0x13: sequence->fn_800482AC(); break;
+        case 0x15: result->setInt(sequence->fn_8004828C(args[1].toInt())); break;
+        case 0x21: result->setInt(sequence->fn_8004828C(0)); break;
         case 0x16: result->setFloat(sequence->_10); break;
         case 0x17: result->setFloat(sequence->_0c); break;
         case 0x19:
             result->setInt(0);
             if (args[1]._0 == 1) {
                 Unk80024914 *obj = lbl_8063E9B0;
-                if (obj != NULL && fn_80047BDC(sequence, fn_80025368(obj), args[1].toInt())) {
+                if (obj != NULL && sequence->fn_80047BDC(fn_80025368(obj), args[1].toInt())) {
                     result->setInt(1);
                 }
             }
@@ -77,7 +77,7 @@ BOOL fn_800310D8(AppScript *script, s32 command, Unk8022DD34 *args, Unk8022DD34 
         case 0x20:
             result->setInt(0);
             if (args[1]._0 == 1) {
-                if (fn_80047BDC(sequence, args[1].toInt(), args[2].toInt())) {
+                if (sequence->fn_80047BDC(args[1].toInt(), args[2].toInt())) {
                     result->setInt(1);
                 }
             }

@@ -1,10 +1,13 @@
 #pragma once
 
+#include <cwchar>
 #include <private/ios/types.h>
 #include <revolution/nhttp.h>
 #include <revolution/os.h>
 #include <revolution/soex.h>
 #include <revolution/types.h>
+
+struct Unk80424F60;
 
 // State of an RC4 stream.
 // size: 0x104
@@ -106,18 +109,279 @@ struct Unk802F361C {
     /* 0x20 */ u8 _unk20[0x20];
 };
 
+// Configuration for sending a DS program, kept by fn_802F4650.
+// size: 0x184
+struct Unk802F4650 {
+    /* 0x00 */ void *(*_00)(u32 size);
+    /* 0x04 */ void (*_04)(void *block);
+    /* 0x08 */ s32 _08;
+    /* 0x0C */ u32 _0C;
+    /* 0x10 */ s32 _10;
+    /* 0x14 */ u32 _14;
+    /* 0x18 */ u8 _18;
+    /* 0x1C */ const wchar_t *_1C;
+    /* 0x20 */ const wchar_t *_20;
+    /* 0x24 */ const wchar_t *_24;
+    /* 0x28 */ s32 _28;
+    /* 0x2C */ void *_2C; // program
+    /* 0x30 */ void *_30;
+    /* 0x34 */ void *_34;
+    /* 0x38 */ s32 _38;
+    /* 0x3C */ s32 _3C;
+    /* 0x40 */ u8 _unk40[0x144];
+};
+
+// Station that receives the program.
+// size: 0x28
+struct Unk802F4B30 {
+    /* 0x00 */ u32 _00;
+    /* 0x04 */ u32 _04;
+    /* 0x08 */ u16 _08;
+    /* 0x0A */ u16 _0A[10];
+    /* 0x1E */ u8 _1E[6]; // address
+    /* 0x24 */ u32 _24;
+};
+
 typedef void (*Unk802F0588Callback)(s32 type, Unk802F361C *event);
 typedef void (*Unk802F13A0Callback)(s32 result, Unk802F13A0 *message);
+
+// Request of SOGetInterfaceOpt, followed by the length and the value of the option.
+// size: 0x40
+struct SOInterfaceOptRequest {
+    /* 0x00 */ IOSIoVector mVectors[3];
+    /* 0x18 */ u8 _unk18[0x8];
+    /* 0x20 */ s32 mLevel;
+    /* 0x24 */ s32 mName;
+    /* 0x28 */ u8 _unk28[0x18];
+};
+
+// Answer to SOGetAddrInfo.
+// size: 0x834
+struct SOAddrInfoBuffer {
+    /* 0x000 */ SOAddrInfo mInfos[35];
+    /* 0x460 */ u8 mAddresses[35][28];
+};
+
+struct Unk802EF150;
+struct Unk802EF9A0;
+
+// Segments of a transfer.
+enum Unk802EEC4C {
+    UNK802EEC4C_0,
+    UNK802EEC4C_1,
+    UNK802EEC4C_2,
+    UNK802EEC4C_COUNT,
+};
+
+// Text of at most 10 characters. The characters have 16 bits, the least significant byte first.
+// size: 0x16
+struct Unk802EEB88 {
+    /* 0x0 */ u8 _0_4 : 4;
+    /* 0x0 */ u8 _0_0 : 4;
+    /* 0x1 */ u8 mLength;
+    /* 0x2 */ u8 mText[20];
+};
+
+// size: 0x20
+struct Unk802EFCD0 {
+    /* 0x00 */ u8 _0[4];
+    /* 0x04 */ Unk802EEB88 mText;
+    /* 0x1A */ u8 _unk1A[0x2];
+    /* 0x1C */ u8 _1C;
+    /* 0x1D */ u8 _unk1D[0x3];
+};
+
+// size: 0x34
+struct Unk802EF004 {
+    /* 0x00 */ s32 mState;
+    /* 0x04 */ Unk802EF9A0 *mTransfer;
+    /* 0x08 */ Unk802EFCD0 _8;        // received in 5 parts of at most 6 bytes
+    /* 0x28 */ u32 mReceivedParts[1]; // one bit for each part
+    /* 0x2C */ u32 mReceivedPartCount;
+    /* 0x30 */ u32 mBlock;
+};
+
+typedef void (*Unk802EF150Callback)(Unk802EF150 *parent, s32 event, u32 arg);
+
+// State of the parent. A set of entries is a u16 with one bit for each entry of mEntries.
+// size: 0x378
+struct Unk802EF150 {
+    /* 0x000 */ Unk802EF150Callback mCallback;
+    /* 0x004 */ Unk802EF9A0 *mFirst;
+    /* 0x008 */ s32 mLockCount;
+    /* 0x00C */ BOOL mInterrupts; // before the first lock
+    /* 0x010 */ Unk802EF9A0 *_10;
+    /* 0x014 */ u16 _14;
+    /* 0x016 */ u8 _16;
+    /* 0x017 */ u8 _17;
+    /* 0x018 */ Unk802EF9A0 *_18; // last transfer chosen to send its header
+    /* 0x01C */ Unk802EF9A0 *_1C; // last transfer chosen to send a block
+    /* 0x020 */ u32 _20;
+    /* 0x024 */ u32 mMessageSize;
+    /* 0x028 */ Unk802EF004 mEntries[16];
+    /* 0x368 */ u16 _368; // entries in state 1 that have not sent their 5 parts
+    /* 0x36A */ u16 _36A; // entries in state 7
+    /* 0x36C */ u16 _36C; // entries that asked for no known transfer, or got the choice 0 in state 2
+    /* 0x36E */ u16 _36E; // entries in state 6
+    /* 0x370 */ u16 _370; // entries that asked for a transfer without a free place
+    /* 0x372 */ u16 _372; // numbers of the transfers for which a block was reported since the last message
+    /* 0x374 */ u8 _unk374[0x4];
+};
+
+// size: 0x10
+struct Unk802EEDC8Segment {
+    /* 0x0 */ u8 _unk0[0x4];
+    /* 0x4 */ u8 mAddress[4];
+    /* 0x8 */ u8 mSize[4];
+    /* 0xC */ u8 _unkC[0x4];
+};
+
+// size: 0xE4
+struct Unk802EEDC8Header {
+    /* 0x00 */ u8 _unk0[0xC];
+    /* 0x0C */ Unk802EEDC8Segment mSegments[UNK802EEC4C_COUNT];
+    /* 0x3C */ u8 _unk3C[0xA8];
+};
+
+// Block-transfer information: three segments cut into blocks of one size.
+// size: 0xF0
+struct Unk802EEDC8 {
+    /* 0x00 */ u32 mBlockSize;
+    /* 0x04 */ u16 mBlockCount;
+    /* 0x06 */ u16 mFirstBlock[UNK802EEC4C_COUNT]; // of each segment
+    /* 0x0C */ Unk802EEDC8Header mHeader;
+};
+
+// One block.
+// size: 0xC
+struct Unk802EEEC8 {
+    /* 0x0 */ s32 mSegment; // Unk802EEC4C
+    /* 0x4 */ u32 mOffset;
+    /* 0x8 */ u32 mSize;
+};
+
+typedef BOOL (*Unk802EF9A0Read)(Unk802EF9A0 *transfer, u8 *dest, const Unk802EEEC8 *block);
+
+// Start of the data of a transfer, which holds the three segments. The first one starts with this structure.
+// size: >= 0x34
+struct Unk802F428C {
+    /* 0x00 */ u8 _unk0[0x20];
+    /* 0x20 */ u8 _20[4]; // offset of segment 1
+    /* 0x24 */ u8 _unk24[0xC];
+    /* 0x30 */ u8 _30[4]; // offset of segment 2
+};
+
+// Something that the parent sends, in a list.
+// size: 0x5D8
+struct Unk802EF9A0 {
+    /* 0x000 */ Unk802EF9A0 *mNext;
+    /* 0x004 */ const Unk802F428C *mSource;
+    /* 0x008 */ Unk802EF9A0Read mRead;
+    /* 0x00C */ u8 _unkC[0x236];
+    /* 0x242 */ u8 mMaxEntries;
+    /* 0x243 */ u8 _unk243[0x121];
+    /* 0x364 */ u8 _364[4];
+    /* 0x368 */ u8 _368_2 : 6;
+    /* 0x368 */ u8 _368_0 : 2;
+    /* 0x369 */ u8 _unk369;
+    /* 0x36A */ u8 _36A;
+    /* 0x36B */ u8 _unk36B[0x16D];
+    /* 0x4D8 */ u16 mEntries;
+    /* 0x4DA */ u16 _4DA;
+    /* 0x4DC */ Unk802EEDC8 mBlocks;
+    /* 0x5CC */ u16 mBlock;
+    /* 0x5CE */ u16 mLastBlock;
+    /* 0x5D0 */ u16 _5D0; // entries that receive the blocks
+    /* 0x5D2 */ u16 _5D2;
+    /* 0x5D4 */ u16 _5D4; // entries that receive the header
+    /* 0x5D6 */ u8 _unk5D6[0x2];
+};
+
+// Message to or from the entries of a set.
+// size: 0x8
+struct Unk802EF9A0Message {
+    /* 0x0 */ u8 *mData;
+    /* 0x4 */ u16 mSize;
+    /* 0x6 */ u16 mEntries;
+};
+
+// Argument of event 1 of the parent.
+// size: 0x8
+struct Unk802F0418 {
+    /* 0x0 */ s32 mEntry;
+    /* 0x4 */ s32 _4;
+};
+
+// size: 0xC0
+struct Unk802F433C {
+    /* 0x00 */ u8 _unk0[0x50];
+    /* 0x50 */ u8 _50[0x70];
+};
+
+// Configuration and work of MPDL.
+// size: >= 0x108
+struct Unk802F4910 {
+    /* 0x00 */ u8 _unk0[0x4];
+    /* 0x04 */ void (*mFree)(void *block);
+    /* 0x08 */ u8 _unk8[0x28];
+    /* 0x30 */ Unk802EF150 *mParent;
+    /* 0x34 */ Unk802EF9A0 *mTransfer;
+    /* 0x38 */ BOOL _38;
+    /* 0x3C */ BOOL _3C;
+    /* 0x40 */ u8 _unk40[0x2C];
+    /* 0x6C */ u32 mMessageSize;
+};
 
 // The libraries are C code.
 extern "C" {
 s32 NCDSetNwc24Permission(BOOL permission);
 s32 NCDiGetWirelessMacAddress(u8 *macAddress);
+s32 NCDiGetEnabledConfigList(u32 *wired, u32 *wireless, u32 *other);
 void fn_802EE638(u8 *table, u32 polynomial);
 void fn_802EE6D8(u32 *table, u32 polynomial);
 u32 fn_802EE848(const u32 *table, const u8 *data, u32 size);
-s32 fn_802F4D18();
-s32 fn_802F4FE8(s32 arg0, s32 arg1);
+u8 fn_802EE98C(u32 value);
+u16 fn_802EE9E4(const u8 *data);
+int fn_802EEB4C(const u8 *left, const u8 *right, u32 size);
+u32 fn_802EEB88(u8 *dest, u32 size, const u16 *text);
+BOOL fn_802EEC4C(s32 segment, u32 address, u32 size, BOOL arg3, BOOL *arg4);
+u32 fn_802EEDC8(Unk802EEDC8 *blocks, const Unk802EEDC8Header *header, u32 messageSize);
+BOOL fn_802EEEC8(const Unk802EEDC8 *blocks, u32 block, Unk802EEEC8 *result);
+BOOL fn_802EEF54(u32 *bits, u32 count, u32 index);
+BOOL fn_802EEFA0(Unk802EF150 *parent);
+void fn_802EF004(Unk802EF150 *parent, s32 index, s32 state);
+void fn_802EF150(Unk802EF150 *parent, Unk802EF150Callback callback, const u16 *text, u32 arg3, u32 messageSize);
+s32 fn_802EF244(Unk802EF150 *parent, Unk802F433C *arg1);
+void fn_802EF76C(Unk802EF150 *parent, s32 index);
+void fn_802EF850(Unk802EF150 *parent, s32 index);
+void fn_802EF9A0(Unk802EF150 *parent, Unk802EF9A0Message *message);
+void fn_802EFCD0(Unk802EF150 *parent, s32 index, const Unk802EF9A0Message *message);
+BOOL fn_802F0418(Unk802EF150 *parent, s32 index, s32 arg2);
+s32 fn_802F0588(Unk80424F60 *arg0);
+s32 fn_802F0760();
+s32 fn_802F1234(const u8 *arg0, u32 size);
+s32 fn_802F1308(BOOL arg0);
+s32 fn_802F1354(BOOL arg0);
+s32 fn_802F13A0(
+    const u8 *data, u32 size, u32 entries, s32 arg3, void *arg4, Unk802F13A0Callback callback, Unk802F13A0 *message);
+s32 fn_802F1BB8(u32 arg0);
+s32 fn_802F1CD4();
+s32 fn_802F38A8();
+void *fn_802F4008(void *dest, int value, u32 size);
+void *fn_802F400C(const void *source, void *dest, u32 size);
+BOOL fn_802F428C(Unk802EF9A0 *transfer, u8 *dest, const Unk802EEEC8 *block);
+void *fn_802F433C(void *arg);
+void fn_802F4420(s32 result, Unk802F13A0 *sent);
+s32 fn_802F4650(Unk802F4650 *config);
+s32 fn_802F4910();
+u32 fn_802F49BC();
+BOOL fn_802F4B30(s32 station, Unk802F4B30 *info);
+u32 fn_802F4C20();
+u32 fn_802F4CF8();
+void fn_802F4D00(BOOL arg0, BOOL arg1);
+int fn_802F4D18();
+int NETiGetConnectionTypeFromConfigList(u32 wired, u32 wireless, u32 other);
+int NETGetStartupErrorCodeEx(int error, int connectionType);
 void fn_802F5198(void *arg0);
 SOSysWork *SOiGetSysWork();
 BOOL SOiIsBufferAddrCheck();
@@ -132,6 +396,7 @@ int SOiWaitForDHCPEx(int timeOut);
 int fn_802F61FC(int pf, int type, int protocol);
 int fn_802F6374(int s, int arg1);
 int fn_802F6428(int s, void *sockAddr);
+int SOGetSockName(int s, void *sockAddr);
 int fn_802F6D84(const char *caller, int s, void *buf, int len, int flags, void *sockFrom);
 int fn_802F7024(const char *caller, int s, const void *buf, int len, int flags, const void *sockTo);
 void fn_80300C10(Unk80300C10 *state, const u8 *key, u32 keySize);
@@ -147,6 +412,18 @@ enum {
     UNK802F9978_FAILED   = -1001,
     UNK802F9978_CANCELED = -1002, // mIsCanceled of the request is set
     UNK802F9978_1003     = -1003, // offset past the end of the buffer
+};
+
+// Position from which fn_802F974C looks for the end of the first line. The result code is the 3 characters before it.
+enum {
+    UNK802F974C_START = 12,
+};
+
+// Errors of the socket and SSL functions that fn_802F9D24 and NHTTPi_SocSend report as 0 bytes.
+enum {
+    UNK802F9D24_SOCKET_56 = -56,
+    UNK802F9D24_SSL_7     = -7,
+    UNK802F9D24_SSL_6     = -6,
 };
 
 // State that NHTTPi_GetBgnEndInfoP returns.
@@ -431,9 +708,10 @@ void NHTTPi_destroyCommThread(Unk802FFEE4 *arg0, Unk802FFED0 *arg1);
 void NHTTPi_idleCommThread(Unk802FFEE4 *arg0);
 void NHTTPi_kickCommThread(Unk802FFEE4 *arg0);
 void *NHTTPi_CommThreadProc(void *arg);
-s32 NHTTPi_findNextLineHdrRecvBuf(NHTTPResponse *response, s32 start, s32 end, s32 *colon, s32 *lineEndSize);
-s32 NHTTPi_skipSpaceHdrRecvBuf(NHTTPResponse *response, s32 start, s32 end);
-BOOL NHTTPi_loadFromHdrRecvBuf(NHTTPResponse *response, char *dest, s32 position, s32 size);
+s32 NHTTPi_findNextLineHdrRecvBuf(const NHTTPResponse *response, s32 start, s32 end, s32 *colon, s32 *lineEndSize);
+s32 NHTTPi_skipSpaceHdrRecvBuf(const NHTTPResponse *response, s32 start, s32 end);
+s32 fn_802F8908(const NHTTPResponse *response, s32 start, s32 end, const char *text, char terminator);
+BOOL NHTTPi_loadFromHdrRecvBuf(const NHTTPResponse *response, char *dest, s32 position, s32 size);
 BOOL NHTTPi_isRecvBufFull(NHTTPResponse *response, u32 position);
 s32 NHTTPi_RecvBuf(NHTTPRequest *request, s32 socket, s32 position, s32 flags);
 s32 NHTTPi_RecvBufN(NHTTPRequest *request, s32 socket, u32 position, s32 size, s32 flags);
@@ -452,14 +730,15 @@ s32 NHTTP_SendRequestAsync(Unk8057AAE0 *arg0, NHTTPRequest *request);
 BOOL NHTTP_CancelRequestAsync(Unk8057AAE0 *arg0, s32 id);
 void NHTTPi_cancelAllRequests(Unk8057AAE0 *arg0);
 void NHTTP_DestroyResponse(Unk802FFEEC *lock, NHTTPResponse *response);
+s32 fn_802F974C(const NHTTPResponse *response, const char *name, s32 *position);
 s32 NHTTPi_SocOpen(NHTTPRequest *request);
 s32 NHTTPi_SocClose(Unk802FFEEC *lock, NHTTPRequest *request, s32 socket);
 s32 NHTTPi_SocConnect(Unk802FFED0 *arg0, Unk802FFEEC *lock, NHTTPRequest *request, s32 socket, u32 address, s32 port);
 s32 fn_802F9A38(Unk802FFED0 *arg0, Unk802FFEEC *lock, NHTTPRequest *request, s32 socket);
 s32 fn_802F9B80(s32 socket, char *dest, s32 size, s32 flags);
-s32 fn_802F9D24(NHTTPRequest *request, s32 socket, char *dest, s32 size, s32 flags);
+s32 fn_802F9D24(const NHTTPRequest *request, s32 socket, char *dest, s32 size, s32 flags);
 s32 NHTTPi_SocSend_sub(s32 socket, const char *data, s32 size, s32 flags);
-s32 NHTTPi_SocSend(NHTTPRequest *request, s32 socket, const char *data, s32 size, s32 flags);
+s32 NHTTPi_SocSend(const NHTTPRequest *request, s32 socket, const char *data, s32 size, s32 flags);
 void NHTTPi_SocCancel(Unk802FFEEC *lock, NHTTPRequest *request, s32 socket);
 u32 NHTTPi_resolveHostname(NHTTPRequest *request, const char *name);
 void NHTTPi_memcpy(void *dest, const void *source, s32 size);
@@ -543,6 +822,8 @@ s32 NHTTPi_GetVirtualContentLength(Unk802FEB18 *connection);
 s32 fn_802FFF1C(u32 arg0, const char *arg1);
 s32 fn_80300058(s32 arg0, s32 arg1);
 s32 fn_80300120(s32 arg0);
+s32 fn_803001CC(s32 id, char *dest, s32 size);
+s32 fn_8030048C(s32 id, const char *data, s32 size);
 s32 fn_8030074C(s32 arg0);
 s32 fn_803007F8(s32 arg0, const char *arg1, u32 arg2, const char *arg3, u32 arg4);
 s32 fn_80300964(s32 arg0);

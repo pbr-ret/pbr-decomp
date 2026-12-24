@@ -5,6 +5,8 @@
 
 #include <revolution/types.h>
 
+class GStexture;
+
 struct Unk80249D38_D38 {
     /* 0x0 */ u16 _00;
     /* 0x2 */ u16 _02;
@@ -74,7 +76,7 @@ void fn_8024B9C4(Unk80249D38 *obj, u32 a, u32 b, u32 c);
 void fn_8024BED0(Unk80249D38 *obj, u32 index);
 void fn_8024C19C(Unk80249D38 *obj, u32 index);
 void fn_8024C504(Unk80249D38 *obj, Unk8015AAF0 *track);
-void fn_8024F8C8(Unk80249D38 *obj, u32 a);
+void fn_8024F8C8(Unk80249D38 *obj, GStexture *texture, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 }
 
 void fn_8025005C(void *file);
@@ -85,7 +87,10 @@ void fn_8025007C(void *file);
 void fn_8025008C(void *file);
 u32 fn_8025009C(u32 message, s32 x, s32 y, s16 arg3, s16 arg4, u32 color, u32 arg6, u32 arg7);
 void fn_80250134(u32 message, s32 x, s32 y, s16 arg3, s16 arg4, u32 color);
+void fn_802501AC(const u16 *text, u32 arg1, s32 x, s32 y, s16 arg4, s16 arg5, u32 color);
+void fn_80250220(u32 message, s32 x, s32 y, s16 arg3, s16 arg4, u32 color);
 void fn_802502BC();
+u32 fn_802502D4(u32 value);
 BOOL fn_802502E4(u32 value);
 const u16 *fn_802502F4(u32 textID);
 void fn_80250360(void *block);
@@ -94,4 +99,8 @@ s16 fn_802503D8(u32 key, u16 *out);
 void fn_80250420(const u16 *text, s16 x, s16 y, GScolor<u8> color, f32 scale, u8 arg5);
 u16 fn_80250560(const u16 *text, f32 scale);
 void fn_802505F0(u32 index, GScolor<u8> color);
+void fn_80250644(GStexture *texture, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
 void fn_80250654(u8 v);
+u8 fn_80250664();
+void fn_80250ECC(f32 v);
+void fn_80250ED4();

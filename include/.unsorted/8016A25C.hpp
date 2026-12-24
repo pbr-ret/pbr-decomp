@@ -49,6 +49,8 @@ struct Unk8048CD90 {
 
 extern s32 lbl_8063F170;
 extern Unk8048CD90 lbl_8048CD90;
+extern s32 lbl_8048CDD8[4];
+extern s32 lbl_8063F1CC;
 
 void fn_8016A25C();
 void fn_8016A640();

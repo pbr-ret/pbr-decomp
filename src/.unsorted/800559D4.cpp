@@ -313,7 +313,7 @@ void fn_800562E4() {
 }
 
 // TODO Whether object _1044 is in state 3.
-BOOL fn_800562F8() {
+u32 fn_800562F8() {
     return fn_80253DD0(lbl_8063D4A0->_1044) == 3;
 }
 
@@ -1183,11 +1183,11 @@ void fn_800584D4() {
 // TODO Starts the first countdown from the value of fn_8011C974.
 void fn_800584E8() {
     Unk8011C974 *state = fn_8011C974();
-    if (state->_0094 == 0) {
+    if (state->_008a._0a == 0) {
         lbl_8063D4A0->_0008.b10 = 0;
     } else {
         lbl_8063D4A0->_0008.b10 = 1;
-        lbl_8063D4A0->_108c = 60.0f * state->_0094;
+        lbl_8063D4A0->_108c = 60.0f * state->_008a._0a;
         lbl_8063D4A0->_1088 = 0.0f;
         lbl_8063D4A0->_0008.b5 = 0;
     }
@@ -1196,11 +1196,11 @@ void fn_800584E8() {
 // TODO Starts the second countdown from the value of fn_8011C974.
 void fn_80058580() {
     Unk8011C974 *state = fn_8011C974();
-    if (state->_0092 == 0) {
+    if (state->_008a._08 == 0) {
         lbl_8063D4A0->_0008.b8 = 0;
     } else {
         lbl_8063D4A0->_0008.b8 = 1;
-        lbl_8063D4A0->_1094 = state->_0092;
+        lbl_8063D4A0->_1094 = state->_008a._08;
         lbl_8063D4A0->_1090 = 0.0f;
         lbl_8063D4A0->_0008.b4 = 0;
     }
@@ -1208,7 +1208,7 @@ void fn_80058580() {
 
 // TODO Whether the first countdown is over.
 BOOL fn_80058610() {
-    if (fn_8011C974()->_0094 == 0) {
+    if (fn_8011C974()->_008a._0a == 0) {
         return 0;
     }
     return lbl_8063D4A0->_1088 >= lbl_8063D4A0->_108c;
@@ -1216,7 +1216,7 @@ BOOL fn_80058610() {
 
 // TODO Whether the second countdown is over.
 BOOL fn_80058660() {
-    if (fn_8011C974()->_0092 == 0) {
+    if (fn_8011C974()->_008a._08 == 0) {
         return 0;
     }
     return lbl_8063D4A0->_1090 >= lbl_8063D4A0->_1094;
@@ -1224,7 +1224,7 @@ BOOL fn_80058660() {
 
 // TODO Time left in the first countdown.
 int fn_800586B0() {
-    if (fn_8011C974()->_0094 == 0) {
+    if (fn_8011C974()->_008a._0a == 0) {
         return 0;
     }
     if (lbl_8063D4A0->_1088 >= lbl_8063D4A0->_108c) {
@@ -1235,7 +1235,7 @@ int fn_800586B0() {
 
 // TODO Time left in the second countdown.
 int fn_80058714() {
-    if (fn_8011C974()->_0092 == 0) {
+    if (fn_8011C974()->_008a._08 == 0) {
         return 0;
     }
     if (lbl_8063D4A0->_1090 >= lbl_8063D4A0->_1094) {

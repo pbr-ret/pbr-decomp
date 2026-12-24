@@ -123,5 +123,7 @@ u32 fn_8015ABD8(Unk80158E50 *obj, Unk8015AAF0 *arg, s32 member, u32 kind);
 }
 
 void fn_8015C308(s32 id, const void *value);
+void fn_8015C73C(u32 message, f32 left, f32 right, f32 top, f32 bottom);
 void fn_8015C4F4(s32 arg0, u32 message);
 void fn_8015CC78(u32 value, s16 digitCount, s32 id, s32 arg3);
+void fn_8015D340(u8 v);
