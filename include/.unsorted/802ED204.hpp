@@ -485,7 +485,7 @@ struct Unk802EF004 {
     /* 0x08 */ Unk802EFCD0 _8;        // received in 5 parts of at most 6 bytes
     /* 0x28 */ u32 mReceivedParts[1]; // one bit for each part
     /* 0x2C */ u32 mReceivedPartCount;
-    /* 0x30 */ u32 mBlock;
+    /* 0x30 */ s32 mBlock;
 };
 
 typedef void (*Unk802EF150Callback)(Unk802EF150 *parent, s32 event, u32 arg);
@@ -753,6 +753,7 @@ void fn_802F3DB8(u16 arg0);
 u32 fn_802F3F18();
 void *fn_802F4008(void *dest, int value, u32 size);
 void *fn_802F400C(const void *source, void *dest, u32 size);
+void fn_802F40FC(Unk802EF150 *parent, s32 event, u32 arg);
 BOOL fn_802F428C(Unk802EF9A0 *transfer, u8 *dest, const Unk802EEEC8 *block);
 void *fn_802F433C(void *arg);
 void fn_802F4420(s32 result, Unk802F13A0 *sent);

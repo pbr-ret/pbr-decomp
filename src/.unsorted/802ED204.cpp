@@ -225,6 +225,7 @@ enum {
     MPDL_ERR_NOT_RUNNING = -236, // fn_802F4650 also returns it when MPDL is already running
 };
 
+extern Unk802F4B30 lbl_80579200[16];
 extern Unk802F433C lbl_80579480;
 extern Unk802F13A0 lbl_80579540;
 extern u8 lbl_80579580[];
@@ -2590,6 +2591,116 @@ void *fn_802F28AC(void *arg) {
     return NULL;
 }
 
+static inline BOOL hasNoStations() {
+    return lbl_80643030->mStations == 0;
+}
+
+static inline void pauseOneMillisecond() {
+    OSSetAlarm(&lbl_80643030->mPauseAlarm, OSMicrosecondsToTicks(1000), fn_802F3078);
+    OSWaitSemaphore(&lbl_80643030->mPauseSemaphore);
+}
+
+// TODO Does not match yet: thread that sends the blocks to the stations and waits for their answers. The game has a
+// conditional branch over a jump where the compiler makes one branch, at the continue, the goto and the two breaks.
+void *fn_802F2958(void *arg) {
+    u32 stations = 0;
+    BOOL last;
+    Unk802F28AC *block;
+    Unk802F2DFC *data;
+    s32 size;
+    u16 asked;
+    u32 answered;
+    s32 count;
+    s32 result;
+
+    while (TRUE) {
+        OSMessage message;
+
+        while (hasNoStations()) {
+            if (OSReceiveMessage(&lbl_80643030->mReceivedQueue, &message, 0) && message == (void *)NULL) {
+                goto end;
+            }
+            fn_802F1B0C(32);
+            pauseOneMillisecond();
+            OSWaitSemaphore(&lbl_80643030->mPeriodSemaphore);
+        }
+        if (OSReceiveMessage(&lbl_80643030->mCheckQueue, &message, 0)) {
+            fn_802F2CA0();
+            if (lbl_80643030->mConfiguration._38 == 0) {
+                fn_802F1014();
+            }
+        }
+        if (OSReceiveMessage(&lbl_80643030->mPeriodQueue, &message, 0)) {
+            if (lbl_80643030->mConfiguration._38 != 0) {
+                fn_802F1014();
+            }
+            count = lbl_80643030->mConfiguration._38;
+            if (count <= 0 || count > 6) {
+                count = 6;
+            }
+            lbl_80643030->_6DE0 = count;
+            stations = (u16)lbl_80643030->mStations;
+        }
+        if (lbl_80643030->_6DE0 <= 1) {
+            last = TRUE;
+        } else {
+            last = FALSE;
+        }
+        result = fn_802F18FC(lbl_80643030->mSendBuffer, sizeof(lbl_80643030->mSendBuffer), stations, last);
+        if (result < 0) {
+            continue;
+        }
+        size = result;
+        memset(&lbl_80643030->_5540, 0, sizeof(lbl_80643030->_5540));
+        lbl_80643030->_5540._0 = 0;
+        lbl_80643030->_5540._2 = 0;
+        lbl_80643030->_5540._4 = 0;
+        lbl_80643030->_5540._6 = lbl_80643030->mConfiguration._2C + 4;
+        lbl_80643030->_5540.mStations = stations;
+        if (last) {
+            lbl_80643030->_5540._A = fn_802F2FA8(size, lbl_80643030->_5540._6, lbl_80643030->_5540.mStations);
+        } else {
+            lbl_80643030->_5540._A = 0;
+        }
+        lbl_80643030->_5540._C = 0;
+        asked = lbl_80643030->_5540.mStations;
+        if (fn_802F0F80(lbl_80643030->mSendBuffer, size, &lbl_80643030->_5540) == 0) {
+            OSMessage received;
+
+            OSReceiveMessage(&lbl_80643030->mReceivedQueue, &received, OS_MESSAGE_BLOCK);
+            block = (Unk802F28AC *)received;
+            if (block == (void *)NULL) {
+                break;
+            }
+            data = block->mData;
+            size = block->mSize;
+            memset(block, 0, sizeof(*block));
+            OSSendMessage(&lbl_80643030->mBlockQueue, block, OS_MESSAGE_BLOCK);
+            answered = fn_802F2DFC(data, size, asked);
+        } else {
+            OSMessage received;
+
+            if (OSReceiveMessage(&lbl_80643030->mReceivedQueue, &received, 0) == TRUE && received == (void *)NULL) {
+                break;
+            }
+            answered = 0;
+        }
+        if ((asked & 0xFFFE) == answered) { // without station 0
+            BOOL enabled = OSDisableInterrupts();
+            lbl_80643030->_6DE0--;
+            OSRestoreInterrupts(enabled);
+        } else if (last) {
+            stations &= ~answered;
+        }
+        pauseOneMillisecond();
+        if (lbl_80643030->_6DE0 <= 0) {
+            OSWaitSemaphore(&lbl_80643030->mPeriodSemaphore);
+        }
+    }
+end:
+    return NULL;
+}
+
 // TODO: disconnects the stations that sent nothing for the time of the configuration.
 void fn_802F2CA0() {
     OSTick veryLateTick;
@@ -3134,6 +3245,55 @@ void *fn_802F4008(void *dest, int value, u32 size) {
 // TODO: memcpy for wdp_parent.c, with the source first.
 void *fn_802F400C(const void *source, void *dest, u32 size) {
     return memcpy(dest, source, size);
+}
+
+static inline void setInformation(Unk802EF150 *parent, u16 index) {
+    Unk802EEB88 *text = &parent->mEntries[index]._8.mText;
+    Unk802F4B30 *information = &lbl_80579200[index];
+
+    information->_00 = text->_0_4;
+    information->_04 = text->_0_0;
+    information->_08 = text->mLength;
+    memcpy(information->_0A, text->mText, sizeof(information->_0A));
+    information->_24 = 0;
+}
+
+// TODO: callback of the parent.
+void fn_802F40FC(Unk802EF150 *parent, s32 event, u32 arg) {
+    u16 index;
+
+    switch (event) {
+        case 0:
+            index = arg;
+            switch (parent->mEntries[index].mState) {
+                case 2:
+                    if (!lbl_80640208) {
+                        fn_802F0418(parent, index, 3);
+                        setInformation(parent, index);
+                    } else {
+                        fn_802F0418(parent, index, 0);
+                    }
+                    break;
+                case 3:
+                    if (lbl_80640208) {
+                        fn_802F0418(parent, index, 4);
+                    }
+                    break;
+                case 4:
+                    lbl_80579200[index]._24 =
+                        parent->mEntries[index].mBlock * 100 / parent->mEntries[index].mTransfer->mBlocks.mBlockCount;
+                    break;
+                case 5:
+                    lbl_80579200[index]._24 = 100;
+                    fn_802F0418(parent, index, 6);
+                    break;
+            }
+            break;
+        case 1:
+        case 2:
+        case 3: break;
+        case 8: lbl_8064020C |= 1 << (u16)arg; break;
+    }
 }
 
 // TODO: copies a block to dest.
