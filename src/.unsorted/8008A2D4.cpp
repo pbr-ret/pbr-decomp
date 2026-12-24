@@ -1742,18 +1742,11 @@ u16 fn_8008BFAC(u32 from, s32 direction) {
 }
 
 // TODO Name: whether no battle pass has enough Pokemon that the rules allow
-// TODO Does not match yet: allowed is in r16 instead of r25, and the offset of the slot in the two arrays in r25
-// instead of r20.
 BOOL fn_8008D5D8() {
     u8 i;
-    BOOL uniqueSpecies;
-    BOOL uniqueItems;
     u8 slot;
-    u8 minLevel;
     Unk80058EA0_1FC *member;
     u8 other;
-    BOOL duplicate;
-    BOOL allowed;
     Unk80058EA0_1FC *mon;
     u8 count;
     Unk8011C974 *obj;
@@ -1767,8 +1760,8 @@ BOOL fn_8008D5D8() {
     for (pass = 0; pass < 104; pass++) {
         u16 items[MAX_PARTY_SIZE];
         u8 maxLevel = 0;
-        minLevel = 100;
-        allowed = TRUE;
+        u8 minLevel = 100;
+        BOOL allowed = TRUE;
         count = 0;
         if (!fn_800E5AD0(pass)->_545_4) {
             continue;
@@ -1806,14 +1799,12 @@ BOOL fn_8008D5D8() {
             }
         }
         if (flags) {
-            duplicate = FALSE;
-            uniqueSpecies = flags & 0x800;
-            uniqueItems = flags & 0x1000;
+            BOOL duplicate = FALSE;
             for (slot = 0; slot < MAX_PARTY_SIZE; slot++) {
                 member = fn_800E5DEC(slot, pass);
                 if (member->_8a_7) {
                     if (fn_80056BD4(member->boxMon()) && !fn_80056E2C(member->boxMon())) {
-                        if (uniqueSpecies) {
+                        if (flags & 0x800) {
                             for (other = 0; other < MAX_PARTY_SIZE; other++) {
                                 if (other != slot &&
                                     species[other] == BoxPokemon_GetValue(member->boxMon(), MON_DATA_SPECIES, NULL)) {
@@ -1822,7 +1813,7 @@ BOOL fn_8008D5D8() {
                                 }
                             }
                         }
-                        if (uniqueItems) {
+                        if (flags & 0x1000) {
                             for (other = 0; other < MAX_PARTY_SIZE; other++) {
                                 if (other != slot && items[other] != 0 &&
                                     items[other] == BoxPokemon_GetValue(member->boxMon(), MON_DATA_HELD_ITEM, NULL)) {

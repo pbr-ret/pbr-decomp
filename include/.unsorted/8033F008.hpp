@@ -59,7 +59,8 @@ enum Unk80341390State {
     UNK_80341390_CONNECTING   = 1,
     UNK_80341390_CONNECTED    = 2,
     UNK_80341390_LOGGED_IN    = 3, // "\logout\" is only sent in this state
-    UNK_80341390_DISCONNECTED = 4
+    UNK_80341390_DISCONNECTED = 4,
+    UNK_80341390_5            = 5 // fn_8033DEC8 does not report that the server closed the connection
 };
 
 // What fn_80348138 finds about a socket that connects.
@@ -601,10 +602,11 @@ struct Unk8033E8C8 {
 // size: 0x18
 struct Unk8033F178 {
     /* 0x00 */ s32 _00; // index
-    /* 0x04 */ u8 _unk4[0x4];
+    /* 0x04 */ s32 _04;
     /* 0x08 */ char *_08;
     /* 0x0C */ char *_0C;
-    /* 0x10 */ u8 _unk10[0x8];
+    /* 0x10 */ u32 _10; // IP address
+    /* 0x14 */ s32 _14; // port
 };
 
 // Data of a call of type UNK_8033FD28_ERROR.
@@ -809,6 +811,20 @@ struct Unk80346F10 {
     /* 0x40 */ char **_40;
 };
 
+// Whether fn_80346260 has more answers to a search.
+enum Unk80346AC0More {
+    UNK_80346AC0_MORE = 0x600,
+    UNK_80346AC0_DONE = 0x601
+};
+
+// Answer to a search that fn_80345FD0 starts.
+// size: 0x10
+struct Unk80346AC0 {
+    /* 0x0 */ u8 _unk0[0x8];
+    /* 0x8 */ Unk80346AC0More _8; // fn_80346260 searches again if the callback keeps UNK_80346AC0_MORE
+    /* 0xC */ u8 _unkC[0x4];
+};
+
 // Data of a call of type UNK_8033FD28_4, also the answer to a request of type UNK_80343EDC_SEARCH that failed.
 // size: 0x10
 struct Unk803471CC {
@@ -850,14 +866,18 @@ struct Unk80347E24 {
 // size: 0x4A8
 struct Unk8033DB54 {
     /* 0x000 */ char _000[0x100]; // text of the last error
-    /* 0x100 */ u8 _unk100[0x4];
-    /* 0x104 */ BOOL _104; // whether fn_80341430 keeps the Unk8033F178 of the profiles
-    /* 0x108 */ u8 _unk108[0x6F];
+    /* 0x100 */ BOOL _100;        // whether fn_8033D46C keeps the profiles
+    /* 0x104 */ BOOL _104;        // whether fn_80341430 keeps the Unk8033F178 of the profiles
+    /* 0x108 */ BOOL _108;        // whether nothing is sent: the callbacks get no data of the server
+    /* 0x10C */ BOOL _10C;
+    /* 0x110 */ char _110[31];
+    /* 0x12F */ char _12F[21];
+    /* 0x144 */ char _144[51];
     /* 0x177 */ char _177[31];
     /* 0x198 */ s32 _198; // sent after "\sesskey\"
     /* 0x19C */ s32 _19C;
-    /* 0x1A0 */ s32 _1A0; // profile id, sent after "\pid\" to a peer
-    /* 0x1A4 */ u8 _unk1A4[0x4];
+    /* 0x1A0 */ s32 _1A0;            // profile id, sent after "\pid\" to a peer
+    /* 0x1A4 */ s32 _1A4;            // last parameter of fn_8033DB54
     /* 0x1A8 */ Unk8033CE74 _1A8[9]; // set by fn_8033CE74. fn_8033FC68 calls the first
     /* 0x1F0 */ s32 _1F0;            // socket
     /* 0x1F4 */ Unk80341390State _1F4;
@@ -869,10 +889,12 @@ struct Unk8033DB54 {
     /* 0x224 */ s32 _224;         // port of _220
     /* 0x228 */ s32 _228;         // number of the next request
     /* 0x22C */ s32 _22C;         // number of requests of type UNK_80343EDC_SEARCH
-    /* 0x230 */ u8 _unk230[0x204];
-    /* 0x434 */ s32 _434;  // number of the last error
-    /* 0x438 */ BOOL _438; // whether fn_8033E1AC ends the connection
-    /* 0x43C */ u8 _unk43C[0x4];
+    /* 0x230 */ s32 _230;         // sent after "\status\"
+    /* 0x234 */ char _234[0x100]; // sent after "\statstring\"
+    /* 0x334 */ char _334[0x100]; // sent after "\locstring\"
+    /* 0x434 */ s32 _434;         // number of the last error
+    /* 0x438 */ BOOL _438;        // whether fn_8033E1AC ends the connection
+    /* 0x43C */ s32 _43C;
     /* 0x440 */ Unk80343EDC *_440; // requests
     /* 0x444 */ Unk80336828 *_444; // profiles by profile id
     /* 0x448 */ s32 _448;          // number of profiles
@@ -882,7 +904,10 @@ struct Unk8033DB54 {
     /* 0x458 */ Unk8033FD28 *_458; // last call that waits
     /* 0x45C */ Unk8033F31C _45C;  // written by fn_80342440
     /* 0x46C */ Unk8033F31C _46C;  // written by fn_80342440
-    /* 0x47C */ u8 _unk47C[0x2C];
+    /* 0x47C */ u8 _unk47C[0x8];
+    /* 0x484 */ s32 _484; // second parameter of fn_8033DB54
+    /* 0x488 */ s32 _488; // third parameter of fn_8033DB54
+    /* 0x48C */ u8 _unk48C[0x1C];
 };
 
 // Byte buffer that is filled from its start.
@@ -1083,13 +1108,18 @@ struct Unk8033C2A4 {
 // size: 0x68
 struct Unk8033C430 {
     /* 0x00 */ u32 _00[5];
-    /* 0x14 */ u8 _unk14[0x54];
+    /* 0x14 */ u32 _14; // low word of the number of bits
+    /* 0x18 */ u32 _18; // high word of the number of bits
+    /* 0x1C */ s16 _1C; // number of bytes in _1E
+    /* 0x1E */ u8 _1E[0x40];
+    /* 0x60 */ BOOL _60; // whether the hash is ended
+    /* 0x64 */ s32 _64;  // error, returned by the next calls
 };
 
 // Big number, lowest word first. fn_8033BF10 reverses its bytes.
 // size: 0x104
 struct Unk8033BF10 {
-    /* 0x000 */ s32 _000; // number of words
+    /* 0x000 */ u32 _000; // number of words
     /* 0x004 */ u32 _004[64];
 };
 
@@ -1570,13 +1600,6 @@ void fn_803390EC(const char *source, char *destination, s32 length, s32 alphabet
 void *fn_80339314(u32 size);
 void *fn_80339324(void *block, u32 size);
 void fn_80339338(void *block);
-s32 fn_80339694(const Unk80339694 *key, const u8 *data, s32 length, u8 *destination);
-BOOL fn_8033BF10(Unk8033BF10 *number);
-void fn_8033BF60(Unk8033C2A4 *cipher, const u8 *key, s32 length);
-void fn_8033C2A4(Unk8033C2A4 *cipher, const u8 *source, u8 *destination, s32 length);
-s32 fn_8033C430(Unk8033C430 *state);
-s32 fn_8033C49C(Unk8033C430 *state, u8 *digest);
-s32 fn_8033C68C(Unk8033C430 *state, const u8 *data, u32 size);
 BOOL fn_8033F178(Unk8033DB54 **, Unk80345578 *profile, void *index);
 Unk8033FC68Result fn_8033F1A0(Unk8033DB54 **connection, s32 profileId, BOOL send);
 Unk8033FC68Result fn_8033F31C(Unk8033DB54 **connection, Unk8033F31C *buffer, char value);
