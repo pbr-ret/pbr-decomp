@@ -18,6 +18,9 @@ block_relocations:
   - source: .text:0x8025E548
   - source: .text:0x8025E56C
   - source: .text:0x8025E580
+  # WDi_Ioctlv: the error code 0x80008000, not a reference into fn_80007FCC
+  - source: .text:0x802EDD84
+  - source: .text:0x802EDD88
 
 extract:
   - symbol: DSPInitCode

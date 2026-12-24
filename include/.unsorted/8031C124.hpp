@@ -31,7 +31,6 @@ typedef void (*Unk80330F94Callback)(s32 size, u8 aid);
 typedef void (*Unk80330FB4Callback)(u8 aid, void *data, s32 size);
 typedef void (*Unk80330FD4Callback)(s32 latency, u8 aid);
 typedef void (*Unk80331798Callback)(u8 aid);
-typedef void (*Unk8033D13CCallback)(Unk8033DB54 **arg0, void *arg1, void *param);
 
 // Levels of fn_8031CB34, which prints the name of each.
 enum Unk8031CB34 {
@@ -470,16 +469,6 @@ struct Unk8033CDDC {
     /* 0x4 */ s32 _4;   // length of _0
 };
 
-// Status of a friend.
-// size: 0x210
-struct Unk8033D5AC {
-    /* 0x000 */ s32 _000;
-    /* 0x004 */ s32 _004;
-    /* 0x008 */ char _008[0x100];
-    /* 0x108 */ char _108[0x100];
-    /* 0x208 */ u8 _unk208[0x8];
-};
-
 // The library is C code.
 extern "C" {
 s32 fn_8031C124(const u8 *src, u32 srcSize, char *dst, u32 dstSize);
@@ -743,10 +732,6 @@ void fn_803392F8(void *(*allocate)(u32 size),
                  void (*free)(void *block),
                  void *(*reallocate)(void *block, u32 size),
                  void *(*allocateAligned)(u32 align, u32 size));
-s32 fn_8033CE38(Unk8033DB54 **arg0);
-s32 fn_8033D13C(Unk8033DB54 **arg0, s32 arg1, s32 arg2, s32 arg3, Unk8033D13CCallback callback, void *param);
-s32 fn_8033D794(Unk8033DB54 **arg0, s32 profileId);
-s32 fn_8033D80C(Unk8033DB54 **arg0, s32 profileId);
 s32 fn_8035858C();
 s32 fn_803585A4();
 }
