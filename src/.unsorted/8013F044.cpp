@@ -62,7 +62,6 @@ static inline const wchar_t *fn_8014DCF4Inline(void) {
 // TODO Replace with proper imports
 extern "C" {
 void fn_800E7044();
-void fn_8009FC9C();
 void fn_800E71B0(int, Unk800E71B0);
 void fn_802504A0(int, int, int, GXColor, int, f32);
 }

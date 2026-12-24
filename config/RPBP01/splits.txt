@@ -367,6 +367,11 @@ src/.unsorted/8009C1A8.cpp:
 src/.unsorted/8009F6C4.cpp:
 	.text       start:0x8009F6C4 end:0x800AA038
 	.ctors      start:0x803E1F54 end:0x803E1F58
+	.data       start:0x8040F090 end:0x8040F450
+	.bss        start:0x8047BDE0 end:0x8047C1F8
+	.sdata      start:0x8063D4F8 end:0x8063D500
+	.sbss       start:0x8063EE90 end:0x8063EEA0
+	.sdata2     start:0x80640ED8 end:0x80640F30
 
 src/.unsorted/800AA038.cpp:
 	.text       start:0x800AA038 end:0x800AA470
@@ -655,6 +660,8 @@ src/.unsorted/80177C24.cpp:
 src/.unsorted/8017B4B8.cpp:
 	.text       start:0x8017B4B8 end:0x8017C588
 	.ctors      start:0x803E201C end:0x803E2020
+	.bss        start:0x8048DF68 end:0x8048DFA8
+	.sbss       start:0x8063F220 end:0x8063F230
 
 src/.unsorted/8017C588.cpp:
 	.text       start:0x8017C588 end:0x8017C980
@@ -1865,6 +1872,7 @@ libs/RVL_SDK/src/os/OSMutex.c:
 
 src/.unsorted/8026FC14.cpp:
 	.text       start:0x8026FC14 end:0x8026FC90
+	.sbss       start:0x8063FAD0 end:0x8063FAD8
 
 libs/RVL_SDK/src/os/OSReset.c:
 	.text       start:0x8026FC90 end:0x802703DC
@@ -2275,6 +2283,7 @@ libs/RVL_SDK/src/ipc/fs.c:
 
 src/.unsorted/802A5B28.cpp:
 	.text       start:0x802A5B28 end:0x802A5B84
+	.sbss       start:0x806400F0 end:0x806400F4
 
 libs/RVL_SDK/src/wpad/WPAD.c:
 	.text       start:0x802A5B84 end:0x802AD0D4
@@ -2336,6 +2345,8 @@ libs/RVL_SDK/src/nand/NANDCore.c:
 
 src/.unsorted/802EA66C.cpp:
 	.text       start:0x802EA66C end:0x802EA94C
+	.data       start:0x80445780 end:0x80445868
+	.sdata      start:0x8063DD70 end:0x8063DD80
 
 libs/RVL_SDK/src/sc/scsystem.c:
 	.text       start:0x802EA94C end:0x802EC320
@@ -2355,6 +2366,10 @@ libs/RVL_SDK/src/sc/scapi_prdinfo.c:
 
 src/.unsorted/802EC97C.cpp:
 	.text       start:0x802EC97C end:0x802ECCF8
+	.rodata     start:0x803FE0B8 end:0x803FE0F8
+	.sdata      start:0x8063DE88 end:0x8063DEA0
+	.sbss       start:0x806401E8 end:0x806401EE
+	.sdata2     start:0x80642A90 end:0x80642A98
 
 libs/RVL_SDK/src/arc/arc.c:
 	.text       start:0x802ECCF8 end:0x802ED204
