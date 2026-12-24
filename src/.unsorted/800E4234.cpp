@@ -965,8 +965,8 @@ void fn_800E6478() {
     lbl_8047D604._38[3] = 0xFF;
 }
 
-// TODO Sets the entry _fc_5_4 of _38.
-void fn_800E6498(u8 arg0) {
+// TODO Sets the entry _fc_5_4 of _38. It does not use the texture, which fn_800CACF8 gives.
+void fn_800E6498(u8 arg0, GStexture *texture) {
     if (lbl_8047D604._fc_5_4 <= 3) {
         lbl_8047D604._38[lbl_8047D604._fc_5_4] = arg0;
     }
