@@ -12,3 +12,4 @@ struct Unk80131CF0 {
 
 void fn_80131CF0();
 void fn_801332E8(u32 arg0);
+void fn_80133344();
