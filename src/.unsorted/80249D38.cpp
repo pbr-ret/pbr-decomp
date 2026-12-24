@@ -501,21 +501,20 @@ void fn_802503F0(Unk8015AAF0 *track) {
 void fn_80250400(u32 a, u32 b, u32 c) {
     fn_8024B9C4(&lbl_80497FEC, a, b, c);
 }
-
-void fn_80250644(u32 a) {
-    fn_8024F8C8(&lbl_80497FEC, a);
 }
+
+// TODO Name
+void fn_80250644(GStexture *texture, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
+    fn_8024F8C8(&lbl_80497FEC, texture, arg1, arg2, arg3, arg4);
 }
 
 void fn_80250654(u8 v) {
     fn_8024F958(&lbl_80497FEC, v);
 }
 
-extern "C" {
-
+// TODO Name
 u8 fn_80250664(void) {
     return fn_8024F964(&lbl_80497FEC);
-}
 }
 
 // TODO role: sets a float global; the next function sets it to 0.59
