@@ -449,6 +449,12 @@ src/.unsorted/8013F044.cpp:
 src/.unsorted/8014FEA8.cpp:
 	.text       start:0x8014FEA8 end:0x80151474
 	.ctors      start:0x803E1FA0 end:0x803E1FA4
+	.rodata     start:0x803FC3D0 end:0x803FC3E8
+	.data       start:0x8041E210 end:0x8041E228
+	.bss        start:0x804872A0 end:0x80487380
+	.sdata      start:0x8063D588 end:0x8063D590
+	.sbss       start:0x8063EFB8 end:0x8063EFC0
+	.sdata2     start:0x80641480 end:0x80641488
 
 src/.unsorted/80151474.cpp:
 	.text       start:0x80151474 end:0x80155B50
