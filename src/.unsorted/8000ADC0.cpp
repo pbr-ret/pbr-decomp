@@ -15,6 +15,7 @@
 #include ".unsorted/8038F1CC.hpp"
 #include "ds/battle/battle_lib.hpp"
 #include "ds/battle/battle_system.hpp"
+#include "ds/pokemon.hpp"
 #include "gs/GSmath.hpp"
 #include "gs/GSthread.hpp"
 
@@ -4563,124 +4564,112 @@ void fn_80015D38(Unk8063E970 *p) {
     }
 }
 
+// The two inline functions below are expanded in the original; the unit has dont_inline on.
+#pragma push
+#pragma dont_inline off
+// Returns one 16-bit value (what) of the Pokemon in slot of the party of side.
+static inline u16 readPokemon(Unk8063E970 *arg0, int side, u8 slot, int what) {
+    return fn_8000DFC4(arg0, side, slot, what, 0);
+}
+
+// Copies the species, status, volatile status, HP and HP ratio of battler i, whose party is side, or zeros when it has
+// no usable Pokemon.
+static inline void
+readBattler(Unk8063E970 *arg0, u8 i, int side, u16 *arg3, u16 *arg4, u32 *arg5, u16 *arg6, f32 *arg7) {
+    BattleSystem *battleSys = fn_803AC828();
+    u8 slot = BattleContext_Get(battleSys, BattleSystem_GetBattleContext(battleSys), BATTLECTX_SELECTED_PARTY_SLOT, i);
+    u16 hp = readPokemon(arg0, side, slot, MON_DATA_HP);
+    if (slot < 6 && hp) {
+        u16 species = readPokemon(arg0, side, slot, MON_DATA_SPECIES);
+        arg3[i] = species;
+        u16 status = BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_STATUS, NULL);
+        arg4[i] = status;
+        u32 volatileStatus =
+            BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_VOLATILE_STATUS, NULL);
+        arg5[i] = volatileStatus;
+        arg6[i] = hp;
+        u16 maxHp = readPokemon(arg0, side, slot, MON_DATA_MAX_HP);
+        arg7[i] = (f32)hp / (f32)maxHp;
+    } else {
+        arg3[i] = 0;
+        arg4[i] = 0;
+        arg5[i] = 0;
+        arg6[i] = 0;
+        arg7[i] = 0.0f;
+    }
+}
+
 // TODO Name: counts the usable party members of each side in arg1 and arg2, fills the 0x2860 and 0x2878 tables, then
 // copies the species, status, volatile status, HP and HP ratio of each battler; called by fn_8000E06C
-// TODO Does not match yet: the loop indices and the HP and status locals take other registers.
 void fn_80015E7C(Unk8063E970 *arg0, u8 *arg1, u8 *arg2, u16 *arg3, u16 *arg4, u32 *arg5, u16 *arg6, f32 *arg7) {
-    u16 hp0, hp1, hp2, hp3, maxHp0, maxHp1, maxHp2, maxHp3, status0, status1, status2, status3;
     u8 count;
     *arg1 = 0;
     *arg2 = 0;
     count = arg0->_003e;
     if (arg0->_003f == 2) {
         for (u8 i = 0; i < 6; i++) {
-            status0 = fn_8000DFC4(arg0, 0, i, 0x9f, 0);
-            status1 = fn_8000DFC4(arg0, 1, i, 0x9f, 0);
+            u16 status0 = readPokemon(arg0, 0, i, MON_DATA_STATUS);
+            u16 status1 = readPokemon(arg0, 1, i, MON_DATA_STATUS);
             arg0->_2860[0][i] = status0;
             arg0->_2860[1][i] = status1;
-            maxHp0 = fn_8000DFC4(arg0, 0, i, 0xa3, 0);
-            maxHp1 = fn_8000DFC4(arg0, 1, i, 0xa3, 0);
-            hp0 = fn_8000DFC4(arg0, 0, i, 0xa2, 0);
-            hp1 = fn_8000DFC4(arg0, 1, i, 0xa2, 0);
+            u16 maxHp0 = readPokemon(arg0, 0, i, MON_DATA_MAX_HP);
+            u16 maxHp1 = readPokemon(arg0, 1, i, MON_DATA_MAX_HP);
+            u16 hp0 = readPokemon(arg0, 0, i, MON_DATA_HP);
+            u16 hp1 = readPokemon(arg0, 1, i, MON_DATA_HP);
             arg0->_2878[0][i] = maxHp0 ? hp0 * 100 / maxHp0 : 0;
             arg0->_2878[1][i] = maxHp1 ? hp1 * 100 / maxHp1 : 0;
-            if ((u16)fn_8000DFC4(arg0, 0, i, 5, 0) && hp0) {
+            if (readPokemon(arg0, 0, i, MON_DATA_SPECIES) && hp0) {
                 (*arg1)++;
             }
-            if ((u16)fn_8000DFC4(arg0, 1, i, 5, 0) && hp1) {
+            if (readPokemon(arg0, 1, i, MON_DATA_SPECIES) && hp1) {
                 (*arg2)++;
             }
         }
         for (u8 i = 0; i < count; i++) {
             int side = i & 1;
-            BattleSystem *battleSys = fn_803AC828();
-            u8 slot = BattleContext_Get(battleSys,
-                                        BattleSystem_GetBattleContext(battleSys),
-                                        BATTLECTX_SELECTED_PARTY_SLOT,
-                                        i);
-            u16 hp = fn_8000DFC4(arg0, side, slot, 0xa2, 0);
-            if (slot < 6 && hp) {
-                u16 species = fn_8000DFC4(arg0, side, slot, 5, 0);
-                arg3[i] = species;
-                u16 status = BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_STATUS, NULL);
-                arg4[i] = status;
-                u32 volatileStatus =
-                    BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_VOLATILE_STATUS, NULL);
-                arg5[i] = volatileStatus;
-                arg6[i] = hp;
-                u16 maxHp = fn_8000DFC4(arg0, side, slot, 0xa3, 0);
-                arg7[i] = (f32)hp / (f32)maxHp;
-            } else {
-                arg3[i] = 0;
-                arg4[i] = 0;
-                arg5[i] = 0;
-                arg6[i] = 0;
-                arg7[i] = 0.0f;
-            }
+            readBattler(arg0, i, side, arg3, arg4, arg5, arg6, arg7);
         }
     } else {
         for (u8 i = 0; i < 6; i++) {
-            status0 = fn_8000DFC4(arg0, 0, i, 0x9f, 0);
-            status1 = fn_8000DFC4(arg0, 1, i, 0x9f, 0);
-            status2 = fn_8000DFC4(arg0, 2, i, 0x9f, 0);
-            status3 = fn_8000DFC4(arg0, 3, i, 0x9f, 0);
+            u16 status0 = readPokemon(arg0, 0, i, MON_DATA_STATUS);
+            u16 status1 = readPokemon(arg0, 1, i, MON_DATA_STATUS);
+            u16 status2 = readPokemon(arg0, 2, i, MON_DATA_STATUS);
+            u16 status3 = readPokemon(arg0, 3, i, MON_DATA_STATUS);
             arg0->_2860[0][i] = status0;
             arg0->_2860[1][i] = status1;
             arg0->_2860[2][i] = status2;
             arg0->_2860[3][i] = status3;
-            maxHp0 = fn_8000DFC4(arg0, 0, i, 0xa3, 0);
-            maxHp1 = fn_8000DFC4(arg0, 1, i, 0xa3, 0);
-            maxHp2 = fn_8000DFC4(arg0, 2, i, 0xa3, 0);
-            maxHp3 = fn_8000DFC4(arg0, 3, i, 0xa3, 0);
-            hp0 = fn_8000DFC4(arg0, 0, i, 0xa2, 0);
-            hp1 = fn_8000DFC4(arg0, 1, i, 0xa2, 0);
-            hp2 = fn_8000DFC4(arg0, 2, i, 0xa2, 0);
-            hp3 = fn_8000DFC4(arg0, 3, i, 0xa2, 0);
+            u16 maxHp0 = readPokemon(arg0, 0, i, MON_DATA_MAX_HP);
+            u16 maxHp1 = readPokemon(arg0, 1, i, MON_DATA_MAX_HP);
+            u16 maxHp2 = readPokemon(arg0, 2, i, MON_DATA_MAX_HP);
+            u16 maxHp3 = readPokemon(arg0, 3, i, MON_DATA_MAX_HP);
+            u16 hp0 = readPokemon(arg0, 0, i, MON_DATA_HP);
+            u16 hp1 = readPokemon(arg0, 1, i, MON_DATA_HP);
+            u16 hp2 = readPokemon(arg0, 2, i, MON_DATA_HP);
+            u16 hp3 = readPokemon(arg0, 3, i, MON_DATA_HP);
             arg0->_2878[0][i] = maxHp0 ? hp0 * 100 / maxHp0 : 0;
             arg0->_2878[1][i] = maxHp1 ? hp1 * 100 / maxHp1 : 0;
             arg0->_2878[2][i] = maxHp2 ? hp2 * 100 / maxHp2 : 0;
             arg0->_2878[3][i] = maxHp3 ? hp3 * 100 / maxHp3 : 0;
-            if ((u16)fn_8000DFC4(arg0, 0, i, 5, 0) && hp0) {
+            if (readPokemon(arg0, 0, i, MON_DATA_SPECIES) && hp0) {
                 (*arg1)++;
             }
-            if ((u16)fn_8000DFC4(arg0, 2, i, 5, 0) && hp2) {
+            if (readPokemon(arg0, 2, i, MON_DATA_SPECIES) && hp2) {
                 (*arg1)++;
             }
-            if ((u16)fn_8000DFC4(arg0, 1, i, 5, 0) && hp1) {
+            if (readPokemon(arg0, 1, i, MON_DATA_SPECIES) && hp1) {
                 (*arg2)++;
             }
-            if ((u16)fn_8000DFC4(arg0, 3, i, 5, 0) && hp3) {
+            if (readPokemon(arg0, 3, i, MON_DATA_SPECIES) && hp3) {
                 (*arg2)++;
             }
         }
         for (u8 i = 0; i < 4; i++) {
-            BattleSystem *battleSys = fn_803AC828();
-            u8 slot = BattleContext_Get(battleSys,
-                                        BattleSystem_GetBattleContext(battleSys),
-                                        BATTLECTX_SELECTED_PARTY_SLOT,
-                                        i);
-            u16 hp = fn_8000DFC4(arg0, i, slot, 0xa2, 0);
-            if (slot < 6 && hp) {
-                u16 species = fn_8000DFC4(arg0, i, slot, 5, 0);
-                arg3[i] = species;
-                u16 status = BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_STATUS, NULL);
-                arg4[i] = status;
-                u32 volatileStatus =
-                    BattleMon_Get(BattleSystem_GetBattleContext(fn_803AC828()), i, BATTLEMON_VOLATILE_STATUS, NULL);
-                arg5[i] = volatileStatus;
-                arg6[i] = hp;
-                u16 maxHp = fn_8000DFC4(arg0, i, slot, 0xa3, 0);
-                arg7[i] = (f32)hp / (f32)maxHp;
-            } else {
-                arg3[i] = 0;
-                arg4[i] = 0;
-                arg5[i] = 0;
-                arg6[i] = 0;
-                arg7[i] = 0.0f;
-            }
+            readBattler(arg0, i, i, arg3, arg4, arg5, arg6, arg7);
         }
     }
 }
+#pragma pop
 
 // TODO Ends a step of the object.
 void fn_80016580(Unk8063E970 *bp) {
@@ -8000,8 +7989,8 @@ void fn_8001FC94(Unk8063E970 *p) {
 // one about the HP left (0x1D3 or 0x1D4)
 // The test for 0x1CE (less than 20 and more than 30 percent) is never true in the game either, like two tests of
 // fn_800138FC.
-// TODO Does not match yet: the record table, slotNow and nextIndex take other volatile registers (r5, r6 and r4 in the
-// target), and one subi is in another place.
+// TODO Does not match yet: the record table, slotNow, nextIndex, _04 and _14 take other volatile registers (r5, r6, r4,
+// r4 and r5 in the target), one subi is in another place, and the operands of one cmplw are swapped.
 void fn_8001FCAC(Unk8063E970 *arg0) {
     char *str = lbl_80405FC0;
     int out;
