@@ -900,7 +900,7 @@ config.libs = [
             Object(Matching, "lyt/lyt_layout.cpp"),
             Object(Matching, "lyt/lyt_picture.cpp"),
             Object(Matching, "lyt/lyt_textBox.cpp"),
-            Object(NonMatching, "lyt/lyt_window.cpp"),
+            Object(Matching, "lyt/lyt_window.cpp"),
             Object(Matching, "lyt/lyt_bounding.cpp"),
             Object(NonMatching, "lyt/lyt_material.cpp"),
             Object(Matching, "lyt/lyt_texMap.cpp"),
