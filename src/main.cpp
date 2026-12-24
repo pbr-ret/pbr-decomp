@@ -1,11 +1,20 @@
 #include "main.hpp"
 
+#include ".unsorted/8000748C.hpp"
 #include ".unsorted/800097D8.hpp"
 #include ".unsorted/8000ADC0.hpp"
+#include ".unsorted/80024914.hpp"
+#include ".unsorted/800477E8.hpp"
+#include ".unsorted/8004D724.hpp"
 #include ".unsorted/800559D4.hpp"
+#include ".unsorted/80157854.hpp"
+#include ".unsorted/80158E50.hpp"
 #include ".unsorted/8015D390.hpp"
 #include ".unsorted/80162B70.hpp"
+#include ".unsorted/80164FA0.hpp"
+#include ".unsorted/801697AC.hpp"
 #include ".unsorted/80249BA0.hpp"
+#include ".unsorted/80249D38.hpp"
 #include "gs/GScache.hpp"
 #include "gs/GSfsys.hpp"
 #include "gs/GSinput.hpp"
@@ -17,7 +26,9 @@
 #include "gs/GSthread.hpp"
 #include "gs/GStimeline.hpp"
 #include "gs/GSvideo.hpp"
+#include <nw4r/snd/snd_SoundSystem.h>
 
+#include <revolution/ai.h>
 #include <revolution/os.h>
 #include <revolution/types.h>
 #include <revolution/vi.h>
@@ -67,11 +78,18 @@ MEMHeapHandle gSoundHeap;
 MEMHeapHandle gUnkHeap4;
 MEMHeapHandle gGameHeap;
 u8 lbl_8063E8FC;
+/* 0x8063E8FD */ u8 lbl_8063E8FD;
 u8 lbl_8063E8FE;
 u8 lbl_8063E8FF;
 u8 lbl_8063E900;
+/* 0x8063E904 */ GSdvdError lbl_8063E904;
+/* 0x8063E908 */ void *lbl_8063E908;
+/* 0x8063E90C */ u32 *lbl_8063E90C;
 
 u32 lbl_8063F600;
+
+// TODO Name: line heights that fn_80006ED4 gives to the texts instead of lbl_803FD8DC.
+/* 0x803E22C0 */ static const s16 lbl_803E22C0[10] = {33, 25, 17, 33, 25, 17, 25, 17, 25, 17};
 
 // "main render"
 void fn_80006980(void) {
@@ -87,8 +105,20 @@ void fn_80006980(void) {
     }
 }
 
+// "input"
+void fn_80006A00(u32, void *) {
+    GSinputManager *inputManager = GSinput::getInputManager();
+    if (inputManager) {
+        u8 refreshRate = GSvideo::getInstance()->getRefreshRate();
+        f32 deltaTime = GSvideo::getInstance()->fn_8023FFEC() / refreshRate;
+
+        inputManager->fn_80244390(deltaTime > 0.f ? deltaTime : 0.f);
+    }
+    fn_800074C0();
+}
+
 // "main"
-void fn_80006A84(void) {
+void fn_80006A84(u32, void *) {
     fn_80055D94();
 }
 
@@ -241,4 +271,137 @@ int main(void) {
         }
         GStask::runMainTasks();
     }
+}
+
+// TODO Name: sets up the texts of the game from fsys 10, then the blocks for the message files.
+void fn_80006ED4() {
+    u16 *glyphs = (u16 *)GScache::getCachedFile(10, 0x880000);
+    u32 *messageIndex = (u32 *)GScache::getCachedFile(10, 0x8B0000);
+    if (glyphs != NULL && messageIndex != NULL) {
+        fn_8024FFC4(glyphs, messageIndex, fn_8015C320, fn_8015C308, fn_8015C35C, NULL, lbl_803E22C0);
+    }
+    GScache::freeFileCacheEntry(10, 0x880000);
+    GScache::freeFileCacheEntry(10, 0x8B0000);
+
+    fn_8025004C(GScache::getCachedFile(10, 0x8A1600));
+    fn_80250654(15);
+
+    lbl_8063E908 = GSmem::allocFromHeap(gUnkHeap2, 0xB0000);
+    lbl_8063E90C = (u32 *)GSmem::allocFromHeap(gUnkHeap2, 0xC0000);
+    fn_80058778(TRUE);
+}
+
+// TODO Name: called once by fn_80006FD4, after the other setup functions.
+void fn_80006FB0() {
+    fn_800559D4();
+    fn_80157854();
+}
+
+// TODO Name: the thread that fn_80006A88 starts; "main render" updates the sound system once lbl_8063E8FC is set.
+void *fn_80006FD4(void *) {
+    OSInitFastCast();
+
+    GSfsys::loadFsys(10);
+    fn_801697AC();
+    GStask::fn_80224074(0);
+    fn_80024E54();
+    GScache::getCachedFile(10, 0x8D1200);
+    fn_800477E8();
+    fn_8004D724();
+    fn_80006ED4();
+    fn_80006FB0();
+    lbl_8063E8FC = 1;
+
+    while (1) {
+        GSthreadManager::sInstance->sleepCurrentThread();
+    }
+}
+
+// TODO Name: the flag that fn_8000705C sets, and that fn_80007070 and the reset and power callbacks clear.
+BOOL fn_80007084() {
+    return lbl_8063E8FD;
+}
+
+// TODO Name: fn_800563EC plays a sound only when this is set.
+BOOL fn_8000708C() {
+    return fn_8000B2C8();
+}
+
+// TODO Name: restarts the game after the reset button, unless a load or a save runs.
+void fn_800071F8() {
+    if (!fn_8015D4EC()) {
+        GSinput::fn_802448BC();
+        GSfile::disableAsyncCallbacks();
+        OSSetIdleFunction(NULL, NULL, NULL, 0);
+        nw4r::snd::SoundSystem::PrepareReset();
+        nw4r::snd::SoundSystem::WaitForResetReady();
+        AIRegisterDMACallback(NULL);
+        GSrender::sInstance->fn_802310C0();
+        OSRestart(0);
+    }
+}
+
+// TODO Name: turns the console off after the power button, unless a load or a save runs.
+void fn_80007260() {
+    if (!fn_8015D4EC()) {
+        GSinput::fn_802448BC();
+        GSfile::disableAsyncCallbacks();
+        OSSetIdleFunction(NULL, NULL, NULL, 0);
+        nw4r::snd::SoundSystem::PrepareReset();
+        nw4r::snd::SoundSystem::WaitForResetReady();
+        AIRegisterDMACallback(NULL);
+        GSrender::sInstance->fn_802310C0();
+        OSShutdownSystem();
+    }
+}
+
+// TODO Name: the reset callback; main calls fn_800071F8 when lbl_8063E8FE is set.
+void fn_800072C4() {
+    if (lbl_8063E900) {
+        return;
+    }
+    if (fn_80164FA0()) {
+        lbl_8063E8FF = 1;
+        return;
+    }
+    if (!lbl_8063E8FE) {
+        lbl_8063E8FD = 0;
+    }
+    if (fn_80009838()) {
+        fn_800098FC(FALSE);
+        return;
+    }
+    lbl_8063E8FE = 1;
+}
+
+// TODO Name: the power callback; main calls fn_80007260 when lbl_8063E900 is set.
+void fn_80007338() {
+    if (fn_80009838()) {
+        fn_800098FC(TRUE);
+        return;
+    }
+    if (lbl_8063E8FE) {
+        lbl_8063E8FE = 0;
+    }
+    if (!lbl_8063E900) {
+        lbl_8063E8FD = 0;
+    }
+    lbl_8063E900 = 1;
+}
+
+// TODO Name: the seconds that animations advance by, limited to four frames.
+f32 fn_8000739C() {
+    u8 refreshRate = GSvideo::getInstance()->getRefreshRate();
+    f32 maxDeltaTime = 4.f / refreshRate;
+
+    if (GSrender::sInstance->_unkCondition1()) {
+        return 0.f;
+    }
+
+    f32 deltaTime = GSvideo::getInstance()->fn_8023FFEC() / refreshRate;
+    deltaTime = deltaTime > 0.f ? deltaTime : 0.f;
+    if (deltaTime > maxDeltaTime) {
+        deltaTime = maxDeltaTime;
+    }
+    return deltaTime;
 }

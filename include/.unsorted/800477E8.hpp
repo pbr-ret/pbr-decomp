@@ -8,6 +8,8 @@
 
 #include <revolution/types.h>
 
+void fn_800477E8();
+
 extern "C" {
 // TODO Replace with proper imports
 void fn_8003E03C(void);
