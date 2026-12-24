@@ -770,6 +770,8 @@ src/.unsorted/801C6B64.cpp:
 	extab       start:0x800064E0 end:0x80006520
 	extabindex  start:0x800066C0 end:0x800066F0
 	.text       start:0x801C6B64 end:0x801C77C0
+	.rodata     start:0x803FC6C0 end:0x803FC6D8
+	.sbss       start:0x8063F280 end:0x8063F288
 
 libs/Runtime/src/__init_cpp_exceptions.cpp:
 	.text       start:0x801C77C0 end:0x801C7830
@@ -780,6 +782,7 @@ libs/Runtime/src/__init_cpp_exceptions.cpp:
 
 src/.unsorted/801C7830.cpp:
 	.text       start:0x801C7830 end:0x801C7894
+	.bss        start:0x8048EAE0 end:0x8048EAF0
 
 libs/MSL_C/src/ansi_files.c:
 	extab       start:0x80006520 end:0x80006538
