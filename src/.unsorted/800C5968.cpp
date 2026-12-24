@@ -50,21 +50,6 @@ struct Byte8C {
     u8 b, c, d, e;
 };
 
-struct Sub1638 {
-    u32 x0;
-    u8 pad4[0x60];
-    u32 x64;
-    u8 pad68[0xa36 - 0x68];
-    u8 xa36;
-    u8 xa37;
-    u8 xa38;
-};
-
-struct Obj1638 {
-    u8 pad[0x1638];
-    Sub1638 *p;
-};
-
 struct Rect6 {
     f32 v[11];
 };
@@ -82,7 +67,6 @@ struct MsgObj {
     u8 x8, x9;
 };
 
-extern u16 lbl_8047D1D8[];
 extern Rect8 lbl_80416AB8[];
 
 extern f32 lbl_80641078;
@@ -2101,7 +2085,7 @@ void fn_800D2508(s16 a, Unk8025402C *b) {
             }
         }
     }
-    buf = lbl_8047D1D8 + slot * 0x20;
+    buf = lbl_8047D1D8[slot];
     idx = idx + base;
     switch (type) {
         case 2:
@@ -2128,7 +2112,7 @@ void fn_800D2508(s16 a, Unk8025402C *b) {
             b->_24[3] = 21.0f;
             fn_80253E8C(a, b, 5, &tmp);
             o = tmp;
-            o->p = lbl_8047D1D8 + (slot + 8) * 0x20;
+            o->p = lbl_8047D1D8[slot + 8];
             Unk80058EA0 *q = fn_800E5AD0(lbl_8047CE18[idx]._0_7_1);
             void *pk = fn_800E5DEC(0, lbl_8047CE18[idx]._0_7_1);
             switch (q->_000._01c) {
@@ -2176,7 +2160,7 @@ void fn_800D2A20(s16 a, Unk8025402C *b) {
         case 8:
             fn_80253E8C(a, b, 5, &tmp);
             o = tmp;
-            o->p = lbl_8047D1D8;
+            o->p = lbl_8047D1D8[0];
             if (fn_800BA578() == 3) {
                 fn_802503D8(0x2d38, o->p);
             } else {
@@ -2192,7 +2176,7 @@ void fn_800D2A20(s16 a, Unk8025402C *b) {
         case 10:
             fn_80253E8C(a, b, 5, &tmp);
             o = tmp;
-            o->p = lbl_8047D1D8 + 0x20;
+            o->p = lbl_8047D1D8[1];
             if (fn_800BA578() == 3) {
                 fn_802503D8(0x2d39, o->p);
             } else {
@@ -2597,24 +2581,25 @@ void fn_800D2BF4(s16 a, Unk802540F8 *b) {
 #undef DIM
 #undef SETC
 
-extern "C" void fn_800D642C(Obj1638 *o, int a, int b, int c) {
-    if (a) {
-        o->p->xa36 = 1;
+// TODO Does what GSrender::setEfbUpdate does.
+void fn_800D642C(GSrender *render, bool colorEnable, bool alphaEnable, bool zEnable) {
+    if (colorEnable) {
+        render->getState()->mCurr.mColorUpdateEnable = GX_TRUE;
     } else {
-        o->p->xa36 = 0;
+        render->getState()->mCurr.mColorUpdateEnable = GX_FALSE;
     }
-    if (b) {
-        o->p->xa37 = 1;
+    if (alphaEnable) {
+        render->getState()->mCurr.mAlphaUpdateEnable = GX_TRUE;
     } else {
-        o->p->xa37 = 0;
+        render->getState()->mCurr.mAlphaUpdateEnable = GX_FALSE;
     }
-    if (c) {
-        o->p->xa38 = 1;
+    if (zEnable) {
+        render->getState()->mCurr.mZUpdateEnable = GX_TRUE;
     } else {
-        o->p->xa38 = 0;
+        render->getState()->mCurr.mZUpdateEnable = GX_FALSE;
     }
-    o->p->x64 |= 4;
-    o->p->x0 |= 0x40;
+    render->getState()->_64 |= (1 << 2);
+    render->getState()->_0 |= (1 << 6);
 }
 
 f32 fn_800D64BC(s16 v) {
