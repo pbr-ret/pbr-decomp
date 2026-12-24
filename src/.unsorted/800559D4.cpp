@@ -1332,11 +1332,11 @@ void fn_80058CBC(Unk80058EA0 *arg0) {
 }
 
 // TODO Removes the marker inserted by fn_80058CBC.
-void fn_80058E34(u16 *arg0) {
+void fn_80058E34(Unk80058EA0 *arg0) {
     int i;
-    if (arg0[2] == 0xffff && arg0[3] == 0x13) {
+    if (arg0->_000._004[0] == 0xffff && arg0->_000._004[1] == 0x13) {
         for (i = 0; i < 10; i++) {
-            arg0[2 + i] = arg0[4 + i];
+            arg0->_000._004[i] = arg0->_000._004[i + 2];
         }
     }
 }
