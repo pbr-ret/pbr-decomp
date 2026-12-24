@@ -13,6 +13,8 @@ struct Unk8000748C {
 };
 
 void fn_800074D4();
+void fn_800074E8();
+void fn_80007500();
 u32 fn_80007578(u32 arg0);
 
 extern "C" {
