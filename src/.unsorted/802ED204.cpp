@@ -41,9 +41,15 @@ enum {
 };
 
 enum {
-    NCD_PROFILE_WIRED = 0x1,
-    NCD_PROFILE_DHCP  = (1 << NCD_DHCP_FLAG) | (1 << NCD_DNS_FLAG),
-    NCD_PROFILE_PROXY = 0x10,
+    NCD_PROFILE_WIRED   = 0x1,
+    NCD_PROFILE_DHCP    = (1 << NCD_DHCP_FLAG) | (1 << NCD_DNS_FLAG),
+    NCD_PROFILE_PROXY   = 0x10,
+    NCD_PROFILE_ENABLED = 0x80,
+};
+
+// Values of NCDWirelessProfile::configMethod.
+enum {
+    NCD_CONFIG_METHOD_1 = 1, // in a list of its own
 };
 
 enum {
@@ -125,13 +131,17 @@ enum {
     SO_IOCTL_CLOSE              = 3,
     SO_IOCTL_CONNECT            = 4,
     SO_IOCTL_FCNTL              = 5,
+    SO_IOCTL_GET_SOCK_NAME      = 7,
     SO_IOCTL_GET_SOCK_OPT       = 8,
     SO_IOCTL_SET_SOCK_OPT       = 9,
     SO_IOCTL_10                 = 10,
     SO_IOCTL_POLL               = 11,
+    SO_IOCTLV_RECV_FROM         = 12,
+    SO_IOCTLV_SEND_TO           = 13,
     SO_IOCTL_SHUTDOWN           = 14,
     SO_IOCTL_SOCKET             = 15,
     SO_IOCTL_GET_HOST_ID        = 16,
+    SO_IOCTL_GET_HOST_BY_NAME   = 17,
     SO_IOCTL_INET_ATON          = 21,
     SO_IOCTLV_GET_ADDR_INFO     = 24,
     SO_IOCTLV_GET_INTERFACE_OPT = 28,
@@ -143,6 +153,8 @@ enum {
     SO_MEMORY_ADDR_INFO = 10,
     SO_MEMORY_HOST_ENT  = 11,
     SO_MEMORY_REQUEST   = 12,
+    SO_MEMORY_RECEIVE   = 13,
+    SO_MEMORY_SEND      = 14,
 };
 
 enum {
@@ -583,6 +595,43 @@ NCDErr NCDUnlockWirelessDriver(s32 lockId) {
     return result;
 }
 
+s32 NCDiGetEnabledConfigList(u32 *wired, u32 *wireless, u32 *other) {
+    s32 result;
+    u32 wiredList = 0;
+    u32 wirelessList = 0;
+    u32 otherList = 0;
+
+    LockRight();
+    result = ExecConfigCommand("NCDiGetEnabledConfigList", NULL, NCD_IOCTLV_READ_CONFIG);
+    if (result == 0) {
+        for (s32 i = 0; i < 3; i++) {
+            const NCDProfile *profile = &sWork->mConfig.profiles[i];
+            if (profile->flags & NCD_PROFILE_ENABLED) {
+                if (profile->flags & NCD_PROFILE_WIRED) {
+                    wiredList |= 1 << i;
+                } else if (profile->netif.wireless.configMethod != NCD_CONFIG_METHOD_1) {
+                    wirelessList |= 1 << i;
+                } else {
+                    otherList |= 1 << i;
+                }
+            }
+        }
+    }
+    OSUnlockMutex(&sMutex);
+
+    if (wired != NULL) {
+        *wired = wiredList;
+    }
+    if (wireless != NULL) {
+        *wireless = wirelessList;
+    }
+    if (other != NULL) {
+        *other = otherList;
+    }
+
+    return result;
+}
+
 static NCDErr ExecConfigCommand(const char *caller, NCDConfig *config, s32 command) {
     s32 result = 0;
 
@@ -876,6 +925,20 @@ void fn_802EE6D8(u32 *table, u32 polynomial) {
         }
         table[i] = value;
     }
+}
+
+static inline u32 getCrc8(const u8 *table, const u8 *data, u32 size) {
+    u32 crc = 0;
+
+    for (u32 i = 0; i < size; i++) {
+        crc = table[(crc ^ *data++) & 0xFF];
+    }
+    return crc;
+}
+
+// TODO: CRC-8 of a buffer, with the table of fn_802EE638.
+u8 fn_802EE778(const u8 *table, const u8 *data, u32 size) {
+    return getCrc8(table, data, size);
 }
 
 // TODO: CRC-32 of a buffer, with the table of fn_802EE6D8.
@@ -3621,6 +3684,46 @@ int SOConnect(int s, const void *sockAddr) {
     return result;
 }
 
+// TODO Does not match yet: before the first memcpy, the target sets r3 after r4 and r5, the compiler before them. It
+// matches with a second pointer to the block of the answer, which nothing else supports.
+int SOGetSockName(int s, void *sockAddr) {
+    s32 fd;
+    u32 size;
+    int result;
+    SOGetSockNameWork *request;
+    SOSockAddr *address;
+
+    result = SOiPrepare(NULL, &fd);
+    if (result == SO_SUCCESS) {
+        if (sockAddr == NULL || SO_IS_INVALID_ADDRESS(sockAddr)) {
+            result = SO_ERR_INVALID_ARGUMENT;
+        } else {
+            size = OSRoundUp32B(((const SOSockAddr *)sockAddr)->len + offsetof(SOGetSockNameWork, mAddress));
+            request = (SOGetSockNameWork *)SOiAlloc(SO_MEMORY_REQUEST, size);
+            if (request == NULL) {
+                result = SO_ERR_NO_MEMORY;
+            } else {
+                request->mSocket = s;
+                address = &request->mAddress;
+                memcpy(address, sockAddr, ((const SOSockAddr *)sockAddr)->len);
+                result = IOS_Ioctl(fd,
+                                   SO_IOCTL_GET_SOCK_NAME,
+                                   request,
+                                   sizeof(request->mSocket),
+                                   address,
+                                   ((const SOSockAddr *)sockAddr)->len);
+                if (result >= 0) {
+                    memcpy(sockAddr, address, address->len);
+                }
+                SOiFree(SO_MEMORY_REQUEST, request, size);
+            }
+        }
+        result = SOiConclude(NULL, result);
+    }
+
+    return result;
+}
+
 int SORecvFrom(int s, void *buf, int len, int flags, void *sockFrom) {
     return fn_802F6D84(NULL, s, buf, len, flags, sockFrom);
 }
@@ -3775,6 +3878,123 @@ u16 SOHtoNs(u16 hostshort) {
     return hostshort;
 }
 
+// Whether the driver can use the caller's buffer without a copy.
+static inline BOOL isUsableByDriver(const void *buffer, int length) {
+    return (u32)buffer % 32 == 0 && length % 32 == 0 && (!SOiIsBufferAddrCheck() || SO_IS_MEM2(buffer));
+}
+
+// TODO: receives data for a caller, and the address of the sender if one is asked for.
+int fn_802F6D84(const char *caller, int s, void *buf, int len, int flags, void *sockFrom) {
+    s32 fd;
+    BOOL isDirect;
+    u8 *data;
+    u32 size;
+    int result;
+    SORecvFromWork *request;
+    SOSockAddr *address;
+    SORecvFromBlocks *blocks;
+
+    result = SOiPrepare(caller, &fd);
+    if (result == SO_SUCCESS) {
+        if (sockFrom != NULL && SO_IS_INVALID_ADDRESS(sockFrom)) {
+            result = SO_ERR_INVALID_ARGUMENT;
+        } else if (len < 0 || (len > 0 && buf == NULL)) {
+            result = SO_ERR_INVALID_ARGUMENT;
+        } else {
+            isDirect = len == 0 || isUsableByDriver(buf, len);
+            size = OSRoundUp32B((sockFrom == NULL ? 0 : ((const SOSockAddr *)sockFrom)->len) +
+                                offsetof(SORecvFromWork, mBlocks.mAddress));
+            request = (SORecvFromWork *)SOiAlloc(SO_MEMORY_REQUEST, size);
+            data = (u8 *)(!isDirect ? SOiAlloc(SO_MEMORY_RECEIVE, OSRoundUp32B(len)) : buf);
+            if (request == NULL || data == NULL) {
+                result = SO_ERR_NO_MEMORY;
+            } else {
+                blocks = &request->mBlocks;
+                address = &blocks->mAddress;
+                blocks->mInput.mSocket = s;
+                blocks->mInput.mFlags = flags;
+                request->mVectors[0].base = (u8 *)&blocks->mInput;
+                request->mVectors[0].length = sizeof(SORecvFromInput);
+                request->mVectors[1].base = data;
+                request->mVectors[1].length = len;
+                if (sockFrom == NULL) {
+                    request->mVectors[2].base = NULL;
+                    request->mVectors[2].length = 0;
+                    result = IOS_Ioctlv(fd, SO_IOCTLV_RECV_FROM, 1, 2, request->mVectors);
+                } else {
+                    memcpy(address, sockFrom, ((const SOSockAddr *)sockFrom)->len);
+                    request->mVectors[2].base = (u8 *)address;
+                    request->mVectors[2].length = ((const SOSockAddr *)sockFrom)->len;
+                    result = IOS_Ioctlv(fd, SO_IOCTLV_RECV_FROM, 1, 2, request->mVectors);
+                    if (result >= 0) {
+                        u32 length = ((const SOSockAddr *)sockFrom)->len;
+                        memcpy(sockFrom, address, length > address->len ? address->len : length);
+                    }
+                }
+                if (result >= 0 && !isDirect) {
+                    memcpy(buf, data, len);
+                }
+            }
+            if (!isDirect) {
+                SOiFree(SO_MEMORY_RECEIVE, data, OSRoundUp32B(len));
+            }
+            SOiFree(SO_MEMORY_REQUEST, request, size);
+        }
+        result = SOiConclude(caller, result);
+    }
+    return result;
+}
+
+// TODO: sends data for a caller, to an address if one is given.
+int fn_802F7024(const char *caller, int s, const void *buf, int len, int flags, const void *sockTo) {
+    s32 fd;
+    BOOL isDirect;
+    u8 *data;
+    SOSendToInput *input;
+    SOSendToWork *request;
+    int result;
+
+    result = SOiPrepare(caller, &fd);
+    if (result == SO_SUCCESS) {
+        if (sockTo != NULL && SO_IS_INVALID_ADDRESS(sockTo)) {
+            result = SO_ERR_INVALID_ARGUMENT;
+        } else if (len < 0 || (len > 0 && buf == NULL)) {
+            result = SO_ERR_INVALID_ARGUMENT;
+        } else {
+            isDirect = len == 0 || isUsableByDriver(buf, len);
+            request = (SOSendToWork *)SOiAlloc(SO_MEMORY_REQUEST, OSRoundUp32B(sizeof(SOSendToWork)));
+            data = (u8 *)(!isDirect ? SOiAlloc(SO_MEMORY_SEND, OSRoundUp32B(len)) : (void *)buf);
+            if (request == NULL || data == NULL) {
+                result = SO_ERR_NO_MEMORY;
+            } else {
+                input = &request->mInput;
+                input->mSocket = s;
+                input->mFlags = flags;
+                if (sockTo == NULL) {
+                    input->mHasAddress = FALSE;
+                } else {
+                    input->mHasAddress = TRUE;
+                    memcpy(input->mAddress, sockTo, ((const SOSockAddr *)sockTo)->len);
+                }
+                if (!isDirect) {
+                    memcpy(data, buf, len);
+                }
+                request->mVectors[0].base = data;
+                request->mVectors[0].length = len;
+                request->mVectors[1].base = (u8 *)input;
+                request->mVectors[1].length = sizeof(SOSendToInput);
+                result = IOS_Ioctlv(fd, SO_IOCTLV_SEND_TO, 2, 0, request->mVectors);
+            }
+            if (!isDirect) {
+                SOiFree(SO_MEMORY_SEND, data, OSRoundUp32B(len));
+            }
+            SOiFree(SO_MEMORY_REQUEST, request, OSRoundUp32B(sizeof(SOSendToWork)));
+        }
+        result = SOiConclude(caller, result);
+    }
+    return result;
+}
+
 s32 SOGetHostID() {
     s32 fd;
     int result;
@@ -3788,6 +4008,50 @@ s32 SOGetHostID() {
     }
 
     return hostId;
+}
+
+SOHostEnt *SOGetHostByName(const char *name) {
+    s32 fd;
+    int result;
+    int length;
+    u32 size;
+    s32 offset;
+    SOHostEnt *hostEnt = NULL;
+    char *request;
+    SOHostEntBuffer *buffer;
+
+    result = SOiPrepare(NULL, &fd);
+    if (result == SO_SUCCESS) {
+        if (name == NULL) {
+            result = SO_ERR_INVALID_ARGUMENT;
+        } else {
+            length = strlen(name);
+            size = OSRoundUp32B(length + 1);
+            request = (char *)SOiAlloc(SO_MEMORY_REQUEST, size);
+            buffer = SOiGetSysWork()->mHostEnt;
+            if (request == NULL) {
+                result = SO_ERR_NO_MEMORY;
+            } else {
+                strcpy(request, name);
+                result = IOS_Ioctl(fd, SO_IOCTL_GET_HOST_BY_NAME, request, length + 1, buffer, sizeof(SOHostEntBuffer));
+                if (result >= 0) {
+                    // The driver gives addresses of its own. The name is at the start of the data.
+                    offset = buffer->mData - (u8 *)buffer->mHostEnt.name;
+                    for (u8 **address = buffer->mAddresses; *address != NULL; address++) {
+                        *address += offset;
+                    }
+                    buffer->mHostEnt.aliases = (char **)((u8 *)buffer->mHostEnt.aliases + offset);
+                    buffer->mHostEnt.name += offset;
+                    buffer->mHostEnt.addrList = (u8 **)((u8 *)buffer->mHostEnt.addrList + offset);
+                    hostEnt = &buffer->mHostEnt;
+                }
+                SOiFree(SO_MEMORY_REQUEST, request, size);
+            }
+        }
+        SOiConclude(NULL, result);
+    }
+
+    return hostEnt;
 }
 
 // The size of the service name is taken from the node name, except in its vector.

@@ -20,7 +20,8 @@ struct Unk80300C10 {
 // size: 0x460
 struct SOHostEntBuffer {
     /* 0x000 */ SOHostEnt mHostEnt;
-    /* 0x010 */ u8 _unk10[0x450];
+    /* 0x010 */ u8 mData[0x330];
+    /* 0x340 */ u8 *mAddresses[72]; // ends with NULL
 };
 
 // State of the socket library.
@@ -47,6 +48,50 @@ struct SOAddressRequest {
     /* 0x00 */ s32 mSocket;
     /* 0x04 */ BOOL mHasAddress;
     /* 0x08 */ u8 mAddress[28];
+};
+
+// The driver reads the first 4 bytes and writes the address.
+// size: 0x28
+struct SOGetSockNameWork {
+    /* 0x00 */ s32 mSocket;
+    /* 0x04 */ u8 _unk04[0x1C];
+    /* 0x20 */ SOSockAddr mAddress;
+};
+
+// size: 0x28
+struct SOSendToInput {
+    /* 0x00 */ s32 mSocket;
+    /* 0x04 */ s32 mFlags;
+    /* 0x08 */ BOOL mHasAddress;
+    /* 0x0C */ u8 mAddress[28];
+};
+
+// size: 0x48
+struct SOSendToWork {
+    /* 0x00 */ IOSIoVector mVectors[2];
+    /* 0x10 */ u8 _unk10[0x10];
+    /* 0x20 */ SOSendToInput mInput;
+};
+
+// size: 0x8
+struct SORecvFromInput {
+    /* 0x00 */ s32 mSocket;
+    /* 0x04 */ s32 mFlags;
+};
+
+// What the driver reads, then what it writes, each at a multiple of 32 bytes.
+// size: 0x28
+struct SORecvFromBlocks {
+    /* 0x00 */ SORecvFromInput mInput;
+    /* 0x08 */ u8 _unk08[0x18];
+    /* 0x20 */ SOSockAddr mAddress;
+};
+
+// size: 0x48
+struct SORecvFromWork {
+    /* 0x00 */ IOSIoVector mVectors[3];
+    /* 0x18 */ u8 _unk18[0x8];
+    /* 0x20 */ SORecvFromBlocks mBlocks;
 };
 
 // size: 0x8
@@ -606,6 +651,7 @@ s32 WD_Startup(u32 flags);
 s32 WD_Cleanup();
 void fn_802EE638(u8 *table, u32 polynomial);
 void fn_802EE6D8(u32 *table, u32 polynomial);
+u8 fn_802EE778(const u8 *table, const u8 *data, u32 size);
 u32 fn_802EE848(const u32 *table, const u8 *data, u32 size);
 u8 fn_802EE98C(u32 value);
 u16 fn_802EE9E4(const u8 *data);
