@@ -206,7 +206,7 @@ void fn_8014E79C(s16 a, Unk802540F8 *b);
 void fn_8014E80C(int a);
 void fn_8014E8AC(int a);
 void fn_8014E94C(u16 i, int b);
-void fn_8014E964(u16 i, int b);
+void fn_8014E964(u16 i, u8 b);
 int fn_8014E980(u16 i);
 void fn_8014E9C8();
 void fn_8014EAD0();

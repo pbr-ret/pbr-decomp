@@ -1537,7 +1537,6 @@ void *fn_80336C28(Unk80336828 *table, Unk80336664Callback callback, void *param)
 void fn_80336CA4(Unk80336CA4 *state);
 void fn_80336CE4(Unk80336CA4 *state, const u8 *data, u32 size);
 void fn_80336DD0(u8 *digest, Unk80336CA4 *state);
-void fn_80336F54(u32 *state, const u8 *block);
 void fn_80337A0C(const char *data, s32 length, char *text);
 s32 fn_80337BC4(s32 family, s32 type, s32 protocol);
 s32 fn_80337BFC(s32 socket);
@@ -1556,7 +1555,6 @@ BOOL fn_80338654(s32 socket, BOOL blocking);
 BOOL fn_803386CC(s32 socket, s32 size);
 BOOL fn_8033884C(s32 socket);
 SOHostEnt *fn_803388DC();
-BOOL fn_80338A90(const SOInAddr *address);
 s64 fn_80338B08(s64 *time);
 s32 fn_80338C14(const char *name, void **lookup);
 void fn_80338D48(void *lookup);
