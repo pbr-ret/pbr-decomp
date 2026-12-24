@@ -5,10 +5,12 @@
 extern "C" {
 
 void fn_80116344(void) {
-    lbl_8063D540->mFlags &= ~0x200;
+    lbl_8063D540->_220_9 = 0;
 }
 void fn_80116358(void) {
-    lbl_8063D540->mFlags |= 0x200;
+    lbl_8063D540->_220_9 = 1;
 }
-void fn_80116684(void) {}
 }
+
+// TODO Name: called by fn_8009C1A8 before it fills the rules of a battle
+void fn_80116684() {}
