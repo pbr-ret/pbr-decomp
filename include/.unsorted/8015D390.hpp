@@ -45,9 +45,9 @@ struct Unk8015F6E0 {
     /* 0x005F8 */ Unk80058EA0_1FC_00 _005f8[540]; // the storage
     // Bit fields that the rows of lbl_8063CE34._44 describe. The length is the largest possible one.
     /* 0x124D8 */ u32 _124d8[0x400];
-    /* 0x134D8 */ Unk80058EA0 _134d8[159]; // teams that fn_800E4234 fills
-    /* 0x5816C */ u8 _5816c[0xC0];
-    /* 0x5822C */ u8 _5822c[0xC0];
+    /* 0x134D8 */ Unk80058EA0 _134d8[159]; // fn_800E4234 sets up the first 0x2B
+    /* 0x5816C */ u8 _5816c[6][0x20];      // 6 rows of 0x100 bits
+    /* 0x5822C */ u8 _5822c[6][0x20];      // 6 rows of 0x100 bits
     /* 0x582EC */ u8 _582ec[8];
     /* 0x582F4 */ u16 _582f4[MAX_PC_BOXES][PC_BOX_NAME_LEN]; // the names of the boxes
     /* 0x585C4 */ u16 _585c4[0x14];
