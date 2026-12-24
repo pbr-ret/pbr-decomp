@@ -1,6 +1,7 @@
 #include ".unsorted/8031C124.hpp"
 
 #include ".unsorted/802ED204.hpp"
+#include ".unsorted/80336CA4.hpp"
 #include ".unsorted/8033F008.hpp"
 
 #include <cctype>
@@ -8,12 +9,16 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <revolution/os.h>
+#include <revolution/so/SOOption.h>
 
 #include "common.hpp"
 
 #define BUFFER_GROWTH 0x4000
 #define RECEIVE_LIMIT 0x20000 // number of bytes after which fn_8033F854 stops reading
 #define PEER_TIME_LIMIT 300   // seconds
+
+#define SOCKET_ERROR -1
 
 #define QUESTION_LENGTH 32
 
@@ -87,6 +92,13 @@ extern s32 lbl_80640348;
 extern Unk8033408C *lbl_8064034C;
 extern s32 lbl_80640350;
 extern s32 lbl_80640364;
+extern u32 lbl_8063E1F0;   // state of the random numbers
+extern u8 lbl_8063E1F8[3]; // start of the answer that fn_803394D4 reads
+extern const char lbl_80642AB8[4];
+extern const char lbl_80642ABC[4];
+extern const char lbl_80642AC0[4];
+extern Unk80610928 lbl_80610928;
+extern Unk80610B78 lbl_80610B78;
 extern u64 lbl_8060FBF0[3];
 extern Unk80349DB8 *lbl_8060FC08[32];
 extern Unk803231FC lbl_8060FC88[32];
@@ -2767,7 +2779,7 @@ void fn_80336CE4(Unk80336CA4 *state, const u8 *data, u32 size) {
         memcpy(&state->_18[used], data, offset);
         fn_80336F54(state->_00, state->_18);
         while (offset + sizeof(state->_18) - 1 < size) {
-            fn_80336F54(state->_00, &data[offset]);
+            fn_80336F54(state->_00, (u8 *)&data[offset]);
             offset += sizeof(state->_18);
         }
         used = 0;
@@ -2802,9 +2814,400 @@ void fn_80336DD0(u8 *digest, Unk80336CA4 *state) {
     memset(state, 0, sizeof(*state));
 }
 
+static inline u32 rotateLeft(u32 value, s32 bits) {
+    return value << bits | value >> (32 - bits);
+}
+
+static inline u32 mixFirst(u32 second, u32 third, u32 fourth) {
+    return (second & third) | (~second & fourth);
+}
+
+static inline u32 mixSecond(u32 second, u32 third, u32 fourth) {
+    return (second & fourth) | (third & ~fourth);
+}
+
+static inline u32 mixThird(u32 second, u32 third, u32 fourth) {
+    return second ^ third ^ fourth;
+}
+
+static inline u32 mixFourth(u32 second, u32 third, u32 fourth) {
+    return third ^ (second | ~fourth);
+}
+
+// One of the 64 steps of fn_80336F54. It changes the first of the four words of the state.
+#define HASH_STEP(mix, first, second, third, fourth, word, constant, bits)                                             \
+    do {                                                                                                               \
+        first += mix(second, third, fourth) + (word) + (constant);                                                     \
+        first = rotateLeft(first, bits);                                                                               \
+        first += second;                                                                                               \
+    } while (0)
+
+// Reads words, low byte first.
+static inline void readWords(u32 *words, u8 *bytes, u32 size) {
+    u32 i;
+    u32 offset;
+
+    for (i = 0, offset = 0; offset < size; i++, offset += 4) {
+        words[i] = bytes[offset] | bytes[offset + 1] << 8 | bytes[offset + 2] << 16 | bytes[offset + 3] << 24;
+    }
+}
+
+// TODO Name: adds a block of 64 bytes to a hash
+void fn_80336F54(u32 *state, u8 *block) {
+    u32 state0 = state[0];
+    u32 state1 = state[1];
+    u32 state2 = state[2];
+    u32 state3 = state[3];
+    u32 words[16];
+
+    readWords(words, block, sizeof(words));
+
+    HASH_STEP(mixFirst, state0, state1, state2, state3, words[0], 0xD76AA478, 7);
+    HASH_STEP(mixFirst, state3, state0, state1, state2, words[1], 0xE8C7B756, 12);
+    HASH_STEP(mixFirst, state2, state3, state0, state1, words[2], 0x242070DB, 17);
+    HASH_STEP(mixFirst, state1, state2, state3, state0, words[3], 0xC1BDCEEE, 22);
+    HASH_STEP(mixFirst, state0, state1, state2, state3, words[4], 0xF57C0FAF, 7);
+    HASH_STEP(mixFirst, state3, state0, state1, state2, words[5], 0x4787C62A, 12);
+    HASH_STEP(mixFirst, state2, state3, state0, state1, words[6], 0xA8304613, 17);
+    HASH_STEP(mixFirst, state1, state2, state3, state0, words[7], 0xFD469501, 22);
+    HASH_STEP(mixFirst, state0, state1, state2, state3, words[8], 0x698098D8, 7);
+    HASH_STEP(mixFirst, state3, state0, state1, state2, words[9], 0x8B44F7AF, 12);
+    HASH_STEP(mixFirst, state2, state3, state0, state1, words[10], 0xFFFF5BB1, 17);
+    HASH_STEP(mixFirst, state1, state2, state3, state0, words[11], 0x895CD7BE, 22);
+    HASH_STEP(mixFirst, state0, state1, state2, state3, words[12], 0x6B901122, 7);
+    HASH_STEP(mixFirst, state3, state0, state1, state2, words[13], 0xFD987193, 12);
+    HASH_STEP(mixFirst, state2, state3, state0, state1, words[14], 0xA679438E, 17);
+    HASH_STEP(mixFirst, state1, state2, state3, state0, words[15], 0x49B40821, 22);
+
+    HASH_STEP(mixSecond, state0, state1, state2, state3, words[1], 0xF61E2562, 5);
+    HASH_STEP(mixSecond, state3, state0, state1, state2, words[6], 0xC040B340, 9);
+    HASH_STEP(mixSecond, state2, state3, state0, state1, words[11], 0x265E5A51, 14);
+    HASH_STEP(mixSecond, state1, state2, state3, state0, words[0], 0xE9B6C7AA, 20);
+    HASH_STEP(mixSecond, state0, state1, state2, state3, words[5], 0xD62F105D, 5);
+    HASH_STEP(mixSecond, state3, state0, state1, state2, words[10], 0x02441453, 9);
+    HASH_STEP(mixSecond, state2, state3, state0, state1, words[15], 0xD8A1E681, 14);
+    HASH_STEP(mixSecond, state1, state2, state3, state0, words[4], 0xE7D3FBC8, 20);
+    HASH_STEP(mixSecond, state0, state1, state2, state3, words[9], 0x21E1CDE6, 5);
+    HASH_STEP(mixSecond, state3, state0, state1, state2, words[14], 0xC33707D6, 9);
+    HASH_STEP(mixSecond, state2, state3, state0, state1, words[3], 0xF4D50D87, 14);
+    HASH_STEP(mixSecond, state1, state2, state3, state0, words[8], 0x455A14ED, 20);
+    HASH_STEP(mixSecond, state0, state1, state2, state3, words[13], 0xA9E3E905, 5);
+    HASH_STEP(mixSecond, state3, state0, state1, state2, words[2], 0xFCEFA3F8, 9);
+    HASH_STEP(mixSecond, state2, state3, state0, state1, words[7], 0x676F02D9, 14);
+    HASH_STEP(mixSecond, state1, state2, state3, state0, words[12], 0x8D2A4C8A, 20);
+
+    HASH_STEP(mixThird, state0, state1, state2, state3, words[5], 0xFFFA3942, 4);
+    HASH_STEP(mixThird, state3, state0, state1, state2, words[8], 0x8771F681, 11);
+    HASH_STEP(mixThird, state2, state3, state0, state1, words[11], 0x6D9D6122, 16);
+    HASH_STEP(mixThird, state1, state2, state3, state0, words[14], 0xFDE5380C, 23);
+    HASH_STEP(mixThird, state0, state1, state2, state3, words[1], 0xA4BEEA44, 4);
+    HASH_STEP(mixThird, state3, state0, state1, state2, words[4], 0x4BDECFA9, 11);
+    HASH_STEP(mixThird, state2, state3, state0, state1, words[7], 0xF6BB4B60, 16);
+    HASH_STEP(mixThird, state1, state2, state3, state0, words[10], 0xBEBFBC70, 23);
+    HASH_STEP(mixThird, state0, state1, state2, state3, words[13], 0x289B7EC6, 4);
+    HASH_STEP(mixThird, state3, state0, state1, state2, words[0], 0xEAA127FA, 11);
+    HASH_STEP(mixThird, state2, state3, state0, state1, words[3], 0xD4EF3085, 16);
+    HASH_STEP(mixThird, state1, state2, state3, state0, words[6], 0x04881D05, 23);
+    HASH_STEP(mixThird, state0, state1, state2, state3, words[9], 0xD9D4D039, 4);
+    HASH_STEP(mixThird, state3, state0, state1, state2, words[12], 0xE6DB99E5, 11);
+    HASH_STEP(mixThird, state2, state3, state0, state1, words[15], 0x1FA27CF8, 16);
+    HASH_STEP(mixThird, state1, state2, state3, state0, words[2], 0xC4AC5665, 23);
+
+    HASH_STEP(mixFourth, state0, state1, state2, state3, words[0], 0xF4292244, 6);
+    HASH_STEP(mixFourth, state3, state0, state1, state2, words[7], 0x432AFF97, 10);
+    HASH_STEP(mixFourth, state2, state3, state0, state1, words[14], 0xAB9423A7, 15);
+    HASH_STEP(mixFourth, state1, state2, state3, state0, words[5], 0xFC93A039, 21);
+    HASH_STEP(mixFourth, state0, state1, state2, state3, words[12], 0x655B59C3, 6);
+    HASH_STEP(mixFourth, state3, state0, state1, state2, words[3], 0x8F0CCC92, 10);
+    HASH_STEP(mixFourth, state2, state3, state0, state1, words[10], 0xFFEFF47D, 15);
+    HASH_STEP(mixFourth, state1, state2, state3, state0, words[1], 0x85845DD1, 21);
+    HASH_STEP(mixFourth, state0, state1, state2, state3, words[8], 0x6FA87E4F, 6);
+    HASH_STEP(mixFourth, state3, state0, state1, state2, words[15], 0xFE2CE6E0, 10);
+    HASH_STEP(mixFourth, state2, state3, state0, state1, words[6], 0xA3014314, 15);
+    HASH_STEP(mixFourth, state1, state2, state3, state0, words[13], 0x4E0811A1, 21);
+    HASH_STEP(mixFourth, state0, state1, state2, state3, words[4], 0xF7537E82, 6);
+    HASH_STEP(mixFourth, state3, state0, state1, state2, words[11], 0xBD3AF235, 10);
+    HASH_STEP(mixFourth, state2, state3, state0, state1, words[2], 0x2AD7D2BB, 15);
+    HASH_STEP(mixFourth, state1, state2, state3, state0, words[9], 0xEB86D391, 21);
+
+    state[0] += state0;
+    state[1] += state1;
+    state[2] += state2;
+    state[3] += state3;
+    memset(words, 0, sizeof(words));
+}
+
+// Keeps the error if the result of a function of sockets is one.
+static inline s32 checkResult(s32 result) {
+    if (result >= 0) {
+        return result;
+    }
+    lbl_80640364 = result;
+    return SOCKET_ERROR;
+}
+
+// TODO Name: opens a socket. The callers give a protocol, which is not passed on.
+s32 fn_80337BC4(s32 family, s32 type, s32) {
+    return checkResult(fn_802F61FC(family, type, 0));
+}
+
+// TODO Name: closes a socket
+s32 fn_80337BFC(s32 socket) {
+    return checkResult(SOClose(socket));
+}
+
+// TODO Name: fn_80341520 calls it just before it closes a socket
+s32 fn_80337C30(s32 socket, s32 how) {
+    return checkResult(SOShutdown(socket, how));
+}
+
+// TODO Name: fn_8034E0A8 calls it for one port after the other until one is free
+s32 fn_80337C64(s32 socket, const SOSockAddrIn *address, s32 length) {
+    SOSockAddrIn copy;
+
+    if (address->port == 0) {
+        return 0;
+    }
+    memcpy(&copy, address, sizeof(copy));
+    copy.len = length;
+    return checkResult(SOBind(socket, &copy));
+}
+
+// TODO Name: connects a socket
+s32 fn_80337CDC(s32 socket, const SOSockAddrIn *address, s32 length) {
+    SOSockAddrIn copy;
+
+    memcpy(&copy, address, sizeof(copy));
+    copy.len = length;
+    return checkResult(SOConnect(socket, &copy));
+}
+
+// TODO Name: fn_80340120 calls it with 5 after fn_80337C64
+s32 fn_80337D40(s32 socket, s32 arg1) {
+    return checkResult(fn_802F6374(socket, arg1));
+}
+
+// TODO Name: fn_80344C7C uses the result as a new socket
+s32 fn_80337D74(s32 socket, SOSockAddrIn *address, s32 *length) {
+    s32 result;
+
+    address->len = *length;
+    result = fn_802F6428(socket, address);
+    *length = address->len;
+    return checkResult(result);
+}
+
+// TODO Name: receives data from the other side of a connection
+s32 fn_80337DD0(s32 socket, void *data, s32 length, s32 flags) {
+    return checkResult(SORecv(socket, data, length, flags));
+}
+
+// TODO Name: receives data and the address of the sender
+s32 fn_80337E04(s32 socket, void *data, s32 length, s32 flags, SOSockAddrIn *address, s32 *addressLength) {
+    s32 result;
+
+    address->len = *addressLength;
+    result = SORecvFrom(socket, data, length, flags, address);
+    *addressLength = address->len;
+    return checkResult(result);
+}
+
+// TODO Name: sends data to the other side of a connection
+s32 fn_80337E60(s32 socket, const void *data, s32 length, s32 flags) {
+    return checkResult(SOSend(socket, data, length, flags));
+}
+
+// TODO Name: sends data to an address
+s32 fn_80337E94(s32 socket, const void *data, s32 length, s32 flags, const SOSockAddrIn *address, s32 addressLength) {
+    SOSockAddrIn copy;
+
+    memcpy(&copy, address, sizeof(copy));
+    copy.len = addressLength;
+    return checkResult(SOSendTo(socket, data, length, flags, &copy));
+}
+
+// TODO Name: fn_8034E0A8 calls it to know the port of a new socket
+s32 fn_80337F14(s32 socket, SOSockAddrIn *address, s32 *length) {
+    s32 result;
+
+    address->len = *length;
+    result = SOGetSockName(socket, address);
+    *length = address->len;
+    return checkResult(result);
+}
+
+// TODO Name: reads an address of the form "1.2.3.4"; returns -1 for another text.
+u32 fn_80337F70(const char *address) {
+    SOInAddr result;
+
+    return !SOInetAtoN(address, &result) ? -1 : result.addr;
+}
+
 // TODO Returns the last socket error; the callers pass a socket.
 s32 fn_80337FA8(s32 arg0) {
     return lbl_80640364;
+}
+
+// TODO Name: tests what a socket is ready for, without waiting
+s32 fn_80337FB0(s32 socket, BOOL *readable, BOOL *writable, BOOL *failed) {
+    SOPollFD poll;
+    s32 result;
+
+    poll.fd = socket;
+    poll.events = 0;
+    if (readable != NULL) {
+        poll.events |= SO_POLLRDNORM;
+    }
+    if (writable != NULL) {
+        poll.events |= SO_POLLWRNORM;
+    }
+    poll.revents = 0;
+    result = SOPoll(&poll, 1, 0);
+    if (result < 0) {
+        return SOCKET_ERROR;
+    }
+    if (readable != NULL) {
+        if (result > 0 && poll.revents & (SO_POLLRDNORM | SO_POLLHUP)) {
+            *readable = TRUE;
+        } else {
+            *readable = FALSE;
+        }
+    }
+    if (writable != NULL) {
+        if (result > 0 && poll.revents & SO_POLLWRNORM) {
+            *writable = TRUE;
+        } else {
+            *writable = FALSE;
+        }
+    }
+    if (failed != NULL) {
+        if (result > 0 && poll.revents & SO_POLLERR) {
+            *failed = TRUE;
+        } else {
+            *failed = FALSE;
+        }
+    }
+    return result;
+}
+
+// TODO Name: sets whether the functions wait on a socket
+BOOL fn_80338654(s32 socket, BOOL blocking) {
+    s32 flags = SOFcntl(socket, SO_F_GETFL, 0);
+
+    if (blocking) {
+        flags &= ~SO_O_NONBLOCK;
+    } else {
+        flags |= SO_O_NONBLOCK;
+    }
+    if (SOFcntl(socket, SO_F_SETFL, flags) == 0) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// TODO Name: sets the size of the receive buffer
+BOOL fn_803386CC(s32 socket, s32 size) {
+    return checkResult(SOSetSockOpt(socket, SO_SOL_SOCKET, SO_SO_RCVBUF, &size, sizeof(size))) != SOCKET_ERROR;
+}
+
+// TODO Name: sets the size of the send buffer
+BOOL fn_80338728(s32 socket, s32 size) {
+    return checkResult(SOSetSockOpt(socket, SO_SOL_SOCKET, SO_SO_SNDBUF, &size, sizeof(size))) != SOCKET_ERROR;
+}
+
+// TODO Name: size of the receive buffer
+s32 fn_80338784(s32 socket) {
+    s32 size;
+    int length = sizeof(size);
+
+    if (checkResult(SOGetSockOpt(socket, SO_SOL_SOCKET, SO_SO_RCVBUF, &size, &length)) == SOCKET_ERROR) {
+        return SOCKET_ERROR;
+    }
+    return size;
+}
+
+// TODO Name: size of the send buffer
+s32 fn_803387E8(s32 socket) {
+    s32 size;
+    int length = sizeof(size);
+
+    if (checkResult(SOGetSockOpt(socket, SO_SOL_SOCKET, SO_SO_SNDBUF, &size, &length)) == SOCKET_ERROR) {
+        return SOCKET_ERROR;
+    }
+    return size;
+}
+
+// TODO Name: whether there is something to read on a socket
+BOOL fn_8033884C(s32 socket) {
+    BOOL readable = FALSE;
+
+    if (fn_80337FB0(socket, &readable, NULL, NULL) == 1) {
+        return readable;
+    }
+    return FALSE;
+}
+
+// TODO Name: whether a socket can be written to
+BOOL fn_80338894(s32 socket) {
+    BOOL writable = FALSE;
+
+    if (fn_80337FB0(socket, NULL, &writable, NULL) == 1) {
+        return writable;
+    }
+    return FALSE;
+}
+
+// TODO Name: whether an address is one of a private network
+BOOL fn_80338A90(SOInAddr *address) {
+    u32 number = SONtoHl(address->addr);
+    s32 first = number >> 24;
+    s32 second = number >> 16 & 0xFF;
+
+    if (first == 10) {
+        return TRUE;
+    }
+    if (first == 172 && second >= 16 && second <= 31) {
+        return TRUE;
+    }
+    if (first == 192 && second == 168) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// TODO Name: time in seconds
+s64 fn_80338B08(s64 *time) {
+    s64 seconds = OSTicksToSeconds(OSGetTime());
+
+    if (time != NULL) {
+        *time = seconds;
+    }
+    return seconds;
+}
+
+// TODO Name: copies a text
+char *fn_80338F04(const char *text) {
+    char *copy;
+
+    if (text == NULL) {
+        return NULL;
+    }
+    copy = (char *)lbl_80610928.mAllocate(strlen(text) + 1);
+    if (copy != NULL) {
+        strcpy(copy, text);
+    }
+    return copy;
+}
+
+// TODO Name: changes a text to lower case
+char *fn_80338F74(char *text) {
+    char *start = text;
+
+    while (*text != '\0') {
+        *text = tolower(*text);
+        text++;
+    }
+    return start;
 }
 
 // TODO The GameSpy functions call it, with fn_80338FD4 as its counterpart.
@@ -2813,8 +3216,208 @@ void fn_80338FD0(void) {}
 // TODO The GameSpy functions call it, with fn_80338FD0 as its counterpart.
 void fn_80338FD4(void) {}
 
+// TODO Name: time in ms
+u32 fn_80338FD8() {
+    return OSTicksToMilliseconds(OSGetTime());
+}
+
 // TODO The functions around 803399C0 call it.
 void fn_80339020(void) {}
+
+// TODO Name: waits for a number of ms
+void fn_80339024(u32 time) {
+    OSSleepMilliseconds(time);
+}
+
+// TODO Name: sets the state of the random numbers of fn_80339078, which must not be 0
+void fn_80339060(u32 seed) {
+    lbl_8063E1F0 = seed != 0 ? seed & 0x7FFFFFFF : 1;
+}
+
+// Multiplies the state of the random numbers by 16807, modulo 2^31 - 1.
+static inline u32 nextRandom() {
+    u32 low = (lbl_8063E1F0 & 0xFFFF) * 16807;
+    u32 high = (lbl_8063E1F0 >> 16) * 16807;
+
+    low += (high & 0x7FFF) << 16;
+    if (low > 0x7FFFFFFF) {
+        low &= 0x7FFFFFFF;
+        low++;
+    }
+    low += high >> 15;
+    if (low > 0x7FFFFFFF) {
+        low &= 0x7FFFFFFF;
+        low++;
+    }
+    lbl_8063E1F0 = low;
+    return low;
+}
+
+// TODO Name: random number from low to high, without high
+s32 fn_80339078(s32 low, s32 high) {
+    s32 range = high - low;
+
+    if (range == 0) {
+        return low;
+    }
+    s32 number = nextRandom() % range;
+    return number + low;
+}
+
+// Encodes up to 3 bytes as 4 numbers below 64.
+static inline void encodeBlock(const char *source, char *destination, s32 length) {
+    s32 i;
+    u8 block[3];
+
+    for (i = 0; i < (length < 3 ? length : 3); i++) {
+        block[i] = source[i];
+    }
+    for (; i < 3; i++) {
+        block[i] = 0;
+    }
+    destination[0] = block[0] >> 2;
+    destination[1] = (block[0] & 0x3) << 4 | block[1] >> 4;
+    destination[2] = (block[1] & 0xF) << 2 | block[2] >> 6;
+    destination[3] = block[2] & 0x3F;
+}
+
+// TODO Name: encodes data in base64. The alphabet gives the last two characters and the padding: 1 for "[]_", 2 for
+// "-_=", else "+/=".
+void fn_803390EC(const char *source, char *destination, s32 length, s32 alphabet) {
+    const char *symbols;
+    char *start = destination;
+    char *end;
+    s32 remaining = length;
+
+    switch (alphabet) {
+        case 1:  symbols = lbl_80642ABC; break;
+        case 2:  symbols = lbl_80642AC0; break;
+        default: symbols = lbl_80642AB8; break;
+    }
+    while (remaining > 0) {
+        encodeBlock(source, destination, remaining);
+        source += 3;
+        remaining -= 3;
+        destination += 4;
+    }
+    end = destination;
+    if (length % 3 == 1) {
+        end -= 2;
+    } else if (length % 3 == 2) {
+        end -= 1;
+    }
+    *destination = '\0';
+    while (destination > start) {
+        destination--;
+        if (destination >= end) {
+            *destination = symbols[2];
+        } else if (*destination <= 25) {
+            *destination += 'A';
+        } else if (*destination <= 51) {
+            *destination += 'a' - 26;
+        } else if (*destination <= 61) {
+            *destination += '0' - 52;
+        } else if (*destination == 62) {
+            *destination = symbols[0];
+        } else if (*destination == 63) {
+            *destination = symbols[1];
+        }
+    }
+}
+
+// TODO Name: fn_8031C890 gives it the functions that allocate and free memory
+void fn_803392F8(void *(*allocate)(u32 size),
+                 void (*free)(void *block),
+                 void *(*reallocate)(void *block, u32 size),
+                 void *(*allocateAligned)(u32 align, u32 size)) {
+    lbl_80610928.mAllocate = allocate;
+    lbl_80610928.mFree = free;
+    lbl_80610928.mReallocate = reallocate;
+    lbl_80610928.mAllocateAligned = allocateAligned;
+}
+
+// TODO Name
+void *fn_80339314(u32 size) {
+    return lbl_80610928.mAllocate(size);
+}
+
+// TODO Name
+void *fn_80339324(void *block, u32 size) {
+    return lbl_80610928.mReallocate(block, size);
+}
+
+// TODO Name
+void fn_80339338(void *block) {
+    if (block != NULL) {
+        lbl_80610928.mFree(block);
+    }
+}
+
+// Reads the answer to the question of fn_80339358; returns whether it is not one.
+static inline BOOL readAvailability(const u8 *data, s32 length, const SOSockAddrIn *address, u32 *flags) {
+    if (length < 7) {
+        return TRUE;
+    }
+    if (memcmp(&address->addr, &lbl_80610B78._04.addr, sizeof(address->addr)) != 0) {
+        return TRUE;
+    }
+    if (address->port != lbl_80610B78._04.port) {
+        return TRUE;
+    }
+    if (memcmp(data, lbl_8063E1F8, 3) != 0) {
+        return TRUE;
+    }
+    u32 value = data[3] << 24 & 0xFF000000;
+    value |= data[4] << 16 & 0xFF0000;
+    value |= data[5] << 8 & 0xFF00;
+    value |= data[6] & 0xFF;
+    *flags = value;
+    return FALSE;
+}
+
+// TODO Name: waits for the answer to fn_80339358, and sends the question once more after 2000 ms. See lbl_80640368.
+s32 fn_803394D4() {
+    u8 data[64];
+    SOSockAddrIn address;
+    s32 addressLength = sizeof(address);
+    u32 flags;
+
+    if (lbl_80610B78._00 == SOCKET_ERROR) {
+        lbl_80640368 = 1;
+        return 1;
+    }
+    if (fn_8033884C(lbl_80610B78._00)) {
+        s32 length = fn_80337E04(lbl_80610B78._00, data, sizeof(data), 0, &address, &addressLength);
+
+        if (!readAvailability(data, length, &address, &flags)) {
+            fn_80337BFC(lbl_80610B78._00);
+            if (flags & 0x1) {
+                lbl_80640368 = 2;
+            } else if (flags & 0x2) {
+                lbl_80640368 = 3;
+            } else {
+                lbl_80640368 = 1;
+            }
+            return lbl_80640368;
+        }
+    }
+    if (fn_80338FD8() > lbl_80610B78._50 + 2000) {
+        if (lbl_80610B78._54 == 1) {
+            fn_80337BFC(lbl_80610B78._00);
+            lbl_80640368 = 1;
+            return 1;
+        }
+        fn_80337E94(lbl_80610B78._00,
+                    lbl_80610B78._0C,
+                    lbl_80610B78._4C,
+                    0,
+                    &lbl_80610B78._04,
+                    sizeof(lbl_80610B78._04));
+        lbl_80610B78._50 = fn_80338FD8();
+        lbl_80610B78._54++;
+    }
+    return 0;
+}
 
 // TODO fn_80354C14 calls it.
 char *fn_8033CDDC(const Unk8033CDDC *arg0) {
@@ -8788,7 +9391,7 @@ const char *fn_8035A44C(u32 address, u16 port, char *string) {
 // TODO Name: returns an own IP address: the first private one, else the last one
 u32 fn_8035A530() {
     SOHostEnt *entry;
-    const SOInAddr *address;
+    SOInAddr *address;
     u32 result = 0;
 
     entry = fn_803388DC();
@@ -8796,7 +9399,7 @@ u32 fn_8035A530() {
         return 0;
     }
     for (s32 i = 0;; i++) {
-        address = (const SOInAddr *)entry->addrList[i];
+        address = (SOInAddr *)entry->addrList[i];
         if (address == NULL) {
             break;
         }
@@ -8963,7 +9566,7 @@ void fn_8035ABB4() {
 // TODO Name: the same as fn_8035A530
 u32 fn_8035ABE8() {
     SOHostEnt *entry;
-    const SOInAddr *address;
+    SOInAddr *address;
     u32 result = 0;
 
     entry = fn_803388DC();
@@ -8971,7 +9574,7 @@ u32 fn_8035ABE8() {
         return 0;
     }
     for (s32 i = 0;; i++) {
-        address = (const SOInAddr *)entry->addrList[i];
+        address = (SOInAddr *)entry->addrList[i];
         if (address == NULL) {
             break;
         }

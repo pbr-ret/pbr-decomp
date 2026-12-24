@@ -221,7 +221,7 @@ void fn_80056274();
 void fn_800562BC();
 void fn_800562D0();
 void fn_800562E4();
-BOOL fn_800562F8();
+u32 fn_800562F8();
 void fn_80056330();
 void fn_80056344();
 void fn_80056358(BOOL arg0, BOOL arg1, BOOL arg2, u32 arg3, BOOL arg4);
