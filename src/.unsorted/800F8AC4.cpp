@@ -32,6 +32,26 @@
 
 #include "common.hpp"
 
+// TODO GSobject has no accessor for these members yet. Only the helper below writes them at their offset; it goes away
+// once the class has the accessors.
+template <typename T>
+static inline T &engineMember(const void *object, u32 offset) {
+    return *(T *)((u8 *)object + offset);
+}
+
+// Bit 8 of the flags makes the object use the rectangle as its scissor.
+static inline void setObjectScissor(GSobject *object, u16 x, u16 y, u16 width, u16 height) {
+    engineMember<u16>(object, 0x14C) = x;
+    engineMember<u16>(object, 0x14E) = y;
+    engineMember<u16>(object, 0x150) = width;
+    engineMember<u16>(object, 0x152) = height;
+    engineMember<u16>(object, 0xDC) |= 1 << 8;
+}
+
+static inline GSscene *getScene(const Unk80036F88 *object) {
+    return object->_C00;
+}
+
 Unk8047DAE0::~Unk8047DAE0() {}
 
 // TODO For each button that fn_80059A6C gives, the values that fn_80253DB0 takes for the layouts 1 or 3, 2 and 15, and
@@ -2631,6 +2651,49 @@ void fn_800FE7B4(s16 handle) {
 }
 
 void fn_800FE8E4(s16, Unk8025402C *) {}
+
+// TODO Clips the model of the shown Pokemon to the element.
+void fn_800FE8E8(s16 handle, Unk802540F8 *element) {
+    s32 id;
+    Unk80058FD4 quad;
+    fn_80253EDC(handle, element, 3, &id);
+    switch (id) {
+        case 0:
+            fn_80253EDC(handle, element, 6, &quad);
+            if (lbl_8063D530->_e0 != NULL) {
+                u16 x = 1.0f + quad._00[0];
+                u16 y = 1.0f + quad._10[0];
+                u16 w = quad._00[1] - quad._00[0] - 1.0f;
+                u16 h = quad._10[2] - quad._10[0] - 1.0f;
+                // The rectangle is converted if the screen is wide.
+                if (GSrender::sInstance->get_7a()) {
+                    f32 left = u16tof32(x);
+                    f32 right = left + u16tof32(w);
+                    left = 320.0f + 1.0625f * (left - 320.0f) / 1.334375f;
+                    right = 320.0f + 1.0625f * (right - 320.0f) / 1.334375f;
+                    x = f32tou16(0.5f + left);
+                    w = f32tou16(0.5f + (right - left));
+                    f32 top = u16tof32(y);
+                    f32 bottom = top + u16tof32(h);
+                    top = 1.0625f * (top - 15.0f);
+                    bottom = 1.0625f * (bottom - 15.0f);
+                    y = f32tou16(0.5f + top);
+                    h = f32tou16(0.5f + (bottom - top));
+                }
+                GSscene *scene = getScene(lbl_8063D530->_e0);
+                if (scene != NULL) {
+                    u32 objectCount = scene->getObjectCount();
+                    for (u16 i = 0; i < objectCount; i++) {
+                        GSobject *object = scene->getObject(i);
+                        if (object != NULL) {
+                            setObjectScissor(object, x, y, w, h);
+                        }
+                    }
+                }
+            }
+            break;
+    }
+}
 
 // TODO Markings of the shown Pokemon.
 void fn_800FEAF8(s16 handle, Unk8025402C *element) {

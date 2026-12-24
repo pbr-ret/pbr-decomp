@@ -18,6 +18,7 @@ Unk8063EA80 *fn_8003E15C();
 Unk80036F88 *fn_8003E1BC(Unk8063EA80 *arg0);
 // TODO Name; frees the object if it is one of the 32 at _10
 void fn_8003E238(Unk8063EA80 *arg0, Unk80036F88 *object);
+void fn_8003E388(Unk8063EA80 *arg0, Unk80032E60 *arg1);
 Unk80032E60 *fn_8003E42C(Unk8063EA80 *arg0);
 u16 fn_8003E434(Unk8063EA80 *arg0, u32 arg1, u16 arg2);
 // TODO Name; index of the table row for a species, or -1

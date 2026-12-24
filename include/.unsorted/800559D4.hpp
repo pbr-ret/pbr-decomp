@@ -158,7 +158,7 @@ struct Unk80058EA0_548 {
     /* 0x32 */ u16 _32;
     /* 0x34 */ u16 _34[54];
     /* 0xA0 */ u32 _a0;
-    /* 0xA4 */ u8 _a4;
+    /* 0xA4 */ u8 _a4; // one bit for each row of lbl_8063CE34._28
     /* 0xA5 */ u8 _a5;
     /* 0xA6 */ u8 _a6;
     /* 0xA7 */ u8 _a7;
