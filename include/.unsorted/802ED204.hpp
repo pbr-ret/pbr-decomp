@@ -699,6 +699,7 @@ void fn_802F156C();
 void fn_802F1628();
 void fn_802F1688(u32 station, u16 header, const u8 *data, s32 size);
 void fn_802F1820(u32 stations);
+s32 fn_802F18FC(u8 *buffer, u32 size, u32 stations, BOOL last);
 void fn_802F1B0C(s32 count);
 s32 fn_802F1BB8(u32 station);
 s32 fn_802F1C1C();

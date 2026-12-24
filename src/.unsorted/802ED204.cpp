@@ -14,6 +14,7 @@
 #include <revolution/os.h>
 #include <revolution/os/OSCond.h>
 #include <revolution/soex.h>
+#include <revolution/wpad.h>
 
 #include "common.hpp"
 
@@ -1824,6 +1825,44 @@ s32 fn_802F1044(const u8 *address) {
     return result == MP_RESULT_WD_ILLEGAL_PARAMETER ? MP_RESULT_ILLEGAL_PARAMETER : result;
 }
 
+// TODO: sets the parameters of the wireless driver, unless the channel of the configuration is not allowed, calls
+// fn_802EDE50, waits until fn_802EDED8 no longer returns 0 and gives WPAD the channel that the driver uses.
+s32 fn_802F107C() {
+    s32 result;
+    OSTime end;
+    u8 *block;
+
+    if (lbl_80643030->mChannels == 0 || (lbl_80643030->mConfiguration._18 != 0 &&
+                                         (lbl_80643030->mChannels & (1 << lbl_80643030->mConfiguration._18)) == 0)) {
+        return MP_RESULT_NOT_ALLOWED;
+    }
+    result = setParameters();
+    if (result < 0) {
+        return result;
+    }
+    result = fn_802F3D40();
+    if (result < 0) {
+        return result;
+    }
+    result = fn_802EDE50(1);
+    if (result < 0) {
+        return result;
+    }
+    end = OSGetTime() + OSMillisecondsToTicks(MP_WAIT);
+    while (fn_802EDED8() == 0) {
+        OSSleepMilliseconds(10);
+        if (OSGetTime() > end) {
+            return MP_RESULT_235;
+        }
+    }
+    block = (u8 *)OSRoundDown32B(OSPhysicalToCached(OS_ADDR_WIFI_AFH_CHANNEL));
+    DCInvalidateRange(block, 0x20);
+    if (block[2] != 0) {
+        fn_802A7AE0(block[2]);
+    }
+    return 0;
+}
+
 // TODO: sets the data that MP announces, up to 112 bytes.
 s32 fn_802F1234(const u8 *arg0, u32 size) {
     BOOL enabled;
@@ -1956,7 +1995,90 @@ void fn_802F1628() {
 }
 
 static inline u16 swap16(u16 value) {
-    return ((value & 0xFF00) >> 8) | ((value & 0xFF) << 8);
+    return ((value >> 8) & 0xFF) | ((value << 8) & 0xFF00);
+}
+
+// last is twice the last number received, or 1 before the first one.
+static inline BOOL isNewNumber(u16 last, u32 number) {
+    if (last & 1) {
+        return TRUE;
+    }
+    return (u16)(last - (number << 1)) >= 256;
+}
+
+// TODO: reads the messages that a station sent in one block and calls fn_802F361C for each one that is for this console
+// and new. The first two bytes of the block come separately, in header.
+void fn_802F1688(u32 station, u16 header, const u8 *data, s32 size) {
+    s32 remaining;
+    u16 word;
+    BOOL first;
+    const u8 *cursor;
+    u32 own;
+    u32 length;
+    u32 port;
+    u32 number;
+    u32 stations;
+    BOOL hasNumber;
+    BOOL hasStations;
+    const u8 *payload;
+    u32 extra;
+    u32 total;
+
+    if (size != 0 && (size & 1) == 0) {
+        remaining = size;
+        cursor = data;
+        word = header;
+        own = 1 << lbl_80643030->mStation;
+        first = TRUE;
+        while (remaining > 0) {
+            if (!first) {
+                word = swap16(*(const u16 *)cursor);
+                cursor += 2;
+                remaining -= 2;
+            } else {
+                first = FALSE;
+            }
+            length = (word & 0xFF) << 1;
+            if (length == 0) {
+                length = 512;
+            }
+            port = (word >> 8) & 0xF;
+            hasStations = (word >> 12) & 1;
+            hasNumber = (word >> 11) & 1;
+            extra = (hasStations ? 2 : 0) + (hasNumber ? 2 : 0);
+            total = length;
+            total += extra;
+            if (total > remaining) {
+                return;
+            }
+            payload = cursor;
+            cursor += length;
+            remaining -= length;
+            if (hasNumber) {
+                number = swap16(*(const u16 *)cursor);
+                cursor += 2;
+                remaining -= 2;
+            } else {
+                number = 0;
+            }
+            if (hasStations) {
+                stations = swap16(*(const u16 *)cursor);
+                cursor += 2;
+                remaining -= 2;
+            } else {
+                stations = 0xFFFF;
+            }
+            if (stations & own) {
+                if (hasNumber) {
+                    if (!isNewNumber(lbl_80643030->mReceived[port & 7][station], number)) {
+                        continue;
+                    }
+                    lbl_80643030->mReceived[port & 7][station] = number << 1;
+                }
+                fn_802F361C(port, station, (void *)payload, length, number);
+            }
+        }
+    }
 }
 
 static inline void requeue(OSMessageQueue *queue, Unk802F13A0 *message) {
@@ -1997,6 +2119,75 @@ static inline BOOL receiveAny(OSMessageQueue *first, OSMessageQueue *second, OSM
         found = OSReceiveMessage(second, message, 0);
     }
     return found;
+}
+
+// TODO: writes the next message of the queues, or an empty one, to a buffer. Returns its size or an error.
+s32 fn_802F18FC(u8 *buffer, u32 size, u32 stations, BOOL last) {
+    OSMessage received;
+    Unk802F13A0 *message;
+    BOOL found;
+    const void *data;
+    u32 dataSize;
+    u32 destinations;
+    u32 flags;
+    u32 number;
+    BOOL hasStations;
+    u32 total;
+    u8 length;
+    BOOL hasNumber;
+    u16 header;
+    u32 index;
+
+    found = receiveAny(&lbl_80643030->mResendQueue, &lbl_80643030->mSendQueue, &received);
+    if (found) {
+        message = (Unk802F13A0 *)received;
+        if (message->mRemaining == 0) {
+            fn_802F3604(0, message);
+            found = FALSE;
+        } else if ((message->mRemaining & ~stations) == 0) {
+            data = message->mData;
+            dataSize = message->mSize;
+            flags = message->mFlags;
+            destinations = message->mStations;
+            number = message->mNumber;
+            hasStations = (destinations & 0xFFFE) != 0xFFFE;
+            OSSendMessage(&lbl_80643030->mSentQueue, message, 0);
+        } else {
+            found = FALSE;
+            requeue(&lbl_80643030->mResendQueue, message);
+        }
+    }
+    if (!found) {
+        data = NULL;
+        destinations = 0xFFFF;
+        dataSize = 0;
+        flags = 0;
+        number = 0;
+        hasStations = FALSE;
+    }
+    hasNumber = (flags & 8) != 0;
+    total = 2 + dataSize + (hasNumber ? 2 : 0) + (hasStations ? 2 : 0);
+    if (total > size) {
+        return MP_RESULT_ILLEGAL_PARAMETER;
+    }
+    length = (dataSize + 1) >> 1;
+    header = swap16((hasStations ? 0x1000 : 0) | ((flags << 8) & 0xF00) | length);
+    *(u16 *)buffer = swap16(header);
+    if (data != NULL) {
+        memcpy(buffer + 2, data, dataSize);
+    }
+    index = length + 1;
+    if (hasNumber) {
+        ((u16 *)buffer)[index] = swap16(number);
+        index++;
+    }
+    if (hasStations) {
+        ((u16 *)buffer)[index] = swap16(destinations);
+    }
+    if (last) {
+        *(u16 *)buffer |= 0x8000;
+    }
+    return total;
 }
 
 // TODO: ends the next messages without sending them, up to a number of them.
@@ -2194,6 +2385,30 @@ static inline s32 addStation(u32 station, const u8 *address, const u8 *arg2, u32
 // TODO: adds a station to the list, or disconnects it when MP does not accept new stations.
 void fn_802F2018(u32 station, const u8 *address, const u8 *arg2, u32 arg3) {
     addStation(station, address, arg2, arg3);
+}
+
+// TODO: forgets a station and calls fn_802F37DC if it was connected.
+void fn_802F2158(u32 station, u32 reason, const u8 *address) {
+    if (station >= MP_STATIONS) {
+        return;
+    }
+    bool connected;
+    BOOL enabled = OSDisableInterrupts();
+    fn_802F35CC(station);
+    connected = ((1 << station) & lbl_80643030->mStations) != 0;
+    if (connected && fn_802F0B14(lbl_80643030->mAddresses[station], address) && lbl_80643030->mReasons[station] != 0) {
+        reason = lbl_80643030->mReasons[station];
+    }
+    memset(lbl_80643030->mAddresses[station], 0, sizeof(lbl_80643030->mAddresses[station]));
+    lbl_80643030->mReasons[station] = 0;
+    lbl_80643030->mStations &= ~(1 << station);
+    memset(lbl_80643030->mLevels[station], 0, sizeof(lbl_80643030->mLevels[station]));
+    lbl_80643030->mLevelIndices[station] = 0;
+    lbl_80643030->mLastTicks[station] = 0;
+    OSRestoreInterrupts(enabled);
+    if (connected) {
+        fn_802F37DC(station, reason, address);
+    }
 }
 
 // TODO: keeps a level of a station.
