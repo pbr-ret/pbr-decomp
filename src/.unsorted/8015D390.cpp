@@ -281,6 +281,10 @@ inline void initHeader() {
     lbl_80488300._00->_000000._5c = 1;
 }
 
+// TODO Probably belongs to 80158E50: when it is inline in the class, the compiler emits it after the static initializer
+// of that unit, which is this address. That unit would then end at 0x8015D3D0.
+Unk8048773C::~Unk8048773C() {}
+
 // TODO Allocates the save data; called once by main.
 void fn_8015D3D0() {
     if (NANDInit() == NAND_RESULT_OK) {
