@@ -2276,6 +2276,7 @@ libs/RVL_SDK/src/wpad/WPADEncrypt.c:
 
 src/.unsorted/802B2D18.cpp:
 	.text       start:0x802B2D18 end:0x802B3860
+	.bss        start:0x8053A480 end:0x8053A4D0
 
 libs/RVL_SDK/src/wpad/debug_msg.c:
 	.text       start:0x802B3860 end:0x802B38B0
