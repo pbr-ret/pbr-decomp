@@ -79,6 +79,7 @@ struct Unk8011C974 {
     /* 0x0019 */ u8 _0019;
     /* 0x001A */ u8 _001a;
     /* 0x001B */ u8 _001b;
+    // The entries from 50 are the winners of the battles of the knockout mode: 0 or 1, or 0xFF when there is none.
     /* 0x001C */ u8 _001c[0x64];
     /* 0x0080 */ u8 _0080[0xA];
     /* 0x008A */ Unk803978A8 _008a;
@@ -115,3 +116,6 @@ void fn_8011DDA8(u16 arg0);
 void fn_8011DFFC(BoxPokemon *boxMon, s32 level);
 void fn_8011E0AC(int level);
 void fn_8011E158(int level);
+
+// TODO Messages of the default names of the player, for each language of the game.
+/* 0x8041C028 */ extern u16 lbl_8041C028[6][8];

@@ -970,7 +970,8 @@ static void fn_800543C0(s16 handle, Unk802540F8 *element) {
     }
 }
 
-// TODO Name: called with 0 to 3 when the buttons of the title are ready.
+// TODO Name: FloorModule_MenuTitle::fn_80169E88 calls it with 0 to 3, and fn_80161208 with the index of the save that
+// it clears. The argument is probably the index of one of the four saves.
 void fn_80054490(int) {}
 
 // TODO Name: called with the opacity of the states 2 to 7 of the title.
@@ -979,7 +980,7 @@ void fn_80054494(u8) {}
 // Archive of the title, for each language.
 /* 0x803FB7BC */ static const u32 lbl_803FB7BC[5] = {1036, 1038, 1040, 1037, 1039};
 
-// Files of that archive, for each language: scene, particles, scene of the background, layout.
+// Files of that archive, for each language: scene of the button prompt, particles, scene of the background, layout.
 /* 0x803FB7D0 */ static const u32 lbl_803FB7D0[4][5] = {
     {0x2BA40400, 0x2BA70400, 0x2BA80400, 0x2BA50400, 0x2BA60400},
     {0x273E0A00, 0x273E0A00, 0x273E0A00, 0x273E0A00, 0x273E0A00},
@@ -994,7 +995,7 @@ static inline void startParticle(GSparticle *particle) {
     particle->_108 = 0.0f;
 }
 
-// TODO Name: loads the scene of the logo.
+// TODO Name: loads the scene of the title.
 void Unk80475338::fn_80054498() {
     Unk80242A00 *target = static_cast<Unk80242A00 *>(GSrenderTarget::findTarget(4));
     mSceneData = static_cast<GSsceneData *>(GScache::getCachedFile(1000, 0x21320400));
@@ -1063,52 +1064,52 @@ void Unk80475338::fn_80054730() {
     }
 }
 
-// TODO Name: returns mObject.
+// TODO Name: FloorModule_MenuTitle::fn_80169E88 plays the animations of the title on the object it returns.
 GSobject *Unk80475338::fn_800547F4() {
     return mObject;
 }
 
-// TODO Name: loads the scene of the title in the current language.
+// TODO Name: loads the scene of the button prompt, in the current language.
 void Unk80475338::fn_800547FC() {
-    if (mLanguageScene != NULL) {
+    if (mButtonScene != NULL) {
         fn_80054914();
     }
-    mLanguageSceneData = static_cast<GSsceneData *>(GScache::getCachedFile(fn_800552F8(), fn_80055328()));
-    if (mLanguageSceneData == NULL) {
+    mButtonSceneData = static_cast<GSsceneData *>(GScache::getCachedFile(fn_800552F8(), fn_80055328()));
+    if (mButtonSceneData == NULL) {
         return;
     }
-    fn_801E34DC(mLanguageSceneData, reinterpret_cast<u32>(mLanguageSceneData));
-    mLanguageScene = new GSscene(mLanguageSceneData);
-    if (mLanguageScene == NULL) {
+    fn_801E34DC(mButtonSceneData, reinterpret_cast<u32>(mButtonSceneData));
+    mButtonScene = new GSscene(mButtonSceneData);
+    if (mButtonScene == NULL) {
         return;
     }
-    mLanguageObject = mLanguageScene->getObject(0);
-    if (mLanguageObject != NULL) {
-        fn_80203810(mLanguageObject);
-        GShierarchyModule::fn_80200858(mLanguageObject);
-        mLanguageObject->startAnimation(0, 0, 0.0f, 1.0f, false, false, false);
+    mButtonObject = mButtonScene->getObject(0);
+    if (mButtonObject != NULL) {
+        fn_80203810(mButtonObject);
+        GShierarchyModule::fn_80200858(mButtonObject);
+        mButtonObject->startAnimation(0, 0, 0.0f, 1.0f, false, false, false);
     }
 }
 
 // TODO Name: frees what fn_800547FC loads.
 void Unk80475338::fn_80054914() {
-    if (mLanguageScene != NULL) {
-        if (mLanguageObject != NULL) {
-            GSmenuModule::fn_80203950(mLanguageObject);
-            mLanguageObject = NULL;
+    if (mButtonScene != NULL) {
+        if (mButtonObject != NULL) {
+            GSmenuModule::fn_80203950(mButtonObject);
+            mButtonObject = NULL;
         }
-        delete mLanguageScene;
-        mLanguageScene = NULL;
+        delete mButtonScene;
+        mButtonScene = NULL;
     }
-    if (mLanguageSceneData != NULL) {
-        fn_801E37F0(mLanguageSceneData);
-        mLanguageSceneData = NULL;
+    if (mButtonSceneData != NULL) {
+        fn_801E37F0(mButtonSceneData);
+        mButtonSceneData = NULL;
     }
 }
 
-// TODO Name: returns mLanguageObject.
+// TODO Name: FloorModule_MenuTitle::fn_80169E88 plays the animations of the button prompt on the object it returns.
 GSobject *Unk80475338::fn_8005498C() {
-    return mLanguageObject;
+    return mButtonObject;
 }
 
 // TODO fn_80054994 is not here yet: it needs a setter for the bit 0 of GSobject::mFlags.
@@ -1231,26 +1232,27 @@ void Unk80475338::fn_80055064() {
     mBackgroundState = BACKGROUND_NONE;
 }
 
-// TODO Name: returns mBackgroundObject.
+// TODO Name: FloorModule_MenuTitle::fn_80169E88 and fn_80105298 play the animations of the background on the object it
+// returns.
 GSobject *Unk80475338::fn_80055278() {
     return mBackgroundObject;
 }
 
-// TODO Name: clears the object.
+// TODO Name: FloorModule_MenuTitle::fn_801698C0 calls it the first time that the title is loaded.
 void Unk80475338::fn_80055280() {
     mScene = NULL;
-    mLanguageScene = NULL;
+    mButtonScene = NULL;
     mBackgroundScene = NULL;
     mPreviousScene = NULL;
     mObject = NULL;
-    mLanguageObject = NULL;
+    mButtonObject = NULL;
     mBackgroundObject = NULL;
     _44 = 0;
     _48 = 0;
     mPreviousCamera = 0;
     mPreviousBackgroundCamera = 0;
     mSceneData = NULL;
-    mLanguageSceneData = NULL;
+    mButtonSceneData = NULL;
     mBackgroundSceneData = NULL;
     mBackgroundParticle = NULL;
     mParticle = NULL;
@@ -1259,7 +1261,7 @@ void Unk80475338::fn_80055280() {
     mBackgroundState = BACKGROUND_NONE;
 }
 
-// TODO Name: starts mParticle.
+// TODO Name: starts the particles of the title from their first frame.
 void Unk80475338::fn_800552D8() {
     startParticle(mParticle);
 }
@@ -1269,7 +1271,7 @@ u32 Unk80475338::fn_800552F8() {
     return lbl_803FB7BC[fn_80058BA4()];
 }
 
-// TODO Name: returns the scene of the archive of the title in the current language.
+// TODO Name: returns the scene of the button prompt, in the current language.
 u32 Unk80475338::fn_80055328() {
     return lbl_803FB7D0[0][fn_80058BA4()];
 }

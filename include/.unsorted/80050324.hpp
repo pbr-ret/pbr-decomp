@@ -144,7 +144,7 @@ private:
     /* 0x228 */ Unk800513B8_228 mButtons[100];
 };
 
-// TODO The scenes of the title: the logo, the language's title and the background.
+// TODO The scenes of the title screen: the title, its button prompt and the background.
 // size: 0x78
 class Unk80475338 {
 public:
@@ -156,19 +156,19 @@ public:
     /* 0x1C */ u16 _1C[4];
     /* 0x24 */ u8 mIsVisible;
     /* 0x28 */ GSscene *mScene;
-    /* 0x2C */ GSscene *mLanguageScene;
+    /* 0x2C */ GSscene *mButtonScene;
     /* 0x30 */ GSscene *mBackgroundScene;
     /* 0x34 */ GSscene *mPreviousScene;
     /* 0x38 */ GSobject *mObject;
     /* 0x3C */ GSobject *mBackgroundObject;
-    /* 0x40 */ GSobject *mLanguageObject;
+    /* 0x40 */ GSobject *mButtonObject;
     /* 0x44 */ u32 _44;
     /* 0x48 */ u32 _48;
     // Cameras to give back to the render targets 4 and 2.
     /* 0x4C */ u32 mPreviousCamera;
     /* 0x50 */ u32 mPreviousBackgroundCamera;
     /* 0x54 */ GSsceneData *mSceneData;
-    /* 0x58 */ GSsceneData *mLanguageSceneData;
+    /* 0x58 */ GSsceneData *mButtonSceneData;
     /* 0x5C */ GSsceneData *mBackgroundSceneData;
     /* 0x60 */ GSparticle *mBackgroundParticle;
     /* 0x64 */ GSparticle *mParticle;
@@ -179,19 +179,20 @@ public:
     // 0 none, 1 loaded, 2 shown
     /* 0x70 */ u16 mBackgroundState : 2;
 
-    // TODO Name: loads the scene of the logo.
+    // TODO Name: loads the scene of the title.
     void fn_80054498();
     // TODO Name: frees what fn_80054498 loads.
     void fn_80054730();
-    // TODO Name: returns mObject.
+    // TODO Name: FloorModule_MenuTitle::fn_80169E88 plays the animations of the title on the object it returns.
     GSobject *fn_800547F4();
-    // TODO Name: loads the scene of the title in the current language.
+    // TODO Name: loads the scene of the button prompt, in the current language.
     void fn_800547FC();
     // TODO Name: frees what fn_800547FC loads.
     void fn_80054914();
-    // TODO Name: returns mLanguageObject.
+    // TODO Name: FloorModule_MenuTitle::fn_80169E88 plays the animations of the button prompt on the object it
+    // returns.
     GSobject *fn_8005498C();
-    // TODO Name: shows or hides the objects of the scene of the logo.
+    // TODO Name: shows or hides the objects of the scene of the title.
     void fn_80054994(u32 isVisible);
     // TODO Name: loads a background.
     void fn_80054A34(int background);
@@ -199,15 +200,17 @@ public:
     void fn_80054E58();
     // TODO Name: frees the background.
     void fn_80055064();
-    // TODO Name: returns mBackgroundObject.
+    // TODO Name: FloorModule_MenuTitle::fn_80169E88 and fn_80105298 play the animations of the background on the object
+    // it returns.
     GSobject *fn_80055278();
-    // TODO Name: clears the object.
+    // TODO Name: FloorModule_MenuTitle::fn_801698C0 calls it the first time that the title is loaded.
     void fn_80055280();
-    // TODO Name: starts mParticle.
+    // TODO Name: starts the particles of the title from their first frame.
     void fn_800552D8();
     // TODO Name: returns the archive of the title in the current language.
     u32 fn_800552F8();
-    // TODO Name: the next four return the ids of files of that archive: scene, particles, background scene, layout.
+    // TODO Name: the next four return the ids of files of that archive: scene of the button prompt, particles,
+    // scene of the background, layout.
     u32 fn_80055328();
     u32 fn_80055358();
     u32 fn_8005538C();
@@ -240,7 +243,8 @@ extern Unk80475338 *lbl_8063D488;
 void fn_80054158();
 // TODO Name: shows the layouts of the title.
 void fn_800541AC();
-// TODO Name: called with 0 to 3 when the buttons of the title are ready.
+// TODO Name: FloorModule_MenuTitle::fn_80169E88 calls it with 0 to 3, and fn_80161208 with the index of the save that
+// it clears. The argument is probably the index of one of the four saves.
 void fn_80054490(int arg0);
 // TODO Name: called with the opacity of the states 2 to 7 of the title.
 void fn_80054494(u8 alpha);
