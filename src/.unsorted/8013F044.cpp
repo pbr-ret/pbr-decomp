@@ -48,11 +48,6 @@ struct Unk80149630 {
     /* 0x20 */ u8 _unk20[0x8];
 };
 
-// TODO Returns the 0x17C value of the current entry (inlined in fn_8014DCF4).
-static inline const wchar_t *fn_8014DCF4Inline(void) {
-    return lbl_8063D578->_17c[lbl_8063D578->_d49];
-}
-
 // The messages of fn_8014E3F0, by _0d0 of the screen: the first table is drawn in element 1 (0 for none), the second
 // one is passed to fn_8015C4F4 (0xFFFF for none).
 /* 0x8041D438 */ static u16 lbl_8041D438[12] = {
@@ -348,23 +343,6 @@ static inline void fn_80140068Receive() {
         lbl_8063D578->_d28->_044c[0] = lbl_8063D578->_d28->_1ffc[0];
         lbl_8063D578->_d28->_1224[0] = lbl_8063D578->_d28->_2dd4[0];
     }
-}
-
-// TODO Pointers to the four teams that case 0x9e of fn_80140068 copies.
-static inline Unk80058EA0 *fn_80140068Received(Unk8011C974 *arg0) {
-    return &arg0->_1ffc[0];
-}
-
-static inline Unk80058EA0 *fn_80140068OtherReceived(Unk8011C974 *arg0) {
-    return &arg0->_2dd4[0];
-}
-
-static inline Unk80058EA0 *fn_80140068Team(Unk8011C974 *arg0) {
-    return &arg0->_044c[0];
-}
-
-static inline Unk80058EA0 *fn_80140068OtherTeam(Unk8011C974 *arg0) {
-    return &arg0->_1224[0];
 }
 
 // TODO If _dda[1] is 1, cancels the match requests and goes back to step 5. Returns whether it did.
@@ -2526,25 +2504,23 @@ void fn_80140068() {
             }
             break;
         case 0x9e: {
-            Unk80058EA0 *source = fn_80140068Received(lbl_8063D578->_d28);
-            Unk80058EA0 *otherSource = fn_80140068OtherReceived(lbl_8063D578->_d28);
-            Unk80058EA0 *target = fn_80140068Team(lbl_8063D578->_d28);
-            Unk80058EA0 *otherTarget = fn_80140068OtherTeam(lbl_8063D578->_d28);
+            Unk80058EA0 *teams[2] = {&lbl_8063D578->_d28->_1ffc[0], &lbl_8063D578->_d28->_2dd4[0]};
+            Unk80058EA0 *battleTeams[2] = {&lbl_8063D578->_d28->_044c[0], &lbl_8063D578->_d28->_1224[0]};
             for (u8 i = 0; i < 6; i++) {
-                memset(&target->_1fc[i], 0, 0x88);
-                target->_1fc[i]._8a_7 = 0;
+                memset(&battleTeams[0]->_1fc[i], 0, 0x88);
+                battleTeams[0]->_1fc[i]._8a_7 = 0;
                 for (u8 j = 0; j < 6; j++) {
                     if (i + 1 == lbl_8063D578->_df1[j]) {
-                        memcpy(&target->_1fc[i], &source->_1fc[j], 0x88);
-                        target->_1fc[i]._8a_7 = 1;
+                        memcpy(&battleTeams[0]->_1fc[i], &teams[0]->_1fc[j], 0x88);
+                        battleTeams[0]->_1fc[i]._8a_7 = 1;
                     }
                 }
-                memset(&otherTarget->_1fc[i], 0, 0x88);
-                otherTarget->_1fc[i]._8a_7 = 0;
+                memset(&battleTeams[1]->_1fc[i], 0, 0x88);
+                battleTeams[1]->_1fc[i]._8a_7 = 0;
                 for (u8 j = 0; j < 6; j++) {
                     if (i + 1 == lbl_8063D578->_dfd[j]) {
-                        memcpy(&otherTarget->_1fc[i], &otherSource->_1fc[j], 0x88);
-                        otherTarget->_1fc[i]._8a_7 = 1;
+                        memcpy(&battleTeams[1]->_1fc[i], &teams[1]->_1fc[j], 0x88);
+                        battleTeams[1]->_1fc[i]._8a_7 = 1;
                     }
                 }
             }
@@ -4603,15 +4579,6 @@ void fn_8014B41C(s16 a, Unk8025402C *b) {
     }
 }
 
-// TODO Color of the text of row arg1: orange when its _104 is 0, else white.
-static inline u32 fn_8014B634Color(Unk802540F8 *arg0, int arg1) {
-    u32 color = arg0->_0c._5 | 0xFFFFFF00;
-    if (lbl_8063D578->_104[arg1] == 0) {
-        color = arg0->_0c._5 | 0xffcf5f00;
-    }
-    return color;
-}
-
 // TODO Second element callback of layout 13; draws the texts and icons of its elements.
 void fn_8014B634(s16 a, Unk802540F8 *b) {
     u32 color;
@@ -4628,8 +4595,8 @@ void fn_8014B634(s16 a, Unk802540F8 *b) {
     switch (v) {
         case 2: {
             fn_80253EDC(a, b, 6, buf);
-            x = buf[0];
             color = b->_0c._5 | 0xFFFFFF00;
+            x = buf[0];
             y = buf[4];
             w = buf[1] - buf[0];
             h = buf[6] - buf[4];
@@ -4689,7 +4656,10 @@ void fn_8014B634(s16 a, Unk802540F8 *b) {
         case 32: idxC = lbl_8063D578->_0f8 + 5; break;
     }
     if (idxA < (lbl_8063D578->_0fc)) {
-        color = fn_8014B634Color(b, idxA);
+        color = b->_0c._5 | 0xFFFFFF00;
+        if (lbl_8063D578->_104[idxA] == 0) {
+            color = b->_0c._5 | 0xffcf5f00;
+        }
         fn_80253EDC(a, b, 6, buf);
         x = buf[0];
         y = buf[4];
@@ -5429,7 +5399,7 @@ void fn_8014DCF4(s16 a, Unk8025402C *b) {
                 case 1: fn_80253EB4(a, b, 2, 0x518c); break;
                 case 6: fn_80253EB4(a, b, 2, 0x520c); break;
                 case 9:
-                    fn_8015C308(0xe, fn_8014DCF4Inline());
+                    fn_8015C308(0xe, lbl_8063D578->_17c[lbl_8063D578->_d49]);
                     fn_80253EB4(a, b, 2, 0x50ba);
                     break;
                 case 8:
@@ -5438,7 +5408,7 @@ void fn_8014DCF4(s16 a, Unk8025402C *b) {
                     break;
                 case 11:
                     if (lbl_8063D578->_d80 == 0x50ba) {
-                        fn_8015C308(0xe, fn_8014DCF4Inline());
+                        fn_8015C308(0xe, lbl_8063D578->_17c[lbl_8063D578->_d49]);
                     }
                     fn_80253EB4(a, b, 2, lbl_8063D578->_d80);
                     break;
@@ -6039,41 +6009,33 @@ void fn_8014F748(int x) {
     }
 }
 
-// TODO Returns the place of slot arg0 in the order.
-static inline u8 fn_8014F8BCOrder(int arg0) {
-    return lbl_8063D578->_df1[arg0];
-}
-
 // The bit of each selected entry in the mask that fn_8014F8BC gives to fn_8014F748.
 /* 0x80641478 */ static const u8 lbl_80641478[6] = {0x02, 0x04, 0x08, 0x10, 0x20, 0x40};
 
 // TODO Selects or unselects entry slot and renumbers the others; returns 1 when it changed.
 int fn_8014F8BC(int slot, int b) {
-    u8 cur;
-    u8 *order;
     int ret = 0;
-    order = lbl_8063D578->_df1;
-    cur = fn_8014F8BCOrder(slot);
-    if (cur != 0 && cur != 7) {
-        order[slot] = 0;
+    if (lbl_8063D578->_df1[slot] != 0 && lbl_8063D578->_df1[slot] != 7) {
+        u8 place = lbl_8063D578->_df1[slot];
+        lbl_8063D578->_df1[slot] = 0;
         ret = 1;
         for (u8 i = 0; i < 6; i++) {
-            if (lbl_8063D578->_df1[i] != 0 && lbl_8063D578->_df1[i] != 7 && lbl_8063D578->_df1[i] >= cur) {
+            if (lbl_8063D578->_df1[i] != 0 && lbl_8063D578->_df1[i] != 7 && lbl_8063D578->_df1[i] >= place) {
                 lbl_8063D578->_df1[i]--;
             }
         }
         if (b) {
             fn_8000B170(0x21f, 0, 1.0f);
         }
-    } else if (cur == 0) {
+    } else if (lbl_8063D578->_df1[slot] == 0) {
         u8 n = 1;
         for (int k = 0; k < 6; k++) {
-            u8 c = fn_8014F8BCOrder(k);
+            u8 c = lbl_8063D578->_df1[k];
             if (c != 0 && c != 7) {
                 n++;
             }
         }
-        order[slot] = n;
+        lbl_8063D578->_df1[slot] = n;
         ret = 1;
         if (b) {
             fn_8000B170(0x21f, 0, 1.0f);
