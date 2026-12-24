@@ -1421,8 +1421,8 @@ void fn_800C3948(s16 handle, Unk802540F8 *element) {
             fn_80253EDC(handle, element, 6, &quad);
             fn_8015C308(16, element->_78._0);
             u32 textWidth = (u16)fn_80250398(0x3F3, 1, 0);
-            quad._00[0] -= 37.f;
-            quad._00[1] += 37.f;
+            quad._00[0] -= 100.f;
+            quad._00[1] += 100.f;
             s16 width = quad._00[1] - quad._00[0];
             s16 height = quad._10[2] - quad._10[0];
             s32 x = quad._00[0] + (width - textWidth) / 2;
