@@ -3,6 +3,7 @@
 // Names as in pret/pokeplatinum; values are this game's (Diamond and Pearl numbering where Platinum differs).
 
 #define SPECIES_ARCEUS 493
+#define SPECIES_MANAPHY 490
 #define SPECIES_DITTO 132
 #define SPECIES_CHANSEY 113
 #define SPECIES_FARFETCHD 83
@@ -15,9 +16,18 @@
 #define SPECIES_LATIAS 380
 #define SPECIES_LATIOS 381
 #define SPECIES_MAROWAK 105
+#define SPECIES_MAWILE 303
+#define SPECIES_NINCADA 290
+#define SPECIES_NINJASK 291
 #define SPECIES_PALKIA 484
 #define SPECIES_PIKACHU 25
+#define SPECIES_SHEDINJA 292
 #define SPECIES_SHUCKLE 213
 #define SPECIES_WOBBUFFET 202
 #define SPECIES_WYNAUT 360
 #define SPECIES_BURMY 412
+#define SPECIES_UNOWN 201
+#define SPECIES_DEOXYS 386
+#define SPECIES_MOTHIM 414
+#define SPECIES_SHELLOS 422
+#define SPECIES_GASTRODON 423

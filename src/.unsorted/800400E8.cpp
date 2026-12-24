@@ -66,6 +66,16 @@ static inline f32 clampAsin(f32 r) {
     return asinf(r);
 }
 
+// TODO Name; width of the rendered image as a float.
+static inline f32 getScreenWidth() {
+    return GSrender::sInstance->mRenderMode.fbWidth;
+}
+
+// TODO Name; height of the rendered image as a float.
+static inline f32 getScreenHeight() {
+    return GSrender::sInstance->mRenderMode.efbHeight;
+}
+
 static inline void setAngles(GSquat &rotation, f32 x, f32 y, f32 z) {
     GSvec angles(x, y, z);
     GSmath::eulerToQuat(&rotation, &angles);
@@ -124,7 +134,7 @@ Unk80040274 *fn_800401F4() {
     return lbl_8063EA98;
 }
 
-// TODO Called by fn_800375A4, which fn_8003753C calls before it frees the object.
+// TODO Called by fn_800375A4, which the destructor of Unk80036F88 calls before it frees the object.
 void fn_800401FC(Unk80040274 *manager, Unk80036F88 *object) {
     u32 i;
     for (i = 0; i < 8; i++) {
@@ -322,7 +332,6 @@ void fn_80040950(Unk800404A8 *controller) {
 }
 
 // TODO Limits how far mode 2 moves on the screen, for fn_80040588. Returns 0, 1 (free) or 2 (out is set).
-// TODO Does not match yet: two float registers are swapped, the instructions are the same.
 s32 fn_80040960(Unk800404A8 *controller, GSvec *out, const GSvec *point) {
     GSvec screen;
     Unk80040960 rect;
@@ -337,8 +346,8 @@ s32 fn_80040960(Unk800404A8 *controller, GSvec *out, const GSvec *point) {
     }
     rect._0 = 0.f;
     rect._4 = 0.f;
-    rect._8 = GSrender::sInstance->mRenderMode.fbWidth;
-    rect._c = GSrender::sInstance->mRenderMode.efbHeight;
+    rect._8 = getScreenWidth();
+    rect._c = getScreenHeight();
     center._0 = rect._8 / 2.f;
     center._4 = rect._c / 2.f;
     distance =
@@ -510,11 +519,11 @@ void fn_80040FA0(Unk80040EA4 *camera) {
     eye.x = 0.f;
     eye.y = 5.f;
     eye.z = 20.f;
-    fn_800410AC(camera, &eye);
+    fn_800410AC(camera, eye);
     target.x = 0.f;
     target.y = 0.f;
     target.z = 0.f;
-    fn_80042534(camera, &target);
+    fn_80042534(camera, target);
     offset.x = 0.f;
     offset.y = 5.f;
     offset.z = 20.f;
@@ -535,15 +544,15 @@ void fn_80041070(Unk80040EA4 *camera, f32 fovY, f32 duration, u32 easing) {
 }
 
 // TODO Camera command; also used by the viewports to copy the eye of another camera.
-void fn_800410AC(Unk80040EA4 *camera, const GSvec *position) {
+void fn_800410AC(Unk80040EA4 *camera, const GSvec &position) {
     camera->_4bc = 0;
     camera->_002 = 0;
     fn_800410BC(camera, position);
 }
 
 // TODO Camera command; unlike fn_800410AC it leaves the automatic eye placement on.
-void fn_800410BC(Unk80040EA4 *camera, const GSvec *position) {
-    fn_80040BE4(&camera->_4e8[0], position);
+void fn_800410BC(Unk80040EA4 *camera, const GSvec &position) {
+    fn_80040BE4(&camera->_4e8[0], &position);
     camera->_004[2].fn_80050388();
     camera->_004[3].fn_80050388();
     camera->_004[4].fn_80050388();
@@ -656,7 +665,7 @@ f32 fn_80041524(Unk80040EA4 *camera, const Unk800404A8 *controller) {
 }
 
 // TODO Camera command; sets yaw, pitch mode and framing mode together.
-void fn_80041690(Unk80040EA4 *camera, f32 yaw, f32 threshold, f32 speed, u32 pitchMode, u32 framingMode) {
+void fn_80041690(Unk80040EA4 *camera, f32 yaw, u32 pitchMode, f32 threshold, f32 speed, u32 framingMode) {
     if (speed < 0.f) {
         speed = 0.f;
     }
@@ -692,7 +701,7 @@ void fn_800416E8(Unk80040EA4 *camera, f32 yaw, f32 threshold, f32 speed) {
 }
 
 // TODO Camera command; fn_80043B10 turns the mode into a pitch.
-void fn_8004173C(Unk80040EA4 *camera, f32 threshold, f32 speed, u32 pitchMode) {
+void fn_8004173C(Unk80040EA4 *camera, u32 pitchMode, f32 threshold, f32 speed) {
     if (speed < 0.f) {
         speed = 0.f;
     }
@@ -710,7 +719,7 @@ void fn_8004173C(Unk80040EA4 *camera, f32 threshold, f32 speed, u32 pitchMode) {
 }
 
 // TODO Camera command; fn_800439EC turns the mode into a distance.
-void fn_80041794(Unk80040EA4 *camera, f32 threshold, f32 speed, u32 framingMode) {
+void fn_80041794(Unk80040EA4 *camera, u32 framingMode, f32 threshold, f32 speed) {
     if (speed < 0.f) {
         speed = 0.f;
     }
@@ -804,28 +813,28 @@ void fn_80041A88(Unk80040EA4 *camera, f32 yaw, f32 pitch, f32 distance) {
 }
 
 // TODO Camera command; shake of the height offset _6e0.
-void fn_80041AE0(Unk80040EA4 *camera, s32 arg1, u32 arg2, f32 arg3, f32 arg4) {
-    camera->_1b4[0].fn_80050E7C(arg1, &camera->_6e0, arg2, 0, 0, arg3, arg4);
+void fn_80041AE0(Unk80040EA4 *camera, f32 arg1, s32 arg2, f32 arg3, u32 arg4) {
+    camera->_1b4[0].fn_80050E7C(arg2, &camera->_6e0, arg4, 0, 0, arg1, arg3);
 }
 
 // TODO Camera command; shake of the side offset _6e4.
-void fn_80041AF8(Unk80040EA4 *camera, s32 arg1, u32 arg2, f32 arg3, f32 arg4) {
-    camera->_1b4[1].fn_80050E7C(arg1, &camera->_6e4, arg2, 0, 0, arg3, arg4);
+void fn_80041AF8(Unk80040EA4 *camera, f32 arg1, s32 arg2, f32 arg3, u32 arg4) {
+    camera->_1b4[1].fn_80050E7C(arg2, &camera->_6e4, arg4, 0, 0, arg1, arg3);
 }
 
 // TODO Camera command; shake of the yaw offset _6ec.
-void fn_80041B10(Unk80040EA4 *camera, s32 arg1, u32 arg2, f32 arg3, f32 arg4) {
-    camera->_1b4[3].fn_80050E7C(arg1, &camera->_6ec, arg2, 0, 0, arg3, arg4);
+void fn_80041B10(Unk80040EA4 *camera, f32 arg1, s32 arg2, f32 arg3, u32 arg4) {
+    camera->_1b4[3].fn_80050E7C(arg2, &camera->_6ec, arg4, 0, 0, arg1, arg3);
 }
 
 // TODO Camera command; shake of the pitch offset _6f0.
-void fn_80041B28(Unk80040EA4 *camera, s32 arg1, u32 arg2, f32 arg3, f32 arg4) {
-    camera->_1b4[4].fn_80050E7C(arg1, &camera->_6f0, arg2, 0, 0, arg3, arg4);
+void fn_80041B28(Unk80040EA4 *camera, f32 arg1, s32 arg2, f32 arg3, u32 arg4) {
+    camera->_1b4[4].fn_80050E7C(arg2, &camera->_6f0, arg4, 0, 0, arg1, arg3);
 }
 
 // TODO Camera command; shake of the distance offset _6e8.
-void fn_80041B40(Unk80040EA4 *camera, s32 arg1, u32 arg2, f32 arg3, f32 arg4) {
-    camera->_1b4[2].fn_80050E7C(arg1, &camera->_6e8, arg2, 0, 0, arg3, arg4);
+void fn_80041B40(Unk80040EA4 *camera, f32 arg1, s32 arg2, f32 arg3, u32 arg4) {
+    camera->_1b4[2].fn_80050E7C(arg2, &camera->_6e8, arg4, 0, 0, arg1, arg3);
 }
 
 // TODO Offset of the eye for the commands that take angles; the distance is scaled by the size of the objects.
@@ -947,7 +956,7 @@ void fn_8004215C(Unk80040EA4 *camera, f32 yaw, f32 pitch, f32 distance) {
     target = *fn_80042590(camera);
     position += target;
     fn_80041ED4(&position, &target);
-    fn_800410AC(camera, &position);
+    fn_800410AC(camera, position);
 }
 
 // TODO Camera command; a flag of the followed object replaces the height by a fixed pitch.
@@ -970,23 +979,23 @@ void fn_800421F0(Unk80040EA4 *camera, f32 yaw, f32 height, f32 distance) {
         position += target;
         position.y = height;
         fn_80041ED4(&position, &target);
-        fn_800410AC(camera, &position);
+        fn_800410AC(camera, position);
     }
 }
 
 // TODO Camera command; fn_8004215C over time.
-void fn_8004231C(Unk80040EA4 *camera, u32 easing, f32 yaw, f32 pitch, f32 distance, f32 duration) {
+void fn_8004231C(Unk80040EA4 *camera, f32 yaw, f32 pitch, f32 distance, f32 duration, u32 easing) {
     GSvec position;
     GSvec target;
     position = fn_80041B58(camera, yaw, pitch, distance);
     target = *fn_80042590(camera);
     position += target;
     fn_80041ED4(&position, &target);
-    fn_8004283C(camera, &position, easing, duration);
+    fn_8004283C(camera, &position, duration, easing);
 }
 
 // TODO Camera command; fn_800421F0 over time.
-void fn_800423D8(Unk80040EA4 *camera, u32 easing, f32 yaw, f32 height, f32 distance, f32 duration) {
+void fn_800423D8(Unk80040EA4 *camera, f32 yaw, f32 height, f32 distance, f32 duration, u32 easing) {
     Unk800404A8 *controller;
     Unk80036F88 *object;
     if (camera->_6d0) {
@@ -996,7 +1005,7 @@ void fn_800423D8(Unk80040EA4 *camera, u32 easing, f32 yaw, f32 height, f32 dista
     }
     object = fn_80040B7C(controller, 0);
     if (object && (object->_00 & 0x1000)) {
-        fn_8004231C(camera, easing, yaw, -10.f * DEG_TO_RAD, distance, duration);
+        fn_8004231C(camera, yaw, -10.f * DEG_TO_RAD, distance, duration, easing);
     } else {
         GSvec position;
         GSvec target;
@@ -1005,13 +1014,13 @@ void fn_800423D8(Unk80040EA4 *camera, u32 easing, f32 yaw, f32 height, f32 dista
         position += target;
         position.y = height;
         fn_80041ED4(&position, &target);
-        fn_8004283C(camera, &position, easing, duration);
+        fn_8004283C(camera, &position, duration, easing);
     }
 }
 
 // TODO Camera command; also used by the viewports to copy the target of another camera.
-void fn_80042534(Unk80040EA4 *camera, const GSvec *position) {
-    fn_80040BE4(&camera->_4e8[1], position);
+void fn_80042534(Unk80040EA4 *camera, const GSvec &position) {
+    fn_80040BE4(&camera->_4e8[1], &position);
     camera->_004[5].fn_80050388();
     camera->_004[6].fn_80050388();
     camera->_004[7].fn_80050388();
@@ -1089,7 +1098,7 @@ void fn_8004279C(Unk80040EA4 *camera, f32 distance, f32 duration, u32 easing) {
 }
 
 // TODO Camera command; fn_800410AC over time.
-void fn_8004283C(Unk80040EA4 *camera, const GSvec *position, u32 easing, f32 duration) {
+void fn_8004283C(Unk80040EA4 *camera, const GSvec *position, f32 duration, u32 easing) {
     f32 startY;
     f32 endY;
     fn_80040BA4(&camera->_4e8[0], 0);
@@ -1138,8 +1147,8 @@ void fn_80042A0C(Unk80040EA4 *camera, f32 height, f32 duration, u32 easing) {
     camera->_004[3].fn_8005033C(camera->_4e8[0]._14.y, height, &camera->_4e8[0]._14.y, easing, duration);
 }
 
-// TODO Camera command; the yaw starts from the real direction, not relative to the target.
-void fn_80042A84(Unk80040EA4 *camera, f32 yaw, f32 duration, u32 easing) {
+// TODO Camera command; the yaw starts from the real direction, not relative to the target. arg4 is not read.
+void fn_80042A84(Unk80040EA4 *camera, f32 yaw, f32 duration, u32 easing, u32 arg4) {
     GSvec offset;
     f32 startYaw;
     offset = camera->_4e8[0]._14;
@@ -1149,8 +1158,8 @@ void fn_80042A84(Unk80040EA4 *camera, f32 yaw, f32 duration, u32 easing) {
     camera->_004[8].fn_8005033C(startYaw, yaw, &camera->_4d8, easing, duration);
 }
 
-// TODO Camera command; the yaw is relative to fn_80040C38.
-void fn_80042B34(Unk80040EA4 *camera, f32 yaw, f32 pitch, f32 duration, u32 easing) {
+// TODO Camera command; the yaw is relative to fn_80040C38. arg5 is not read.
+void fn_80042B34(Unk80040EA4 *camera, f32 yaw, f32 pitch, f32 duration, u32 easing, u32 arg5) {
     GSvec offset;
     f32 startYaw;
     f32 startPitch;
@@ -1177,8 +1186,8 @@ void fn_80042B34(Unk80040EA4 *camera, f32 yaw, f32 pitch, f32 duration, u32 easi
     camera->_004[9].fn_8005033C(startPitch, pitch, &camera->_4dc, easing, duration);
 }
 
-// TODO Camera command; the yaw part of fn_80042B34.
-void fn_80042CB0(Unk80040EA4 *camera, f32 yaw, f32 duration, u32 easing) {
+// TODO Camera command; the yaw part of fn_80042B34. arg4 is not read.
+void fn_80042CB0(Unk80040EA4 *camera, f32 yaw, f32 duration, u32 easing, u32 arg4) {
     GSvec offset;
     f32 startYaw;
     offset = camera->_4e8[0]._14;
@@ -1193,8 +1202,8 @@ void fn_80042CB0(Unk80040EA4 *camera, f32 yaw, f32 duration, u32 easing) {
     camera->_004[8].fn_8005033C(startYaw, yaw, &camera->_4d8, easing, duration);
 }
 
-// TODO Camera command; the pitch part of fn_80042B34.
-void fn_80042DC0(Unk80040EA4 *camera, f32 pitch, f32 duration, u32 easing) {
+// TODO Camera command; the pitch part of fn_80042B34. arg4 is not read.
+void fn_80042DC0(Unk80040EA4 *camera, f32 pitch, f32 duration, u32 easing, u32 arg4) {
     GSvec offset;
     f32 startPitch;
     f32 angle;
@@ -1214,7 +1223,7 @@ void fn_80042DC0(Unk80040EA4 *camera, f32 pitch, f32 duration, u32 easing) {
 }
 
 // TODO Camera command; fn_80042534 over time.
-void fn_80042EA8(Unk80040EA4 *camera, f32 duration, const GSvec *position, u32 easing) {
+void fn_80042EA8(Unk80040EA4 *camera, const GSvec *position, f32 duration, u32 easing) {
     GSvec *target = &camera->_4e8[1]._14;
     fn_80040BA4(&camera->_4e8[1], 0);
     camera->_004[5].fn_8005033C(target->x, position->x, &target->x, easing, duration);
@@ -1525,8 +1534,8 @@ BOOL fn_80044554(Unk80040EA4 *camera, const GSvec *point, GSvec *out) {
     }
     viewport._00 = 0.f;
     viewport._04 = 0.f;
-    viewport._08 = GSrender::sInstance->mRenderMode.fbWidth;
-    viewport._0c = GSrender::sInstance->mRenderMode.efbHeight;
+    viewport._08 = getScreenWidth();
+    viewport._0c = getScreenHeight();
     viewport._10 = 0.f;
     viewport._14 = 1.f;
     GScamera *sceneCamera = camera->_6cc;

@@ -60,7 +60,7 @@ void fn_80162934(u32 arg0) {
 
 // TODO Name: sets the value of a row of the table, cut to the width of the row, in the object of fn_8015F6E0, or in the
 // one with the index lbl_8063F03E when arg2 is FALSE
-void fn_80162940(u32 arg0, u32 arg1, BOOL arg2) {
+void fn_80162940(u32 arg0, u32 arg1, bool arg2) {
     u32 width = lbl_8063CE34._44.fn_803966B8(arg0);
     u32 position = lbl_8063CE34._44.fn_80396720(arg0);
     u32 word = position / 32;

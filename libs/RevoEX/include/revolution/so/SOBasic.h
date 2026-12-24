@@ -127,6 +127,8 @@ u32 SOHtoNl(u32 hostlong);
 u16 SOHtoNs(u16 hostshort);
 
 s32 SOGetHostID();
+SOHostEnt* SOGetHostByName(const char* name);
+int SOGetAddrInfo(const char* nodeName, const char* servName, const SOAddrInfo* hints, SOAddrInfo** res);
 void SOFreeAddrInfo(SOAddrInfo* head);
 
 #ifdef __cplusplus

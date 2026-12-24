@@ -48,7 +48,7 @@ struct Unk8000EC58 {
     /* 0x06 */ u16 _06;
     /* 0x08 */ u16 _08;
     /* 0x0A */ u8 _unk0A[0x2];
-    /* 0x0C */ int _0c[2];
+    /* 0x0C */ u32 _0c[2];
     /* 0x14 */ u16 _14;
     /* 0x16 */ u16 _16;
     /* 0x18 */ u16 _18;
@@ -68,10 +68,8 @@ struct Unk8002267C {
     /* 0x09 */ u8 _09;
     /* 0x0A */ u8 _0A;
     /* 0x0B */ u8 _0B;
-    /* 0x0C */ u16 _0C;
-    /* 0x0E */ u16 _0E;
-    /* 0x10 */ u16 _10;
-    /* 0x12 */ u16 _12;
+    // Indexed by _08 - 1
+    /* 0x0C */ u16 _0C[4];
     /* 0x14 */ u8 _14;
     /* 0x15 */ u8 _15;
     /* 0x16 */ u8 _16;
@@ -112,7 +110,8 @@ struct Unk80035CB0Sub {
     // Offsets of two texts, see fn_80035FB4
     /* 0x18 */ u16 _18;
     /* 0x1A */ u16 _1A;
-    /* 0x1C */ u8 _unk1C[0x8];
+    /* 0x1C */ u32 _1C;
+    /* 0x20 */ u8 _unk20[0x4];
     /* 0x24 */ u8 _24;
     // Number of used entries of the table at 0x96C of the Unk80035CB0
     /* 0x25 */ u8 _25;
@@ -153,6 +152,7 @@ struct Unk80035CB0 {
     /* 0x970 */ Unk80035CB0Sub *_970;
 
     Unk80035CB0();
+    ~Unk80035CB0();
 };
 
 extern Unk80035CB0 *lbl_8063EA68;
