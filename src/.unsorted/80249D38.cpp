@@ -357,25 +357,36 @@ s32 Unk80249D38::fn_8024A978() {
 }
 
 // TODO Name: adds the glyphs of one font of a file.
-// TODO Does not match yet: only the registers of entry, i and two temporaries differ.
 void Unk80249D38::fn_8024AA80(Unk8024AA80 *table, u32 font, u8 slot) {
     if (table == NULL) {
         return;
     }
+    Unk8024AA80_8 *entry = table->_8;
     s16 count = table->_4;
     _D94[font]._0 = table->_6;
     _D94[font]._1 = table->_7;
-    Unk8024AA80_8 *entry = table->_8;
+    u8 width;
+    u16 *glyphs;
+    u16 glyph;
     for (s16 i = 0; i < count; i++) {
-        u8 width = entry->_2;
-        u16 glyph = _D2C[entry->_0];
+        width = entry->_2;
+        glyphs = _D2C;
+        glyphs += entry->_0;
+        glyph = *glyphs;
         if (glyph != 0xFFFF) {
             _D94[font]._4[glyph]._4 = width;
-            _D94[font]._4[glyph]._5 = entry->_3 - 1;
+            u8 top = entry->_3;
+            top = top - 1;
+            _D94[font]._4[glyph]._5 = top;
             _D94[font]._4[glyph]._6 = entry->_4;
-            _D94[font]._4[glyph]._7 = entry->_5 - 1;
-            _D94[font]._4[glyph]._0 = reinterpret_cast<u8 *>(table) + *reinterpret_cast<u32 *>(entry->_6);
-            _D94[font]._8004[glyph] = _D94[font]._8004[glyph] | (u16)(1 << slot);
+            u8 base = entry->_5;
+            base = base - 1;
+            _D94[font]._4[glyph]._7 = base;
+            u8 *pixels = reinterpret_cast<u8 *>(table);
+            pixels += *reinterpret_cast<u32 *>(entry->_6);
+            _D94[font]._4[glyph]._0 = pixels;
+            u16 slotBit = 1 << slot;
+            _D94[font]._8004[glyph] |= slotBit;
             entry++;
         } else {
             entry++;
