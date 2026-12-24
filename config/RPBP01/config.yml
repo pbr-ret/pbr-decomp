@@ -19,6 +19,15 @@ block_relocations:
   - source: .text:0x8025E56C
   - source: .text:0x8025E580
 
+add_relocations:
+  # fn_800E9F50: the address of lbl_8047DAE0 goes through the stack between the two halves
+  - source: .text:0x800E9FD0
+    type: ha
+    target: lbl_8047DAE0
+  - source: .text:0x800E9FE4
+    type: l
+    target: lbl_8047DAE0
+
 extract:
   - symbol: DSPInitCode
     header: revolution/os/DSPInitCode.inc
