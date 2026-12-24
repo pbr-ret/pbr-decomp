@@ -313,7 +313,7 @@ void fn_800562E4() {
 }
 
 // TODO Whether object _1044 is in state 3.
-BOOL fn_800562F8() {
+u32 fn_800562F8() {
     return fn_80253DD0(lbl_8063D4A0->_1044) == 3;
 }
 
