@@ -2,6 +2,7 @@
 #define REVOLUTION_NAND_H
 
 #include <revolution/types.h>
+#include <wchar.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -127,7 +128,7 @@ typedef struct NANDBanner {
     u16 title[NAND_BANNER_TITLE_MAX];                                  // 0x20
     u16 subtitle[NAND_BANNER_TITLE_MAX];                               // 0x60
     u8 bannerTexture[NAND_BANNER_TEXTURE_SIZE];                        // 0xA0
-    u8 iconTexture[NAND_BANNER_ICON_SIZE][NAND_BANNER_ICON_MAX_FRAME]; // 0x60A0
+    u8 iconTexture[NAND_BANNER_ICON_MAX_FRAME][NAND_BANNER_ICON_SIZE]; // 0x60A0
 } NANDBanner;
 
 typedef struct NANDFileInfo {
@@ -254,6 +255,8 @@ s32 NANDReadDir(const char *path, char *nameList, u32 *num);
 s32 NANDReadDirAsync(const char *path, char *nameList, u32 *num, NANDCallback callback, NANDCommandBlock *block);
 
 s32 NANDGetHomeDir(char *path);
+
+void NANDInitBanner(NANDBanner *banner, u32 flags, const wchar_t *title, const wchar_t *subtitle);
 
 /* NANDCheck */
 
