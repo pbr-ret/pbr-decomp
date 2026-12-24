@@ -296,6 +296,11 @@ src/.unsorted/8006A878.cpp:
 src/.unsorted/8006E554.cpp:
 	.text       start:0x8006E554 end:0x8007CFB0
 	.ctors      start:0x803E1F2C end:0x803E1F30
+	.data       start:0x8040C6A8 end:0x8040CE78
+	.bss        start:0x80479F10 end:0x8047A948
+	.sdata      start:0x8063D4D0 end:0x8063D4F0
+	.sbss       start:0x8063EC68 end:0x8063ECB0
+	.sdata2     start:0x80640C80 end:0x80640CD0
 
 src/.unsorted/8007CFB0.cpp:
 	.text       start:0x8007CFB0 end:0x8007F8C4
@@ -1936,6 +1941,10 @@ libs/RVL_SDK/src/exi/EXIUart.c:
 
 src/.unsorted/80276120.cpp:
 	.text       start:0x80276120 end:0x802772B4
+	.data       start:0x80433F70 end:0x80433FE0
+	.bss        start:0x80515580 end:0x805157A0
+	.sdata      start:0x8063DAC0 end:0x8063DAC8
+	.sbss       start:0x8063FB60 end:0x8063FB70
 
 libs/RVL_SDK/src/si/SISamplingRate.c:
 	.text       start:0x802772B4 end:0x8027738C
@@ -2283,6 +2292,7 @@ libs/RVL_SDK/src/wpad/WPADEncrypt.c:
 
 src/.unsorted/802B2D18.cpp:
 	.text       start:0x802B2D18 end:0x802B3860
+	.bss        start:0x8053A480 end:0x8053A4D0
 
 libs/RVL_SDK/src/wpad/debug_msg.c:
 	.text       start:0x802B3860 end:0x802B38B0
