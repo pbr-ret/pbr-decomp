@@ -936,7 +936,7 @@ void fn_80038B8C(Unk80036F88 *object, const GSvec *target) {
 
 // TODO Turns the node of kind 14 by the angles from the node with index 14 to the node with index 10 of target. The
 // first 9 trainer models do it only when _51C._004 is 0.
-void fn_80038D08(Unk80036F88 *object, Unk80036F88 *target, u32 easing, f32 duration) {
+void fn_80038D08(Unk80036F88 *object, Unk80036F88 *target, f32 duration, u32 easing) {
     if (object->_51C._000 >= 9 || object->_51C._004 == 0) {
         GSvec direction = fn_8003B674(target, 10) - fn_8003B674(object, 14);
         f32 yaw = atan2Float(direction.x, direction.z);
@@ -1015,7 +1015,7 @@ BOOL fn_80039090(Unk80036F88 *object, s32 animId, f32 startTime) {
 }
 
 // TODO Starts the animation of a kind; the kinds 0 and 0x10 are those of an object at rest.
-void fn_80039200(Unk80036F88 *object, u8 kind, f32 startTime) {
+void fn_80039200(Unk80036F88 *object, u16 kind, f32 startTime) {
     object->_BF6 = kind;
     fn_80039090(object, fn_8003C25C(object, kind), startTime);
     if (object->_BF6 == 0 || object->_BF6 == 0x10) {
@@ -1062,7 +1062,7 @@ BOOL fn_8003927C(Unk80036F88 *object, s8 *sequence, f32 startTime, f32 speed) {
 }
 
 // TODO Index of the current animation in the file.
-u16 fn_80039460(Unk80036F88 *object) {
+s32 fn_80039460(Unk80036F88 *object) {
     return object->_BF8;
 }
 
@@ -1247,10 +1247,10 @@ BOOL fn_800399C8(Unk80036F88 *object, s32 arg1, f32 startTime, f32 speed) {
 }
 
 // TODO Starts the animation of kind 8, which fn_80039C10 ends. A floating object goes back to the height it had.
-void fn_80039A54(Unk80036F88 *object, BOOL arg1, f32 arg2) {
-    object->_D78 = arg2 + fn_80039DC0(object, 8, 2);
+void fn_80039A54(Unk80036F88 *object, f32 arg1, BOOL arg2) {
+    object->_D78 = arg1 + fn_80039DC0(object, 8, 2);
     if (object->_510 == 0x167) {
-        arg1 = FALSE;
+        arg2 = FALSE;
     }
     if (object->_00 & 0x1000) {
         if (fn_8003C25C(object, 10) != fn_8003C25C(object, 0)) {
@@ -1260,10 +1260,10 @@ void fn_80039A54(Unk80036F88 *object, BOOL arg1, f32 arg2) {
             if (object->_510 == 0xb2) {
                 return;
             }
-            if (arg1) {
+            if (arg2) {
                 object->_D80 = object->_D78;
                 fn_80039200(object, 8, 0.f);
-                fn_8003AC9C(object, -1, object->_D7C, object->_D78, 0);
+                fn_8003AC9C(object, object->_D7C, object->_D78, -1, 0);
             } else {
                 object->_D80 = 0.f;
                 fn_80039200(object, 8, 0.f);
@@ -1272,7 +1272,7 @@ void fn_80039A54(Unk80036F88 *object, BOOL arg1, f32 arg2) {
                 fn_8003881C(object, &position);
             }
         } else {
-            if (arg1) {
+            if (arg2) {
                 object->_D80 = 0.1f * object->_D78;
             } else {
                 object->_D80 = 0.f;
@@ -1280,7 +1280,7 @@ void fn_80039A54(Unk80036F88 *object, BOOL arg1, f32 arg2) {
             fn_80039200(object, 8, 0.f);
         }
     } else {
-        if (arg1) {
+        if (arg2) {
             object->_D80 = 0.1f * object->_D78;
         } else {
             object->_D80 = 0.f;
@@ -1297,7 +1297,7 @@ void fn_80039C10(Unk80036F88 *object) {
             f32 duration = fn_80039DC0(object, 10, 2);
             object->_D80 = duration;
             fn_80039200(object, 10, 0.f);
-            fn_8003AC9C(object, -1, 0.f, duration, 0);
+            fn_8003AC9C(object, 0.f, duration, -1, 0);
         } else {
             fn_80039200(object, 0, 0.f);
         }
@@ -1373,7 +1373,7 @@ f32 fn_80039F44(Unk80036F88 *object) {
 
 // TODO How far the model goes in the first animation of sequence arg1: from the node of fromKind at fromTime to the
 // node of toKind at toTime. Leaves the model in animation 0.
-GSvec fn_80039F60(Unk80036F88 *object, u32 arg1, u32 fromKind, u32 toKind, f32 fromTime, f32 toTime) {
+GSvec fn_80039F60(Unk80036F88 *object, u32 arg1, f32 fromTime, f32 toTime, u16 fromKind, u16 toKind) {
     if (object->_C04 == NULL) {
         return GSvec(0.f, 0.f, 0.f);
     }
@@ -1399,20 +1399,20 @@ GSvec fn_80039F60(Unk80036F88 *object, u32 arg1, u32 fromKind, u32 toKind, f32 f
 }
 
 // TODO Horizontal length of fn_80039F60.
-f32 fn_8003A1E4(Unk80036F88 *object, u32 arg1, u32 fromKind, u32 toKind, f32 fromTime, f32 toTime) {
-    GSvec movement = fn_80039F60(object, arg1, fromKind, toKind, fromTime, toTime);
+f32 fn_8003A1E4(Unk80036F88 *object, u32 arg1, f32 fromTime, f32 toTime, u16 fromKind, u16 toKind) {
+    GSvec movement = fn_80039F60(object, arg1, fromTime, toTime, fromKind, toKind);
     movement.y = 0.f;
     return PSVECMag(&movement);
 }
 
 // TODO Vertical part of fn_80039F60.
-f32 fn_8003A230(Unk80036F88 *object, u32 arg1, u32 fromKind, u32 toKind, f32 fromTime, f32 toTime) {
-    return fn_80039F60(object, arg1, fromKind, toKind, fromTime, toTime).y;
+f32 fn_8003A230(Unk80036F88 *object, u32 arg1, f32 fromTime, f32 toTime, u16 fromKind, u16 toKind) {
+    return fn_80039F60(object, arg1, fromTime, toTime, fromKind, toKind).y;
 }
 
 // TODO Position of the node of a kind at a time of the first animation of sequence arg1. Leaves the model in
 // animation 0.
-GSvec fn_8003A270(Unk80036F88 *object, u32 arg1, u32 kind, f32 time) {
+GSvec fn_8003A270(Unk80036F88 *object, u32 arg1, f32 time, u16 kind) {
     s8 *sequence = fn_8003967C(object, arg1);
     if (sequence == NULL || object->_C04 == NULL) {
         return GSvec(0.f, 0.f, 0.f);
@@ -1510,72 +1510,72 @@ f32 fn_8003AA74(Unk80036F88 *object, f32 angle, f32 reference) {
     return wrapAngle(angle, reference, turn);
 }
 
-// TODO Moves the object to a position and starts sequence arg2.
-void fn_8003AB30(Unk80036F88 *object, const GSvec *position, u32 arg2, u32 easing, f32 duration) {
+// TODO Moves the object to a position and starts sequence arg3.
+void fn_8003AB30(Unk80036F88 *object, const GSvec *position, f32 duration, u32 arg3, u32 easing) {
     object->_004[0].fn_8005033C(object->_CB4.x, position->x, &object->_CB4.x, easing, duration);
     object->_004[1].fn_8005033C(object->_CB4.y, position->y, &object->_CB4.y, easing, duration);
     object->_004[2].fn_8005033C(object->_CB4.z, position->z, &object->_CB4.z, easing, duration);
-    fn_800399C8(object, arg2, 0.f, 1.f);
+    fn_800399C8(object, arg3, 0.f, 1.f);
 }
 
-// TODO Moves the object on the ground and starts sequence arg1.
-void fn_8003ABF4(Unk80036F88 *object, u32 arg1, f32 x, f32 z, f32 duration, u32 easing) {
+// TODO Moves the object on the ground and starts sequence arg4.
+void fn_8003ABF4(Unk80036F88 *object, f32 x, f32 z, f32 duration, u32 arg4, u32 easing) {
     GSvec2 target(x, z);
     object->_004[0].fn_8005033C(object->_CB4.x, target.x, &object->_CB4.x, easing, duration);
     object->_004[2].fn_8005033C(object->_CB4.z, target.y, &object->_CB4.z, easing, duration);
-    fn_800399C8(object, arg1, 0.f, 1.f);
+    fn_800399C8(object, arg4, 0.f, 1.f);
 }
 
-// TODO Moves the object to a height and starts sequence arg1.
-void fn_8003AC9C(Unk80036F88 *object, u32 arg1, f32 y, f32 duration, u32 easing) {
+// TODO Moves the object to a height and starts sequence arg3.
+void fn_8003AC9C(Unk80036F88 *object, f32 y, f32 duration, u32 arg3, u32 easing) {
     f32 target = y;
     object->_004[1].fn_8005033C(object->_CB4.y, target, &object->_CB4.y, easing, duration);
-    fn_800399C8(object, arg1, 0.f, 1.f);
+    fn_800399C8(object, arg3, 0.f, 1.f);
 }
 
-// TODO Turns the object to three angles and starts sequence arg2.
-void fn_8003AD04(Unk80036F88 *object, const GSvec *rotation, u32 arg2, u32 easing, f32 duration) {
+// TODO Turns the object to three angles and starts sequence arg3.
+void fn_8003AD04(Unk80036F88 *object, const GSvec *rotation, f32 duration, u32 arg3, u32 easing) {
     object->_004[3].fn_8005033C(object->_CC0.x, rotation->x, &object->_CC0.x, easing, duration);
     object->_004[4].fn_8005033C(object->_CC0.y, rotation->y, &object->_CC0.y, easing, duration);
     object->_004[5].fn_8005033C(object->_CC0.z, rotation->z, &object->_CC0.z, easing, duration);
-    fn_800399C8(object, arg2, 0.f, 1.f);
+    fn_800399C8(object, arg3, 0.f, 1.f);
 }
 
-// TODO Turns the object to a yaw and starts sequence arg1. arg4 is not read; fn_80028564 gives 0.
-void fn_8003ADC8(Unk80036F88 *object, u32 arg1, f32 yaw, f32 duration, u32 arg4) {
+// TODO Turns the object to a yaw and starts sequence arg3. arg4 is not read; fn_80028564 gives 0.
+void fn_8003ADC8(Unk80036F88 *object, f32 yaw, f32 duration, u32 arg3, u32 arg4) {
     f32 target = yaw;
     object->_004[4].fn_8005033C(object->_CC0.y, target, &object->_CC0.y, 0, duration);
-    fn_800399C8(object, arg1, 0.f, 1.f);
+    fn_800399C8(object, arg3, 0.f, 1.f);
 }
 
 // TODO fn_8003ADC8 by the shorter way.
-void fn_8003AE30(Unk80036F88 *object, u32 arg1, f32 yaw, f32 duration, u32 arg4) {
+void fn_8003AE30(Unk80036F88 *object, f32 yaw, f32 duration, u32 arg3, u32 arg4) {
     while (yaw - object->_CC0.y > PI) {
         object->_CC0.y += 2.f * PI;
     }
     while (object->_CC0.y - yaw > PI) {
         object->_CC0.y -= 2.f * PI;
     }
-    fn_8003ADC8(object, arg1, yaw, duration, arg4);
+    fn_8003ADC8(object, yaw, duration, arg3, arg4);
 }
 
-// TODO Scales the object and starts sequence arg2, if it is not negative.
-void fn_8003AE84(Unk80036F88 *object, const GSvec *scale, s32 arg2, u32 easing, f32 duration) {
+// TODO Scales the object and starts sequence arg3, if it is not negative.
+void fn_8003AE84(Unk80036F88 *object, const GSvec *scale, f32 duration, s32 arg3, u32 easing) {
     object->_004[6].fn_8005033C(object->_CCC.x, scale->x, &object->_CCC.x, easing, duration);
     object->_004[7].fn_8005033C(object->_CCC.y, scale->y, &object->_CCC.y, easing, duration);
     object->_004[8].fn_8005033C(object->_CCC.z, scale->z, &object->_CCC.z, easing, duration);
-    if (arg2 >= 0) {
-        fn_800399C8(object, arg2, 0.f, 1.f);
+    if (arg3 >= 0) {
+        fn_800399C8(object, arg3, 0.f, 1.f);
     }
 }
 
 // TODO Scales the object with springs.
-void fn_8003AF50(Unk80036F88 *object, const GSvec *scale, u32 arg2, u32 arg3, f32 arg4, f32 arg5) {
-    // This local is only there to copy arg4 and arg5 to their registers in the order of the original.
-    f32 lastArgument = arg5;
-    object->_220[0].fn_80051134(arg2, &object->_CCC.x, arg3, FALSE, scale->x, arg4, lastArgument, 0.f, 0.f);
-    object->_220[1].fn_80051134(arg2, &object->_CCC.y, arg3, FALSE, scale->y, arg4, lastArgument, 0.f, 0.f);
-    object->_220[2].fn_80051134(arg2, &object->_CCC.z, arg3, FALSE, scale->z, arg4, lastArgument, 0.f, 0.f);
+void fn_8003AF50(Unk80036F88 *object, const GSvec *scale, u32 arg2, f32 arg3, f32 arg4, u32 arg5) {
+    // This local is only there to copy arg3 and arg4 to their registers in the order of the original.
+    f32 lastArgument = arg4;
+    object->_220[0].fn_80051134(arg2, &object->_CCC.x, arg5, FALSE, scale->x, arg3, lastArgument, 0.f, 0.f);
+    object->_220[1].fn_80051134(arg2, &object->_CCC.y, arg5, FALSE, scale->y, arg3, lastArgument, 0.f, 0.f);
+    object->_220[2].fn_80051134(arg2, &object->_CCC.z, arg5, FALSE, scale->z, arg3, lastArgument, 0.f, 0.f);
 }
 
 // TODO Attaches the object to the node of a kind of parent.
@@ -1642,12 +1642,12 @@ void fn_8003B1CC(Unk80036F88 *object, f32 arg1, f32 arg2, f32 distance) {
 }
 
 // TODO fn_8003B1CC with an animation.
-void fn_8003B2D0(Unk80036F88 *object, u32 easing, f32 arg2, f32 arg3, f32 distance, f32 duration) {
+void fn_8003B2D0(Unk80036F88 *object, f32 arg1, f32 arg2, f32 distance, f32 duration, u32 easing) {
     if (object->_D70) {
         GSvec position = fn_800387E0(object);
         object->_004[12].fn_8005033C(object->_D64, distance, &object->_D64, easing, duration);
-        object->_004[13].fn_8005033C(object->_D68, arg2, &object->_D68, easing, duration);
-        object->_004[14].fn_8005033C(object->_D6C, arg3, &object->_D6C, easing, duration);
+        object->_004[13].fn_8005033C(object->_D68, arg1, &object->_D68, easing, duration);
+        object->_004[14].fn_8005033C(object->_D6C, arg2, &object->_D6C, easing, duration);
     }
 }
 
@@ -1972,7 +1972,7 @@ void fn_8003C2C4(Unk80036F88 *object, GScolor<u8> &color) {
 }
 
 // TODO Changes _C28 over a duration.
-void fn_8003C41C(Unk80036F88 *object, GScolor<u8> &color, u32 easing, f32 duration) {
+void fn_8003C41C(Unk80036F88 *object, GScolor<u8> &color, f32 duration, u32 easing) {
     if (object->_C04) {
         GScolor<f32> target;
         target.r = color.r;
@@ -2012,7 +2012,7 @@ void fn_8003C4BC(Unk80036F88 *object, GScolor<u8> &color) {
 }
 
 // TODO Changes _C38 over a duration.
-void fn_8003C614(Unk80036F88 *object, GScolor<u8> &color, u32 easing, f32 duration) {
+void fn_8003C614(Unk80036F88 *object, GScolor<u8> &color, f32 duration, u32 easing) {
     if (object->_C04) {
         GScolor<f32> target;
         target.r = color.r;
@@ -2030,20 +2030,20 @@ void fn_8003C6B4(Unk80036F88 *object, f32 duration) {
         ModelBreak *effect = new ModelBreak(object->_C04);
         if (effect) {
             object->_C08 = effect;
-            effect->_1e = object->_DB4;
-            effect->_20 = object->_DB5;
-            effect->_28 = object->_DC0;
+            effect->_1e = object->_DB4._00;
+            effect->_20 = object->_DB4._01;
+            effect->_28 = object->_DB4._0C;
             effect->_6c = duration;
-            effect->_48 = object->_DB8;
-            effect->_1f = object->_DB6;
-            effect->_5c = object->_DC4;
-            effect->_44 = object->_DBC;
-            effect->_38 = object->_DD0;
-            effect->_2c = object->_DDC;
-            effect->_58 = object->_DE8;
-            effect->_4c = object->_DEC;
-            effect->_50 = object->_DF0;
-            effect->_54 = object->_DF4;
+            effect->_48 = object->_DB4._04;
+            effect->_1f = object->_DB4._02;
+            effect->_5c = object->_DB4._10;
+            effect->_44 = object->_DB4._08;
+            effect->_38 = object->_DB4._1C;
+            effect->_2c = object->_DB4._28;
+            effect->_58 = object->_DB4._34;
+            effect->_4c = object->_DB4._38.x;
+            effect->_50 = object->_DB4._38.y;
+            effect->_54 = object->_DB4._38.z;
             registerEffect(effect);
         }
     }
@@ -2065,7 +2065,7 @@ void fn_8003C858(Unk80036F88 *object, u8 alpha) {
 }
 
 // TODO Changes the alpha (0 to 255) over a duration.
-void fn_8003C8C4(Unk80036F88 *object, u8 alpha, u32 easing, f32 duration) {
+void fn_8003C8C4(Unk80036F88 *object, u8 alpha, f32 duration, u32 easing) {
     f32 target = alpha / 255.f;
     object->_004[11].fn_8005033C(object->_C70, target, &object->_C70, easing, duration);
 }
@@ -2612,7 +2612,7 @@ void fn_8003DDA4(Unk80036F88 *object, BOOL arg1) {
 }
 
 // TODO Whether the particles of _D04 are being spawned.
-u8 fn_8003DE50(Unk80036F88 *object) {
+s32 fn_8003DE50(Unk80036F88 *object) {
     return object->_D04._00;
 }
 
