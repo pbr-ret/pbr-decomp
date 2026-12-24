@@ -690,7 +690,6 @@ static inline void loadFile(u32 fsysId, u32 fileId) {
 }
 
 // TODO Name; the thread that loads what the scripts ask for with the requests of lbl_8063E9C0.
-// Does not match yet: registers of the inlined pop.
 void *fn_80027ED4(void *arg0) {
     OSInitFastCast();
     while (true) {

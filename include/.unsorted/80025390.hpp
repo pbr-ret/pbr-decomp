@@ -94,9 +94,9 @@ struct Unk80025478 {
 // size: 0x10
 template <typename T>
 struct Unk8002A864 {
-    /* 0x0 */ s32 _0;          // number of entries
-    /* 0x4 */ volatile s32 _4; // first entry to read; pop reads it twice in fn_80027ED4
-    /* 0x8 */ s32 _8;          // next entry to write
+    /* 0x0 */ s32 _0; // number of entries
+    /* 0x4 */ s32 _4; // first entry to read
+    /* 0x8 */ s32 _8; // next entry to write
     /* 0xC */ T *_C;
 
     Unk8002A864(s32 capacity) {
@@ -105,6 +105,10 @@ struct Unk8002A864 {
         _8 = 0;
         _0 = capacity;
         _C = new T[capacity];
+    }
+
+    bool isEmpty() const {
+        return _8 == _4;
     }
 
     // Out of line in unit 800284B0 as fn_8002A864.
@@ -121,7 +125,7 @@ struct Unk8002A864 {
     }
 
     bool pop(T *request) {
-        if (_8 == _4) {
+        if (isEmpty()) {
             return false;
         }
         s32 index = _4;
