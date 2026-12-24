@@ -1126,6 +1126,12 @@ config.libs = [
             Object(NonMatching, ".unsorted/801A5A54.cpp", extra_cflags=["-O4,s", "-inline off"]),
             Object(NonMatching, ".unsorted/801BF200.cpp"),
             Object(NonMatching, ".unsorted/801C9584.cpp"),
+            Object(
+                Matching,
+                ".unsorted/801D8C30.cpp",
+                cflags=[*cflags_trk, "-lang=c"],
+                mw_version="GC/2.7",
+            ),
             Object(Matching, ".unsorted/801E07E8.cpp"),
             Object(Matching, ".unsorted/801E0810.cpp"),
             Object(NonMatching, ".unsorted/801FA38C.cpp"),
