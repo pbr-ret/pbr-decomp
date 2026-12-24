@@ -638,6 +638,8 @@ src/.unsorted/80177C24.cpp:
 src/.unsorted/8017B4B8.cpp:
 	.text       start:0x8017B4B8 end:0x8017C588
 	.ctors      start:0x803E201C end:0x803E2020
+	.bss        start:0x8048DF68 end:0x8048DFA8
+	.sbss       start:0x8063F220 end:0x8063F230
 
 src/.unsorted/8017C588.cpp:
 	.text       start:0x8017C588 end:0x8017C980
