@@ -64,10 +64,6 @@
 /* 0x8063EF1C */ u16 lbl_8063EF1C[2];
 /* 0x8063EF20 */ u16 lbl_8063EF20[2];
 /* 0x8063EF24 */ u8 lbl_8063EF24;
-/* 0x8063EF25 */ u8 lbl_8063EF25;
-/* 0x8063EF28 */ f64 lbl_8063EF28;
-/* 0x8063EF30 */ u16 lbl_8063EF30;
-/* 0x8063EF32 */ u16 lbl_8063EF32;
 
 // fn_80059A6C gives the number of the selected button, and this bit when it was pressed.
 #define INPUT_PRESSED 0x80000000
@@ -227,14 +223,6 @@ static inline void setItemButtons() {
     fn_800599C8(12, 11, 0, 3, 13, 0);
     fn_800599C8(13, 12, 0, 3, 14, 0);
     fn_800599C8(14, 13, 0, 1, 21, 0);
-}
-
-// Drops the value of a search; the screen waits half a second.
-static inline void clearSearch(Unk8047DAE0 *screen, u32 search) {
-    screen->_2748[search] = 0;
-    screen->_00ac = 15;
-    lbl_8063EF28 = VideoAccess::getTime();
-    lbl_8063EF32 = screen->_00d0_13_11;
 }
 
 // The Pokemon of the team that the chosen one may replace, or NULL.
@@ -2269,8 +2257,8 @@ void fn_800EF304(s16 handle, Unk802540F8 *element) {
 }
 
 // TODO Draws the Pokemon of a box or of the party, and the cursor. It also gives the buttons their places.
-// TODO Does not match yet: the alpha and the 0 of the last color stores are in each other's register.
 void fn_800F0CCC(s16 handle, Unk802540F8 *element) {
+    /* 0x8063EF25 */ static u8 lbl_8063EF25; // alpha of the elements of the last drawn box
     Unk80058FD4 quad;
     Unk8005AF78 texCoords;
     s32 id;
@@ -2692,10 +2680,10 @@ void fn_800F0CCC(s16 handle, Unk802540F8 *element) {
             fn_80253F04(handle, element, 2, screen->_0084);
             fn_80253F04(handle, element, 1, &texCoords);
             f32 wave = 0.5f * (1.f + (f32)cos(DEG_TO_RAD * (360.f * time / 1000.f)));
-            element->_0c._5 = lbl_8063EF25;
             element->_0c._2 = 255.f * (0.65f + 0.35f * wave);
             element->_0c._3 = 255.f * (0.325f + 0.175f * wave);
             element->_0c._4 = 0;
+            element->_0c._5 = lbl_8063EF25;
         }
     }
 }
@@ -3567,9 +3555,10 @@ void fn_800F3818() {
 }
 
 // TODO Name: runs the choices of a search for one frame; _00ac is its state. The found Pokemon go into the next list.
-// TODO Does not match yet: in clearSearch, a load and the extraction of _00d0_13_11 are in the other order, in five
-// places; in the first, two stores and two registers are exchanged too (same size).
 void fn_800F3E9C(u32) {
+    /* 0x8063EF28 */ static f64 lbl_8063EF28; // when the wait at the end of a search started
+    /* 0x8063EF30 */ static u16 lbl_8063EF30; // the button of the chosen group of held items
+    /* 0x8063EF32 */ static u16 lbl_8063EF32; // the value of _00d0_13_11 after that wait
     Unk8047DAE0 *screen = &lbl_8047DAE0;
     BOOL isDone = FALSE;
     const u8 typeHovered[18] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17};
@@ -3652,7 +3641,11 @@ void fn_800F3E9C(u32) {
             if (result & INPUT_PRESSED) {
                 if (input == 1 || input == INPUT_BACK) {
                     if (screen->_2748[UNK_8047DAE0_SEARCH_LEVEL] != 0) {
-                        clearSearch(screen, UNK_8047DAE0_SEARCH_LEVEL);
+                        screen->_2748[UNK_8047DAE0_SEARCH_LEVEL] = 0;
+                        screen->_00ac = 15;
+                        u16 list = screen->_00d0_13_11;
+                        lbl_8063EF28 = VideoAccess::getTime();
+                        lbl_8063EF32 = list;
                     } else {
                         isDone = TRUE;
                     }
@@ -3687,7 +3680,10 @@ void fn_800F3E9C(u32) {
             if (result & INPUT_PRESSED) {
                 if (input == 1 || input == INPUT_BACK) {
                     if (screen->_2748[UNK_8047DAE0_SEARCH_HELD_ITEM] != 0) {
-                        clearSearch(screen, UNK_8047DAE0_SEARCH_HELD_ITEM);
+                        screen->_2748[UNK_8047DAE0_SEARCH_HELD_ITEM] = 0;
+                        screen->_00ac = 15;
+                        lbl_8063EF28 = VideoAccess::getTime();
+                        lbl_8063EF32 = screen->_00d0_13_11;
                     } else {
                         isDone = TRUE;
                     }
@@ -3929,7 +3925,10 @@ void fn_800F3E9C(u32) {
             if (result & INPUT_PRESSED) {
                 if (input == 1 || input == INPUT_BACK) {
                     if (screen->_2748[UNK_8047DAE0_SEARCH_GENDER] != 0) {
-                        clearSearch(screen, UNK_8047DAE0_SEARCH_GENDER);
+                        screen->_2748[UNK_8047DAE0_SEARCH_GENDER] = 0;
+                        screen->_00ac = 15;
+                        lbl_8063EF28 = VideoAccess::getTime();
+                        lbl_8063EF32 = screen->_00d0_13_11;
                     } else {
                         isDone = TRUE;
                     }
@@ -3979,7 +3978,10 @@ void fn_800F3E9C(u32) {
             if (result & INPUT_PRESSED) {
                 if (input == 1 || input == INPUT_BACK) {
                     if (screen->_2748[UNK_8047DAE0_SEARCH_MARKINGS] != 0) {
-                        clearSearch(screen, UNK_8047DAE0_SEARCH_MARKINGS);
+                        screen->_2748[UNK_8047DAE0_SEARCH_MARKINGS] = 0;
+                        screen->_00ac = 15;
+                        lbl_8063EF28 = VideoAccess::getTime();
+                        lbl_8063EF32 = screen->_00d0_13_11;
                     } else {
                         isDone = TRUE;
                     }
@@ -4021,7 +4023,10 @@ void fn_800F3E9C(u32) {
             if (result & INPUT_PRESSED) {
                 if (input == 1 || input == INPUT_BACK) {
                     if (screen->_2748[UNK_8047DAE0_SEARCH_TYPE] != 0) {
-                        clearSearch(screen, UNK_8047DAE0_SEARCH_TYPE);
+                        screen->_2748[UNK_8047DAE0_SEARCH_TYPE] = 0;
+                        screen->_00ac = 15;
+                        lbl_8063EF28 = VideoAccess::getTime();
+                        lbl_8063EF32 = screen->_00d0_13_11;
                     } else {
                         isDone = TRUE;
                     }
