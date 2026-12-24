@@ -5,6 +5,7 @@
 #include ".unsorted/800598F8.hpp"
 #include ".unsorted/8005A588.hpp"
 #include ".unsorted/8005B4A4.hpp"
+#include ".unsorted/800AA470.hpp"
 #include ".unsorted/800B9E10.hpp"
 #include ".unsorted/800D7C90.hpp"
 #include ".unsorted/800E4234.hpp"
@@ -27,60 +28,15 @@
 #include "gs/render/GStexture.hpp"
 #include "main.hpp"
 
-#include <revolution/os/OSFastCast.h>
+#include <math.h>
+#include <revolution/os/OSTime.h>
 #include <revolution/sc.h>
 
 #include "common.hpp"
 
-#pragma optimize_for_size on
-
-extern u8 lbl_8063EEF0;
-extern u8 lbl_8063EEF1;
-
-struct Float8 {
-    f32 a, b, c, d, e, f, g, h;
-};
-
-struct Byte88 {
-    u8 b[0x88];
-};
-
-struct Byte8C {
-    Byte88 a;
-    u8 b, c, d, e;
-};
-
-struct Rect6 {
-    f32 v[11];
-};
-
-extern Float8 lbl_80416B58;
-extern f32 lbl_806410C4;
-
-struct Rect8 {
-    f32 v[8];
-};
-
-struct MsgObj {
-    u16 *p;
-    u8 x4, x5, x6, x7;
-    u8 x8, x9;
-};
-
-extern Rect8 lbl_80416AB8[];
-
-extern f32 lbl_80641078;
-extern f32 lbl_80641058;
-extern f32 lbl_80641064;
-extern f32 lbl_80641070;
-extern f32 lbl_80641038;
-extern f32 lbl_8064107C;
-extern Rect8 lbl_8047D5D8;
-double cos(double);
-extern f32 lbl_8064105C;
-extern f32 lbl_8064106C;
-extern f32 lbl_80641080;
-double sin(double);
+// TODO Replace with proper imports: these are methods of GSrender.
+extern "C" void fn_80234BF8(GSrender *render, f32 left, f32 top, f32 right, f32 bottom, f32 near, f32 far);
+extern "C" void fn_802380BC(GSrender *render, GSvertexFormat *format);
 
 // TODO GSvideo has no accessor for this member yet. Only the helper below reads it at its offset; it goes away once the
 // class has the accessor.
@@ -92,6 +48,56 @@ static inline T &engineMember(const void *object, u32 offset) {
 static inline const f64 &get_a0(const GSvideo *video) {
     return engineMember<const f64>(video, 0xA0);
 }
+
+// TODO Replace with GSrender::setEfbUpdate once it is not const in the gs header.
+inline void fn_800D642C(GSrender *render, bool colorEnable, bool alphaEnable, bool zEnable) {
+    if (colorEnable) {
+        render->getState()->mCurr.mColorUpdateEnable = GX_TRUE;
+    } else {
+        render->getState()->mCurr.mColorUpdateEnable = GX_FALSE;
+    }
+    if (alphaEnable) {
+        render->getState()->mCurr.mAlphaUpdateEnable = GX_TRUE;
+    } else {
+        render->getState()->mCurr.mAlphaUpdateEnable = GX_FALSE;
+    }
+    if (zEnable) {
+        render->getState()->mCurr.mZUpdateEnable = GX_TRUE;
+    } else {
+        render->getState()->mCurr.mZUpdateEnable = GX_FALSE;
+    }
+    render->getState()->_64 |= (1 << 2);
+    render->getState()->_0 |= (1 << 6);
+}
+
+// TODO Replace with s16tof32, u16tof32 and f32tou16 once they are not static in the gs header: 800E4234 calls the
+// copies of this unit, so they are weak.
+inline f32 fn_800D64BC(s16 value) {
+    f32 ret;
+    OSs16tof32(&value, &ret);
+    return ret;
+}
+
+inline f32 fn_800D64D0(u16 value) {
+    f32 ret;
+    OSu16tof32(&value, &ret);
+    return ret;
+}
+
+inline u16 fn_800D64E4(f32 value) {
+    u16 ret;
+    OSf32tou16(&value, &ret);
+    return ret;
+}
+
+struct Byte88 {
+    u8 b[0x88];
+};
+
+struct Byte8C {
+    Byte88 a;
+    u8 b, c, d, e;
+};
 
 // Links the page buttons, 2 and 3, to the teams of the page. rest is the number of teams of the last page, 0 for a full
 // page.
@@ -1593,26 +1599,29 @@ extern "C" void fn_800D13B4(Byte8C *d, const Byte8C *s) {
     d->e = s->e;
 }
 
-void fn_800D13FC(void) {
+// TODO Sets the text of the row that was given to fn_800D149C, for the messages. Called by fn_800C42C0.
+void fn_800D13FC() {
     switch (lbl_8063EEF0) {
-        case 1:  fn_8015C4F4(3, 0x30b7); break;
-        case 2:  fn_8015C4F4(4, 0x30bf); break;
-        case 3:  fn_8015C4F4(4, 0x30c0); break;
-        case 4:  fn_8015C4F4(4, 0x30c1); break;
-        case 5:  fn_8015C4F4(4, 0x30c2); break;
-        case 6:  fn_8015C4F4(4, 0x30c3); break;
-        case 7:  fn_8015C4F4(3, 0x30c4); break;
-        case 8:  fn_8015C4F4(4, 0x30c5); break;
-        case 9:  fn_8015C4F4(4, 0x30c6); break;
-        case 10: fn_8015C4F4(4, 0x30c7); break;
+        case 1:  fn_8015C4F4(3, 0x30B7); break;
+        case 2:  fn_8015C4F4(4, 0x30BF); break;
+        case 3:  fn_8015C4F4(4, 0x30C0); break;
+        case 4:  fn_8015C4F4(4, 0x30C1); break;
+        case 5:  fn_8015C4F4(4, 0x30C2); break;
+        case 6:  fn_8015C4F4(4, 0x30C3); break;
+        case 7:  fn_8015C4F4(3, 0x30C4); break;
+        case 8:  fn_8015C4F4(4, 0x30C5); break;
+        case 9:  fn_8015C4F4(4, 0x30C6); break;
+        case 10: fn_8015C4F4(4, 0x30C7); break;
     }
 }
 
-void fn_800D149C(u8 v) {
-    lbl_8063EEF0 = v;
+// TODO Sets the number that fn_800D13FC reads.
+void fn_800D149C(u8 arg0) {
+    lbl_8063EEF0 = arg0;
 }
 
-void fn_800D14A4(s16 a) {
+// TODO First callback of the layouts 15 to 22, the entries of the list: gives them their place.
+void fn_800D14A4(s16 handle) {
     u8 m;
     u8 sel;
     int slot;
@@ -1622,45 +1631,44 @@ void fn_800D14A4(s16 a) {
     f32 x;
     f32 t;
     int flag;
-    GSrender *r = GSrender::sInstance;
-    t = (f32)(get_a0(r) / r->getRefreshRate() - lbl_8063EED8->_000) / 0.5f;
+    t = (f32)(get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate() - lbl_8063EED8->_000) / 0.5f;
     m = fn_800BA7EC(2);
-    fn_80253E4C(a, 8, &flag);
+    fn_80253E4C(handle, 8, &flag);
     if (flag == 0) {
         return;
     }
     base = fn_800BA7EC(0) * 4;
     if ((fn_800BA578() == 2 && fn_800BA5CC() != 8) || fn_800BA578() == 3 || fn_800BA578() == 9 ||
-        (fn_800BA578() == 0xd && fn_800BA5CC() >= 0xa && fn_800BA5CC() < 0x15)) {
+        (fn_800BA578() == 0xD && fn_800BA5CC() >= 0xA && fn_800BA5CC() < 0x15)) {
         u32 lo;
         x = 0.0f;
-        lo = m & 0xf;
-        if (lo <= 0xe) {
+        lo = m & 0xF;
+        if (lo <= 0xE) {
             if (m & 0x80) {
                 x -= 640.0f * GSmath::sin(90.0f * lo / 14.0f);
             } else {
                 x += 640.0f * GSmath::sin(90.0f * lo / 14.0f);
             }
-            if (a == fn_800BA98C(0x10)) {
+            if (handle == fn_800BA98C(0x10)) {
                 x += 640.0f;
-            } else if (a == fn_800BA98C(0x11)) {
+            } else if (handle == fn_800BA98C(0x11)) {
                 x -= 640.0f;
             }
         }
-        fn_80253E10(a, 5, 1.0f);
-        fn_80253E10(a, 6, 1.0f);
-        fn_80253E10(a, 3, x);
-        fn_80253E10(a, 4, 10.0f);
-        if (fn_800BA578() == 0xd) {
+        fn_80253E10(handle, 5, 1.0f);
+        fn_80253E10(handle, 6, 1.0f);
+        fn_80253E10(handle, 3, x);
+        fn_80253E10(handle, 4, 10.0f);
+        if (fn_800BA578() == 0xD) {
             sel = fn_800BA7EC(0x14);
         } else {
             sel = fn_800BA7EC(9);
         }
-        if (a == fn_800BA98C(0xf)) {
+        if (handle == fn_800BA98C(0xF)) {
             idx = 3 - (0x12 - sel);
-        } else if (a == fn_800BA98C(0x10)) {
+        } else if (handle == fn_800BA98C(0x10)) {
             idx = 4 - (0x12 - sel);
-        } else if (a == fn_800BA98C(0x11)) {
+        } else if (handle == fn_800BA98C(0x11)) {
             idx = 2 - (0x12 - sel);
             if (idx + base < 0) {
                 idx = 0;
@@ -1673,19 +1681,19 @@ void fn_800D14A4(s16 a) {
         f32 y;
         f32 h;
         u32 lo;
-        if (a == fn_800BA98C(0xf)) {
+        if (handle == fn_800BA98C(0xF)) {
             slot = 1;
             idx = 0;
-        } else if (a == fn_800BA98C(0x10)) {
+        } else if (handle == fn_800BA98C(0x10)) {
             slot = 2;
             idx = 1;
-        } else if (a == fn_800BA98C(0x11)) {
+        } else if (handle == fn_800BA98C(0x11)) {
             slot = 3;
             idx = 2;
-        } else if (a == fn_800BA98C(0x12)) {
+        } else if (handle == fn_800BA98C(0x12)) {
             slot = 4;
             idx = 3;
-        } else if (a == fn_800BA98C(0x13)) {
+        } else if (handle == fn_800BA98C(0x13)) {
             slot = 1;
             hl = 1;
             if (m & 0x80) {
@@ -1693,7 +1701,7 @@ void fn_800D14A4(s16 a) {
             } else if (base > 0) {
                 idx = -4;
             }
-        } else if (a == fn_800BA98C(0x14)) {
+        } else if (handle == fn_800BA98C(0x14)) {
             slot = 2;
             hl = 1;
             if (m & 0x80) {
@@ -1701,7 +1709,7 @@ void fn_800D14A4(s16 a) {
             } else if (base > 0) {
                 idx = -3;
             }
-        } else if (a == fn_800BA98C(0x15)) {
+        } else if (handle == fn_800BA98C(0x15)) {
             slot = 3;
             hl = 1;
             if (m & 0x80) {
@@ -1709,7 +1717,7 @@ void fn_800D14A4(s16 a) {
             } else if (base > 0) {
                 idx = -2;
             }
-        } else if (a == fn_800BA98C(0x16)) {
+        } else if (handle == fn_800BA98C(0x16)) {
             slot = 4;
             hl = 1;
             if (m & 0x80) {
@@ -1721,24 +1729,24 @@ void fn_800D14A4(s16 a) {
             return;
         }
         x = 0.0f;
-        w = lbl_80416AB8[slot].v[2] - lbl_80416AB8[slot].v[0];
+        w = lbl_80416AB8[slot]._08 - lbl_80416AB8[slot]._00;
         if (w <= x) {
             s = 1.0f;
         } else {
-            s = w / (lbl_80416AB8[0].v[2] - lbl_80416AB8[0].v[0]);
-            x = (lbl_80416AB8[slot].v[0] + w / 2) -
-                (lbl_80416AB8[0].v[0] + (lbl_80416AB8[0].v[1] - lbl_80416AB8[0].v[0]) / 2);
+            s = w / (lbl_80416AB8[0]._08 - lbl_80416AB8[0]._00);
+            x = (lbl_80416AB8[slot]._00 + w / 2) -
+                (lbl_80416AB8[0]._00 + (lbl_80416AB8[0]._04 - lbl_80416AB8[0]._00) / 2);
         }
-        fn_80253E10(a, 5, s);
+        fn_80253E10(handle, 5, s);
         if (fn_800BA578() == 0) {
-            if (fn_800BA5CC() == 0xc) {
+            if (fn_800BA5CC() == 0xC) {
                 if (slot - 1 == (u32)fn_800BA7EC(9)) {
                     if (t >= 1.0f) {
                         t = 1.0f;
                     }
                     x += 640.0f * (f32)sin(0.017453292f * (90.0f * t));
                 }
-            } else if (fn_800BA5CC() == 0xd) {
+            } else if (fn_800BA5CC() == 0xD) {
                 if (slot - 1 == (u32)fn_800BA7EC(9)) {
                     if (t >= 1.0f) {
                         t = 1.0f;
@@ -1754,50 +1762,50 @@ void fn_800D14A4(s16 a) {
                 x -= 640.0f;
             }
         }
-        lo = m & 0xf;
-        if (lo <= 0xe) {
+        lo = m & 0xF;
+        if (lo <= 0xE) {
             if (m & 0x80) {
                 x -= 640.0f * GSmath::sin(90.0f * lo / 14.0f);
             } else {
                 x += 640.0f * GSmath::sin(90.0f * lo / 14.0f);
             }
         }
-        fn_80253E10(a, 3, x);
+        fn_80253E10(handle, 3, x);
         y = 0.0f;
-        h = lbl_80416AB8[slot].v[7] - lbl_80416AB8[slot].v[4];
+        h = lbl_80416AB8[slot]._1C - lbl_80416AB8[slot]._10;
         if (h <= y) {
             s = 1.0f;
         } else {
-            s = h / (lbl_80416AB8[0].v[6] - lbl_80416AB8[0].v[4]);
-            y = (240.0f - (240.0f - lbl_80416AB8[0].v[4]) * s) - lbl_80416AB8[slot].v[4];
+            s = h / (lbl_80416AB8[0]._18 - lbl_80416AB8[0]._10);
+            y = (240.0f - (240.0f - lbl_80416AB8[0]._10) * s) - lbl_80416AB8[slot]._10;
         }
-        fn_80253E10(a, 6, s);
-        fn_80253E10(a, 4, y);
+        fn_80253E10(handle, 6, s);
+        fn_80253E10(handle, 4, y);
     }
-    if (fn_800BA578() == 0xd && fn_800BA5CC() != 0x14) {
+    if (fn_800BA578() == 0xD && fn_800BA5CC() != 0x14) {
         return;
     }
     idx += base;
     if (lbl_8047CE18[idx]._0_0) {
-        fn_80253DF0(a, 2, 0x808080FF);
+        fn_80253DF0(handle, 2, 0x808080FF);
     } else {
-        fn_80253DF0(a, 2, 0xFFFFFFFF);
+        fn_80253DF0(handle, 2, 0xFFFFFFFF);
     }
 }
 
-void fn_800D1BB4(s16 a) {
+// TODO First callback of the layout 9: puts it on the element that is chosen.
+void fn_800D1BB4(s16 handle) {
     f32 y, x;
-    GSrender *r = GSrender::sInstance;
-    f32 t = (f32)(get_a0(r) / r->getRefreshRate() - lbl_8063EED8->_000) / 0.25f;
+    f32 t = (f32)(get_a0(GSrender::sInstance) / GSrender::sInstance->getRefreshRate() - lbl_8063EED8->_000) / 0.25f;
     int flag;
-    fn_80253E4C(a, 8, &flag);
+    fn_80253E4C(handle, 8, &flag);
     if (flag == 0) {
         return;
     }
     if (fn_80253DE0(fn_800BA98C(0)) == 0) {
         fn_80059A54(1, &lbl_8047D5D8);
     }
-    switch (fn_80253DE0(fn_800BA98C(0xc))) {
+    switch (fn_80253DE0(fn_800BA98C(0xC))) {
         case 1: fn_80059A54(2, &lbl_8047D5D8); break;
         case 0: fn_80059A54(3, &lbl_8047D5D8); break;
         case 5: fn_80059A54(7, &lbl_8047D5D8); break;
@@ -1805,7 +1813,7 @@ void fn_800D1BB4(s16 a) {
         case 7: fn_80059A54(9, &lbl_8047D5D8); break;
     }
     int n = 0x15;
-    switch (fn_80253DE0(fn_800BA98C(0xf))) {
+    switch (fn_80253DE0(fn_800BA98C(0xF))) {
         case 6: n = 0x16;
         case 5: n++;
         case 4: n++;
@@ -1813,115 +1821,84 @@ void fn_800D1BB4(s16 a) {
         case 2: n++;
         case 1: fn_80059A54(n, &lbl_8047D5D8); break;
     }
-    x = (lbl_8047D5D8.v[1] + lbl_8047D5D8.v[0]) / 2;
-    y = -(lbl_8047D5D8.v[6] + lbl_8047D5D8.v[4]) / 2 + (lbl_80416B58.g - lbl_80416B58.e);
+    x = (lbl_8047D5D8._04 + lbl_8047D5D8._00) / 2;
+    y = -(lbl_8047D5D8._18 + lbl_8047D5D8._10) / 2 + (lbl_80416B58._18 - lbl_80416B58._10);
     if (fn_800BA5CC() == 0x13) {
         x += 480.0f * (1.0f - (f32)cos(0.017453292f * (90.0f * t)));
     }
-    fn_80253E10(a, 3, x);
-    fn_80253E10(a, 4, y);
+    fn_80253E10(handle, 3, x);
+    fn_80253E10(handle, 4, y);
 }
 
-static inline void fn_800D1E50_sub(s16 a, Unk8025402C *b, int type, Unk80058EA0_1FC *p) {
-    switch (type) {
-        case 0x13:
-            fn_80253EB4(a,
-                        b,
-                        1,
-                        BoxPokemon_GetValue(p->boxMon(), MON_DATA_CHECKSUM_FAILED, NULL) ?
-                            0 :
-                            (u32)fn_8005A9F8(lbl_8041BFE0[fn_80056F68(p->boxMon(), 0)]));
-            break;
-        case 0x14: {
-            if (fn_80056F68(p->boxMon(), 0) != fn_80056F68(p->boxMon(), 1)) {
-                fn_80253EB4(a,
-                            b,
-                            1,
-                            BoxPokemon_GetValue(p->boxMon(), MON_DATA_CHECKSUM_FAILED, NULL) ?
-                                0 :
-                                (u32)fn_8005A9F8(lbl_8041BFE0[fn_80056F68(p->boxMon(), 1)]));
-            }
-            break;
-        }
-        case 0x15: break;
-        case 0x16:
-            switch (fn_80056A5C(p->boxMon())) {
-                case 0: fn_80253EB4(a, b, 2, 0xe8d); break;
-                case 1: fn_80253EB4(a, b, 2, 0xe90); break;
-            }
-            break;
-    }
-}
-
-void fn_800D1E50(s16 a, Unk8025402C *b) {
+// TODO Second callback of the layout 12.
+void fn_800D1E50(s16 handle, Unk8025402C *element) {
     int type;
     int sel;
     int idx;
-    Unk80058EA0_1FC *p;
-    Unk80058EA0_1FC *q;
-    fn_80253E8C(a, b, 3, &type);
+    Unk80058EA0_1FC *member;
+    fn_80253E8C(handle, element, 3, &type);
     switch (type) {
         case 0x18:
-        case 0x1a: fn_80253EB4(a, b, 1, 0); break;
-        case 0x1e:
+        case 0x1A: fn_80253EB4(handle, element, 1, 0); break;
+        case 0x1E:
             if (lbl_8063EEEE & 0x8) {
                 return;
             }
-            fn_80253EB4(a, b, 1, 0);
+            fn_80253EB4(handle, element, 1, 0);
             break;
-        case 0x1f:
+        case 0x1F:
             if (lbl_8063EEEE & 0x10) {
                 return;
             }
-            fn_80253EB4(a, b, 1, 0);
+            fn_80253EB4(handle, element, 1, 0);
             break;
         case 0x21:
             if (lbl_8063EEEE & 0x20) {
                 return;
             }
-            fn_80253EB4(a, b, 1, 0);
+            fn_80253EB4(handle, element, 1, 0);
             break;
         case 0x22:
             if (lbl_8063EEEE & 0x40) {
                 return;
             }
-            fn_80253EB4(a, b, 1, 0);
+            fn_80253EB4(handle, element, 1, 0);
             break;
         case 0x24:
             if (lbl_8063EEEE & 0x80) {
                 return;
             }
-            fn_80253EB4(a, b, 1, 0);
+            fn_80253EB4(handle, element, 1, 0);
             break;
         case 0x26:
             if (lbl_8063EEEE & 0x100) {
                 return;
             }
-            fn_80253EB4(a, b, 1, 0);
+            fn_80253EB4(handle, element, 1, 0);
             break;
         case 0x28:
             if (lbl_8063EEEE & 0x200) {
                 return;
             }
-            fn_80253EB4(a, b, 1, 0);
+            fn_80253EB4(handle, element, 1, 0);
             break;
-        case 0x2a:
+        case 0x2A:
             if (lbl_8063EEEE & 0x400) {
                 return;
             }
-            fn_80253EB4(a, b, 1, 0);
+            fn_80253EB4(handle, element, 1, 0);
             break;
-        case 0x2d:
+        case 0x2D:
             if (lbl_8063EEEE & 0x800) {
                 return;
             }
-            fn_80253EB4(a, b, 1, 0);
+            fn_80253EB4(handle, element, 1, 0);
             break;
         case 0x11:
             if (lbl_8063EEEE & 0x1000) {
                 return;
             }
-            fn_80253EB4(a, b, 1, 0);
+            fn_80253EB4(handle, element, 1, 0);
             break;
         case 0x12:
             if (!(lbl_8063EEEE & 0x1000)) {
@@ -1931,13 +1908,13 @@ void fn_800D1E50(s16 a, Unk8025402C *b) {
             idx = fn_800BA7EC(0);
             if (fn_800BA578() == 2 || fn_800BA578() == 9) {
                 switch (sel) {
-                    case 0xf:  idx = idx * 4 + 1; break;
+                    case 0xF:  idx = idx * 4 + 1; break;
                     case 0x10: idx = idx * 4 + 2; break;
                     case 0x11: idx = idx * 4 + 3; break;
                     case 0x12: idx = idx * 4 + 4; break;
                 }
                 sel = 0;
-                switch (fn_80253DE0(fn_800BA98C(0xf))) {
+                switch (fn_80253DE0(fn_800BA98C(0xF))) {
                     case 6: sel = 1;
                     case 5: sel++;
                     case 4: sel++;
@@ -1950,23 +1927,23 @@ void fn_800D1E50(s16 a, Unk8025402C *b) {
                 }
                 fn_8015C308(0x17, reinterpret_cast<const void *>(idx));
                 fn_8015C308(0x18, reinterpret_cast<const void *>(fn_800BA7EC(1)));
-                fn_80253EB4(a, b, 2, 0x2dd0);
-            } else if (fn_800BA578() == 0xd) {
-                if (fn_800BA5CC() < 0xa || fn_800BA5CC() == 0x16 || fn_800BA5CC() >= 0x18) {
+                fn_80253EB4(handle, element, 2, 0x2DD0);
+            } else if (fn_800BA578() == 0xD) {
+                if (fn_800BA5CC() < 0xA || fn_800BA5CC() == 0x16 || fn_800BA5CC() >= 0x18) {
                     fn_8015C308(0x17, reinterpret_cast<const void *>(fn_800BA7EC(0x12) + 1));
                     fn_8015C308(0x18, reinterpret_cast<const void *>(((u32)fn_800BA7EC(0x13) + 3) / 4));
-                    fn_80253EB4(a, b, 2, 0x2ce8);
+                    fn_80253EB4(handle, element, 2, 0x2CE8);
                 } else {
-                    sel = fn_800BA7EC(0xe);
+                    sel = fn_800BA7EC(0xE);
                     idx = fn_800BA7EC(0x12) * 4;
                     fn_8015C308(0x17, reinterpret_cast<const void *>(idx + sel + 1));
                     fn_8015C308(0x18, reinterpret_cast<const void *>(fn_800BA7EC(0x13)));
-                    fn_80253EB4(a, b, 2, 0x2dd0);
+                    fn_80253EB4(handle, element, 2, 0x2DD0);
                 }
             } else {
                 fn_8015C308(0x17, reinterpret_cast<const void *>(idx + 1));
                 fn_8015C308(0x18, reinterpret_cast<const void *>(((u32)fn_800BA7EC(1) + 3) / 4));
-                fn_80253EB4(a, b, 2, 0x2ce8);
+                fn_80253EB4(handle, element, 2, 0x2CE8);
             }
             break;
     }
@@ -1979,58 +1956,82 @@ void fn_800D1E50(s16 a, Unk8025402C *b) {
     sel = fn_800BA7EC(9);
     idx = fn_800BA7EC(0);
     switch (sel) {
-        case 0xf:  idx = idx * 4 + 1; break;
+        case 0xF:  idx = idx * 4 + 1; break;
         case 0x10: idx = idx * 4 + 2; break;
         case 0x11: idx = idx * 4 + 3; break;
         case 0x12: idx = idx * 4 + 4; break;
     }
     sel = 0;
-    switch (fn_80253DE0(fn_800BA98C(0xf))) {
+    switch (fn_80253DE0(fn_800BA98C(0xF))) {
         case 6: sel = 1;
         case 5: sel++;
         case 4: sel++;
         case 3: sel++;
         case 2: sel++;
         case 1:
-            q = fn_800E5DEC(sel, lbl_8047CE18[idx - 1]._0_7_1);
-            if (!q->_8a_7) {
+            member = fn_800E5DEC(sel, lbl_8047CE18[idx - 1]._0_7_1);
+            if (!member->_8a_7) {
                 return;
             }
             break;
         default: return;
     }
-    p = q;
-    fn_800D1E50_sub(a, b, type, p);
+    BoxPokemon *boxMon = reinterpret_cast<BoxPokemon *>(&member->_00);
+
+    switch (type) {
+        case 0x13:
+            fn_80253EB4(handle,
+                        element,
+                        1,
+                        BoxPokemon_GetValue(boxMon, MON_DATA_CHECKSUM_FAILED, NULL) ?
+                            0 :
+                            reinterpret_cast<u32>(fn_8005A9F8(lbl_8041BFE0[fn_80056F68(boxMon, 0)])));
+            break;
+        case 0x14: {
+            if (fn_80056F68(boxMon, 0) != fn_80056F68(boxMon, 1)) {
+                fn_80253EB4(handle,
+                            element,
+                            1,
+                            BoxPokemon_GetValue(boxMon, MON_DATA_CHECKSUM_FAILED, NULL) ?
+                                0 :
+                                reinterpret_cast<u32>(fn_8005A9F8(lbl_8041BFE0[fn_80056F68(boxMon, 1)])));
+            }
+            break;
+        }
+        case 0x15: break;
+        case 0x16:
+            switch (fn_80056A5C(boxMon)) {
+                case 0: fn_80253EB4(handle, element, 2, 0xE8D); break;
+                case 1: fn_80253EB4(handle, element, 2, 0xE90); break;
+            }
+            break;
+    }
 }
 
-static inline void SetX4XC(Unk8025402C *b, f32 x, f32 y) {
-    b->_24[1] = x;
-    b->_24[3] = y;
-}
-
-void fn_800D2508(s16 a, Unk8025402C *b) {
+// TODO Second callback of the layouts 15 to 22.
+void fn_800D2508(s16 handle, Unk8025402C *element) {
     u8 slot;
     u8 base;
     base = fn_800BA7EC(0) * 4;
     slot = fn_800BA7EC(2);
     s8 idx;
     int type;
-    MsgObj *tmp;
-    MsgObj *o;
+    Unk80250F18_88 *value;
+    Unk80250F18_88 *text;
     u16 *buf;
-    if (fn_800BA578() == 0xd && fn_800BA5CC() != 0x14) {
+    if (fn_800BA578() == 0xD && fn_800BA5CC() != 0x14) {
         return;
     }
-    fn_80253E8C(a, b, 3, &type);
-    if ((fn_800BA578() == 2 && fn_800BA5CC() != 8) || (fn_800BA578() == 0xd && fn_800BA5CC() == 0x14) ||
+    fn_80253E8C(handle, element, 3, &type);
+    if ((fn_800BA578() == 2 && fn_800BA5CC() != 8) || (fn_800BA578() == 0xD && fn_800BA5CC() == 0x14) ||
         fn_800BA578() == 9 || fn_800BA578() == 3) {
-        if (a == fn_800BA98C(0xf)) {
+        if (handle == fn_800BA98C(0xF)) {
             slot = 0;
             idx = 3 - (0x12 - fn_800BA7EC(9));
-        } else if (a == fn_800BA98C(0x10)) {
+        } else if (handle == fn_800BA98C(0x10)) {
             slot = 1;
             idx = 4 - (0x12 - fn_800BA7EC(9));
-        } else if (a == fn_800BA98C(0x11)) {
+        } else if (handle == fn_800BA98C(0x11)) {
             slot = 2;
             idx = 2 - (0x12 - fn_800BA7EC(9));
             if (idx + base < 0) {
@@ -2038,19 +2039,19 @@ void fn_800D2508(s16 a, Unk8025402C *b) {
             }
         }
     } else {
-        if (a == fn_800BA98C(0xf)) {
+        if (handle == fn_800BA98C(0xF)) {
             idx = 0;
             slot = 0;
-        } else if (a == fn_800BA98C(0x10)) {
+        } else if (handle == fn_800BA98C(0x10)) {
             idx = 1;
             slot = 1;
-        } else if (a == fn_800BA98C(0x11)) {
+        } else if (handle == fn_800BA98C(0x11)) {
             idx = 2;
             slot = 2;
-        } else if (a == fn_800BA98C(0x12)) {
+        } else if (handle == fn_800BA98C(0x12)) {
             idx = 3;
             slot = 3;
-        } else if (a == fn_800BA98C(0x13)) {
+        } else if (handle == fn_800BA98C(0x13)) {
             int hi = slot & 0x80;
             slot = 4;
             if (hi) {
@@ -2058,7 +2059,7 @@ void fn_800D2508(s16 a, Unk8025402C *b) {
             } else if (base != 0) {
                 idx = -4;
             }
-        } else if (a == fn_800BA98C(0x14)) {
+        } else if (handle == fn_800BA98C(0x14)) {
             int hi = slot & 0x80;
             slot = 5;
             if (hi) {
@@ -2066,7 +2067,7 @@ void fn_800D2508(s16 a, Unk8025402C *b) {
             } else if (base != 0) {
                 idx = -3;
             }
-        } else if (a == fn_800BA98C(0x15)) {
+        } else if (handle == fn_800BA98C(0x15)) {
             int hi = slot & 0x80;
             slot = 6;
             if (hi) {
@@ -2074,7 +2075,7 @@ void fn_800D2508(s16 a, Unk8025402C *b) {
             } else if (base != 0) {
                 idx = -2;
             }
-        } else if (a == fn_800BA98C(0x16)) {
+        } else if (handle == fn_800BA98C(0x16)) {
             int hi = slot & 0x80;
             slot = 7;
             if (hi) {
@@ -2088,146 +2089,124 @@ void fn_800D2508(s16 a, Unk8025402C *b) {
     idx = idx + base;
     switch (type) {
         case 2:
-            fn_80253E8C(a, b, 5, &tmp);
-            o = tmp;
-            o->p = buf;
+            fn_80253E8C(handle, element, 5, &value);
+            text = value;
+            text->_0 = buf;
             fn_8015C308(0x57, fn_800E5630(0, 0, lbl_8047CE18[idx]._0_7_1));
-            fn_802503D8(0x2db5, o->p);
+            fn_802503D8(0x2DB5, text->_0);
             if (lbl_8047CE18[idx]._0_0) {
-                o->x6 = 0x80;
-                o->x5 = 0x80;
-                o->x4 = 0x80;
+                text->_4.b = 0x80;
+                text->_4.g = 0x80;
+                text->_4.r = 0x80;
             } else {
-                o->x6 = 0xff;
-                o->x5 = 0xff;
-                o->x4 = 0xff;
+                text->_4.b = 0xFF;
+                text->_4.g = 0xFF;
+                text->_4.r = 0xFF;
             }
-            o->x7 = b->_5;
-            o->x9 = 5;
-            fn_80253EB4(a, b, 2, -2);
+            text->_4.a = element->_5;
+            text->_9 = 5;
+            fn_80253EB4(handle, element, 2, -2);
             break;
         case 1: {
-            b->_24[1] = 10.0f;
-            b->_24[3] = 21.0f;
-            fn_80253E8C(a, b, 5, &tmp);
-            o = tmp;
-            o->p = lbl_8047D1D8[slot + 8];
+            element->_24[1] = 10.0f;
+            element->_24[3] = 21.0f;
+            fn_80253E8C(handle, element, 5, &value);
+            text = value;
+            text->_0 = lbl_8047D1D8[slot + 8];
             Unk80058EA0 *q = fn_800E5AD0(lbl_8047CE18[idx]._0_7_1);
-            void *pk = fn_800E5DEC(0, lbl_8047CE18[idx]._0_7_1);
+            Unk80058EA0_1FC *member = fn_800E5DEC(0, lbl_8047CE18[idx]._0_7_1);
             switch (q->_000._01c) {
-                case 0x2b42:
-                case 0x2b7e:
-                case 0x2bba:
-                case 0x2bf6:
-                case 0x2c32:
-                case 0x2c6e:
+                case 0x2B42:
+                case 0x2B7E:
+                case 0x2BBA:
+                case 0x2BF6:
+                case 0x2C32:
+                case 0x2C6E:
                     fn_8015C308(0x15,
                                 fn_802502F4(lbl_8063CE34.speciesData.fn_80391F94(
-                                    BoxPokemon_GetValue((BoxPokemon *)pk, MON_DATA_SPECIES, NULL))));
+                                    BoxPokemon_GetValue(member->boxMon(), MON_DATA_SPECIES, NULL))));
                     break;
             }
-            if (q->_000._01c != 0xffff) {
-                fn_802503D8(q->_000._01c, o->p);
+            if (q->_000._01c != 0xFFFF) {
+                fn_802503D8(q->_000._01c, text->_0);
             } else {
-                fn_802503D8(reinterpret_cast<u32>(q->_000._1d0), o->p);
+                fn_802503D8(reinterpret_cast<u32>(q->_000._1d0), text->_0);
             }
             if (lbl_8047CE18[idx]._0_0) {
-                o->x6 = 0x80;
-                o->x5 = 0x80;
-                o->x4 = 0x80;
+                text->_4.b = 0x80;
+                text->_4.g = 0x80;
+                text->_4.r = 0x80;
             } else {
-                o->x6 = 0xff;
-                o->x5 = 0xff;
-                o->x4 = 0xff;
+                text->_4.b = 0xFF;
+                text->_4.g = 0xFF;
+                text->_4.r = 0xFF;
             }
-            o->x7 = b->_5;
-            o->x9 = 5;
-            fn_80253EB4(a, b, 2, -2);
+            text->_4.a = element->_5;
+            text->_9 = 5;
+            fn_80253EB4(handle, element, 2, -2);
             break;
         }
     }
 }
 
+// TODO Second callback of the layout 26.
 void fn_800D2A1C(s16 handle, Unk8025402C *element) {}
 
-void fn_800D2A20(s16 a, Unk8025402C *b) {
+// TODO Second callback of the layout 27.
+void fn_800D2A20(s16 handle, Unk8025402C *element) {
     u32 type;
-    MsgObj *tmp;
-    MsgObj *o;
-    fn_80253E8C(a, b, 3, &type);
+    Unk80250F18_88 *value;
+    Unk80250F18_88 *text;
+    fn_80253E8C(handle, element, 3, &type);
     switch (type) {
         case 8:
-            fn_80253E8C(a, b, 5, &tmp);
-            o = tmp;
-            o->p = lbl_8047D1D8[0];
+            fn_80253E8C(handle, element, 5, &value);
+            text = value;
+            text->_0 = lbl_8047D1D8[0];
             if (fn_800BA578() == 3) {
-                fn_802503D8(0x2d38, o->p);
+                fn_802503D8(0x2D38, text->_0);
             } else {
-                fn_802503D8(0x2d36, o->p);
+                fn_802503D8(0x2D36, text->_0);
             }
-            o->x6 = 0xff;
-            o->x5 = 0xff;
-            o->x4 = 0xff;
-            o->x7 = b->_5;
-            o->x9 = 0x84;
-            fn_80253EB4(a, b, 2, -2);
+            text->_4.b = 0xFF;
+            text->_4.g = 0xFF;
+            text->_4.r = 0xFF;
+            text->_4.a = element->_5;
+            text->_9 = 0x84;
+            fn_80253EB4(handle, element, 2, -2);
             break;
         case 10:
-            fn_80253E8C(a, b, 5, &tmp);
-            o = tmp;
-            o->p = lbl_8047D1D8[1];
+            fn_80253E8C(handle, element, 5, &value);
+            text = value;
+            text->_0 = lbl_8047D1D8[1];
             if (fn_800BA578() == 3) {
-                fn_802503D8(0x2d39, o->p);
+                fn_802503D8(0x2D39, text->_0);
             } else {
-                fn_802503D8(0x2d37, o->p);
+                fn_802503D8(0x2D37, text->_0);
             }
-            o->x6 = 0xff;
-            o->x5 = 0xff;
-            o->x4 = 0xff;
-            o->x7 = b->_5;
-            o->x9 = 0x84;
-            fn_80253EB4(a, b, 2, -2);
+            text->_4.b = 0xFF;
+            text->_4.g = 0xFF;
+            text->_4.r = 0xFF;
+            text->_4.a = element->_5;
+            text->_9 = 0x84;
+            fn_80253EB4(handle, element, 2, -2);
             break;
         case 3:
             if (fn_800BA578() == 3) {
-                fn_80253EB4(a, b, 2, 0x2d30);
+                fn_80253EB4(handle, element, 2, 0x2D30);
             } else {
-                fn_80253EB4(a, b, 2, 0x2d31);
+                fn_80253EB4(handle, element, 2, 0x2D31);
             }
             break;
         case 5:
             fn_800BA578();
-            fn_80253EB4(a, b, 2, 0x2d2f);
+            fn_80253EB4(handle, element, 2, 0x2D2F);
             break;
     }
 }
 
-#define GET_TEAM_IDX(i)                                                                                                \
-    i = fn_800BA7EC(0) * 4;                                                                                            \
-    switch (fn_800BA7EC(9)) {                                                                                          \
-        case 0xf:  break;                                                                                              \
-        case 0x10: i += 1; break;                                                                                      \
-        case 0x11: i += 2; break;                                                                                      \
-        case 0x12: i += 3; break;                                                                                      \
-    }
-#define DRAW(id, col) fn_80250134(id, t.r.v[0], t.r.v[4], t.r.v[1] - t.r.v[0], t.r.v[6] - t.r.v[4], col)
-#define DRAW2(id, col) fn_802501AC(id, 1, t.r.v[0], t.r.v[4], t.r.v[1] - t.r.v[0], t.r.v[6] - t.r.v[4], col)
-#define WHITE (0xFFFFFF00 | b->_0c._5)
-#define GRAY (0x40404000 | b->_0c._5)
-#define DIM()                                                                                                          \
-    b->_0c._4 = 0x80;                                                                                                  \
-    b->_0c._3 = 0x80;                                                                                                  \
-    b->_0c._2 = 0x80
-#define SETC()                                                                                                         \
-    t.c.v[1] = 0.0f;                                                                                                   \
-    t.c.v[0] = 0.0f;                                                                                                   \
-    t.c.v[3] = 0.0f;                                                                                                   \
-    t.c.v[6] = 0.0f;                                                                                                   \
-    t.c.v[5] = 1.0f;                                                                                                   \
-    t.c.v[2] = 1.0f;                                                                                                   \
-    t.c.v[7] = 1.0f;                                                                                                   \
-    t.c.v[4] = 1.0f
-void fn_800D2BF4(s16 a, Unk802540F8 *b) {
+// TODO Third callback of the layout 12.
+void fn_800D2BF4(s16 handle, Unk802540F8 *element) {
     int sel;
     Unk80058EA0_1FC *p;
     int k;
@@ -2236,16 +2215,20 @@ void fn_800D2BF4(s16 a, Unk802540F8 *b) {
     u8 idx;
     u32 col;
     int n;
-    struct {
-        int type;
-        Rect8 c;
-        Rect8 r;
-    } t;
-    fn_80253EDC(a, b, 3, &t.type);
+    int type;
+    Unk802540F8_38 quad;
+    Unk8005AF78 texCoords;
+    fn_80253EDC(handle, element, 3, &type);
     if (fn_800BA578() == 2) {
         switch (fn_800E63D0()) {
             case 0:
-                GET_TEAM_IDX(idx);
+                idx = fn_800BA7EC(0) * 4;
+                switch (fn_800BA7EC(9)) {
+                    case 0xF:  break;
+                    case 0x10: idx += 1; break;
+                    case 0x11: idx += 2; break;
+                    case 0x12: idx += 3; break;
+                }
                 if (fn_800F78A4(0) || fn_800F78A4(1)) {
                     ok = 0;
                 } else {
@@ -2260,172 +2243,227 @@ void fn_800D2BF4(s16 a, Unk802540F8 *b) {
                 break;
         }
     }
-    switch (t.type) {
-        case 0x1c:
+    switch (type) {
+        case 0x1C:
             if (!(lbl_8063EEEE & 1)) {
-                b->_0c._4 = 0x40;
-                b->_0c._3 = 0x40;
-                b->_0c._2 = 0x40;
-                b->_0c._5 = 0.76f * b->_0c._5;
+                element->_0c._4 = 0x40;
+                element->_0c._3 = 0x40;
+                element->_0c._2 = 0x40;
+                element->_0c._5 = 0.76f * element->_0c._5;
             }
             if (fn_800BA7EC(0x15) && fn_800BA578() == 0) {
-                fn_80253F04(a, b, 2, 0);
+                fn_80253F04(handle, element, 2, 0);
                 break;
             }
-            fn_80253EDC(a, b, 6, &t.r);
+            fn_80253EDC(handle, element, 6, &quad);
             if (fn_800BA578() != 1) {
-                fn_80059A3C(2, &t.r);
+                fn_80059A3C(2, &quad);
             }
             break;
-        case 0x1d:
+        case 0x1D:
             if (!(lbl_8063EEEE & 2)) {
-                b->_0c._4 = 0x40;
-                b->_0c._3 = 0x40;
-                b->_0c._2 = 0x40;
-                b->_0c._5 = 0.76f * b->_0c._5;
+                element->_0c._4 = 0x40;
+                element->_0c._3 = 0x40;
+                element->_0c._2 = 0x40;
+                element->_0c._5 = 0.76f * element->_0c._5;
             }
             if (fn_800BA7EC(0x15) && fn_800BA578() == 0) {
-                fn_80253F04(a, b, 2, 0);
+                fn_80253F04(handle, element, 2, 0);
                 break;
             }
-            fn_80253EDC(a, b, 6, &t.r);
+            fn_80253EDC(handle, element, 6, &quad);
             if (fn_800BA578() != 1) {
-                fn_80059A3C(3, &t.r);
+                fn_80059A3C(3, &quad);
             }
             break;
-        case 0x1e:
+        case 0x1E:
             if (!(lbl_8063EEEE & 8)) {
                 return;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            fn_80059A3C(4, &t.r);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_80059A3C(4, &quad);
             break;
-        case 0x1f:
+        case 0x1F:
             if (!(lbl_8063EEEE & 0x10)) {
                 return;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            fn_80059A3C(5, &t.r);
-            GET_TEAM_IDX(idx);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_80059A3C(5, &quad);
+            idx = fn_800BA7EC(0) * 4;
+            switch (fn_800BA7EC(9)) {
+                case 0xF:  break;
+                case 0x10: idx += 1; break;
+                case 0x11: idx += 2; break;
+                case 0x12: idx += 3; break;
+            }
             if (fn_800BA578() != 1 && fn_800E63D0()) {
-                SETC();
-                fn_80253F04(a, b, 2, fn_8005AC60(0x3f4, 0x27570C00));
-                fn_80253F04(a, b, 1, &t.c);
+                texCoords._0[0][1] = 0.0f;
+                texCoords._0[0][0] = 0.0f;
+                texCoords._0[1][1] = 0.0f;
+                texCoords._0[3][0] = 0.0f;
+                texCoords._0[2][1] = 1.0f;
+                texCoords._0[1][0] = 1.0f;
+                texCoords._0[3][1] = 1.0f;
+                texCoords._0[2][0] = 1.0f;
+                fn_80253F04(handle, element, 2, fn_8005AC60(0x3F4, 0x27570C00));
+                fn_80253F04(handle, element, 1, &texCoords);
             }
             if ((!ok && !fn_800BA7EC(0x15)) || lbl_8047CE18[idx]._0_0) {
-                DIM();
+                element->_0c._4 = 0x80;
+                element->_0c._3 = 0x80;
+                element->_0c._2 = 0x80;
             }
             break;
         case 0x21:
             if (!(lbl_8063EEEE & 0x20)) {
                 return;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            fn_80059A3C(6, &t.r);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_80059A3C(6, &quad);
             break;
         case 0x22:
             if (!(lbl_8063EEEE & 0x40)) {
                 return;
             }
-            GET_TEAM_IDX(idx);
-            if (fn_800E5224(2, lbl_8047CE18[idx]._0_7_1)) {
-                DIM();
+            idx = fn_800BA7EC(0) * 4;
+            switch (fn_800BA7EC(9)) {
+                case 0xF:  break;
+                case 0x10: idx += 1; break;
+                case 0x11: idx += 2; break;
+                case 0x12: idx += 3; break;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            fn_80059A3C(7, &t.r);
+            if (fn_800E5224(2, lbl_8047CE18[idx]._0_7_1)) {
+                element->_0c._4 = 0x80;
+                element->_0c._3 = 0x80;
+                element->_0c._2 = 0x80;
+            }
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_80059A3C(7, &quad);
             break;
         case 0x24:
             if (!(lbl_8063EEEE & 0x80)) {
                 return;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            fn_80059A3C(8, &t.r);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_80059A3C(8, &quad);
             break;
         case 0x26:
             if (!(lbl_8063EEEE & 0x100)) {
                 return;
             }
-            GET_TEAM_IDX(idx);
-            if (fn_800E5224(2, lbl_8047CE18[idx]._0_7_1)) {
-                DIM();
+            idx = fn_800BA7EC(0) * 4;
+            switch (fn_800BA7EC(9)) {
+                case 0xF:  break;
+                case 0x10: idx += 1; break;
+                case 0x11: idx += 2; break;
+                case 0x12: idx += 3; break;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            fn_80059A3C(9, &t.r);
+            if (fn_800E5224(2, lbl_8047CE18[idx]._0_7_1)) {
+                element->_0c._4 = 0x80;
+                element->_0c._3 = 0x80;
+                element->_0c._2 = 0x80;
+            }
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_80059A3C(9, &quad);
             break;
         case 0x28:
             if (!(lbl_8063EEEE & 0x200)) {
                 return;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            fn_80059A3C(0xa, &t.r);
-            SETC();
-            fn_80253F04(a, b, 2, fn_8005AC60(0x3f4, 0x27560C00));
-            fn_80253F04(a, b, 1, &t.c);
-            if (lbl_8047CE18[fn_800BA7EC(0xe) + fn_800BA7EC(0x12) * 4]._0_0) {
-                DIM();
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_80059A3C(0xA, &quad);
+            texCoords._0[0][1] = 0.0f;
+            texCoords._0[0][0] = 0.0f;
+            texCoords._0[1][1] = 0.0f;
+            texCoords._0[3][0] = 0.0f;
+            texCoords._0[2][1] = 1.0f;
+            texCoords._0[1][0] = 1.0f;
+            texCoords._0[3][1] = 1.0f;
+            texCoords._0[2][0] = 1.0f;
+            fn_80253F04(handle, element, 2, fn_8005AC60(0x3F4, 0x27560C00));
+            fn_80253F04(handle, element, 1, &texCoords);
+            if (lbl_8047CE18[fn_800BA7EC(0xE) + fn_800BA7EC(0x12) * 4]._0_0) {
+                element->_0c._4 = 0x80;
+                element->_0c._3 = 0x80;
+                element->_0c._2 = 0x80;
             }
             break;
         case 0x29:
             if (!(lbl_8063EEEE & 0x200)) {
                 return;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            col = WHITE;
-            if (fn_800BA578() == 0xd) {
+            fn_80253EDC(handle, element, 6, &quad);
+            col = (0xFFFFFF00 | element->_0c._5);
+            if (fn_800BA578() == 0xD) {
                 if ((u32)fn_800BA7EC(0x11) == 1) {
-                    DRAW(0x2d06, col);
+                    fn_80250134(0x2D06, quad._00, quad._10, quad._04 - quad._00, quad._18 - quad._10, col);
                 } else {
-                    if (lbl_8047CE18[fn_800BA7EC(0xe) + fn_800BA7EC(0x12) * 4]._0_0) {
-                        col = GRAY;
+                    if (lbl_8047CE18[fn_800BA7EC(0xE) + fn_800BA7EC(0x12) * 4]._0_0) {
+                        col = (0x40404000 | element->_0c._5);
                     }
-                    DRAW(0x2d52, col);
+                    fn_80250134(0x2D52, quad._00, quad._10, quad._04 - quad._00, quad._18 - quad._10, col);
                 }
             } else if (fn_800BA7EC(0x15)) {
-                DRAW(0x46b4, col);
+                fn_80250134(0x46B4, quad._00, quad._10, quad._04 - quad._00, quad._18 - quad._10, col);
             } else {
-                DRAW(0x2dd0, col);
+                fn_80250134(0x2DD0, quad._00, quad._10, quad._04 - quad._00, quad._18 - quad._10, col);
             }
             break;
-        case 0x2a:
+        case 0x2A:
             if (!(lbl_8063EEEE & 0x400)) {
                 return;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            fn_80059A3C(0xb, &t.r);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_80059A3C(0xB, &quad);
             if (fn_800BA7EC(0x11) == 0) {
                 if (fn_800BA7EC(3) == 0) {
-                    DIM();
+                    element->_0c._4 = 0x80;
+                    element->_0c._3 = 0x80;
+                    element->_0c._2 = 0x80;
                 }
             } else {
                 if (fn_800BA7EC(1) == 0) {
-                    DIM();
+                    element->_0c._4 = 0x80;
+                    element->_0c._3 = 0x80;
+                    element->_0c._2 = 0x80;
                 }
             }
             break;
-        case 0x2d:
+        case 0x2D:
             if (!(lbl_8063EEEE & 0x800)) {
                 return;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            fn_80059A3C(0xc, &t.r);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_80059A3C(0xC, &quad);
             break;
-        case 0x2c:
+        case 0x2C:
             if (!(lbl_8063EEEE & 0x400)) {
                 break;
             }
-            SETC();
-            fn_80253F04(a,
-                        b,
+            texCoords._0[0][1] = 0.0f;
+            texCoords._0[0][0] = 0.0f;
+            texCoords._0[1][1] = 0.0f;
+            texCoords._0[3][0] = 0.0f;
+            texCoords._0[2][1] = 1.0f;
+            texCoords._0[1][0] = 1.0f;
+            texCoords._0[3][1] = 1.0f;
+            texCoords._0[2][0] = 1.0f;
+            fn_80253F04(handle,
+                        element,
                         2,
-                        (u32)fn_800BA7EC(0x11) == 1 ? fn_8005AC60(0x3f4, 0x0BC00C00) : fn_8005AC60(0x3f4, 0x0BBF0C00));
-            fn_80253F04(a, b, 1, &t.c);
+                        (u32)fn_800BA7EC(0x11) == 1 ? fn_8005AC60(0x3F4, 0x0BC00C00) : fn_8005AC60(0x3F4, 0x0BBF0C00));
+            fn_80253F04(handle, element, 1, &texCoords);
             if (fn_800BA7EC(0x11) == 0) {
                 if (fn_800BA7EC(3) == 0) {
-                    DIM();
+                    element->_0c._4 = 0x80;
+                    element->_0c._3 = 0x80;
+                    element->_0c._2 = 0x80;
                 }
             } else {
                 if (fn_800BA7EC(1) == 0) {
-                    DIM();
+                    element->_0c._4 = 0x80;
+                    element->_0c._3 = 0x80;
+                    element->_0c._2 = 0x80;
                 }
             }
             break;
@@ -2433,94 +2471,188 @@ void fn_800D2BF4(s16 a, Unk802540F8 *b) {
             if (!(lbl_8063EEEE & 0x10)) {
                 return;
             }
-            fn_80253EDC(a, b, 6, &t.r);
+            fn_80253EDC(handle, element, 6, &quad);
             if (fn_800BA578() == 1) {
-                DRAW(0x2d09, WHITE);
+                fn_80250134(0x2D09,
+                            quad._00,
+                            quad._10,
+                            quad._04 - quad._00,
+                            quad._18 - quad._10,
+                            (0xFFFFFF00 | element->_0c._5));
                 break;
             }
             switch (fn_800E63D0()) {
                 case 0:
                     if (ok) {
-                        DRAW(0x2d07, WHITE);
+                        fn_80250134(0x2D07,
+                                    quad._00,
+                                    quad._10,
+                                    quad._04 - quad._00,
+                                    quad._18 - quad._10,
+                                    (0xFFFFFF00 | element->_0c._5));
                     } else {
-                        DRAW(0x2d07, GRAY);
+                        fn_80250134(0x2D07,
+                                    quad._00,
+                                    quad._10,
+                                    quad._04 - quad._00,
+                                    quad._18 - quad._10,
+                                    (0x40404000 | element->_0c._5));
                     }
                     break;
                 default:
                     if (fn_800E63E4(0)) {
-                        DRAW(0x5162, WHITE);
+                        fn_80250134(0x5162,
+                                    quad._00,
+                                    quad._10,
+                                    quad._04 - quad._00,
+                                    quad._18 - quad._10,
+                                    (0xFFFFFF00 | element->_0c._5));
                     } else if (fn_800E63E4(1)) {
-                        GET_TEAM_IDX(idx);
+                        idx = fn_800BA7EC(0) * 4;
+                        switch (fn_800BA7EC(9)) {
+                            case 0xF:  break;
+                            case 0x10: idx += 1; break;
+                            case 0x11: idx += 2; break;
+                            case 0x12: idx += 3; break;
+                        }
                         if (lbl_8047CE18[idx]._0_0) {
-                            DRAW(0x46b6, GRAY);
+                            fn_80250134(0x46B6,
+                                        quad._00,
+                                        quad._10,
+                                        quad._04 - quad._00,
+                                        quad._18 - quad._10,
+                                        (0x40404000 | element->_0c._5));
                         } else {
-                            DRAW(0x2d17, WHITE);
+                            fn_80250134(0x2D17,
+                                        quad._00,
+                                        quad._10,
+                                        quad._04 - quad._00,
+                                        quad._18 - quad._10,
+                                        (0xFFFFFF00 | element->_0c._5));
                         }
                     } else {
-                        GET_TEAM_IDX(idx);
+                        idx = fn_800BA7EC(0) * 4;
+                        switch (fn_800BA7EC(9)) {
+                            case 0xF:  break;
+                            case 0x10: idx += 1; break;
+                            case 0x11: idx += 2; break;
+                            case 0x12: idx += 3; break;
+                        }
                         if (lbl_8047CE18[idx]._0_0) {
-                            DRAW(0x2d08, GRAY);
+                            fn_80250134(0x2D08,
+                                        quad._00,
+                                        quad._10,
+                                        quad._04 - quad._00,
+                                        quad._18 - quad._10,
+                                        (0x40404000 | element->_0c._5));
                         } else {
-                            DRAW(0x2d08, WHITE);
+                            fn_80250134(0x2D08,
+                                        quad._00,
+                                        quad._10,
+                                        quad._04 - quad._00,
+                                        quad._18 - quad._10,
+                                        (0xFFFFFF00 | element->_0c._5));
                         }
                     }
                     break;
             }
             break;
-        case 0x2b:
+        case 0x2B:
             if (!(lbl_8063EEEE & 0x400)) {
                 break;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            col = WHITE;
+            fn_80253EDC(handle, element, 6, &quad);
+            col = (0xFFFFFF00 | element->_0c._5);
             if ((u32)fn_800BA7EC(0x11) == 1) {
                 if (fn_800BA7EC(1) == 0) {
-                    col = GRAY;
+                    col = (0x40404000 | element->_0c._5);
                 }
-                DRAW2(fn_802502F4(0x2cea), col);
+                fn_802501AC(fn_802502F4(0x2CEA), 1, quad._00, quad._10, quad._04 - quad._00, quad._18 - quad._10, col);
             } else {
                 if (fn_800BA7EC(3) == 0) {
-                    col = GRAY;
+                    col = (0x40404000 | element->_0c._5);
                 }
-                DRAW2(fn_802502F4(0x2ce9), col);
+                fn_802501AC(fn_802502F4(0x2CE9), 1, quad._00, quad._10, quad._04 - quad._00, quad._18 - quad._10, col);
             }
             break;
-        case 0x2e:
+        case 0x2E:
             if (!(lbl_8063EEEE & 0x800)) {
                 break;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            DRAW(0x2ceb, WHITE);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_80250134(0x2CEB,
+                        quad._00,
+                        quad._10,
+                        quad._04 - quad._00,
+                        quad._18 - quad._10,
+                        (0xFFFFFF00 | element->_0c._5));
             break;
         case 0x23:
             if (!(lbl_8063EEEE & 0x40)) {
                 break;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            GET_TEAM_IDX(idx);
+            fn_80253EDC(handle, element, 6, &quad);
+            idx = fn_800BA7EC(0) * 4;
+            switch (fn_800BA7EC(9)) {
+                case 0xF:  break;
+                case 0x10: idx += 1; break;
+                case 0x11: idx += 2; break;
+                case 0x12: idx += 3; break;
+            }
             if (fn_800E5224(2, lbl_8047CE18[idx]._0_7_1)) {
-                DRAW(0x2d0a, GRAY);
+                fn_80250134(0x2D0A,
+                            quad._00,
+                            quad._10,
+                            quad._04 - quad._00,
+                            quad._18 - quad._10,
+                            (0x40404000 | element->_0c._5));
             } else {
-                DRAW(0x2d0a, WHITE);
+                fn_80250134(0x2D0A,
+                            quad._00,
+                            quad._10,
+                            quad._04 - quad._00,
+                            quad._18 - quad._10,
+                            (0xFFFFFF00 | element->_0c._5));
             }
             break;
         case 0x25:
             if (!(lbl_8063EEEE & 0x80)) {
                 break;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            DRAW(0x2d0b, WHITE);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_80250134(0x2D0B,
+                        quad._00,
+                        quad._10,
+                        quad._04 - quad._00,
+                        quad._18 - quad._10,
+                        (0xFFFFFF00 | element->_0c._5));
             break;
         case 0x27:
             if (!(lbl_8063EEEE & 0x100)) {
                 break;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            GET_TEAM_IDX(idx);
+            fn_80253EDC(handle, element, 6, &quad);
+            idx = fn_800BA7EC(0) * 4;
+            switch (fn_800BA7EC(9)) {
+                case 0xF:  break;
+                case 0x10: idx += 1; break;
+                case 0x11: idx += 2; break;
+                case 0x12: idx += 3; break;
+            }
             if (fn_800E5224(2, lbl_8047CE18[idx]._0_7_1)) {
-                DRAW(0x2d0c, GRAY);
+                fn_80250134(0x2D0C,
+                            quad._00,
+                            quad._10,
+                            quad._04 - quad._00,
+                            quad._18 - quad._10,
+                            (0x40404000 | element->_0c._5));
             } else {
-                DRAW(0x2d0c, WHITE);
+                fn_80250134(0x2D0C,
+                            quad._00,
+                            quad._10,
+                            quad._04 - quad._00,
+                            quad._18 - quad._10,
+                            (0xFFFFFF00 | element->_0c._5));
             }
             break;
     }
@@ -2534,13 +2666,13 @@ void fn_800D2BF4(s16 a, Unk802540F8 *b) {
         sel = fn_800BA7EC(9);
         k = fn_800BA7EC(0);
         switch (sel) {
-            case 0xf:  k = k * 4 + 1; break;
+            case 0xF:  k = k * 4 + 1; break;
             case 0x10: k = k * 4 + 2; break;
             case 0x11: k = k * 4 + 3; break;
             case 0x12: k = k * 4 + 4; break;
         }
         n = 0;
-        switch (fn_80253DE0(fn_800BA98C(0xf))) {
+        switch (fn_80253DE0(fn_800BA98C(0xF))) {
             case 6: n = 1;
             case 5: n++;
             case 4: n++;
@@ -2554,155 +2686,734 @@ void fn_800D2BF4(s16 a, Unk802540F8 *b) {
                 break;
             default: return;
         }
-        if ((u8)n == (u32)fn_800BA7EC(0xc) && k - 1 == (u32)fn_800BA7EC(0xb) && fn_800BA7EC(0xa) != 0) {
+        if ((u8)n == (u32)fn_800BA7EC(0xC) && k - 1 == (u32)fn_800BA7EC(0xB) && fn_800BA7EC(0xA) != 0) {
             hl = 1;
         }
     }
-    switch (t.type) {
+    switch (type) {
         case 0x15:
             fn_8015C308(0x54, fn_8005697C(p->boxMon()));
-            fn_80253EDC(a, b, 6, &t.r);
-            DRAW(0x2db0, hl ? (0x00EEFF00 | b->_0c._5) : WHITE);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_80250134(0x2DB0,
+                        quad._00,
+                        quad._10,
+                        quad._04 - quad._00,
+                        quad._18 - quad._10,
+                        hl ? (0x00EEFF00 | element->_0c._5) : (0xFFFFFF00 | element->_0c._5));
             break;
         case 0x16: break;
         case 0x17:
-            fn_80253EDC(a, b, 6, &t.r);
-            fn_8015C308(0x1b, reinterpret_cast<const void *>(BoxPokemon_GetValue(p->boxMon(), MON_DATA_LEVEL, NULL)));
-            DRAW(0xea0, hl ? (0x00EEFF00 | b->_0c._5) : WHITE);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_8015C308(0x1B, reinterpret_cast<const void *>(BoxPokemon_GetValue(p->boxMon(), MON_DATA_LEVEL, NULL)));
+            fn_80250134(0xEA0,
+                        quad._00,
+                        quad._10,
+                        quad._04 - quad._00,
+                        quad._18 - quad._10,
+                        hl ? (0x00EEFF00 | element->_0c._5) : (0xFFFFFF00 | element->_0c._5));
             break;
     }
 }
-#undef DRAW
-#undef GET_TEAM_IDX
-#undef DRAW2
-#undef WHITE
-#undef GRAY
-#undef DIM
-#undef SETC
 
-// TODO Does what GSrender::setEfbUpdate does.
-void fn_800D642C(GSrender *render, bool colorEnable, bool alphaEnable, bool zEnable) {
-    if (colorEnable) {
-        render->getState()->mCurr.mColorUpdateEnable = GX_TRUE;
+// TODO Third callback of the layouts 15 to 22.
+// TODO Does not match yet: the registers of two variables, and GSrender::sInstance is not read again in two places.
+void fn_800D4300(s16 handle, Unk802540F8 *element) {
+    u32 time = OSTicksToMilliseconds(OSGetTick()) % 1000;
+    const u32 textures[43] = {
+        0x0BDF0C00, 0x119F0C00, 0x11A00C00, 0x11A10C00, 0x11A20C00, 0x11A30C00, 0x11A40C00, 0x11A50C00, 0x11A60C00,
+        0x11A70C00, 0x11A80C00, 0x11A90C00, 0x11AA0C00, 0x11AB0C00, 0x11AC0C00, 0x11AD0C00, 0x11AE0C00, 0x11AF0C00,
+        0x11B00C00, 0x11B10C00, 0x11B20C00, 0x11B30C00, 0x11B40C00, 0x11B50C00, 0x11B60C00, 0x11B70C00, 0x11B80C00,
+        0x11B90C00, 0x1C360C00, 0x1C370C00, 0x1C380C00, 0x1C390C00, 0x1C3F0C00, 0x1C400C00, 0x1C410C00, 0x1C420C00,
+        0x1C430C00, 0x1C440C00, 0x1C3A0C00, 0x1C3B0C00, 0x1C3C0C00, 0x1C3D0C00, 0x1C3E0C00};
+    s32 type;
+    Unk802540F8_38 quad;
+    Unk8005AF78 texCoords;
+    u8 slot = 0;
+    u8 flags;
+    u8 first;
+    s8 index;
+    GStexture *texture;
+    fn_80253EDC(handle, element, 3, &type);
+    if (fn_800BA578() == 13 && fn_800BA5CC() != 20) {
+        first = fn_800BA7EC(18) * 4;
     } else {
-        render->getState()->mCurr.mColorUpdateEnable = GX_FALSE;
+        first = fn_800BA7EC(0) * 4;
     }
-    if (alphaEnable) {
-        render->getState()->mCurr.mAlphaUpdateEnable = GX_TRUE;
+    flags = fn_800BA7EC(2);
+    if ((fn_800BA578() == 2 && fn_800BA5CC() != 8) || (fn_800BA578() == 13 && fn_800BA5CC() == 20) ||
+        fn_800BA578() == 9 || fn_800BA578() == 3) {
+        if (handle == fn_800BA98C(15)) {
+            index = 3 - (18 - fn_800BA7EC(9));
+        } else if (handle == fn_800BA98C(16)) {
+            index = 4 - (18 - fn_800BA7EC(9));
+        } else if (handle == fn_800BA98C(17)) {
+            index = 2 - (18 - fn_800BA7EC(9));
+            if (index + first < 0) {
+                index = 0;
+            }
+        }
+    } else if (fn_800BA578() == 13 && fn_800BA5CC() >= 10 && fn_800BA5CC() < 20) {
+        if (handle == fn_800BA98C(15)) {
+            index = fn_800BA7EC(14);
+        } else if (handle == fn_800BA98C(16)) {
+            index = fn_800BA7EC(14) + 1;
+        } else if (handle == fn_800BA98C(17)) {
+            index = fn_800BA7EC(14) - 1;
+            if (index + first < 0) {
+                index = 0;
+            }
+        }
     } else {
-        render->getState()->mCurr.mAlphaUpdateEnable = GX_FALSE;
+        s16 base = handle & 0x7FFF;
+        if (base == fn_800BA98C(15)) {
+            index = 0;
+        } else if (base == fn_800BA98C(16)) {
+            index = 1;
+        } else if (base == fn_800BA98C(17)) {
+            index = 2;
+        } else if (base == fn_800BA98C(18)) {
+            index = 3;
+        } else if (base == fn_800BA98C(19)) {
+            if (flags & 0x80) {
+                index = 4;
+            } else if (first != 0) {
+                index = -4;
+            }
+        } else if (base == fn_800BA98C(20)) {
+            if (flags & 0x80) {
+                index = 5;
+            } else if (first != 0) {
+                index = -3;
+            }
+        } else if (base == fn_800BA98C(21)) {
+            if (flags & 0x80) {
+                index = 6;
+            } else if (first != 0) {
+                index = -2;
+            }
+        } else if (base == fn_800BA98C(22)) {
+            if (flags & 0x80) {
+                index = 7;
+            } else if (first != 0) {
+                index = -1;
+            }
+        }
     }
-    if (zEnable) {
-        render->getState()->mCurr.mZUpdateEnable = GX_TRUE;
+    index += first;
+    if (fn_800BA578() == 13 && fn_800BA5CC() != 20) {
+        switch (type) {
+            case 4:
+            case 5:
+            case 8:
+            case 9:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
+            case 20:
+            case 21:
+            case 22:
+            case 23:
+            case 24:
+            case 25:
+            case 26:
+            case 27:
+            case 28: fn_80253F04(handle, element, 2, 0); break;
+            case 0:
+                fn_80253EDC(handle, element, 6, &quad);
+                texCoords._0[3][0] = texCoords._0[1][1] = texCoords._0[0][0] = texCoords._0[0][1] = 0.0f;
+                texCoords._0[2][0] = texCoords._0[3][1] = texCoords._0[1][0] = texCoords._0[2][1] = 1.0f;
+                fn_80253F04(handle,
+                            element,
+                            2,
+                            fn_8005AC60(0x3F4, textures[fn_800E5224(0, lbl_8047CE18[index]._0_7_1)]));
+                fn_80253F04(handle, element, 1, &texCoords);
+                if (lbl_8047CE18[index]._0_0) {
+                    element->_0c._4 = 0x80;
+                    element->_0c._3 = 0x80;
+                    element->_0c._2 = 0x80;
+                }
+                break;
+            case 3:
+                texCoords._0[3][0] = texCoords._0[1][1] = texCoords._0[0][0] = texCoords._0[0][1] = 0.0f;
+                texCoords._0[2][0] = texCoords._0[3][1] = texCoords._0[1][0] = texCoords._0[2][1] = 1.0f;
+                switch (fn_800E5224(2, lbl_8047CE18[index]._0_7_1)) {
+                    case 0:
+                    case 1: texture = fn_8005AC60(0x3F4, 0x27940C00); break;
+                    case 2:
+                    case 3: texture = fn_8005AC60(0x3F4, 0x0BE00C00); break;
+                }
+                fn_80253F04(handle, element, 2, texture);
+                fn_80253F04(handle, element, 1, &texCoords);
+                break;
+        }
     } else {
-        render->getState()->mCurr.mZUpdateEnable = GX_FALSE;
+        switch (type) {
+            case 5:
+                fn_80253EDC(handle, element, 6, &quad);
+                if (!fn_800E5224(1, lbl_8047CE18[index]._0_7_1)) {
+                    GStexture *picture = fn_800BAA30(lbl_8047CE18[index]._0_7_1);
+                    if (picture) {
+                        fn_800D642C(GSrender::sInstance, true, true, false);
+                        fn_80234BF8(GSrender::sInstance, 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
+                        fn_802380BC(GSrender::sInstance, fn_8023CF1C(7));
+                        GSrender::sInstance->setTexture(0, picture);
+                        GSrender::sInstance->setPrimitiveType(GX_QUADS);
+                        GScolor<u8> shadowColor(0, 0, 0, 0.5f * element->_0c._5);
+                        if (GSrender::sInstance->get_7a()) {
+                            f32 left = fn_800D64BC(quad._00);
+                            f32 right = fn_800D64BC(quad._04);
+                            left = 320.0f + 1.0625f * (left - 320.0f) / 1.334375f;
+                            if (left < 0.0f) {
+                                left = 0.0f;
+                            }
+                            right = 320.0f + 1.0625f * (right - 320.0f) / 1.334375f;
+                            if (right < 0.0f) {
+                                right = 0.0f;
+                            }
+                            f32 top = fn_800D64D0(quad._10);
+                            f32 bottom = fn_800D64D0(quad._1C);
+                            top = 1.0625f * (top - 15.0f);
+                            if (top < 0.0f) {
+                                top = 0.0f;
+                            }
+                            bottom = 1.0625f * (bottom - 15.0f);
+                            if (bottom < 0.0f) {
+                                bottom = 0.0f;
+                            }
+                            GSrender::sInstance->fn_80235178(true,
+                                                             fn_800D64E4(0.5f + left),
+                                                             fn_800D64E4(0.5f + top),
+                                                             fn_800D64E4(0.5f + (right - left)),
+                                                             fn_800D64E4(0.5f + (bottom - top)));
+                        } else {
+                            GSrender::sInstance->fn_80235178(true,
+                                                             quad._00 < 0.0f ? 0.0f : quad._00,
+                                                             quad._10 < 0.0f ? 0.0f : quad._10,
+                                                             quad._04 - quad._00,
+                                                             quad._1C - quad._10);
+                        }
+                        GSrender::sInstance->fn_8023352C(4);
+                        fn_800B98FC(GSrender::sInstance, 4.0f + quad._00, 4.0f + quad._10);
+                        GXColor1u32(*(u32 *)&shadowColor);
+                        GXTexCoord2f32(0.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, 4.0f + quad._04, 4.0f + quad._14);
+                        GXColor1u32(*(u32 *)&shadowColor);
+                        GXTexCoord2f32(1.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, 4.0f + quad._08, 4.0f + quad._18);
+                        GXColor1u32(*(u32 *)&shadowColor);
+                        GXTexCoord2f32(1.0f, 1.0f);
+                        fn_800B98FC(GSrender::sInstance, 4.0f + quad._0C, 4.0f + quad._1C);
+                        GXColor1u32(*(u32 *)&shadowColor);
+                        GXTexCoord2f32(0.0f, 1.0f);
+                        GSrender::sInstance->fn_80233580();
+                        GScolor<u8> color(0, 0, 0, element->_0c._5 == 0xFF ? element->_0c._5 : element->_0c._5 >> 2);
+                        GSrender::sInstance->fn_8023352C(4);
+                        fn_800B98FC(GSrender::sInstance, quad._00 - 2.0f, quad._10 - 2.0f);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._04 - 2.0f, quad._14 - 2.0f);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._08 - 2.0f, quad._18 - 2.0f);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, 1.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._0C - 2.0f, quad._1C - 2.0f);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, 1.0f);
+                        GSrender::sInstance->fn_80233580();
+                        GSrender::sInstance->fn_8023352C(4);
+                        fn_800B98FC(GSrender::sInstance, 2.0f + quad._00, quad._10 - 2.0f);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, 2.0f + quad._04, quad._14 - 2.0f);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, 2.0f + quad._08, quad._18 - 2.0f);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, 1.0f);
+                        fn_800B98FC(GSrender::sInstance, 2.0f + quad._0C, quad._1C - 2.0f);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, 1.0f);
+                        GSrender::sInstance->fn_80233580();
+                        GSrender::sInstance->fn_8023352C(4);
+                        fn_800B98FC(GSrender::sInstance, 2.0f + quad._00, 2.0f + quad._10);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, 2.0f + quad._04, 2.0f + quad._14);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, 2.0f + quad._08, 2.0f + quad._18);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, 1.0f);
+                        fn_800B98FC(GSrender::sInstance, 2.0f + quad._0C, 2.0f + quad._1C);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, 1.0f);
+                        GSrender::sInstance->fn_80233580();
+                        GSrender::sInstance->fn_8023352C(4);
+                        fn_800B98FC(GSrender::sInstance, quad._00 - 2.0f, 2.0f + quad._10);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._04 - 2.0f, 2.0f + quad._14);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._08 - 2.0f, 2.0f + quad._18);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, 1.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._0C - 2.0f, 2.0f + quad._1C);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, 1.0f);
+                        GSrender::sInstance->fn_80233580();
+                        if (lbl_8047CE18[index]._0_0) {
+                            color.r = color.g = color.b = 0x80;
+                        } else {
+                            color.r = color.g = color.b = 0xFF;
+                        }
+                        color.a = element->_0c._5;
+                        GSrender::sInstance->fn_8023352C(4);
+                        fn_800B98FC(GSrender::sInstance, quad._00, quad._10);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._04, quad._14);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._08, quad._18);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, 1.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._0C, quad._1C);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, 1.0f);
+                        GSrender::sInstance->fn_80233580();
+                        GSrender::sInstance->fn_80235178(false, 0, 0, 640, 480);
+                    }
+                    if (fn_800BA578() != 2) {
+                        break;
+                    }
+                    switch (fn_800E63D0()) {
+                        case FALSE:
+                            if (fn_800BA7EC(10) == 0 && (fn_800BA7EC(21) == 0 || fn_800E5224(6, 0))) {
+                                fn_80059A3C(20, &quad);
+                            }
+                            break;
+                    }
+                }
+                fn_80253F04(handle, element, 2, 0);
+                break;
+            case 4:
+                fn_80253EDC(handle, element, 6, &quad);
+                if (fn_800E5224(1, lbl_8047CE18[index]._0_7_1)) {
+                    GStexture *picture = fn_800BAA30(lbl_8047CE18[index]._0_7_1);
+                    texCoords._0[0][1] = 0.7894737f;
+                    if (picture) {
+                        fn_800D642C(GSrender::sInstance, true, true, false);
+                        fn_80234BF8(GSrender::sInstance, 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
+                        fn_802380BC(GSrender::sInstance, fn_8023CF1C(7));
+                        GSrender::sInstance->setTexture(0, picture);
+                        GSrender::sInstance->setPrimitiveType(GX_QUADS);
+                        GScolor<u8> shadowColor(0, 0, 0, 0.5f * element->_0c._5);
+                        if (GSrender::sInstance->get_7a()) {
+                            f32 left = fn_800D64BC(quad._00);
+                            f32 right = fn_800D64BC(quad._04);
+                            left = 320.0f + 1.0625f * (left - 320.0f) / 1.334375f;
+                            if (left < 0.0f) {
+                                left = 0.0f;
+                            }
+                            right = 320.0f + 1.0625f * (right - 320.0f) / 1.334375f;
+                            if (right < 0.0f) {
+                                right = 0.0f;
+                            }
+                            f32 top = fn_800D64D0(quad._10);
+                            f32 bottom = fn_800D64D0(quad._1C);
+                            top = 1.0625f * (top - 15.0f);
+                            if (top < 0.0f) {
+                                top = 0.0f;
+                            }
+                            bottom = 1.0625f * (bottom - 15.0f);
+                            if (bottom < 0.0f) {
+                                bottom = 0.0f;
+                            }
+                            GSrender::sInstance->fn_80235178(true,
+                                                             fn_800D64E4(0.5f + left),
+                                                             fn_800D64E4(0.5f + top),
+                                                             fn_800D64E4(0.5f + (right - left)),
+                                                             fn_800D64E4(0.5f + (bottom - top)));
+                        } else {
+                            GSrender::sInstance->fn_80235178(true,
+                                                             quad._00 < 0.0f ? 0.0f : quad._00,
+                                                             quad._10 < 0.0f ? 0.0f : quad._10,
+                                                             quad._04 - quad._00,
+                                                             quad._1C - quad._10);
+                        }
+                        GSrender::sInstance->fn_8023352C(4);
+                        fn_800B98FC(GSrender::sInstance, 4.0f + quad._00, 4.0f + quad._10);
+                        GXColor1u32(*(u32 *)&shadowColor);
+                        GXTexCoord2f32(0.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, 4.0f + quad._04, 4.0f + quad._14);
+                        GXColor1u32(*(u32 *)&shadowColor);
+                        GXTexCoord2f32(1.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, 4.0f + quad._08, 4.0f + quad._18);
+                        GXColor1u32(*(u32 *)&shadowColor);
+                        GXTexCoord2f32(1.0f, texCoords._0[0][1]);
+                        fn_800B98FC(GSrender::sInstance, 4.0f + quad._0C, 4.0f + quad._1C);
+                        GXColor1u32(*(u32 *)&shadowColor);
+                        GXTexCoord2f32(0.0f, texCoords._0[0][1]);
+                        GSrender::sInstance->fn_80233580();
+                        GScolor<u8> color(0, 0, 0, element->_0c._5 == 0xFF ? element->_0c._5 : element->_0c._5 >> 2);
+                        GSrender::sInstance->fn_8023352C(4);
+                        fn_800B98FC(GSrender::sInstance, quad._00 - 2.0f, quad._10 - 2.0f);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._04 - 2.0f, quad._14 - 2.0f);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._08 - 2.0f, quad._18 - 2.0f);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, texCoords._0[0][1]);
+                        fn_800B98FC(GSrender::sInstance, quad._0C - 2.0f, quad._1C - 2.0f);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, texCoords._0[0][1]);
+                        GSrender::sInstance->fn_80233580();
+                        GSrender::sInstance->fn_8023352C(4);
+                        fn_800B98FC(GSrender::sInstance, 2.0f + quad._00, quad._10 - 2.0f);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, 2.0f + quad._04, quad._14 - 2.0f);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, 2.0f + quad._08, quad._18 - 2.0f);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, texCoords._0[0][1]);
+                        fn_800B98FC(GSrender::sInstance, 2.0f + quad._0C, quad._1C - 2.0f);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, texCoords._0[0][1]);
+                        GSrender::sInstance->fn_80233580();
+                        GSrender::sInstance->fn_8023352C(4);
+                        fn_800B98FC(GSrender::sInstance, 2.0f + quad._00, 2.0f + quad._10);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, 2.0f + quad._04, 2.0f + quad._14);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, 2.0f + quad._08, 2.0f + quad._18);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, texCoords._0[0][1]);
+                        fn_800B98FC(GSrender::sInstance, 2.0f + quad._0C, 2.0f + quad._1C);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, texCoords._0[0][1]);
+                        GSrender::sInstance->fn_80233580();
+                        GSrender::sInstance->fn_8023352C(4);
+                        fn_800B98FC(GSrender::sInstance, quad._00 - 2.0f, 2.0f + quad._10);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._04 - 2.0f, 2.0f + quad._14);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._08 - 2.0f, 2.0f + quad._18);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, texCoords._0[0][1]);
+                        fn_800B98FC(GSrender::sInstance, quad._0C - 2.0f, 2.0f + quad._1C);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, texCoords._0[0][1]);
+                        GSrender::sInstance->fn_80233580();
+                        GSrender::sInstance->fn_80235178(false, 0, 0, 640, 480);
+                        if (lbl_8047CE18[index]._0_0) {
+                            color.r = color.g = color.b = 0x80;
+                        } else {
+                            color.r = color.g = color.b = 0xFF;
+                        }
+                        color.a = element->_0c._5;
+                        GSrender::sInstance->fn_8023352C(4);
+                        fn_800B98FC(GSrender::sInstance, quad._00, quad._10);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._04, quad._14);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._08, quad._18);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, texCoords._0[0][1]);
+                        fn_800B98FC(GSrender::sInstance, quad._0C, quad._1C);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, texCoords._0[0][1]);
+                        GSrender::sInstance->fn_80233580();
+                    }
+                    if (fn_800BA578() != 2) {
+                        break;
+                    }
+                    switch (fn_800E63D0()) {
+                        case FALSE:
+                            if (fn_800BA7EC(10) == 0 && (fn_800BA7EC(21) == 0 || fn_800E5224(6, 0))) {
+                                fn_80059A3C(20, &quad);
+                            }
+                            break;
+                    }
+                }
+                fn_80253F04(handle, element, 2, 0);
+                break;
+            case 8:
+                if (fn_800E5224(1, lbl_8047CE18[index]._0_7_1)) {
+                    fn_80253F04(handle, element, 2, 0);
+                }
+                break;
+            case 9:
+                if (!fn_800E5224(1, lbl_8047CE18[index]._0_7_1)) {
+                    fn_80253F04(handle, element, 2, 0);
+                }
+                break;
+            case 0:
+                fn_80253EDC(handle, element, 6, &quad);
+                texCoords._0[3][0] = texCoords._0[1][1] = texCoords._0[0][0] = texCoords._0[0][1] = 0.0f;
+                texCoords._0[2][0] = texCoords._0[3][1] = texCoords._0[1][0] = texCoords._0[2][1] = 1.0f;
+                fn_80253F04(handle,
+                            element,
+                            2,
+                            fn_8005AC60(0x3F4, textures[fn_800E5224(0, lbl_8047CE18[index]._0_7_1)]));
+                fn_80253F04(handle, element, 1, &texCoords);
+                if (fn_800BA7EC(5) == 2 && index == fn_800BA7EC(12) + (fn_800BA7EC(11) - 1) * 4) {
+                    lbl_8047D0D8[index & 7] = quad;
+                } else if (fn_800E644C() == 1 && lbl_8047CE18[index]._0_7_1 == fn_800E64BC(0)) {
+                    lbl_8047D0D8[index & 7] = quad;
+                }
+                break;
+            case 28:
+                if (!(handle & 0x8000)) {
+                    if (fn_800E644C() == 1 && lbl_8047CE18[index]._0_7_1 == fn_800E64BC(0)) {
+                        u8 alpha = element->_0c._5;
+                        element->_88 |= 1;
+                        lbl_8063EEF3 = alpha;
+                        lbl_8063EEF2 = index;
+                    } else if (fn_800BA7EC(5) == 2 && index == fn_800BA7EC(12) + (fn_800BA7EC(11) - 1) * 4) {
+                        u8 alpha = element->_0c._5;
+                        element->_88 |= 1;
+                        lbl_8063EEF3 = alpha;
+                        lbl_8063EEF2 = index;
+                    }
+                } else {
+                    index = lbl_8063EEF2;
+                    BOOL selected = FALSE;
+                    if (fn_800BA7EC(5) == 2 && index == fn_800BA7EC(12) + (fn_800BA7EC(11) - 1) * 4) {
+                        selected = TRUE;
+                    }
+                    BOOL own = FALSE;
+                    if (fn_800E644C() == 1 && lbl_8047CE18[index]._0_7_1 == fn_800E64BC(0)) {
+                        own = TRUE;
+                    }
+                    handle &= 0x7FFF;
+                    f32 scaleX;
+                    f32 scaleY;
+                    fn_80253E6C(handle, 5, &scaleX);
+                    fn_80253E6C(handle, 6, &scaleY);
+                    if (scaleX > 0.5f && scaleY > 0.5f) {
+                        break;
+                    }
+                    if (selected || own) {
+                        GScolor<u8> color(0, 0xFF, 0xFF, 0xFF);
+                        quad = lbl_8047D0D8[index & 7];
+                        fn_800D642C(GSrender::sInstance, true, true, false);
+                        fn_80234BF8(GSrender::sInstance, 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
+                        fn_802380BC(GSrender::sInstance, fn_8023CF1C(7));
+                        GSrender::sInstance->setTexture(0, fn_8005AC60(0x3F4, 0x11E60C00));
+                        GSrender::sInstance->setPrimitiveType(GX_QUADS);
+                        f32 wave = 0.5f * (1.0f + cosf(0.017453292f * (360.0f * time / 1000.0f)));
+                        color.a = lbl_8063EEF3;
+                        color.g = 255.0f * (0.6f + 0.335f * wave);
+                        color.b = 255.0f * (0.64f + 0.36f * wave);
+                        GSrender::sInstance->fn_8023352C(4);
+                        fn_800B98FC(GSrender::sInstance, quad._00, quad._10);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._04, quad._14);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, 0.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._08, quad._18);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(1.0f, 1.0f);
+                        fn_800B98FC(GSrender::sInstance, quad._0C, quad._1C);
+                        GXColor1u32(*(u32 *)&color);
+                        GXTexCoord2f32(0.0f, 1.0f);
+                        GSrender::sInstance->fn_80233580();
+                    }
+                }
+                break;
+            case 3:
+                texCoords._0[3][0] = texCoords._0[1][1] = texCoords._0[0][0] = texCoords._0[0][1] = 0.0f;
+                texCoords._0[2][0] = texCoords._0[3][1] = texCoords._0[1][0] = texCoords._0[2][1] = 1.0f;
+                switch (fn_800E5224(2, lbl_8047CE18[index]._0_7_1)) {
+                    case 0:
+                    case 1: texture = fn_8005AC60(0x3F4, 0x27940C00); break;
+                    case 2:
+                    case 3: texture = fn_8005AC60(0x3F4, 0x0BE00C00); break;
+                }
+                fn_80253F04(handle, element, 2, texture);
+                fn_80253F04(handle, element, 1, &texCoords);
+                break;
+            case 27: slot++;
+            case 25: slot++;
+            case 23: slot++;
+            case 21: slot++;
+            case 19: slot++;
+            case 17: {
+                BOOL dim = FALSE;
+                Unk80058EA0_1FC *member = fn_800E5DEC(slot, lbl_8047CE18[index]._0_7_1);
+                if (fn_80056BD4(member->boxMon()) && member->_8a_7 &&
+                    (index != fn_800BA7EC(11) || slot != fn_800BA7EC(12) || fn_800BA7EC(10) == 0)) {
+                    texture = fn_8005CB24(member->boxMon(), 0, &texCoords);
+                    if (member->_88 == -1 && !fn_800E5224(2, lbl_8047CE18[index]._0_7_1) && !fn_800E63D0()) {
+                        dim = TRUE;
+                    }
+                } else {
+                    texture = fn_8005CB24(NULL, 0, &texCoords);
+                    element->_0c._5 = element->_0c._5 / 2u;
+                }
+                fn_80253F04(handle, element, 2, texture);
+                fn_80253F04(handle, element, 1, &texCoords);
+                if (dim) {
+                    element->_0c._2 = 0.5f * element->_0c._2;
+                    element->_0c._3 = 0.5f * element->_0c._3;
+                    element->_0c._4 = 0.5f * element->_0c._4;
+                }
+                if (fn_800BA578() == 2) {
+                    fn_80253EDC(handle, element, 6, &quad);
+                    fn_80059A3C(slot + 21, &quad);
+                }
+                break;
+            }
+            case 16: slot++;
+            case 15: slot++;
+            case 14: slot++;
+            case 13: slot++;
+            case 12: slot++;
+            case 11:
+                if (slot == fn_800BA7EC(12) && index == fn_800BA7EC(11) && fn_800BA7EC(10) != 0) {
+                    texture = fn_8005AC60(0x3F4, 0x11E70C00);
+                    texCoords._0[3][0] = texCoords._0[1][1] = texCoords._0[0][0] = texCoords._0[0][1] = 0.0f;
+                    texCoords._0[2][0] = texCoords._0[3][1] = texCoords._0[1][0] = texCoords._0[2][1] = 1.0f;
+                    fn_80253F04(handle, element, 2, texture);
+                    fn_80253F04(handle, element, 1, &texCoords);
+                    f32 wave = 0.5f * (1.0f + cosf(0.017453292f * (360.0f * time / 1000.0f)));
+                    element->_0c._2 = 0;
+                    element->_0c._3 = 255.0f * (0.6f + 0.335f * wave);
+                    element->_0c._4 = 255.0f * (0.64f + 0.36f * wave);
+                }
+                break;
+        }
     }
-    render->getState()->_64 |= (1 << 2);
-    render->getState()->_0 |= (1 << 6);
 }
 
-f32 fn_800D64BC(s16 v) {
-    return __OSs16tof32(&v);
-}
-
-f32 fn_800D64D0(u16 v) {
-    return __OSu16tof32(&v);
-}
-
-u16 fn_800D64E4(f32 v) {
-    return __OSf32tou16(v);
-}
-
-void fn_800D64F8(u8 *p, u8 a, u8 b, u8 c, u8 d) {
-    p[0] = a;
-    p[1] = b;
-    p[2] = c;
-    p[3] = d;
-}
-
-extern "C" void fn_800D650C(Float8 *d, const Float8 *s) {
-    d->a = s->a;
-    d->b = s->b;
-    d->c = s->c;
-    d->d = s->d;
-    d->e = s->e;
-    d->f = s->f;
-    d->g = s->g;
-    d->h = s->h;
-}
-
-void fn_800D6550(s16 a, Unk802540F8 *b) {
+// TODO Third callback of the layout 14.
+void fn_800D6550(s16 handle, Unk802540F8 *element) {
     int k = 0;
     int type;
     u16 str[4];
-    Rect8 c;
-    Rect8 r;
+    Unk8005AF78 texCoords;
+    Unk802540F8_38 quad;
     void *res;
     u8 id;
     switch (fn_800BA7EC(9)) {
-        case 0xf:  break;
+        case 0xF:  break;
         case 0x10: k = 1; break;
         case 0x11: k = 2; break;
         case 0x12: k = 3; break;
     }
     id = lbl_8047CE18[k + fn_800BA7EC(0) * 4]._0_7_1;
-    fn_80253EDC(a, b, 3, &type);
+    fn_80253EDC(handle, element, 3, &type);
     switch (type) {
         case 1:
-            c.v[6] = lbl_80641038;
-            c.v[0] = lbl_80641038;
-            c.v[4] = lbl_8064105C;
-            c.v[2] = lbl_8064105C;
-            c.v[3] = lbl_8064105C;
-            c.v[1] = lbl_8064105C;
-            c.v[7] = lbl_80641038;
-            c.v[5] = lbl_80641038;
+            texCoords._0[3][0] = 1.0f;
+            texCoords._0[0][0] = 1.0f;
+            texCoords._0[2][0] = 0.0f;
+            texCoords._0[1][0] = 0.0f;
+            texCoords._0[1][1] = 0.0f;
+            texCoords._0[0][1] = 0.0f;
+            texCoords._0[3][1] = 1.0f;
+            texCoords._0[2][1] = 1.0f;
             switch (fn_800E5224(2, id)) {
                 case 0:
-                case 1: res = fn_8005AC60(0x3f4, 0x27BE0C00); break;
+                case 1: res = fn_8005AC60(0x3F4, 0x27BE0C00); break;
                 case 2:
-                case 3: res = fn_8005AC60(0x3f4, 0x27BD0C00); break;
+                case 3: res = fn_8005AC60(0x3F4, 0x27BD0C00); break;
             }
-            fn_80253F04(a, b, 2, res);
-            fn_80253F04(a, b, 1, &c);
+            fn_80253F04(handle, element, 2, res);
+            fn_80253F04(handle, element, 1, &texCoords);
             break;
         case 2:
-            fn_80253EDC(a, b, 6, &r);
-            fn_802501AC(fn_802502F4(0x2d3a), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->_0c._5);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_802501AC(fn_802502F4(0x2D3A),
+                        2,
+                        quad._00,
+                        quad._10,
+                        quad._04 - quad._00,
+                        quad._18 - quad._10,
+                        element->_0c._5);
             break;
         case 4:
-            fn_80253EDC(a, b, 6, &r);
-            fn_802501AC(fn_802502F4(0x2d3b), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->_0c._5);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_802501AC(fn_802502F4(0x2D3B),
+                        2,
+                        quad._00,
+                        quad._10,
+                        quad._04 - quad._00,
+                        quad._18 - quad._10,
+                        element->_0c._5);
             break;
         case 9:
-            fn_80253EDC(a, b, 6, &r);
-            fn_802501AC(fn_802502F4(0x2d3d), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->_0c._5);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_802501AC(fn_802502F4(0x2D3D),
+                        2,
+                        quad._00,
+                        quad._10,
+                        quad._04 - quad._00,
+                        quad._18 - quad._10,
+                        element->_0c._5);
             break;
         case 7:
-            fn_80253EDC(a, b, 6, &r);
-            fn_802501AC(fn_802502F4(0x2d3c), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->_0c._5);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_802501AC(fn_802502F4(0x2D3C),
+                        2,
+                        quad._00,
+                        quad._10,
+                        quad._04 - quad._00,
+                        quad._18 - quad._10,
+                        element->_0c._5);
             break;
         case 12:
-            fn_80253EDC(a, b, 6, &r);
-            fn_802501AC(fn_802502F4(0x2d3e), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->_0c._5);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_802501AC(fn_802502F4(0x2D3E),
+                        2,
+                        quad._00,
+                        quad._10,
+                        quad._04 - quad._00,
+                        quad._18 - quad._10,
+                        element->_0c._5);
             break;
         case 3:
-            fn_80253EDC(a, b, 6, &r);
-            fn_802501AC(fn_800E5630(9, 0, id), 1, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->_0c._5);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_802501AC(fn_800E5630(9, 0, id),
+                        1,
+                        quad._00,
+                        quad._10,
+                        quad._04 - quad._00,
+                        quad._18 - quad._10,
+                        element->_0c._5);
             break;
         case 5: {
-            const u16 *p = fn_800E5630(0xa, 0, id);
-            const u16 *q = fn_800E5630(0xb, 0, id);
+            const u16 *p = fn_800E5630(0xA, 0, id);
+            const u16 *q = fn_800E5630(0xB, 0, id);
             u16 n;
             int x, y;
-            fn_80253EDC(a, b, 6, &r);
-            x = r.v[0];
-            y = r.v[4];
-            if (p[0] == 0x3f || p[0] == 0xff1f) {
-                fn_80250134(0x552c, x, y, 0, 0, b->_0c._5);
+            fn_80253EDC(handle, element, 6, &quad);
+            x = quad._00;
+            y = quad._10;
+            if (p[0] == 0x3F || p[0] == 0xFF1F) {
+                fn_80250134(0x552C, x, y, 0, 0, element->_0c._5);
                 break;
             }
-            if (p[0] < 0xff10) {
+            if (p[0] < 0xFF10) {
                 if (p[1] != 0) {
                     n = (p[0] - 0x30) * 10 + p[1] - 0x30;
                 } else {
@@ -2710,54 +3421,73 @@ void fn_800D6550(s16 a, Unk802540F8 *b) {
                 }
             } else {
                 if (p[1] != 0) {
-                    n = (p[0] - 0xff10) * 10 + (p[1] - 0xff10);
+                    n = (p[0] - 0xFF10) * 10 + (p[1] - 0xFF10);
                 } else {
-                    n = p[0] - 0xff10;
+                    n = p[0] - 0xFF10;
                 }
             }
             str[3] = 0;
             str[2] = 0;
             str[1] = 0;
-            if (q[0] < 0xff10) {
+            if (q[0] < 0xFF10) {
                 str[0] = q[0];
                 str[1] = q[1];
             } else {
-                str[0] = q[0] - 0xfee0;
+                str[0] = q[0] - 0xFEE0;
                 if (q[1] != 0) {
-                    str[1] = q[1] - 0xfee0;
+                    str[1] = q[1] - 0xFEE0;
                 }
             }
-            fn_8015C308(0xf, str);
-            fn_80250134(0x3f9, x, y, 0, 0, b->_0c._5);
-            x += (u16)fn_80250398(0x3f9, 1, 0);
-            x += fn_80058BFC(x, y, b->_0c._5);
-            fn_80250134(fn_80058BCC(n), x, y, 0, 0, b->_0c._5);
+            fn_8015C308(0xF, str);
+            fn_80250134(0x3F9, x, y, 0, 0, element->_0c._5);
+            x += (u16)fn_80250398(0x3F9, 1, 0);
+            x += fn_80058BFC(x, y, element->_0c._5);
+            fn_80250134(fn_80058BCC(n), x, y, 0, 0, element->_0c._5);
             break;
         }
         case 8:
-            fn_80253EDC(a, b, 6, &r);
+            fn_80253EDC(handle, element, 6, &quad);
             fn_8015C308(0x17, reinterpret_cast<const void *>(fn_800E5AD0(id)->_548._a0));
-            fn_80250134(0x2d42, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->_0c._5);
+            fn_80250134(0x2D42, quad._00, quad._10, quad._04 - quad._00, quad._18 - quad._10, element->_0c._5);
             break;
         case 10:
-            fn_80253EDC(a, b, 6, &r);
-            fn_802501AC(fn_800E5630(0xc, 0, id), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->_0c._5);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_802501AC(fn_800E5630(0xC, 0, id),
+                        2,
+                        quad._00,
+                        quad._10,
+                        quad._04 - quad._00,
+                        quad._18 - quad._10,
+                        element->_0c._5);
             break;
         case 11:
-            fn_80253EDC(a, b, 6, &r);
-            fn_802501AC(fn_800E5630(0xd, 0, id), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->_0c._5);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_802501AC(fn_800E5630(0xD, 0, id),
+                        2,
+                        quad._00,
+                        quad._10,
+                        quad._04 - quad._00,
+                        quad._18 - quad._10,
+                        element->_0c._5);
             break;
         case 13:
-            fn_80253EDC(a, b, 6, &r);
-            fn_802501AC(fn_800E5630(0xe, 0, id), 2, r.v[0], r.v[4], r.v[1] - r.v[0], r.v[6] - r.v[4], b->_0c._5);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_802501AC(fn_800E5630(0xE, 0, id),
+                        2,
+                        quad._00,
+                        quad._10,
+                        quad._04 - quad._00,
+                        quad._18 - quad._10,
+                        element->_0c._5);
             break;
     }
 }
 
-void fn_800D6DA8(s16 a, Unk802540F8 *b) {
+// TODO Third callback of the layout 13.
+void fn_800D6DA8(s16 handle, Unk802540F8 *element) {
     int type;
     s8 x, y, z;
-    fn_80253EDC(a, b, 3, &type);
+    fn_80253EDC(handle, element, 3, &type);
     if (fn_800BA578() == 13) {
         x = fn_800BA7EC(0x12) + 1;
         y = ((u32)fn_800BA7EC(0x13) + 3) / 4;
@@ -2774,23 +3504,23 @@ void fn_800D6DA8(s16 a, Unk802540F8 *b) {
     }
     switch (type) {
         case 9:
-            fn_80253EDC(a, b, 6, &lbl_80416AB8[1]);
+            fn_80253EDC(handle, element, 6, &lbl_80416AB8[1]);
             fn_80059A3C(0x14, &lbl_80416AB8[1]);
             break;
         case 10:
-            fn_80253EDC(a, b, 6, &lbl_80416AB8[2]);
+            fn_80253EDC(handle, element, 6, &lbl_80416AB8[2]);
             if (x > 1 || x == 0) {
                 fn_80059A3C(0x15, &lbl_80416AB8[2]);
             }
             break;
         case 11:
-            fn_80253EDC(a, b, 6, &lbl_80416AB8[3]);
+            fn_80253EDC(handle, element, 6, &lbl_80416AB8[3]);
             if (x > 2 || x == 0) {
                 fn_80059A3C(0x16, &lbl_80416AB8[3]);
             }
             break;
         case 12:
-            fn_80253EDC(a, b, 6, &lbl_80416AB8[4]);
+            fn_80253EDC(handle, element, 6, &lbl_80416AB8[4]);
             if (x == 0) {
                 fn_80059A3C(0x17, &lbl_80416AB8[4]);
             }
@@ -2798,199 +3528,204 @@ void fn_800D6DA8(s16 a, Unk802540F8 *b) {
     }
 }
 
-void fn_800D6F90(s16 a, Unk802540F8 *b) {
-    struct {
-        int type;
-        Rect8 r;
-    } t;
+// TODO Third callback of the layout 26.
+void fn_800D6F90(s16 handle, Unk802540F8 *element) {
+    int type;
+    Unk802540F8_38 quad;
     u32 col;
-    fn_80253EDC(a, b, 3, &t.type);
-    switch (t.type) {
+    fn_80253EDC(handle, element, 3, &type);
+    switch (type) {
         case 4:
             if ((fn_800BA7EC(4) & 1) && fn_80162A90(0x18) != 1) {
-                b->_0c._4 = 0x80;
-                b->_0c._3 = 0x80;
-                b->_0c._2 = 0x80;
+                element->_0c._4 = 0x80;
+                element->_0c._3 = 0x80;
+                element->_0c._2 = 0x80;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            fn_80059A3C(0xd, &t.r);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_80059A3C(0xD, &quad);
             break;
         case 6:
             if ((fn_800BA7EC(4) & 2) && fn_80162A90(0x18) != 2) {
-                b->_0c._4 = 0x80;
-                b->_0c._3 = 0x80;
-                b->_0c._2 = 0x80;
+                element->_0c._4 = 0x80;
+                element->_0c._3 = 0x80;
+                element->_0c._2 = 0x80;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            fn_80059A3C(0xe, &t.r);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_80059A3C(0xE, &quad);
             break;
         case 8:
             switch (fn_800E644C()) {
                 case 0:
                 case 2:
                     if (fn_80162A90(0x261) != 2) {
-                        fn_80253F04(a, b, 2, 0);
+                        fn_80253F04(handle, element, 2, 0);
                         return;
                     }
             }
             if ((fn_800BA7EC(4) & 4) && fn_80162A90(0x18) != 3) {
-                b->_0c._4 = 0x80;
-                b->_0c._3 = 0x80;
-                b->_0c._2 = 0x80;
+                element->_0c._4 = 0x80;
+                element->_0c._3 = 0x80;
+                element->_0c._2 = 0x80;
             }
-            fn_80253EDC(a, b, 6, &t.r);
-            fn_80059A3C(0xf, &t.r);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_80059A3C(0xF, &quad);
             break;
         case 5:
-            fn_80253EDC(a, b, 6, &t.r);
+            fn_80253EDC(handle, element, 6, &quad);
             if ((fn_800BA7EC(4) & 1) && fn_80162A90(0x18) != 1) {
-                col = 0x40404000 | b->_0c._5;
+                col = 0x40404000 | element->_0c._5;
             } else {
-                col = 0xFFFFFF00 | b->_0c._5;
+                col = 0xFFFFFF00 | element->_0c._5;
             }
-            fn_80250134(0x2cf6, t.r.v[0], t.r.v[4], t.r.v[1] - t.r.v[0], t.r.v[6] - t.r.v[4], col);
+            fn_80250134(0x2CF6, quad._00, quad._10, quad._04 - quad._00, quad._18 - quad._10, col);
             break;
         case 7:
-            fn_80253EDC(a, b, 6, &t.r);
+            fn_80253EDC(handle, element, 6, &quad);
             if ((fn_800BA7EC(4) & 2) && fn_80162A90(0x18) != 2) {
-                col = 0x40404000 | b->_0c._5;
+                col = 0x40404000 | element->_0c._5;
             } else {
-                col = 0xFFFFFF00 | b->_0c._5;
+                col = 0xFFFFFF00 | element->_0c._5;
             }
-            fn_80250134(0x2cf7, t.r.v[0], t.r.v[4], t.r.v[1] - t.r.v[0], t.r.v[6] - t.r.v[4], col);
+            fn_80250134(0x2CF7, quad._00, quad._10, quad._04 - quad._00, quad._18 - quad._10, col);
             break;
         case 9:
             switch (fn_800E644C()) {
                 case 0:
                 case 2:
                     if (fn_80162A90(0x261) != 2) {
-                        fn_80253F04(a, b, 2, 0);
+                        fn_80253F04(handle, element, 2, 0);
                         return;
                     }
             }
-            fn_80253EDC(a, b, 6, &t.r);
+            fn_80253EDC(handle, element, 6, &quad);
             if ((fn_800BA7EC(4) & 4) && fn_80162A90(0x18) != 3) {
-                col = 0x40404000 | b->_0c._5;
+                col = 0x40404000 | element->_0c._5;
             } else {
-                col = 0xFFFFFF00 | b->_0c._5;
+                col = 0xFFFFFF00 | element->_0c._5;
             }
-            fn_80250134(0x2cf8, t.r.v[0], t.r.v[4], t.r.v[1] - t.r.v[0], t.r.v[6] - t.r.v[4], col);
+            fn_80250134(0x2CF8, quad._00, quad._10, quad._04 - quad._00, quad._18 - quad._10, col);
             break;
         case 10:
             if (fn_80162A90(0x18) != 1) {
-                fn_80253F04(a, b, 2, 0);
+                fn_80253F04(handle, element, 2, 0);
             }
             break;
         case 11:
             if (fn_80162A90(0x18) != 2) {
-                fn_80253F04(a, b, 2, 0);
+                fn_80253F04(handle, element, 2, 0);
             }
             break;
         case 12:
             if (fn_80162A90(0x18) != 3) {
-                fn_80253F04(a, b, 2, 0);
+                fn_80253F04(handle, element, 2, 0);
             }
             break;
     }
 }
 
-#pragma dont_inline on
-void fn_800D740C(s16 a, Unk802540F8 *b) {
+// TODO Third callback of the layout 9.
+void fn_800D740C(s16 handle, Unk802540F8 *element) {
     Unk8005AF78 texCoords;
-    Rect8 rect;
+    Unk802540F8_38 quad;
     int type;
-    fn_80253EDC(a, b, 3, &type);
-    fn_80253EDC(a, b, 6, &rect);
+    fn_80253EDC(handle, element, 3, &type);
+    fn_80253EDC(handle, element, 6, &quad);
     switch (type) {
         case 0:
-            fn_800D650C(&lbl_80416B58, (Float8 *)&rect);
-            if (lbl_806410C4 == rect.v[0] && lbl_806410C4 == rect.v[4]) {
-                fn_80253F04(a, b, 2, 0);
+            lbl_80416B58 = quad;
+            if (5.0f == quad._00 && 5.0f == quad._10) {
+                fn_80253F04(handle, element, 2, 0);
             } else {
-                u8 x = lbl_8047CE18[fn_800BA7EC(0xb)]._0_7_1;
-                BoxPokemon *r = (BoxPokemon *)fn_800E5DEC(fn_800BA7EC(0xc), x);
-                fn_80253F04(a, b, 2, fn_8005CB24(r, 0, &texCoords));
-                fn_80253F04(a, b, 1, &texCoords);
+                u8 x = lbl_8047CE18[fn_800BA7EC(0xB)]._0_7_1;
+                BoxPokemon *boxMon = fn_800E5DEC(fn_800BA7EC(0xC), x)->boxMon();
+                fn_80253F04(handle, element, 2, fn_8005CB24(boxMon, 0, &texCoords));
+                fn_80253F04(handle, element, 1, &texCoords);
             }
             break;
         case 1:
-            if (rect.v[0] <= lbl_806410C4 && rect.v[4] <= lbl_806410C4) {
-                fn_80253F04(a, b, 2, 0);
+            if (quad._00 <= 5.0f && quad._10 <= 5.0f) {
+                fn_80253F04(handle, element, 2, 0);
             }
             break;
     }
 }
-#pragma dont_inline reset
 
-void fn_800D755C(s16 a, Unk802540F8 *b) {
+// TODO Third callback of the layout 27.
+void fn_800D755C(s16 handle, Unk802540F8 *element) {
     int type;
-    Rect6 buf;
-    fn_80253EDC(a, b, 3, &type);
+    Unk802540F8_38 quad;
+    fn_80253EDC(handle, element, 3, &type);
     switch (type) {
         case 1:
-            fn_80253EDC(a, b, 6, &buf);
-            fn_80059A3C(1, &buf);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_80059A3C(1, &quad);
             break;
         case 2:
-            fn_80253EDC(a, b, 6, &buf);
-            fn_80059A3C(2, &buf);
+            fn_80253EDC(handle, element, 6, &quad);
+            fn_80059A3C(2, &quad);
             break;
     }
 }
 
-void *fn_800D75FC(void *self, u32 *idx, int dir) {
-    u32 i = *idx;
-    BoxPokemon *r;
+// TODO The BoxPokemon before or after index in the record that is chosen, without the empty places and the eggs.
+// fn_800CACF8 gives it to fn_800F9404.
+BoxPokemon *fn_800D75FC(BoxPokemon *boxMon, u32 *index, BOOL previous) {
+    u32 i = *index;
+    BoxPokemon *other;
     u8 k = fn_800BA7EC(0) * 4 + (3 - (0x12 - fn_800BA7EC(9)));
-    if (dir) {
+    if (previous) {
         do {
             if (i == 0) {
                 i = 6;
             }
             i--;
-            r = fn_800E5DEC(i, lbl_8047CE18[k]._0_7_1)->boxMon();
-        } while (!fn_80056BD4(r) || fn_80056E2C(r));
-        *idx = i;
-        return r;
+            other = fn_800E5DEC(i, lbl_8047CE18[k]._0_7_1)->boxMon();
+        } while (!fn_80056BD4(other) || fn_80056E2C(other));
+        *index = i;
+        return other;
     } else {
         do {
             i++;
             if (i == 6) {
                 i = 0;
             }
-            r = fn_800E5DEC(i, lbl_8047CE18[k]._0_7_1)->boxMon();
-        } while (!fn_80056BD4(r) || fn_80056E2C(r));
-        *idx = i;
-        return r;
+            other = fn_800E5DEC(i, lbl_8047CE18[k]._0_7_1)->boxMon();
+        } while (!fn_80056BD4(other) || fn_80056E2C(other));
+        *index = i;
+        return other;
     }
 }
 
-void fn_800D7704(void) {
-    u8 n;
-    u8 count;
-    u8 t;
-    u8 need;
-    u16 flags;
-    u16 species[6];
-    u16 item[6];
-    u8 lv[6];
-    Unk8011C974 *r;
+// TODO Sets Unk8047CE18::_0_0 of the records that the rules of the battle do not allow. Called by fn_800C5968.
+// TODO Does not match yet: the registers of the variables.
+void fn_800D7704() {
     int ok;
     Unk80058EA0_1FC *p;
+    u16 species[6];
     u8 i;
+    u8 n;
+    u8 k;
+    u16 item[6];
+    Unk8011C974 *r;
+    u8 count;
     u8 minLv;
-    u8 maxLv;
+    u8 lv[6];
+    u8 j;
+    u8 t;
+    u16 flags;
+    u32 need;
+    int sum;
     r = fn_8011C974();
-    if (r->_000c == 0 && r->_0010 == 0x3f0) {
+    if (r->_000c == 0 && r->_0010 == 0x3F0) {
         return;
     }
     flags = 0;
     n = fn_800BA7EC(1);
     for (t = 0; t < n; t++) {
-        maxLv = 0;
+        u8 maxLv = 0;
         minLv = 100;
         ok = 1;
-        need = 0;
+        sum = 0;
         count = 0;
         for (i = 0; i < 6; i++) {
             p = fn_800E5DEC(i, lbl_8047CE18[t]._0_7_1);
@@ -3006,7 +3741,7 @@ void fn_800D7704(void) {
                 if (l < minLv) {
                     minLv = l;
                 }
-                need += l;
+                sum += l;
                 count++;
                 if (!lbl_8063CE34._04.fn_80390988(BoxPokemon_GetValue(p->boxMon(), MON_DATA_SPECIES, NULL))) {
                     ok = 0;
@@ -3023,15 +3758,13 @@ void fn_800D7704(void) {
                     lbl_8047CE18[t]._0_0 = 1;
                     continue;
                 }
-            } else if (m == 0xb) {
+            } else if (m == 0xB) {
                 need = (r->_0008 == 2) ? 1 : 2;
             }
-            if (m == 0xd || m == 7) {
+            if (m == 0xD || m == 7) {
                 flags = 0x1800;
             }
         } else {
-            u8 j, k;
-            u32 sum;
             u8 c;
             if (r->_008a._00 > minLv) {
                 lbl_8047CE18[t]._0_0 = 1;
@@ -3056,14 +3789,14 @@ void fn_800D7704(void) {
                         need = 4;
                     }
                     break;
-                default: need = r->_008a._06; break;
+                default: need = (u8)r->_008a._06; break;
             }
             for (j = 0; j < 6; j++) {
                 for (k = 5; k > j; k--) {
                     if (lv[k - 1] > lv[k]) {
-                        u8 tmp = lv[k - 1];
-                        lv[k - 1] = lv[k];
-                        lv[k] = tmp;
+                        u8 tmp = lv[k];
+                        lv[k] = lv[k - 1];
+                        lv[k - 1] = tmp;
                     }
                 }
             }
@@ -3095,7 +3828,6 @@ void fn_800D7704(void) {
             for (i = 0; i < 6; i++) {
                 p = fn_800E5DEC(i, lbl_8047CE18[t]._0_7_1);
                 if (p->_8a_7 && fn_80056BD4(p->boxMon()) && !fn_80056E2C(p->boxMon())) {
-                    u8 j;
                     if (dupSpecies) {
                         for (j = 0; j < 6; j++) {
                             if (j != i && species[j] == BoxPokemon_GetValue(p->boxMon(), MON_DATA_SPECIES, NULL)) {
@@ -3118,7 +3850,7 @@ void fn_800D7704(void) {
                 }
             }
         }
-        if (count < need || count == 0) {
+        if (count < (u8)need || count == 0) {
             lbl_8047CE18[t]._0_0 = 1;
         }
         if (fn_800E644C() == 1 && lbl_8047CE18[t]._0_7_1 == fn_800E64BC(0)) {
@@ -3127,11 +3859,12 @@ void fn_800D7704(void) {
     }
 }
 
-u32 fn_800D7BF8(u32 a, int b) {
+// TODO The buttons of fn_80059A6C.
+u32 fn_800D7BF8(u32 flags, int arg1) {
     Unk8011C974 *f = fn_8011C974();
     int r = 0;
     if (fn_80162A90(0x261) == 2 && f->_0000_24 && fn_80162A90(0x265) != 0) {
         r = 1;
     }
-    return fn_80059A6C(a, b, r, 1);
+    return fn_80059A6C(flags, arg1, r, 1);
 }

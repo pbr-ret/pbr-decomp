@@ -20,7 +20,8 @@ struct Unk80300C10 {
 // size: 0x460
 struct SOHostEntBuffer {
     /* 0x000 */ SOHostEnt mHostEnt;
-    /* 0x010 */ u8 _unk10[0x450];
+    /* 0x010 */ u8 mData[0x330];
+    /* 0x340 */ u8 *mAddresses[72]; // ends with NULL
 };
 
 // State of the socket library.
@@ -47,6 +48,50 @@ struct SOAddressRequest {
     /* 0x00 */ s32 mSocket;
     /* 0x04 */ BOOL mHasAddress;
     /* 0x08 */ u8 mAddress[28];
+};
+
+// The driver reads the first 4 bytes and writes the address.
+// size: 0x28
+struct SOGetSockNameWork {
+    /* 0x00 */ s32 mSocket;
+    /* 0x04 */ u8 _unk04[0x1C];
+    /* 0x20 */ SOSockAddr mAddress;
+};
+
+// size: 0x28
+struct SOSendToInput {
+    /* 0x00 */ s32 mSocket;
+    /* 0x04 */ s32 mFlags;
+    /* 0x08 */ BOOL mHasAddress;
+    /* 0x0C */ u8 mAddress[28];
+};
+
+// size: 0x48
+struct SOSendToWork {
+    /* 0x00 */ IOSIoVector mVectors[2];
+    /* 0x10 */ u8 _unk10[0x10];
+    /* 0x20 */ SOSendToInput mInput;
+};
+
+// size: 0x8
+struct SORecvFromInput {
+    /* 0x00 */ s32 mSocket;
+    /* 0x04 */ s32 mFlags;
+};
+
+// What the driver reads, then what it writes, each at a multiple of 32 bytes.
+// size: 0x28
+struct SORecvFromBlocks {
+    /* 0x00 */ SORecvFromInput mInput;
+    /* 0x08 */ u8 _unk08[0x18];
+    /* 0x20 */ SOSockAddr mAddress;
+};
+
+// size: 0x48
+struct SORecvFromWork {
+    /* 0x00 */ IOSIoVector mVectors[3];
+    /* 0x18 */ u8 _unk18[0x8];
+    /* 0x20 */ SORecvFromBlocks mBlocks;
 };
 
 // size: 0x8
@@ -440,7 +485,7 @@ struct Unk802EF004 {
     /* 0x08 */ Unk802EFCD0 _8;        // received in 5 parts of at most 6 bytes
     /* 0x28 */ u32 mReceivedParts[1]; // one bit for each part
     /* 0x2C */ u32 mReceivedPartCount;
-    /* 0x30 */ u32 mBlock;
+    /* 0x30 */ s32 mBlock;
 };
 
 typedef void (*Unk802EF150Callback)(Unk802EF150 *parent, s32 event, u32 arg);
@@ -606,6 +651,7 @@ s32 WD_Startup(u32 flags);
 s32 WD_Cleanup();
 void fn_802EE638(u8 *table, u32 polynomial);
 void fn_802EE6D8(u32 *table, u32 polynomial);
+u8 fn_802EE778(const u8 *table, const u8 *data, u32 size);
 u32 fn_802EE848(const u32 *table, const u8 *data, u32 size);
 u8 fn_802EE98C(u32 value);
 u16 fn_802EE9E4(const u8 *data);
@@ -653,6 +699,7 @@ void fn_802F156C();
 void fn_802F1628();
 void fn_802F1688(u32 station, u16 header, const u8 *data, s32 size);
 void fn_802F1820(u32 stations);
+s32 fn_802F18FC(u8 *buffer, u32 size, u32 stations, BOOL last);
 void fn_802F1B0C(s32 count);
 s32 fn_802F1BB8(u32 station);
 s32 fn_802F1C1C();
@@ -706,6 +753,7 @@ void fn_802F3DB8(u16 arg0);
 u32 fn_802F3F18();
 void *fn_802F4008(void *dest, int value, u32 size);
 void *fn_802F400C(const void *source, void *dest, u32 size);
+void fn_802F40FC(Unk802EF150 *parent, s32 event, u32 arg);
 BOOL fn_802F428C(Unk802EF9A0 *transfer, u8 *dest, const Unk802EEEC8 *block);
 void *fn_802F433C(void *arg);
 void fn_802F4420(s32 result, Unk802F13A0 *sent);

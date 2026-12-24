@@ -1134,9 +1134,7 @@ void fn_800E69A4(u32 id, BOOL arg1, BOOL arg2, BOOL arg3) {
                      0x1C3C0C00, 0x1C3D0C00, 0x1C3E0C00};
     Unk8011C974 *settings = fn_8011C974();
     // Nothing reads these two; the camera is constructed on the first call.
-    GScolor<u8> color;
-    // TODO Replace the calls of fn_800D64F8 with the constructor of GScolor once 800C5968 emits its copy.
-    fn_800D64F8(&color.r, 0xFF, 0, 0xFF, 0xFF);
+    GScolor<u8> color(0xFF, 0, 0xFF, 0xFF);
     static GScamera camera;
     u8 slot = id & 0xF;
     BOOL enable = FALSE;
@@ -1456,8 +1454,7 @@ void fn_800E7604(s16 handle, Unk802540F8 *element) {
                 fn_802380BC(GSrender::sInstance, fn_8023CF1C(7));
                 GSrender::sInstance->setTexture(0, texture);
                 GSrender::sInstance->setPrimitiveType(GX_QUADS);
-                GScolor<u8> shadow;
-                fn_800D64F8(&shadow.r, 0, 0, 0, 0.5f * element->_0c._5);
+                GScolor<u8> shadow(0, 0, 0, 0.5f * element->_0c._5);
                 // Clip to the element, whose corners are converted if the screen is wide.
                 if (GSrender::sInstance->get_7a()) {
                     f32 left = fn_800D64BC(quad._00[0]);
@@ -1506,8 +1503,7 @@ void fn_800E7604(s16 handle, Unk802540F8 *element) {
                 GXColor1u32(*reinterpret_cast<u32 *>(&shadow));
                 GXTexCoord2f32(0.0f, 1.0f);
                 GSrender::sInstance->fn_80233580();
-                GScolor<u8> color;
-                fn_800D64F8(&color.r, 0, 0, 0, element->_0c._5);
+                GScolor<u8> color(0, 0, 0, element->_0c._5);
                 GSrender::sInstance->fn_8023352C(4);
                 fn_800B98FC(GSrender::sInstance, quad._00[0] - 2.0f, quad._10[0] - 2.0f);
                 GXColor1u32(*reinterpret_cast<u32 *>(&color));
@@ -1600,8 +1596,7 @@ void fn_800E7604(s16 handle, Unk802540F8 *element) {
                     fn_802380BC(GSrender::sInstance, fn_8023CF1C(7));
                     GSrender::sInstance->setTexture(0, texture);
                     GSrender::sInstance->setPrimitiveType(GX_QUADS);
-                    GScolor<u8> shadow;
-                    fn_800D64F8(&shadow.r, 0, 0, 0, 0.5f * element->_0c._5);
+                    GScolor<u8> shadow(0, 0, 0, 0.5f * element->_0c._5);
                     // Clip to the element, whose corners are converted if the screen is wide.
                     if (GSrender::sInstance->get_7a()) {
                         f32 left = fn_800D64BC(quad._00[0]);
@@ -1650,8 +1645,7 @@ void fn_800E7604(s16 handle, Unk802540F8 *element) {
                     GXColor1u32(*reinterpret_cast<u32 *>(&shadow));
                     GXTexCoord2f32(0.0f, coords._0[0][1]);
                     GSrender::sInstance->fn_80233580();
-                    GScolor<u8> color;
-                    fn_800D64F8(&color.r, 0, 0, 0, element->_0c._5);
+                    GScolor<u8> color(0, 0, 0, element->_0c._5);
                     GSrender::sInstance->fn_8023352C(4);
                     fn_800B98FC(GSrender::sInstance, quad._00[0] - 2.0f, quad._10[0] - 2.0f);
                     GXColor1u32(*reinterpret_cast<u32 *>(&color));
