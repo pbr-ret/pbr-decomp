@@ -99,9 +99,15 @@ extern f32 lbl_80641080;
 extern u16 lbl_8063EEEE;
 double sin(double);
 
-// TODO GSvideo has no accessor for this member yet.
+// TODO GSvideo has no accessor for this member yet. Only the helper below reads it at its offset; it goes away once the
+// class has the accessor.
+template <typename T>
+static inline T &engineMember(const void *object, u32 offset) {
+    return *(T *)((u8 *)object + offset);
+}
+
 static inline const f64 &get_a0(const GSvideo *video) {
-    return *(const f64 *)((const u8 *)video + 0xA0);
+    return engineMember<const f64>(video, 0xA0);
 }
 
 // Links the page buttons, 2 and 3, to the teams of the page. rest is the number of teams of the last page, 0 for a full
@@ -111,10 +117,12 @@ static inline void setPageLinks(s8 rest, u16 down) {
     fn_800599C8(3, 0, 2, 0x14, down, 0);
 }
 
-// Runs the team list, one state of the screen at a time, and returns the last button read in the state 5. The teams are
-// in pages of four: the buttons 0x14 to 0x17 are those of the page, 2 and 3 change it.
+// Runs the list of teams, one state of the screen at a time. The teams are in pages of four: the buttons 0x14 to 0x17
+// are those of the page, 2 and 3 change it. Returns the button read in the state 5; the value means nothing in the
+// other states, and fn_800C2074 does not use it for this screen.
 //
-// TODO Does not match yet: some saved registers are swapped.
+// TODO Does not match yet: some saved registers are swapped, and in the state 0xC the original returns the address of
+// the second team instead of key.
 s32 fn_800C5968() {
     Unk80058EA0 savedRecord;
     GStexture savedTexture;
@@ -136,16 +144,17 @@ s32 fn_800C5968() {
     Unk80058EA0 *secondTeam;
     s8 rest;
     s32 count;
-    s32 i;
+    s32 place;
     s32 secondCount;
     Unk8011C974 *settings = fn_8011C974();
     chosen = FALSE;
     page = fn_800BA7EC(0) + 1;
     pages = (fn_800BA7EC(1) + 3) / 4;
     mode = fn_800BA7EC(2);
+    // Until a button is read, key tells that the buttons 0xD and 0xE are not available.
     key = settings->_0014 <= 1;
     switch (fn_800BA5CC()) {
-        // Fills the list from the selected range of teams and shows the first page.
+        // Fills the list from the selected range of teams, prepares the textures of its first four and shows the page.
         case 0: {
             fn_800BA5B8(1);
             fn_800BA9F0(1, 0xFFFF);
@@ -202,6 +211,7 @@ s32 fn_800C5968() {
             secondCount = 0;
             for (s32 i = first; i < last; i++) {
                 if (fn_800E5224(4, i)) {
+                    // The original keeps 7 bits: the last record of the range 4, 0x80, becomes 0.
                     lbl_8047CE18[count]._0_7_1 = i;
                     lbl_8047CE18[count]._0_0 = 0;
                     fn_800E2950(lbl_8047CE18[count]._0_7_1);
@@ -217,7 +227,8 @@ s32 fn_800C5968() {
                     fn_800BA5B8(0);
                     fn_800BA61C(0x11, 1);
                 } else {
-                    // Nothing in the list: makes six new teams and shows the first two.
+                    // Nothing in the list: makes the six teams of the range 2 again and lists the first two of the
+                    // selected range. The original does not check that this is the range 2.
                     Unk8011C974 *battleSettings = fn_8011C974();
                     Battle *battle = new Battle;
                     GSfsys::loadFsys(0xC8);
@@ -275,10 +286,9 @@ s32 fn_800C5968() {
             fn_800BA61C(3, secondCount);
             fn_800BA61C(4, flags);
 
-            for (u32 i = 0; i < 4; i++) {
-                u16 index = i;
-                if (fn_800BAA30(lbl_8047CE18[index]._0_7_1) == NULL) {
-                    fn_800BAAD8(lbl_8047CE18[index]._0_7_1, 0x98, 0xE4);
+            for (u16 i = 0; i < 4; i++) {
+                if (fn_800BAA30(lbl_8047CE18[i]._0_7_1) == NULL) {
+                    fn_800BAAD8(lbl_8047CE18[i]._0_7_1, 0x98, 0xE4);
                 }
             }
             fn_800C4E14(lbl_8047CE18[0]._0_7_1, fn_800BAA30(lbl_8047CE18[0]._0_7_1));
@@ -520,7 +530,7 @@ s32 fn_800C5968() {
             u32 result = fn_800D7BF8(0x29, 0x14);
             key = static_cast<u16>(result);
             if (result & 0x80000000) {
-                // A button was pressed.
+                // A button was chosen, or 0xFFFF for a return.
                 switch (key) {
                     case 0xFFFF:
                         if (fn_800BA7EC(0x15) != 0 && !fn_800E5224(6, 0)) {
@@ -789,7 +799,7 @@ s32 fn_800C5968() {
                         break;
                     case 0x15:
                         if (fn_800BA7EC(5) == 0) {
-                            fn_800BA7EC(0);
+                            fn_800BA7EC(0); // The original reads the page and does not use it.
                             if (fn_800E63E4(1)) {
                                 fn_80253DB0(fn_800BA98C(0), 3, 0);
                             } else {
@@ -820,7 +830,7 @@ s32 fn_800C5968() {
                         break;
                     case 0x16:
                         if (fn_800BA7EC(5) == 0) {
-                            fn_800BA7EC(0);
+                            fn_800BA7EC(0); // The original reads the page and does not use it.
                             if (fn_800E63E4(1)) {
                                 fn_80253DB0(fn_800BA98C(0), 3, 0);
                             } else {
@@ -851,7 +861,7 @@ s32 fn_800C5968() {
                         break;
                     case 0x17:
                         if (fn_800BA7EC(5) == 0) {
-                            fn_800BA7EC(0);
+                            fn_800BA7EC(0); // The original reads the page and does not use it.
                             if (fn_800E63E4(1)) {
                                 fn_80253DB0(fn_800BA98C(0), 3, 0);
                             } else {
@@ -964,7 +974,7 @@ s32 fn_800C5968() {
                     }
                 }
             } else {
-                // The pointer is on another button: shows its help.
+                // Shows the help of the button that became the current one, if any.
                 switch (key) {
                     case 1:
                         fn_80253DB0(fn_800BA98C(0), 0, 0);
@@ -1171,10 +1181,10 @@ s32 fn_800C5968() {
                     fn_80253DF0(fn_800BA98C(0x12), 8, TRUE);
                     if (key - 2 >= 0) {
                         index = (key - 2) * 4;
-                        for (i = index; i < index + 4; i++) {
-                            if (fn_800BAA30(lbl_8047CE18[i]._0_7_1) == NULL) {
-                                fn_800BAAD8(lbl_8047CE18[i]._0_7_1, 0x98, 0xE4);
-                                fn_800C4E14(lbl_8047CE18[i]._0_7_1, fn_800BAA30(lbl_8047CE18[i]._0_7_1));
+                        for (place = index; place < index + 4; place++) {
+                            if (fn_800BAA30(lbl_8047CE18[place]._0_7_1) == NULL) {
+                                fn_800BAAD8(lbl_8047CE18[place]._0_7_1, 0x98, 0xE4);
+                                fn_800C4E14(lbl_8047CE18[place]._0_7_1, fn_800BAA30(lbl_8047CE18[place]._0_7_1));
                             }
                         }
                     }
@@ -1236,6 +1246,7 @@ s32 fn_800C5968() {
                 }
                 lbl_8063EEEE |= 1;
             }
+            // The original has no case 3 below: in this mode the teams have no links after a page change.
             if (fn_800BA7EC(5) != 0) {
                 setPageLinks(rest, 1);
                 switch (fn_800E63D0()) {
@@ -1366,6 +1377,7 @@ s32 fn_800C5968() {
                 count = 0;
                 for (; first < last; first++) {
                     if (fn_800E5224(4, first)) {
+                        // As in the state 0, 0x80 becomes 0.
                         lbl_8047CE18[count]._0_7_1 = first;
                         lbl_8047CE18[count]._0_0 = 0;
                         fn_800E2950(lbl_8047CE18[count]._0_7_1);
@@ -1374,6 +1386,7 @@ s32 fn_800C5968() {
                         secondCount++;
                     }
                 }
+                // The original does not test _0014 here, unlike the state 0.
                 if (!fn_800E5224(7, 0)) {
                     flags |= 1;
                 }
@@ -1449,7 +1462,7 @@ s32 fn_800C5968() {
                 }
             }
             break;
-        // Goes back once the closing animation has ended.
+        // Opens the screen 0xD, the blank passes, once the closing animation has ended.
         case 8:
             if (fn_80253DD0(fn_800BA98C(0xC)) == 3) {
                 lbl_8063EEEE &= ~0x800;
@@ -1491,7 +1504,7 @@ s32 fn_800C5968() {
                 }
             }
             break;
-        // Starts the next floor once fn_800562F8 allows it.
+        // Once fn_800562F8 allows it, starts the next floor, or this screen again for another choice.
         case 0xB:
             if (fn_800562F8()) {
                 switch (fn_800E63D0()) {
