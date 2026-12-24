@@ -16,8 +16,8 @@ u8 fn_8015E62C(void) {
 extern "C" {
 
 extern u8 lbl_80488300[];
-
-u32 fn_8015F660(void) {
-    return *(u32 *)(lbl_80488300 + 0x18);
 }
+
+u32 fn_8015F660() {
+    return *(u32 *)(lbl_80488300 + 0x18);
 }

@@ -47,6 +47,7 @@ struct Unk8015F6E0 {
 int fn_8015E610();
 void fn_8015E634(int arg0, int arg1);
 int fn_8015E784();
+u32 fn_8015F660();
 Unk8015F690 *fn_8015F690();
 Unk8015F6E0 *fn_8015F6B0(u8 arg0);
 Unk8015F6E0 *fn_8015F6E0();
