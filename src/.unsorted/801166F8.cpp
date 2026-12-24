@@ -21,11 +21,13 @@
 
 extern "C" {
 
-extern u8 lbl_8041B894[];
+extern u8 __vt__12menuRootMenu[];
 
-// TODO Constructor of menuRootMenu. It belongs to 80104354 (issue #92).
-void fn_801166F8(u8 *p) {
-    *(u8 **)(p + 0x0) = lbl_8041B894;
+// TODO Constructor of menuRootMenu. It belongs to 80104354 (issue #92). It is a C function with the mangled name,
+// because a constructor written in C++ here would add the vtable and the RTTI of HomeButtonListener to the data of this
+// unit.
+void __ct__12menuRootMenuFv(u8 *p) {
+    *(u8 **)(p + 0x0) = __vt__12menuRootMenu;
 }
 }
 
