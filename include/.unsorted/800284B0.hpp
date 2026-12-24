@@ -1,6 +1,7 @@
 #pragma once
 
 #include ".unsorted/80024914.hpp"
+#include ".unsorted/80025390.hpp"
 
 #include <revolution/gx/GXStruct.h>
 #include <revolution/mtx.h>
@@ -42,6 +43,5 @@ struct Unk800284B0 {
 
 extern "C" {
 // TODO Replace with proper imports
-u32 fn_800282E0(Unk800284B0Value *value);
 u32 fn_800283B0(Unk800284B0Value *value);
 }
