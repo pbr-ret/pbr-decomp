@@ -25,6 +25,17 @@ struct Unk8015F690 {
     /* 0x4C */ s32 _4c;
 };
 
+// size: 0x8
+struct Unk8015F6E0_582EC {
+    /* 0x0 */ u8 _0;
+    /* 0x1 */ u8 _1_7 : 1;
+    /* 0x1 */ u8 _1_6 : 1;
+    /* 0x1 */ u8 _1_5_0 : 6;
+    /* 0x2 */ u8 _2_7_1 : 7;
+    /* 0x2 */ u8 _2_0 : 1;
+    /* 0x3 */ u8 _3[5];
+};
+
 // One of the four objects behind the first 0x380 bytes of the buffer that lbl_80488300 points to, which are 0x6FF00
 // bytes apart.
 // size: 0x68530
@@ -48,7 +59,7 @@ struct Unk8015F6E0 {
     /* 0x134D8 */ Unk80058EA0 _134d8[159]; // fn_800E4234 sets up the first 0x2B
     /* 0x5816C */ u8 _5816c[6][0x20];      // 6 rows of 0x100 bits
     /* 0x5822C */ u8 _5822c[6][0x20];      // 6 rows of 0x100 bits
-    /* 0x582EC */ u8 _582ec[8];
+    /* 0x582EC */ Unk8015F6E0_582EC _582ec;
     /* 0x582F4 */ u16 _582f4[MAX_PC_BOXES][PC_BOX_NAME_LEN]; // the names of the boxes
     /* 0x585C4 */ u16 _585c4[0x14];
     /* 0x585EC */ Unk8011C974 _585ec;
@@ -78,4 +89,6 @@ void fn_8015F758(f64 arg0);
 f64 fn_8015F7A0();
 void fn_80161164();
 void fn_80161208(u8 index);
+void fn_801613BC(Unk80058EA0 *arg0, s32 arg1, BOOL arg2);
+s8 fn_80161504();
 void fn_80162210(Unk80058EA0 *arg0);
