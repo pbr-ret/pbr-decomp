@@ -614,14 +614,12 @@ void fn_803AC5F0() {
     }
 }
 
-extern "C" {
-
 // TODO Counts the battlers up to the first one of a single controller in a double battle
-int fn_803AC78C(void) {
+u8 fn_803AC78C() {
     BattleSystem *battleSys = lbl_806405C0;
     u32 battleType = BattleSystem_GetBattleType(battleSys);
     int maxBattlers = BattleSystem_GetMaxBattlers(battleSys);
-    int count = 0;
+    u8 count = 0;
 
     for (u8 i = 0; i < maxBattlers; i++) {
         if ((battleType & BATTLE_TYPE_2vs2) == FALSE && (BattleSystem_GetBattleType(battleSys) & BATTLE_TYPE_DOUBLES) &&
@@ -633,5 +631,4 @@ int fn_803AC78C(void) {
     }
 
     return count;
-}
 }

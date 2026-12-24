@@ -434,10 +434,14 @@ extern "C" {
 void fn_802502C8(void) {
     fn_8024B3D4(&lbl_80497FEC);
 }
+}
 
+// TODO Name: removes a message. 8005CEAC.cpp gives it the text id that it gave to fn_8025009C.
 u32 fn_802502D4(u32 value) {
     return fn_8024B440(&lbl_80497FEC, value);
 }
+
+extern "C" {
 
 // TODO Name: fn_8016A7E0 waits up to 100 frames while it returns TRUE for the text id 0x508A
 BOOL fn_802502E4(u32 value) {
@@ -512,13 +516,14 @@ extern "C" {
 u8 fn_80250664(void) {
     return fn_8024F964(&lbl_80497FEC);
 }
+}
 
 // TODO role: sets a float global; the next function sets it to 0.59
 void fn_80250ECC(f32 v) {
     lbl_8063F8D8 = v;
 }
 
-void fn_80250ED4(void) {
+// TODO Name: fn_8024A464 calls it, and fn_8005D640 after the 0.6 that fn_8005CEEC gives to fn_80250ECC.
+void fn_80250ED4() {
     lbl_8063F8D8 = 0.59f;
-}
 }
