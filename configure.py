@@ -1126,6 +1126,13 @@ config.libs = [
             Object(NonMatching, ".unsorted/801A5A54.cpp", extra_cflags=["-O4,s", "-inline off"]),
             Object(NonMatching, ".unsorted/801BF200.cpp"),
             Object(NonMatching, ".unsorted/801C9584.cpp"),
+            # Two files of one library: without -ipa file, which would inline exi2.c into DebuggerDriver.c.
+            Object(
+                Matching,
+                ".unsorted/801D9F70.cpp",
+                cflags=[*cflags_base, "-inline auto", "-fp_contract off", "-lang=c"],
+                mw_version="GC/3.0a3",
+            ),
             Object(Matching, ".unsorted/801E07E8.cpp"),
             Object(Matching, ".unsorted/801E0810.cpp"),
             Object(NonMatching, ".unsorted/801FA38C.cpp"),
