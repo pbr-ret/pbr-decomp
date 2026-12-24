@@ -7,6 +7,8 @@
 
 #include <revolution/types.h>
 
+struct Unk80058EA0;
+
 // Object returned by fn_8015F690.
 // size: 0x50
 struct Unk8015F690 {
@@ -28,7 +30,8 @@ struct Unk8015F6E0 {
     /* 0x00000 */ u32 _0_31 : 1;
     /* 0x00000 */ u32 _unk0_30_0 : 31;
     /* 0x00004 */ u8 _4; // language of the game
-    /* 0x00005 */ u8 _unk5[0xB];
+    /* 0x00005 */ u8 _unk5[0x3];
+    /* 0x00008 */ f64 _8;
     // Profile of the player: fn_80166D6C takes its name, and fn_8017B378 compares its month and day with the current
     // date.
     /* 0x00010 */ Unk80058EA0_548 _00010;
@@ -44,6 +47,7 @@ struct Unk8015F6E0 {
     /* 0x6612A */ u8 _unk6612A[0x9DD6];
 };
 
+int fn_8015D4EC();
 int fn_8015E610();
 void fn_8015E634(int arg0, int arg1);
 int fn_8015E784();
@@ -56,3 +60,4 @@ void fn_8015F758(f64 arg0);
 f64 fn_8015F7A0();
 void fn_80161164();
 void fn_80161208(u8 index);
+void fn_80162210(Unk80058EA0 *arg0);
