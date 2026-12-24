@@ -1219,7 +1219,7 @@ config.libs = [
             Object(Matching, ".unsorted/802973F8.cpp"),
             Object(Matching, ".unsorted/80297890.cpp"),
             Object(NonMatching, ".unsorted/8029B918.cpp"),
-            Object(NonMatching, ".unsorted/802A2904.cpp"),
+            Object(Matching, ".unsorted/802A2904.cpp", extra_cflags=["-inline auto"]),
             Object(Matching, ".unsorted/802A5B28.cpp"),
             Object(Matching, ".unsorted/802AD0D4.cpp"),
             Object(Matching, ".unsorted/802B2D18.cpp"),
