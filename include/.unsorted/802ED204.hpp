@@ -7,8 +7,6 @@
 #include <revolution/soex.h>
 #include <revolution/types.h>
 
-struct Unk80424F60;
-
 // State of an RC4 stream.
 // size: 0x104
 struct Unk80300C10 {
@@ -82,11 +80,26 @@ struct SOSetSockOptRequest {
     /* 0x10 */ u8 mValue[20];
 };
 
+struct Unk802F13A0;
+
+typedef void (*Unk802F13A0Callback)(s32 result, Unk802F13A0 *message);
+
 // Message queued by the MP library.
 // size: 0x38
 struct Unk802F13A0 {
     /* 0x00 */ void *_00;
-    /* 0x04 */ u8 _unk04[0x34];
+    /* 0x04 */ BOOL mWait; // for the semaphore instead of the callback
+    /* 0x08 */ OSSemaphore mSemaphore;
+    /* 0x14 */ s32 mResult;
+    /* 0x18 */ Unk802F13A0Callback mCallback;
+    /* 0x1C */ const u8 *mData;
+    /* 0x20 */ u32 mSize;
+    /* 0x24 */ s32
+        mFlags; // the port, and 8 for a numbered message that is sent again to the stations that did not answer
+    /* 0x28 */ u32 mStations;
+    /* 0x2C */ u32 mRemaining; // stations that did not answer
+    /* 0x30 */ u32 *_30;       // receives mRemaining
+    /* 0x34 */ u32 mNumber;
 };
 
 // Event of the MP library.
@@ -100,13 +113,18 @@ struct Unk802F361C {
     /* 0x14 */ union {
         void *data; // type 3
         s32 reason; // type 5
+        u32 _14;    // type 4
     } _14;
-    // For type 4, fn_802F36FC also copies 0x20 bytes to 0x1E, right after the address.
     /* 0x18 */ union {
-        u32 size;      // type 3
-        u8 address[6]; // types 4 and 5
+        struct {
+            u32 size;
+            u32 number;
+        }; // type 3
+        struct {
+            u8 address[6];
+            u8 _1E[0x20]; // type 4
+        }; // types 4 and 5
     } _18;
-    /* 0x20 */ u8 _unk20[0x20];
 };
 
 // Configuration for sending a DS program, kept by fn_802F4650.
@@ -143,7 +161,206 @@ struct Unk802F4B30 {
 };
 
 typedef void (*Unk802F0588Callback)(s32 type, Unk802F361C *event);
-typedef void (*Unk802F13A0Callback)(s32 result, Unk802F13A0 *message);
+
+// Callback of a port of MP.
+// size: 0x8
+struct Unk80424F60Port {
+    /* 0x0 */ Unk802F0588Callback mCallback;
+    /* 0x4 */ s32 _4;
+};
+
+// Configuration of MP.
+// size: 0x140
+struct Unk80424F60 {
+    /* 0x000 */ void *(*mAllocate)(u32 size);
+    /* 0x004 */ void (*mFree)(void *block);
+    /* 0x008 */ s32 mPriority; // of the threads
+    /* 0x00C */ u32 _0C;
+    /* 0x010 */ u32 _10;
+    /* 0x014 */ u32 _14;      // 0xFFFFFFFF for a value taken from the time
+    /* 0x018 */ u32 _18;      // channel, 0 for any
+    /* 0x01C */ u32 mTimeout; // in milliseconds, 0 for none
+    /* 0x020 */ u32 _20;
+    /* 0x024 */ u32 _24;
+    /* 0x028 */ u32 _28;
+    /* 0x02C */ u32 _2C;
+    /* 0x030 */ BOOL _30;
+    /* 0x034 */ BOOL _34;
+    /* 0x038 */ s32 _38;
+    /* 0x03C */ u32 mDataSize;
+    /* 0x040 */ u8 mData[112];
+    /* 0x0B0 */ u8 _unkB0[0x4];
+    /* 0x0B4 */ Unk80424F60Port mPorts[16];
+    /* 0x134 */ u8 _unk134[0xC];
+};
+
+// Data of fn_802EDEEC.
+// size: 0x180
+struct Unk802EDEEC {
+    /* 0x000 */ u8 _unk0[0xAC];
+    /* 0x0AC */ u16 _AC;
+    /* 0x0AE */ u16 _AE;
+    /* 0x0B0 */ u8 _B0;
+    /* 0x0B1 */ u8 _B1;
+    /* 0x0B2 */ u16 _B2;
+    /* 0x0B4 */ u8 _B4;
+    /* 0x0B5 */ u8 _unkB5[0x83];
+    /* 0x138 */ u16 _138;
+    /* 0x13A */ u8 _unk13A[0x46];
+};
+
+// Data of fn_802EE180.
+// size: 0x10
+struct Unk802EE180 {
+    /* 0x0 */ u16 _0;
+    /* 0x2 */ u16 _2;
+    /* 0x4 */ u16 _4;
+    /* 0x6 */ u16 _6;
+    /* 0x8 */ u16 mStations;
+    /* 0xA */ u16 _A;
+    /* 0xC */ u16 _C;
+    /* 0xE */ u8 _unkE[0x2];
+};
+
+// Data of fn_802EE2B8.
+// size: 0x90
+struct Unk802EE2B8 {
+    /* 0x00 */ u8 mAddress[6];
+    /* 0x06 */ u8 _unk6[0x2];
+    /* 0x08 */ u16 mChannels; // one bit for each channel
+    /* 0x0A */ u8 _unkA[0x86];
+};
+
+// Station of a notification.
+// size: 0x8C
+struct Unk802EE38CStation {
+    /* 0x00 */ u8 mAddress[6];
+    /* 0x06 */ u16 mStation;
+    /* 0x08 */ u16 _8; // the reason when a station leaves
+    /* 0x0A */ u8 _unkA[0x2];
+    /* 0x0C */ u8 _C[0x80];
+};
+
+// Data of fn_802EE38C.
+// size: 0x94
+struct Unk802EE38C {
+    /* 0x00 */ u32 mType;
+    /* 0x04 */ u8 _unk4[0x4];
+    /* 0x08 */ Unk802EE38CStation _8;
+};
+
+// Header of a block that MP receives, before the entries of the stations.
+// size: >= 0xA
+struct Unk802F2DFC {
+    /* 0x0 */ u16 _0;
+    /* 0x2 */ u16 _2;
+    /* 0x4 */ u16 mCount;
+    /* 0x6 */ u16 mEntrySize;
+    /* 0x8 */ u8 _unk8[0x2];
+    /* 0xA */ u8 mEntries[1];
+};
+
+// Entry of a station.
+// size: >= 0xC
+struct Unk802F2DFCEntry {
+    /* 0x0 */ u16 mSize; // of mHeader and mData, 0 or 0xFFFF when the station sent nothing
+    /* 0x2 */ u16 _2;    // the level is in the lower half
+    /* 0x4 */ u16 mStation;
+    /* 0x6 */ u16 _6;
+    /* 0x8 */ u16 mHeader;
+    /* 0xA */ u8 mData[1];
+};
+
+// Block received by the first thread of MP.
+// size: 0x8
+struct Unk802F28AC {
+    /* 0x0 */ Unk802F2DFC *mData;
+    /* 0x4 */ s32 mSize;
+};
+
+// Data that MP announces.
+// size: 0x80
+struct Unk802F3C18 {
+    /* 0x00 */ u16 _0;
+    /* 0x02 */ u8 _2;
+    /* 0x03 */ u8 _3;
+    /* 0x04 */ u32 _4;
+    /* 0x08 */ u16 _8;
+    /* 0x0A */ u8 mDataSize;
+    /* 0x0B */ u8 _B;
+    /* 0x0C */ u16 _C;
+    /* 0x0E */ u16 _E;
+    /* 0x10 */ u8 mData[112];
+};
+
+// Work of MP.
+// size: 0x74E0
+struct Unk802F0858 {
+    /* 0x0000 */ Unk80424F60 mConfiguration ALIGN32;
+    /* 0x0140 */ u8 mReceiveStack[0x1000];
+    /* 0x1140 */ u8 mSendStack[0x1000];
+    /* 0x2140 */ u8 mNotificationStack[0x1000];
+    /* 0x3140 */ u8 mReceiveBuffer[0x2000];
+    /* 0x5140 */ u8 mSendBuffer[0x400];
+    /* 0x5540 */ Unk802EE180 _5540;
+    /* 0x5550 */ u8 _unk5550[0x10];
+    /* 0x5560 */ Unk802F3C18 _5560;
+    /* 0x55E0 */ Unk802EDEEC _55E0;
+    /* 0x5760 */ u32 mStation;         // of this console
+    /* 0x5764 */ u32 mStations;        // one bit for each connected station
+    /* 0x5768 */ u32 mChannels;        // one bit for each channel
+    /* 0x576C */ u8 mAddress[6];       // of this console
+    /* 0x5772 */ u8 mAddresses[16][6]; // of the stations
+    /* 0x57D2 */ u16
+        mReceived[8][16];      // twice the last number received, or 1 before the first one, for each port and station
+    /* 0x58D2 */ u16 mSent[8]; // next number to send for each port
+    /* 0x58E2 */ u8 _unk58E2[0x2];
+    /* 0x58E4 */ OSMessageQueue mFreeMessageQueue;
+    /* 0x5904 */ OSMessage mFreeMessageSlots[32];
+    /* 0x5984 */ Unk802F13A0 mMessages[32];
+    /* 0x6084 */ s32 mLevels[16][16]; // last 16 values for each station
+    /* 0x6484 */ u32 mLevelIndices[16];
+    /* 0x64C4 */ OSTick mLastTicks[16]; // time of the last data of each station
+    /* 0x6504 */ u16 mReasons[16];      // for a station that this console disconnects
+    /* 0x6524 */ OSMessageQueue mAnnounceQueue;
+    /* 0x6544 */ OSMessage mAnnounceSlots[32];
+    /* 0x65C4 */ u8 _unk65C4[0x18];
+    /* 0x65DC */ OSMutex mAnnounceMutex;
+    /* 0x65F4 */ u32 _65F4;
+    /* 0x65F8 */ u16 _65F8[10];
+    /* 0x660C */ s32 _660C;
+    /* 0x6610 */ u32 _6610;
+    /* 0x6614 */ OSMessageQueue mReceivedQueue;
+    /* 0x6634 */ OSMessage mReceivedSlots[32];
+    /* 0x66B4 */ OSMessageQueue mCheckQueue;
+    /* 0x66D4 */ OSMessage mCheckSlots[1];
+    /* 0x66D8 */ OSThread mReceiveThread;
+    /* 0x69F0 */ OSThread mSendThread;
+    /* 0x6D08 */ OSAlarm mPauseAlarm;
+    /* 0x6D38 */ OSAlarm mPeriodAlarm;
+    /* 0x6D68 */ OSAlarm mCheckAlarm;
+    /* 0x6D98 */ OSSemaphore mPauseSemaphore;
+    /* 0x6DA4 */ OSSemaphore mPeriodSemaphore;
+    /* 0x6DB0 */ OSMessageQueue mPeriodQueue;
+    /* 0x6DD0 */ OSMessage mPeriodSlots[1];
+    /* 0x6DD4 */ u8 _unk6DD4[0x4];
+    /* 0x6DD8 */ OSTime mNextPeriod;
+    /* 0x6DE0 */ s32 _6DE0;
+    /* 0x6DE4 */ OSMessageQueue mSendQueue;
+    /* 0x6E04 */ OSMessage mSendSlots[32];
+    /* 0x6E84 */ u8 _unk6E84[0x4];
+    /* 0x6E88 */ OSMessageQueue mResendQueue;
+    /* 0x6EA8 */ OSMessage mResendSlots[32];
+    /* 0x6F28 */ OSMessageQueue mSentQueue;
+    /* 0x6F48 */ OSMessage mSentSlots[32];
+    /* 0x6FC8 */ OSThread mNotificationThread;
+    /* 0x72E0 */ OSMutex mEventMutex;
+    /* 0x72F8 */ Unk802F361C mEvent;
+    /* 0x7338 */ Unk802F28AC mBlocks[32];
+    /* 0x7438 */ OSMessageQueue mBlockQueue; // unused elements of mBlocks
+    /* 0x7458 */ OSMessage mBlockSlots[32];
+    /* 0x74D8 */ u8 _unk74D8[0x8];
+};
 
 // Request of SOGetInterfaceOpt, followed by the length and the value of the option.
 // size: 0x40
@@ -337,6 +554,18 @@ extern "C" {
 s32 NCDSetNwc24Permission(BOOL permission);
 s32 NCDiGetWirelessMacAddress(u8 *macAddress);
 s32 NCDiGetEnabledConfigList(u32 *wired, u32 *wireless, u32 *other);
+s32 fn_802EDE50(u32 arg0);
+s32 fn_802EDED8();
+s32 fn_802EDEEC(const Unk802EDEEC *arg0, u64 arg1);
+s32 fn_802EDFC4(u16 arg0, const void *arg1);
+s32 fn_802EE064(u16 arg0);
+s32 fn_802EE0EC(const u8 *address);
+s32 fn_802EE180(const void *data, u16 size, const Unk802EE180 *arg2);
+s32 fn_802EE2B8(Unk802EE2B8 *result);
+s32 fn_802EE38C(Unk802EE38C *result);
+s32 fn_802EE464(void *buffer, u16 size);
+s32 fn_802EE4E8(u32 arg0);
+s32 fn_802EE5CC();
 void fn_802EE638(u8 *table, u32 polynomial);
 void fn_802EE6D8(u32 *table, u32 polynomial);
 u32 fn_802EE848(const u32 *table, const u8 *data, u32 size);
@@ -357,16 +586,86 @@ void fn_802EF850(Unk802EF150 *parent, s32 index);
 void fn_802EF9A0(Unk802EF150 *parent, Unk802EF9A0Message *message);
 void fn_802EFCD0(Unk802EF150 *parent, s32 index, const Unk802EF9A0Message *message);
 BOOL fn_802F0418(Unk802EF150 *parent, s32 index, s32 arg2);
-s32 fn_802F0588(Unk80424F60 *arg0);
+s32 fn_802F0588(const Unk80424F60 *configuration);
 s32 fn_802F0760();
+s32 fn_802F0858(const Unk80424F60 *configuration);
+s32 fn_802F09B0(Unk802F13A0 **message, s32 flags);
+BOOL fn_802F0A44(Unk802F13A0 *message);
+s32 fn_802F0A58(OSMessageQueue *queue, Unk802F13A0 *message, s32 flags);
+void fn_802F0AF0(s32 result, Unk802F13A0 *message);
+BOOL fn_802F0B14(const u8 *left, const u8 *right);
+u32 fn_802F0BAC();
+u8 fn_802F0BD8(u32 value);
+s32 fn_802F0C30();
+void fn_802F0D74();
+s32 fn_802F0F80(const void *data, u32 size, const Unk802EE180 *arg2);
+s32 fn_802F0FAC(void *buffer, u32 size);
+s32 fn_802F0FD4(const void *arg0);
+s32 fn_802F1014();
+s32 fn_802F1044(const u8 *address);
+s32 fn_802F107C();
 s32 fn_802F1234(const u8 *arg0, u32 size);
 s32 fn_802F1308(BOOL arg0);
 s32 fn_802F1354(BOOL arg0);
 s32 fn_802F13A0(
-    const u8 *data, u32 size, u32 entries, s32 arg3, void *arg4, Unk802F13A0Callback callback, Unk802F13A0 *message);
-s32 fn_802F1BB8(u32 arg0);
+    const u8 *data, u32 size, u32 stations, s32 flags, u32 *arg4, Unk802F13A0Callback callback, Unk802F13A0 *message);
+s32 fn_802F1488();
+s32 fn_802F14E4();
+void fn_802F156C();
+void fn_802F1628();
+void fn_802F1688(u32 station, u16 header, const u8 *data, s32 size);
+void fn_802F1820(u32 stations);
+void fn_802F1B0C(s32 count);
+s32 fn_802F1BB8(u32 station);
+s32 fn_802F1C1C();
 s32 fn_802F1CD4();
+u32 fn_802F1D98();
+s32 fn_802F1DB8();
+void fn_802F1EA4();
+s32 fn_802F1F30(u32 station, BOOL arg1, BOOL arg2);
+void fn_802F2018(u32 station, const u8 *address, const u8 *arg2, u32 arg3);
+void fn_802F2158(u32 station, u32 reason, const u8 *address);
+void fn_802F2280(u32 station, s32 level);
+void fn_802F22BC(u32 station);
+BOOL fn_802F22F8(u32 station, u32 tick);
+s32 fn_802F2314(u32 station);
+s32 fn_802F2320(u32 station);
+s32 fn_802F232C(u32 station);
+s32 fn_802F2404();
+s32 fn_802F254C();
+void fn_802F2760();
+void fn_802F2808();
+void fn_802F2858();
+void *fn_802F28AC(void *arg);
+void *fn_802F2958(void *arg);
+void fn_802F2CA0();
+u32 fn_802F2DFC(const Unk802F2DFC *data, u32 size, u16 stations);
+u16 fn_802F2FA8(s32 size, u16 arg1, u16 stations);
+void fn_802F3078(OSAlarm *alarm, OSContext *context);
+void fn_802F30B4(OSAlarm *alarm, OSContext *context);
+void fn_802F3144(OSAlarm *alarm, OSContext *context);
+s32 fn_802F3158();
+s32 fn_802F31A4();
+void fn_802F320C();
+void fn_802F3264();
+void *fn_802F3268(void *arg);
+s32 fn_802F3320();
+s32 fn_802F3428();
+void fn_802F34EC();
+void fn_802F35CC(u32 station);
+void fn_802F3604(s32 result, Unk802F13A0 *message);
+void fn_802F361C(u32 port, s32 station, void *data, u32 size, u32 arg4);
+void fn_802F36FC(s32 station, const u8 *address, const u8 *arg2, u32 arg3);
+void fn_802F37DC(s32 station, u32 reason, const u8 *address);
 s32 fn_802F38A8();
+s32 fn_802F39C8(Unk802F13A0Callback callback, Unk802F13A0 *message);
+s32 fn_802F3AB0();
+void fn_802F3B2C();
+void fn_802F3BD4();
+void fn_802F3C18(Unk802F3C18 *arg0);
+s32 fn_802F3D40();
+void fn_802F3DB8(u16 arg0);
+u32 fn_802F3F18();
 void *fn_802F4008(void *dest, int value, u32 size);
 void *fn_802F400C(const void *source, void *dest, u32 size);
 BOOL fn_802F428C(Unk802EF9A0 *transfer, u8 *dest, const Unk802EEEC8 *block);
