@@ -2246,6 +2246,7 @@ libs/RVL_SDK/src/axfx/AXFXReverbHiDpl2.c:
 
 src/.unsorted/8029259C.cpp:
 	.text       start:0x8029259C end:0x802944C8
+	.data       start:0x8043A380 end:0x8043A6E0
 
 libs/RVL_SDK/src/axfx/AXFXDelay.c:
 	.text       start:0x802944C8 end:0x80294B5C
