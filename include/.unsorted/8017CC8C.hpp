@@ -50,7 +50,8 @@ struct Unk8017DB9C {
     /* 0x15 */ u8 _15;
     /* 0x16 */ u16 _16_15_8 : 8;
     /* 0x16 */ u16 isEgg : 1;
-    /* 0x16 */ u16 _16_6_0 : 7;
+    /* 0x16 */ u16 _16_6 : 1;
+    /* 0x16 */ u16 _16_5_0 : 6;
     /* 0x18 */ u16 _18;
     /* 0x1A */ u8 ability;
     /* 0x1C */ u32 exp;
@@ -98,7 +99,7 @@ struct Unk8019DE78 {
 
 // size: 0xC
 struct Unk801C46C0 {
-    /* 0x0 */ u8 _unk0[0x4];
+    /* 0x0 */ u32 _0;
     /* 0x4 */ u16 move;
     /* 0x6 */ u8 _unk6[0x6];
 };
@@ -130,7 +131,7 @@ struct Unk8048DFB8 {
     /* 0x7F4 */ u16 _7F4;
     /* 0x7F6 */ u16 _7F6;
     /* 0x7F8 */ u16 _7F8;
-    /* 0x7FA */ u16 _7FA[12];
+    /* 0x7FA */ s16 _7FA[12];
     /* 0x814 */ u32 _814[12];
     /* 0x844 */ u8 type1;
     /* 0x845 */ u8 type2;
@@ -602,9 +603,9 @@ inline Unk8017CE00 *fn_8017CE00(Unk8048DFA8 *arg0, u32 idx) {
 
 inline Unk80058EA0 *fn_8017CE20(Unk8011C974 *arg0, u32 trainer) {
     if (trainer & 1) {
-        return &arg0->_044c[1][(trainer >> 1) & 1];
+        return &arg0->_1224[(trainer >> 1) & 1];
     }
-    return &arg0->_044c[0][(trainer >> 1) & 1];
+    return &arg0->_044c[(trainer >> 1) & 1];
 }
 
 inline u32 fn_8017D100(Unk8063F24C *arg0) {

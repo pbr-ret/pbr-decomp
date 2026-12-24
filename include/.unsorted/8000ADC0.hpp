@@ -1,6 +1,7 @@
 #pragma once
 
 #include ".unsorted/80035CB0.hpp"
+#include ".unsorted/80254460.hpp"
 
 #include <revolution/mem.h>
 #include <revolution/os.h>
@@ -8,9 +9,12 @@
 
 struct GSthreadHandle;
 
-// An entry of the Unk8063E970 object, cleared by fn_8000CC84.
+// An entry of the Unk8063E970 object.
 // size: 0x58
 struct Unk8000CC84 {
+    Unk8000CC84();
+    ~Unk8000CC84();
+
     /* 0x00 */ u32 _00;
     /* 0x04 */ Unk80035CB0 *_04;
     /* 0x08 */ u8 _08;
@@ -19,20 +23,19 @@ struct Unk8000CC84 {
     /* 0x0B */ u8 _0b;
     /* 0x0C */ u8 _0c;
     /* 0x0D */ u8 _0d;
-    /* 0x0E */ u8 _0e;
-    /* 0x0F */ u8 _0f;
-    /* 0x10 */ u8 unk10[0x2];
+    /* 0x0E */ u8 _0e[4];
     /* 0x12 */ u8 _12;
     /* 0x13 */ u8 _13;
     /* 0x14 */ u8 _14;
     /* 0x15 */ u8 _15;
     /* 0x16 */ u8 _16;
     /* 0x17 */ u8 _17;
-    /* 0x18 */ u8 _18[5];
+    /* 0x18 */ u8 _18;
+    /* 0x19 */ u8 _19[4];
     /* 0x1D */ u8 _1d;
     /* 0x1E */ u8 unk1e[0x2];
     /* 0x20 */ u16 _20;
-    /* 0x22 */ u8 unk22[0x2];
+    /* 0x22 */ u16 _22;
     /* 0x24 */ u8 _24;
     /* 0x25 */ u8 unk25;
     /* 0x26 */ u16 _26;
@@ -50,26 +53,43 @@ struct Unk8000CC84 {
 
 // size: 0x1C
 struct Unk80019380 {
+    Unk80019380();
+    ~Unk80019380();
+
     /* 0x00 */ Unk80035CB0 *_00;
     /* 0x04 */ u8 _04;
     /* 0x05 */ u8 _05;
     /* 0x06 */ u8 _06;
     /* 0x07 */ u8 _07;
     /* 0x08 */ u16 _08[4];
-    /* 0x10 */ u8 _10[8];
+    /* 0x10 */ u16 _10[4];
     /* 0x18 */ u8 _18[4];
 };
 
-// The 0x100-byte object passed to fn_802565C0, fn_80256850 and the other functions of that unit.
-// size: 0x100
-struct Unk80256850 {
-    /* 0x00 */ int _00;
-    /* 0x04 */ u8 unk04[0xFC];
+// Holds a mutex for as long as it exists.
+// size: 0x4
+struct Unk8000D780 {
+    Unk8000D780(OSMutex *arg0) {
+        _0 = arg0;
+        OSLockMutex(arg0);
+    }
+    ~Unk8000D780() {
+        OSUnlockMutex(_0);
+    }
+
+    /* 0x0 */ OSMutex *_0;
 };
 
 // A request queued by fn_8000D818.
 // size: 0xC
 struct Unk8000D818 {
+    Unk8000D818() {
+        _0 = 0;
+        _4 = 0;
+        _8 = 0;
+    }
+    ~Unk8000D818() {}
+
     /* 0x0 */ int _0;
     /* 0x4 */ int _4;
     /* 0x8 */ int _8;
@@ -78,6 +98,8 @@ struct Unk8000D818 {
 // The object created by fn_8000C764 and kept in lbl_8063E970.
 // size: 0x9DFC
 struct Unk8063E970 {
+    Unk8063E970();
+
     /* 0x0000 */ u8 _0000;
     /* 0x0001 */ u8 unk0001[0x3];
     /* 0x0004 */ int _0004;
@@ -125,13 +147,11 @@ struct Unk8063E970 {
     /* 0x280E */ s16 _280e;
     /* 0x2810 */ s16 _2810;
     /* 0x2812 */ s16 _2812;
-    /* 0x2814 */ u8 unk2814[0x8];
+    /* 0x2814 */ u16 _2814[4];
     /* 0x281C */ u16 _281c;
     /* 0x281E */ u8 _281e;
-    /* 0x281F */ u8 _281f;
-    /* 0x2820 */ u8 _2820;
-    /* 0x2821 */ u8 _2821;
-    /* 0x2822 */ u8 _2822;
+    /* 0x281F */ u8 _281f[2];
+    /* 0x2821 */ u8 _2821[2];
     /* 0x2823 */ u8 unk2823;
     /* 0x2824 */ u16 _2824[4];
     /* 0x282C */ u16 _282c[4];
@@ -231,9 +251,9 @@ int fn_8000AFE0(int x);
 void fn_8000B030(int h, int a, int b, f32 f);
 int fn_8000B170(int a, int b, f32 f);
 int fn_8000B210(int a, int b, f32 f);
-u8 fn_8000B2C8();
+BOOL fn_8000B2C8();
 int fn_8000B2D0(int x);
-int fn_8000B31C(int x);
+u32 fn_8000B31C(int x);
 int fn_8000B3B4(int x, int y);
 u32 fn_8000B42C(int x);
 void fn_8000B46C(int x, int y);
@@ -269,18 +289,11 @@ int fn_8000BCB0(int idx);
 void fn_8000BD2C();
 int fn_8000BD6C(Unk8063E970 *p, u32 k);
 void fn_8000C04C(Unk8063E970 *p, u32 k);
-int fn_8000C378();
+int fn_8000C378(Unk8063E970 *arg0);
 void fn_8000C52C(const char *fmt, ...);
-int fn_8000C57C();
+int fn_8000C57C(Unk8063E970 *arg0);
 void fn_8000C764();
 Unk8063E970 *fn_8000C7E8();
-void *fn_8000C7F0(void *);
-void fn_8000CBD4(u32 *p);
-void *fn_8000CBE8(void *p, int del);
-void *fn_8000CC28(void *p, int del);
-void fn_8000CC84(Unk8000CC84 *p);
-void *fn_8000CCF0(void *p, int del);
-void *fn_8000CD30(void *p, int del);
 void fn_8000CD70(Unk8063E970 *arg0);
 void fn_8000D1B8(Unk8063E970 *p);
 bool fn_8000D230(void *);
@@ -288,8 +301,6 @@ void fn_8000D26C(Unk8063E970 *bp);
 void fn_8000D3C4(Unk8063E970 *bp);
 void fn_8000D68C(Unk8063E970 *p);
 u32 fn_8000D734(Unk8063E970 *p);
-void *fn_8000D780(void **p, OSMutex *m);
-void *fn_8000D7B8(OSMutex **p, int del);
 void fn_8000D810(Unk8063E970 *p, u8 v);
 void fn_8000D818(Unk8063E970 *p, int a, int b, int c);
 void fn_8000D8AC(Unk8063E970 *arg0);
@@ -307,16 +318,16 @@ void fn_8000EBAC(Unk8063E970 *p, u32 v);
 void fn_8000EC58(Unk8063E970 *p, Unk80035CB0 *q);
 void fn_8000EDB0(Unk8063E970 *bp);
 void fn_8000EEBC(Unk8063E970 *p);
-int fn_8000EEF4(Unk8063E970 *, int *, int *, int);
+int fn_8000EEF4(Unk8063E970 *arg0, int *arg1, int *arg2, int arg3);
 u32 fn_8000FE58(void *p, u32 a, u32 b, u32 c, u32 d);
 u32 fn_8000FECC(u32 n);
-u32 fn_8000FF40(u32 *p);
+u16 fn_8000FF40(u32 *p);
 int fn_8000FF64(Unk8063E970 *p, int x);
 int fn_80010078(void *p, int *a, int *b, int *c, int k);
 int fn_800101FC(Unk8063E970 *arg0, int *arg1, int *arg2, int *arg3, int arg4);
 int fn_80010968(void *p, int *a, int *b, int *c, int k);
 int fn_80010AF0(Unk8063E970 *arg0, int *arg1, int *arg2, int *arg3, int arg4);
-int fn_80011290(void *p, int *cnt, int *out, int unused, int k);
+int fn_80011290(void *p, int *cnt, int *out, int *unused, int k);
 void fn_80011514(Unk8063E970 *arg0);
 u32 fn_80012908(void *p, u32 a, u32 b, u32 c, u32 d);
 void fn_8001297C(Unk8063E970 *arg0);
@@ -332,39 +343,41 @@ void fn_80015234(Unk8063E970 *p, int x);
 void fn_800153A8(Unk8063E970 *p, int n, int c, int x, int y);
 void fn_80015608(Unk8063E970 *p, int n, int *a, int *b);
 void fn_80015740(Unk8063E970 *p, int n, int *a);
-void fn_8001585C(Unk8063E970 *p, int n, int *a, int *b, u32 *cnt, u32 max);
+void fn_8001585C(Unk8063E970 *p, int n, int *a, int *b, int *cnt, u32 max);
 int fn_80015968(void *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5);
 void fn_80015D38(Unk8063E970 *p);
 void fn_80015E7C(Unk8063E970 *arg0, u8 *arg1, u8 *arg2, u16 *arg3, u16 *arg4, u32 *arg5, u16 *arg6, f32 *arg7);
 void fn_80016580(Unk8063E970 *bp);
-void fn_80016640(void *, int, int, u32);
-int fn_80016EE0(void *, u8);
+int fn_80016640(Unk8063E970 *arg0, u32 arg1, u8 arg2, u32 arg3);
+u32 fn_80016EE0(Unk8063E970 *arg0, u8 arg1);
 u32 fn_80017B08(Unk8063E970 *p, u32 a, u32 b);
 u32 fn_80017BB4(Unk8063E970 *p, u32 a, u32 b, u32 c, u32 d);
 u8 fn_80017CE8(Unk8000CC84 *p);
 u32 fn_80017D10(Unk8063E970 *p, u32 a, u32 b, u32 c);
-int fn_80019090(Unk8000CC84 *p, u32 v);
+void fn_80017E00(Unk8000CC84 *arg0, int arg1, Unk80035CB0 *arg2);
+u32 fn_80019090(Unk8000CC84 *p, u32 v);
 int fn_800190B4(Unk8000CC84 *p);
-int fn_8001914C(Unk8000CC84 *p);
+u32 fn_8001914C(Unk8000CC84 *p);
 u8 fn_80019170(Unk8000CC84 *p, u8 idx);
-int fn_800191D4(Unk8000CC84 *p, int v);
-Unk80019380 *fn_8001929C(Unk80019380 *p);
+u32 fn_800191D4(Unk8000CC84 *p, int v);
 void fn_80019310(Unk80019380 *p);
-void fn_80019380(Unk80019380 *out, u8 k, Unk80035CB0 *q);
-void fn_800195A8(void *);
-int fn_8001A544(Unk8000CC84 *p);
-void fn_8001A56C(void *, u8);
-int fn_8001D1E0(Unk8000CC84 *p, int n);
-int fn_8001D204(Unk8063E970 *arg0, u8 arg1);
+void fn_80019380(Unk80019380 *out, int k, Unk80035CB0 *q);
+int fn_800195A8(Unk8063E970 *arg0);
+u32 fn_8001A544(Unk8000CC84 *p);
+u32 fn_8001A56C(Unk8063E970 *arg0, u8 arg1);
+u32 fn_8001D1E0(Unk8000CC84 *p, int n);
+u32 fn_8001D204(Unk8063E970 *arg0, u8 arg1);
+u32 fn_8001D544(Unk8063E970 *arg0, u8 arg1, int arg2);
+u32 fn_8001DF6C(Unk8063E970 *arg0, u8 arg1, int arg2);
 int fn_8001EBF4(void *p, int k);
 int fn_8001ECE4(void *p, int a, int b);
 int fn_8001EF1C(void *p, int a, int b);
 int fn_8001F024(void *arg0, int arg1, int arg2, u8 arg3);
-int fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record);
-int fn_8001FA9C(Unk8063E970 *bp, u8 idx, Unk8000EC58 *s);
+u32 fn_8001F3B0(Unk8063E970 *arg0, u8 arg1, Unk8000EC58 *record);
+u32 fn_8001FA9C(Unk8063E970 *bp, u8 idx, Unk8000EC58 *s);
 void fn_8001FBDC(Unk8063E970 *bp, u8 start);
 void fn_8001FC94(Unk8063E970 *p);
-void fn_8001FCAC(void *);
+void fn_8001FCAC(Unk8063E970 *arg0);
 void fn_8002062C(Unk8063E970 *arg0);
 void fn_80020BF8(Unk8063E970 *p);
 void fn_80020D44(Unk8063E970 *p);
@@ -406,8 +419,8 @@ void fn_80023DF0();
 u32 fn_80023E28(Unk8063E970 *p, int id);
 bool fn_80024178(Unk8063E970 *p, int bit, int idx);
 void fn_800241A8(Unk8063E970 *p, int bit, int idx);
-int fn_800241D4(void *p, int x);
-int fn_80024254(Unk8063E970 *bp, u8 k);
+u32 fn_800241D4(void *p, int x);
+u32 fn_80024254(Unk8063E970 *bp, u8 k);
 int fn_800242D0(Unk8063E970 *p, u8 k, u32 start);
 void fn_80024480(Unk8063E970 *bp, Unk80035CB0 *x);
 u32 fn_80024688(Unk8063E970 *p);

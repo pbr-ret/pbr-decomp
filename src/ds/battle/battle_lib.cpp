@@ -1,5 +1,6 @@
 #include "ds/battle/battle_lib.hpp"
 
+#include ".unsorted/8016EFCC.hpp"
 #include ".unsorted/8017E954.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include ".unsorted/8039A068.hpp"
@@ -21,8 +22,8 @@
 
 #include <cstring>
 
-extern void *lbl_8048DFA8[];
-extern void *lbl_8048DFB8[];
+extern Unk8048DFA8 *lbl_8048DFA8[4];
+extern Unk8048DFB8 *lbl_8048DFB8[4];
 
 static BOOL MoveCannotTriggerAnticipation(BattleContext *battleCtx, int move);
 
@@ -2834,12 +2835,12 @@ BOOL Battler_IgnorableAbility(BattleContext *battleCtx, int attacker, int defend
 // TODO Variant of Battler_IgnorableAbility used by fn_803BED40, which asks the game code for the abilities
 BOOL fn_803BFC44(BattleContext *battleCtx, int attacker, int defender, int ability) {
     BOOL result = FALSE;
-    void *party = lbl_8048DFA8[fn_803C92C8(BattleSystem_GetBattleType(fn_803AC828()), attacker)];
-    void *attackerMon = lbl_8048DFB8[attacker];
-    void *defenderMon = lbl_8048DFB8[defender];
+    Unk8048DFA8 *trainer = lbl_8048DFA8[fn_803C92C8(BattleSystem_GetBattleType(fn_803AC828()), attacker)];
+    Unk8048DFB8 *attackerMon = lbl_8048DFB8[attacker];
+    Unk8048DFB8 *defenderMon = lbl_8048DFB8[defender];
 
-    if (fn_80180618(party, attackerMon, ABILITY_MOLD_BREAKER) == FALSE &&
-        fn_80180618(party, defenderMon, (u16)ability) != FALSE) {
+    if (fn_80180618(trainer, attackerMon, ABILITY_MOLD_BREAKER) == FALSE &&
+        fn_80180618(trainer, defenderMon, (u16)ability) != FALSE) {
         result = TRUE;
     }
 

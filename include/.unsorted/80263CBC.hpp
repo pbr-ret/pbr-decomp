@@ -33,13 +33,13 @@ enum WiFiNetworkRunState {
 // size: 0xB8
 struct Unk80264F20 {
     /* 0x00 */ u64 _00;
-    /* 0x08 */ u8 _unk08[0x4];
-    /* 0x0C */ u8 _0C[0x20];
+    /* 0x08 */ s32 _08; // arg1 of fn_80166D6C
+    /* 0x0C */ u16 _0C[0x10];
     /* 0x2C */ s32 _2C;
     /* 0x30 */ s32 _30;
     /* 0x34 */ u16 _34;
     /* 0x36 */ u16 _36;
-    /* 0x38 */ u8 _unk38[0x80];
+    /* 0x38 */ u8 _38[0x80]; // data of fn_80166D6C
 };
 
 // size: 0x8
@@ -71,11 +71,24 @@ struct Unk80266274 {
     /* 0x4 */ s32 _4;
 };
 
+// What the game keeps about a friend; the records are searched by _00.
+// size: 0x40
+struct Unk80267F6C {
+    /* 0x00 */ s32 _00; // 0 for a free record
+    /* 0x04 */ u8 _unk4[0x4];
+    /* 0x08 */ u64 _08;           // number the friend was added with
+    /* 0x10 */ wchar_t _10[0x10]; // name
+    /* 0x30 */ s32 _30;
+    /* 0x34 */ s32 _34;
+    /* 0x38 */ s32 _38; // set with fn_80166E88
+    /* 0x3C */ s32 _3C; // set with fn_80166F1C
+};
+
 // size: 0xD28
 struct Unk802674CC {
     /* 0x000 */ Unk80333578 _000;
     /* 0x040 */ Unk803331D0 _040[30];
-    /* 0x1A8 */ u8 _unk1A8[0xB80];
+    /* 0x1A8 */ Unk80267F6C _1A8[46];
 };
 
 // Name known from RTTI.
@@ -93,7 +106,7 @@ public:
     virtual s32 fn_80264504();
     virtual s32 fn_80264570();
     virtual s32 fn_802645C4();
-    virtual s32 fn_802672E0(s32 idx, u8 *address);
+    virtual s32 fn_802672E0(u16 idx, u8 *address);
     virtual s32 fn_80264614();
     virtual char *fn_80263DB8(u32 runState);
     virtual s32 fn_80266CE0();
@@ -175,18 +188,40 @@ public:
     Unk803331D0 *fn_802674E4(s32 idx);
     s32 fn_80267504();
     s32 fn_8026750C();
+    Unk80264F20 *fn_80267514(s32 idx);
+    Unk80265074 *fn_80267524(s32 idx);
     void fn_80267534();
+    void fn_802675DC();
+    BOOL fn_80267600();
+    BOOL fn_8026765C();
     s32 fn_80267688();
     void fn_80267690();
     void fn_802676A8();
     void fn_802676B4(s32 arg0);
+    void fn_80267710(s32 arg0);
     u64 fn_802677F8();
-    s32 fn_8026806C(s32 idx, u64 arg1, const void *arg2, s32 arg3, s32 arg4);
+    Unk803331D0 *fn_8026781C();
+    BOOL fn_80267854();
+    s32 fn_8026787C(Unk803331D0 *friendData);
+    BOOL fn_80267A08(u64 friendKey);
+    s32 fn_80267A4C(u64 friendKey);
+    s32 fn_80267B24(s32 id);
+    s32 fn_80267BDC(s32 idx);
+    s32 fn_80267CE8(const u16 *name, s32 arg1, s32 arg2, s32 arg3, const void *data, u32 size);
+    Unk80267F6C *fn_80267DB0(s32 id);
+    Unk80267F6C *fn_80267E48(s32 id);
+    Unk80267F6C *fn_80267F6C(s32 idx);
+    s32 fn_80268004(s32 idx, u64 friendKey);
+    s32 fn_8026806C(s32 idx, u64 friendKey, const void *arg2, s32 arg3, s32 arg4);
+    s32 fn_802680F4(s32 idx, const wchar_t *name);
+    s32 fn_80268158(s32 idx, s32 arg1);
+    s32 fn_802681B0(s32 idx, s32 arg1);
 
     /* 0x0F00 */ Unk802674CC _0F00;
     /* 0x1C28 */ u32 _1C28;
     /* 0x1C2C */ s32 _1C2C;
-    /* 0x1C30 */ u8 _unk1C30[0x1C];
+    /* 0x1C30 */ u8 _unk1C30[0x10];
+    /* 0x1C40 */ Unk803331D0 _1C40; // own data, from fn_803339C0
     /* 0x1C4C */ s32 _1C4C;
     /* 0x1C50 */ Unk80264F20 _1C50;
     /* 0x1D08 */ Unk80264F20 _1D08[30];

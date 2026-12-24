@@ -140,10 +140,10 @@ void fn_8016A25C() {
     u32 fileId;
     if (settings->_000c == 1) {
         fileId = 0x274C2E00;
-    } else if (settings->_000c == 0 && lbl_8063CE34._60.fn_80398284(settings->_0125) && !settings->_0000_27) {
+    } else if (settings->_000c == 0 && lbl_8063CE34._60.fn_80398284(settings->_0118._0d) && !settings->_0000_27) {
         fileId = 0x274C2E00;
     } else {
-        fileId = lbl_8063CE34._60.fn_803981D4(settings->_0125, settings->_0126);
+        fileId = lbl_8063CE34._60.fn_803981D4(settings->_0118._0d, settings->_0118._0e);
     }
     if (settings->_000c == 1) {
         if (!isDouble) {
@@ -152,7 +152,7 @@ void fn_8016A25C() {
             index = level + 40;
         }
     } else {
-        index = settings->_0118[isDouble];
+        index = settings->_0118._00[isDouble];
     }
     Unk8016A25C *file = (Unk8016A25C *)GScache::getCachedFile(200, fileId);
     if (file != NULL && file->_08 != 0 && file->_08 >= index) {
@@ -184,10 +184,10 @@ void fn_8016A25C() {
     lbl_8063F1B4 = 0;
     lbl_8063F1B8 = FALSE;
     lbl_8063F1BC = FALSE;
-    if (settings->_0092 != 0) {
+    if (settings->_008a._08 != 0) {
         lbl_8063F19C |= 0x1;
     }
-    if (settings->_0094 != 0) {
+    if (settings->_008a._0a != 0) {
         lbl_8063F19C |= 0x4;
     }
 }
@@ -231,14 +231,14 @@ void fn_8016A6BC(s32 arg0) {
     for (s32 i = 0; i < count; i++) {
         Unk80058EA0 *trainer;
         if (i & 1) {
-            trainer = &settings->_044c[1][(i >> 1) & 1];
+            trainer = &settings->_1224[(i >> 1) & 1];
         } else {
-            trainer = &settings->_044c[0][(i >> 1) & 1];
+            trainer = &settings->_044c[(i >> 1) & 1];
         }
         if (!trainer->_545_4) {
             fn_8004577C(field, i, 1, arg0, 0, NULL);
         } else {
-            fn_8004577C(field, i, trainer->_020, arg0, (s8)trainer->_1ee, trainer->_022);
+            fn_8004577C(field, i, trainer->_000._020._0, arg0, (s8)trainer->_000._1ee, trainer->_000._020._2);
         }
     }
     GSthreadManager::sInstance->sleepCurrentThread();
@@ -1395,21 +1395,21 @@ void fn_8016CEB0(Unk8048D068 *mon) {
     }
     Unk80036D14 fieldMon;
     fieldMon._00 = mon->species;
-    fieldMon._02 = mon->_06;
-    fieldMon._04 = mon->_03 != 0;
+    fieldMon._02 = mon->form;
+    fieldMon._04 = mon->isShiny != 0;
     fieldMon._05 = mon->_0F != 0;
-    fieldMon._0C = mon->_08;
-    fieldMon._09 = mon->_0E;
-    fieldMon._06 = mon->_14 == 0;
+    fieldMon._0C = mon->personality;
+    fieldMon._09 = mon->friendship;
+    fieldMon._06 = mon->curHP == 0;
     fieldMon._07 = false;
-    fieldMon._08 = mon->_16;
-    fieldMon._0A = mon->_10;
-    fieldMon._10 = mon->_02;
-    fieldMon._11 = mon->_0C;
+    fieldMon._08 = mon->pokeball;
+    fieldMon._0A = mon->status;
+    fieldMon._10 = mon->partySlot;
+    fieldMon._11 = mon->ability;
     fn_80177080(fieldMon._12, mon->nickname, ARRAY_LENGTH(fieldMon._12));
-    fn_80036B0C(battle, mon->_01, &fieldMon);
+    fn_80036B0C(battle, mon->battler, &fieldMon);
     lbl_8063F174++;
-    fn_8016D1C8(mon->_01, 1);
+    fn_8016D1C8(mon->battler, 1);
 }
 
 // TODO Name: puts a Pokemon on the field.
@@ -1526,7 +1526,7 @@ void fn_8016D360(s32 arg0) {
                 } else if (lbl_8048CDB4._18 == MOVE_PURSUIT) {
                     flags |= 0x4;
                 }
-                fn_8016D1D4(lbl_8048CDB4._22 | flags, species, mon->_08, mon->_06);
+                fn_8016D1D4(lbl_8048CDB4._22 | flags, species, mon->personality, mon->form);
             } else {
                 fn_800217CC(fn_8000C7E8(), 3, (lbl_8048CDB4._22 << 16) | mon->species);
                 lbl_8063F16C->fn_80176C04();

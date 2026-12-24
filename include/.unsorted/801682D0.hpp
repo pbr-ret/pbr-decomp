@@ -55,6 +55,15 @@ struct Unk80177580 {
     /* 0x004 */ Unk801686CC _004;
 };
 
+// The data goes to and comes from a DS (fn_80167D60 sends the party with Party_ToDS), which is little-endian.
+static inline u16 swapBytes(u16 value) {
+    return ((value & 0xFF) << 8) + ((value >> 8) & 0xFF);
+}
+
+static inline u32 swapBytes(u32 value) {
+    return ((value & 0xFF) << 24) | ((value & 0xFF00) << 8) | ((value & 0xFF0000) >> 8) | ((value >> 24) & 0xFF);
+}
+
 void fn_801682D0(u16 *src, s32 count, u16 *dst);
 void fn_80168418(u16 *src, s32 count, u16 *dst);
 s32 fn_80168470(u16 *text);
