@@ -141,3 +141,13 @@ private:
 
 void fn_80054158();
 void fn_800541AC();
+
+// size: 0x78
+class Unk80475338 {
+public:
+    /* 0x00 */ u8 _unk0[0x78];
+
+    void fn_80055064();
+};
+
+/* 0x80475338 */ extern Unk80475338 lbl_80475338;

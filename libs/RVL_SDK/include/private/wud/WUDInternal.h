@@ -7,6 +7,7 @@
 
 #include <private/bte/bt_types.h>
 #include <private/bte/bta_api.h>
+#include <private/bte/btm_api.h>
 
 #include <revolution/os.h>
 
@@ -143,6 +144,7 @@ typedef struct WUDPatchList {
 #define WUD_PATCH_BUFFER_SIZE 0xFF
 #define WUD_MAX_PATCHES (WUD_PATCH_BUFFER_SIZE / (s32)sizeof(WUDPatchCmd))
 
+// size: 0x748
 typedef struct WUDCB {
     WUDSyncDeviceCallback syncStdCB;    // 0x00
     WUDSyncDeviceCallback syncSmpCB;    // 0x04
@@ -197,11 +199,24 @@ typedef struct WUDCB {
     OSAlarm alarm;        // 0x710
     u32 hhFlags;          // 0x740
 
-    u16 bufferStatus0;          // 0x744
-    u16 bufferStatus1;          // 0x746
-    s16 waitStartSearchFrames;  // 0x748
-    s16 waitIncomingFrames;     // 0x74A
+    u16 bufferStatus0;  // 0x744
+    u16 bufferStatus1;  // 0x746
 } WUDCB;
+
+void WUDHidHostCallback(tBTA_HH_EVT event, tBTA_HH* pData);
+
+void* App_MEMalloc(u32 size);
+BOOL App_MEMfree(void* pBlock);
+
+void reset_again_cb(void* p1);
+void reset_again(void);
+
+void WUDSecurityCallback(tBTA_DM_SEC_EVT event, tBTA_DM_SEC* pData);
+void WUDSearchCallback(tBTA_DM_SEARCH_EVT event, tBTA_DM_SEARCH* pData);
+void WUDVendorSpecificCallback(UINT8 len, UINT8* pData);
+void WUDDeviceStatusCallback(tBTM_DEV_STATUS status);
+void WUDStoredLinkKeyCallback(void* p1);
+void WUDPowerManagerCallback(BD_ADDR addr, tBTM_PM_STATUS status, UINT16 value, UINT8 hciStatus);
 
 extern WUDCB _wcb;
 extern WUDDevInfo _work;
