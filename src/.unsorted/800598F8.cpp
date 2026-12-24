@@ -78,7 +78,7 @@ void fn_800599C0(u8 arg0) {
 }
 
 // TODO Name: sets the buttons to go to from the button id, and the one to select when the pointer is on it.
-void fn_800599C8(int id, u16 up, u16 left, u16 right, u16 down, int arg5) {
+void fn_800599C8(int id, int up, int left, int right, int down, int arg5) {
     lbl_804766D8.fn_80051F90(id, up, left, right, down);
     lbl_804778A0[id] = arg5;
 }
