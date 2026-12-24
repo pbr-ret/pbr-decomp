@@ -15,6 +15,7 @@ struct Unk8034E6D4;
 struct Unk8034E714;
 struct Unk80350C2C;
 struct Unk80351284;
+struct Unk8035A8F4;
 struct Unk8035CC1C;
 struct Unk8035D660;
 struct Unk8035E8B0;
@@ -149,6 +150,27 @@ enum Unk8034C1C4Type {
     UNK_8034C1C4_NO_CONNECTION       = 104
 };
 
+// Result of the functions that start to report a server.
+enum Unk8034DE38Result {
+    UNK_8034DE38_SUCCESS      = 0,
+    UNK_8034DE38_NO_SOCKET    = 1,
+    UNK_8034DE38_SOCKET_ERROR = 2, // the socket cannot be bound to a port, or its port cannot be read
+    UNK_8034DE38_NO_HOST      = 3  // the address of the master server is not found
+};
+
+// Whose keys fn_8034EEB4 sends. For the last two, the callback at 0x98 returns a number of elements, and the callback
+// of the values gets the index of one.
+enum Unk8034EEB4Type {
+    UNK_8034EEB4_SERVER    = 0, // callback at 0x88
+    UNK_8034EEB4_INDEXED_1 = 1, // callback at 0x8C
+    UNK_8034EEB4_INDEXED_2 = 2  // callback at 0x90
+};
+
+// Bits of the byte after the keys in a packet of fn_8034F518.
+enum Unk8034F518Flag {
+    UNK_8034F518_SPLIT = 0x1 // fn_8034F1C8 cuts the answer into several packets
+};
+
 // What fn_8035008C reports.
 enum Unk8035008CType {
     UNK_8035008C_AGAIN  = 0, // every 60 seconds
@@ -162,6 +184,14 @@ enum Unk80350C2CResult {
     UNK_80350C2C_SUCCESS  = 1,
     UNK_80350C2C_NO_SPACE = 2, // the destination is too small
     UNK_80350C2C_FAILED   = 3
+};
+
+// First byte of what is sent on an encrypted connection.
+enum Unk80352998Type {
+    UNK_80352998_ENCRYPTED = 0x14, // what follows is encrypted
+    UNK_80352998_SKIPPED   = 0x15,
+    UNK_80352998_SETUP     = 0x16, // handled by fn_80352BB0
+    UNK_80352998_DATA      = 0x17
 };
 
 // Result of fn_80351444.
@@ -304,6 +334,69 @@ enum Unk8035E86CState {
     UNK_8035E86C_OPEN    = 3
 };
 
+// What fn_80356894 reads next in an answer with "Transfer-Encoding: chunked".
+enum Unk80356894State {
+    UNK_80356894_SIZE     = 0, // line with the size of a part
+    UNK_80356894_DATA     = 1, // data of the part
+    UNK_80356894_DATA_END = 2, // end of the line after the data
+    UNK_80356894_END      = 3  // a size of 0 came
+};
+
+// Type of the value of an Unk803571CC.
+enum Unk803571CCType {
+    UNK_803571CC_INTEGER = 0,
+    UNK_803571CC_FLOAT   = 1,
+    UNK_803571CC_STRING  = 2
+};
+
+// Type of a message that fn_8035A5CC reads.
+enum Unk8035A5CCType {
+    UNK_8035A5CC_ANSWER  = 2,
+    UNK_8035A5CC_ADDRESS = 11 // an IP address and a port
+};
+
+// What fn_8035A8F4 finds in the received addresses. "No answer" is said of the messages of type UNK_8035A5CC_ANSWER
+// with the numbers 2 and 3.
+enum Unk8035A8F4Kind {
+    UNK_8035A8F4_OWN_ADDRESS           = 0, // the first received address is the own address
+    UNK_8035A8F4_OWN_ADDRESS_NO_ANSWER = 1, // the same, but at least one of the two answers did not come
+    UNK_8035A8F4_SAME_PORT             = 2, // the second and the third received port are the same
+    UNK_8035A8F4_SAME_PORT_NO_ANSWER_2 = 3,
+    UNK_8035A8F4_SAME_PORT_NO_ANSWER_3 = 4,
+    UNK_8035A8F4_OTHER_PORT            = 5, // the second and the third received port are different
+    UNK_8035A8F4_UNKNOWN               = 6
+};
+
+// Which answers came, only for UNK_8035A8F4_OTHER_PORT.
+enum Unk8035A8F4Answers {
+    UNK_8035A8F4_ANSWERS_2_AND_3 = 0,
+    UNK_8035A8F4_NO_ANSWER       = 1,
+    UNK_8035A8F4_ANSWER_3        = 2,
+    UNK_8035A8F4_ANSWER_2        = 3,
+    UNK_8035A8F4_ANSWERS_UNUSED  = 4
+};
+
+// What fn_8035A8F4 finds in the first three received ports.
+enum Unk8035A8F4Ports {
+    UNK_8035A8F4_PORTS_UNKNOWN       = 0,
+    UNK_8035A8F4_PORTS_OWN           = 1, // each is the own port
+    UNK_8035A8F4_PORTS_SAME          = 2, // all are the same
+    UNK_8035A8F4_PORTS_NEXT          = 3, // the third is the second plus 1
+    UNK_8035A8F4_PORTS_OWN_THEN_NEXT = 4  // the same, and the first is the own port
+};
+
+// State of an Unk8035B548. The comments tell what fn_8035B5F4 does when the time at 0x2C is over. 0x24 is the number of
+// tries, and 0x28 the largest one.
+enum Unk8035B548State {
+    UNK_8035B548_0   = 0, // calls fn_8035AE78 again, and ends it after the last try
+    UNK_8035B548_1   = 1, // ends it
+    UNK_8035B548_2   = 2, // sends a message of type 7 again; after the last try, one of type 13, for UNK_8035B548_5
+    UNK_8035B548_3   = 3, // if 0x4 is -1, sends a message of type 13, for UNK_8035B548_5
+    UNK_8035B548_END = 4, // removes it from lbl_80640410, without waiting for the time
+    UNK_8035B548_5   = 5, // sends a message of type 13 again, and ends it after the last try
+    UNK_8035B548_6   = 6  // nothing. fn_8035C138 stores it for a message of type 14, then UNK_8035B548_END
+};
+
 // How fn_8035E948 compares the values of two servers.
 enum Unk8035ED94Type {
     UNK_8035ED94_INTEGER                 = 0,
@@ -399,6 +492,8 @@ typedef void (*Unk8035124CCallback)(
     s32 index, Unk80353D2CState state, const char *data, s32 length, s32 received, s32 total, void *param);
 typedef void (*Unk80351284Callback)(s32 index, s32 sent, s32 total, s32 element, s32 elementCount, void *param);
 typedef BOOL (*Unk80351C08Callback)(Unk80351284 *request);
+typedef void *(*Unk80359D64Callback)(Unk80336828 **table, const char *name, const void *value);
+typedef void (*Unk8035B128Callback)(BOOL success, Unk8035A8F4 result);
 typedef void (*Unk8035CC1CCallback)(Unk8035CC1C *query, Unk8035CC1CEvent event, Unk8035D660 *server, void *param);
 typedef void (*Unk8035E3B8Callback)(Unk8035E8B0 *browser, Unk8035E3B8Event event, Unk8035D660 *server, void *param);
 typedef void (*Unk8035F028Callback)(Unk8035F028 *list, Unk8035F028Event event, Unk8035D660 *server, void *param);
@@ -843,6 +938,17 @@ struct Unk8034E714 {
     /* 0x578 */ int mLength;
 };
 
+// What fn_8034F1C8 already sent of an answer that is cut into several packets.
+// size: 0x118
+struct Unk8034F1C8 {
+    /* 0x000 */ s32 _000; // type of the keys, Unk8034EEB4Type
+    /* 0x004 */ s32 _004; // number of the packet
+    /* 0x008 */ s32 _008;
+    /* 0x00C */ s32 _00C;
+    /* 0x010 */ s32 _010;
+    /* 0x014 */ Unk8034E6D4 _014;
+};
+
 // Data that is received or to be sent.
 // size: 0x24
 struct Unk80350ABC {
@@ -868,6 +974,70 @@ struct Unk80350C2C {
     /* 0x14 */ Unk80350C2CCallback _14; // ends
     /* 0x18 */ Unk80350C2CEncryptCallback _18;
     /* 0x1C */ Unk80350C2CDecryptCallback _1C;
+};
+
+// RC4 state: the two indices and the permutation.
+// size: 0x102
+struct Unk8033C2A4 {
+    /* 0x000 */ u8 _000;
+    /* 0x001 */ u8 _001;
+    /* 0x002 */ u8 _002[0x100];
+};
+
+// State of a hash that fn_8033C430 starts with the five constants of SHA-1.
+// size: 0x68
+struct Unk8033C430 {
+    /* 0x00 */ u32 _00[5];
+    /* 0x14 */ u8 _unk14[0x54];
+};
+
+// State of an encrypted connection.
+// size: 0x704
+struct Unk80352550 {
+    /* 0x000 */ u8 _unk0[0x310];
+    /* 0x310 */ u8 _310[8]; // number of what was sent encrypted, highest byte first, see fn_8035277C
+    /* 0x318 */ u8 _unk318[8];
+    /* 0x320 */ u8 _320[0x14];    // key of the hash of what is sent
+    /* 0x334 */ u8 _unk334[0x54]; // fn_803520FC writes three other keys at 0x334, 0x348 and 0x358
+    /* 0x388 */ s32 _388;         // length of _320
+    /* 0x38C */ u8 _unk38C[0x14];
+    /* 0x3A0 */ Unk8033C2A4 _3A0; // for what is sent
+    /* 0x4A2 */ Unk8033C2A4 _4A2; // for what is received
+    /* 0x5A4 */ Unk80336CA4 _5A4; // hash of the messages of type UNK_80352998_SETUP, then of what fn_80352BB0 sends
+    /* 0x5FC */ Unk8033C430 _5FC; // second hash of the same messages
+    /* 0x664 */ u8 _unk664[0x20];
+    /* 0x684 */ u8 _684[4];  // _0B of the first message
+    /* 0x688 */ u8 _688[28]; // _0F of the first message
+    /* 0x6A4 */ u8 _unk6A4[0x60];
+};
+
+// Element of lbl_80402560.
+// size: 0x10
+struct Unk80402560 {
+    /* 0x0 */ s32 _0; // number that is sent for it
+    /* 0x4 */ s32 _4;
+    /* 0x8 */ s32 _8;
+    /* 0xC */ s32 _C;
+};
+
+// First message of an encrypted connection.
+// size: 0x32
+struct Unk80352550Message {
+    /* 0x00 */ u8 _00;    // Unk80352998Type
+    /* 0x01 */ u8 _01;    // 3
+    /* 0x02 */ u8 _02;    // 0
+    /* 0x03 */ u8 _03[2]; // length of what follows, like _06
+    /* 0x05 */ u8 _05;    // 1
+    /* 0x06 */ u8 _06[3];
+    /* 0x09 */ u8 _09;     // 3
+    /* 0x0A */ u8 _0A;     // 0
+    /* 0x0B */ u8 _0B[4];  // 0
+    /* 0x0F */ u8 _0F[28]; // random bytes
+    /* 0x2B */ u8 _2B;     // 0
+    /* 0x2C */ u16 _2C;    // size of _2E
+    /* 0x2E */ u16 _2E[1]; // from lbl_80402560
+    /* 0x30 */ u8 _30;     // 1
+    /* 0x31 */ u8 _31;     // 0
 };
 
 // Element that is sent with an http request. fn_803550E0 writes the strings after "name=", "filename=" and
@@ -913,7 +1083,7 @@ struct Unk80354240 {
 // Element of an http request while it is sent.
 // size: 0x10
 struct Unk80354720 {
-    /* 0x0 */ const Unk803542DC *_0;
+    /* 0x0 */ Unk803542DC *_0;
     /* 0x4 */ s32 _4;   // number of bytes that were sent, -1 before the start
     /* 0x8 */ FILE *_8; // for UNK_803542DC_FILE
     /* 0xC */ s32 _C;   // length of the file
@@ -960,7 +1130,10 @@ struct Unk80351284 {
     /* 0x12C */ char *_12C;               // address to go to, from "Location:"
     /* 0x130 */ s32 _130;                 // number of times that _12C was followed
     /* 0x134 */ BOOL _134;                // whether the answer has "Transfer-Encoding: chunked"
-    /* 0x138 */ u8 _unk138[0x18];
+    /* 0x138 */ char _138[11];            // size of the next part of the data, in hexadecimal
+    /* 0x144 */ s32 _144;                 // length of _138
+    /* 0x148 */ s32 _148; // number of bytes of the part that did not come yet, -1 if _138 is not a number
+    /* 0x14C */ Unk80356894State _14C;
     /* 0x150 */ BOOL _150; // whether fn_80353D2C is running
     /* 0x154 */ BOOL _154; // whether the connection was closed or failed
     /* 0x158 */ BOOL _158; // whether the speed is limited
@@ -979,6 +1152,83 @@ struct Unk80351284 {
     /* 0x18C */ u16 _18C;   // port to connect to with _188
     /* 0x190 */ Unk80350C2C _190;
     /* 0x1B0 */ void *_1B0; // fn_80338C14 stores it, for fn_80338E10
+};
+
+// Value with a name.
+// size: 0x18
+struct Unk803571CC {
+    /* 0x00 */ char *_00; // name
+    /* 0x04 */ Unk803571CCType _04;
+    /* 0x08 */ s32 _08; // number of values of which it is the average, see fn_803580A0
+    union {
+        s32 mInteger;
+        f64 mFloat;
+        char *mString;
+    } /* 0x10 */ _10;
+};
+
+// Object that holds a table of values. The functions from fn_80359D64 to fn_8035A370 take it.
+// size: >= 0x24
+struct Unk80359D64 {
+    /* 0x00 */ u8 _unk0[0xC];
+    /* 0x0C */ Unk80336828 **_0C; // Unk803571CC
+    /* 0x10 */ u8 _unk10[0x14];
+};
+
+// IP address and port.
+// size: 0x8
+struct Unk8035A8F4Address {
+    /* 0x0 */ u32 _0;
+    /* 0x4 */ u16 _4;
+};
+
+// Address of a socket, and address in the message of type UNK_8035A5CC_ADDRESS that the socket receives.
+// size: 0x10
+struct Unk8035A8F4Addresses {
+    /* 0x0 */ Unk8035A8F4Address _0; // own
+    /* 0x8 */ Unk8035A8F4Address _8; // received
+};
+
+// Received messages, and what fn_8035A8F4 finds in them.
+// size: 0xD8
+struct Unk8035A8F4 {
+    /* 0x00 */ u8 _unk0[0x80];
+    /* 0x80 */ BOOL _80; // cleared when the answer 2 comes. No code sets it
+    /* 0x84 */ BOOL _84; // cleared when the answer 3 comes. No code sets it
+    /* 0x88 */ Unk8035A8F4Answers _88;
+    /* 0x8C */ Unk8035A8F4Kind _8C;
+    /* 0x90 */ Unk8035A8F4Ports _90;
+    /* 0x94 */ Unk8035A8F4Addresses _94[4];
+    /* 0xD4 */ BOOL _D4; // cleared by fn_8035A8F4 when the fourth received port came and is not the first
+};
+
+// Message of the NAT negotiation ("natneg1.gs.nintendowifi.net").
+// size: 0x49, as fn_8035AC84 sends it. fn_8035A5CC receives only the first 0x15 bytes
+// What follows _08 depends on the type. The members are those of the types 0, 1, 2 and 11. In the types 5 and 7, the IP
+// address is at 0xC and the port at 0x10. In type 13, lbl_8063E778 is at 0xF and a value of 32 bits at 0x13.
+#pragma pack(push, 1)
+struct Unk8035A5CC {
+    /* 0x00 */ u8 _00[6]; // lbl_8063E768
+    /* 0x06 */ u8 _06;    // 3 in what is sent
+    /* 0x07 */ u8 _07;    // type
+    /* 0x08 */ s32 _08;   // number
+    /* 0x0C */ u8 _0C;    // types 0, 1 and 2: 0 to 3
+    /* 0x0D */ u8 _0D[2];
+    /* 0x0F */ u32 _0F; // types 0 and 11: IP address
+    /* 0x13 */ u16 _13; // types 0 and 11: port
+    /* 0x15 */ u8 _unk15[0x34];
+};
+#pragma pack(pop)
+
+// NAT negotiation.
+// size: 0x54
+struct Unk8035B548 {
+    /* 0x00 */ s32 _00; // socket
+    /* 0x04 */ s32 _04; // another socket, or -1
+    /* 0x08 */ s32 _08; // number
+    /* 0x0C */ u8 _unkC[0x4];
+    /* 0x10 */ Unk8035B548State _10;
+    /* 0x14 */ u8 _unk14[0x40];
 };
 
 // State of a stream cipher: a permutation of the 256 values of a byte and five indices in it.
@@ -1165,6 +1415,8 @@ SOHostEnt *fn_803380D8(const char *name);
 BOOL fn_80338654(s32 socket, BOOL blocking);
 BOOL fn_803386CC(s32 socket, s32 size);
 BOOL fn_8033884C(s32 socket);
+SOHostEnt *fn_803388DC();
+BOOL fn_80338A90(const SOInAddr *address);
 s64 fn_80338B08(s64 *time);
 s32 fn_80338C14(const char *name, void **lookup);
 void fn_80338D48(void *lookup);
@@ -1180,6 +1432,9 @@ void fn_803390EC(const char *source, char *destination, s32 length, s32 alphabet
 void *fn_80339314(u32 size);
 void *fn_80339324(void *block, u32 size);
 void fn_80339338(void *block);
+void fn_8033C2A4(Unk8033C2A4 *cipher, const u8 *source, u8 *destination, s32 length);
+s32 fn_8033C430(Unk8033C430 *state);
+s32 fn_8033C68C(Unk8033C430 *state, const u8 *data, u32 size);
 BOOL fn_8033F178(Unk8033DB54 **, Unk80345578 *profile, void *index);
 Unk8033FC68Result fn_8033F1A0(Unk8033DB54 **connection, s32 profileId, BOOL send);
 Unk8033FC68Result fn_8033F31C(Unk8033DB54 **connection, Unk8033F31C *buffer, char value);
@@ -1350,21 +1605,35 @@ void fn_8034D9CC(Unk80349DE8 *socket);
 const char *fn_8034DB4C(u32 address, u16 port, char *string);
 BOOL fn_8034DC30(const char *string, u32 *address, u16 *port);
 void fn_8034DDD4(const void **message, s32 *length);
-s32 fn_8034DE38(Unk8034E5C0 **server,
-                s32 socket,
-                s32 port,
-                const char *gameName,
-                const char *,
-                BOOL reported,
-                BOOL arg6,
-                Unk8034DE38KeyCallback,
-                Unk8034DE38IndexedKeyCallback,
-                Unk8034DE38IndexedKeyCallback,
-                Unk8034DE38KeyListCallback,
-                Unk8034DE38CountCallback,
-                Unk8034DE38ErrorCallback,
-                void *param);
-s32 fn_8034E0A8(s32 *socket, const char *ownAddress, s32 *port);
+Unk8034DE38Result fn_8034DE38(Unk8034E5C0 **result,
+                              s32 socket,
+                              s32 port,
+                              const char *gameName,
+                              const char *key,
+                              BOOL reported,
+                              BOOL arg6,
+                              Unk8034DE38KeyCallback keyCallback,
+                              Unk8034DE38IndexedKeyCallback indexedKeyCallback1,
+                              Unk8034DE38IndexedKeyCallback indexedKeyCallback2,
+                              Unk8034DE38KeyListCallback keyListCallback,
+                              Unk8034DE38CountCallback countCallback,
+                              Unk8034DE38ErrorCallback errorCallback,
+                              void *param);
+Unk8034DE38Result fn_8034E0A8(s32 *socket, const char *ownAddress, s32 *port);
+Unk8034DE38Result fn_8034E1CC(Unk8034E5C0 **result,
+                              const char *ownAddress,
+                              s32 port,
+                              const char *gameName,
+                              const char *key,
+                              BOOL reported,
+                              BOOL arg6,
+                              Unk8034DE38KeyCallback keyCallback,
+                              Unk8034DE38IndexedKeyCallback indexedKeyCallback1,
+                              Unk8034DE38IndexedKeyCallback indexedKeyCallback2,
+                              Unk8034DE38KeyListCallback keyListCallback,
+                              Unk8034DE38CountCallback countCallback,
+                              Unk8034DE38ErrorCallback errorCallback,
+                              void *param);
 void fn_8034E2A4(Unk8034E5C0 *server, Unk8034E2A4Callback callback);
 void fn_8034E2B8(Unk8034E5C0 *server, Unk8034E2B8Callback callback);
 void fn_8034E2CC(Unk8034E5C0 *server, Unk8034E2CCCallback callback);
@@ -1377,6 +1646,10 @@ BOOL fn_8034E6D4(Unk8034E6D4 *keys, s32 key);
 BOOL fn_8034E714(Unk8034E714 *message, s32 value);
 BOOL fn_8034E7B4(Unk8034E714 *message, const char *text);
 BOOL fn_8034E84C(const char *host, s32 port, SOSockAddrIn *address, SOHostEnt **hostEntry);
+void fn_8034EEB4(Unk8034E5C0 *server, Unk8034E714 *message, Unk8034EEB4Type type, s32 count, const u8 *keys);
+BOOL fn_8034F1C8(Unk8034E5C0 *server, Unk8034E714 *message, Unk8034F1C8 *state);
+void fn_8034F518(Unk8034E5C0 *server, Unk8034E714 *message, const u8 *data, s32 length, const SOSockAddrIn *address);
+void fn_8034F6D8(Unk8034E5C0 *server, char *data, s32 length);
 void fn_8034F81C(Unk8034E5C0 *server, char *message, s32 length, const SOSockAddrIn *address);
 void fn_80350018(Unk8034E5C0 *server);
 void fn_8035008C(Unk8034E5C0 *server, Unk8035008CType type);
@@ -1408,20 +1681,18 @@ void fn_80351C08(Unk80351C08Callback callback);
 void fn_80351C94(Unk80351284 *request);
 void fn_80351DD8();
 BOOL fn_80351EA0(s32 index, BOOL encrypted);
+BOOL fn_80351FA0(Unk80350ABC *buffer, s32 *length);
 Unk80350C2CResult fn_80352550(Unk80351284 *request, Unk80350C2C *encryption);
 Unk80350C2CResult fn_80352724(Unk80351284 *, Unk80350C2C *encryption);
-Unk80350C2CResult fn_8035277C(Unk80351284 *request,
-                              Unk80350C2C *encryption,
-                              const char *source,
-                              s32 sourceLength,
-                              char *destination,
-                              s32 *length);
+Unk80350C2CResult fn_8035277C(
+    Unk80351284 *, Unk80350C2C *encryption, const char *source, s32 sourceLength, char *destination, s32 *length);
 Unk80350C2CResult fn_80352998(Unk80351284 *request,
                               Unk80350C2C *encryption,
                               const char *source,
                               s32 *sourceLength,
                               char *destination,
                               s32 *length);
+Unk80350C2CResult fn_80352BB0(Unk80351284 *request, Unk80350C2C *encryption, Unk80350ABC *buffer);
 void fn_80353C6C(Unk80351284 *request);
 BOOL fn_80353D2C(Unk80351284 *request);
 void fn_80353EC8();
@@ -1443,8 +1714,14 @@ void fn_80354208(s32 index, u32 time);
 BOOL fn_80354240(const Unk80354240 *elements);
 void fn_80354248(Unk80354240 *elements);
 s32 fn_803542DC(Unk80351284 *request);
+s32 fn_803543A0(Unk80351284 *request);
 BOOL fn_80354720(Unk80354720 *element);
+BOOL fn_803547DC(Unk80351284 *request);
 void fn_8035498C(Unk80351284 *request);
+Unk80351638Result fn_80354C14(Unk80354720 *element, Unk80351284 *request);
+Unk80351638Result fn_80354DA8(Unk80354720 *element, Unk80351284 *request);
+Unk80351638Result fn_80354EE8(Unk80354720 *element, Unk80351284 *request);
+Unk80351638Result fn_803550E0(Unk80354720 *element, Unk80351284 *request, BOOL first, BOOL last);
 Unk80351638Result fn_803556F0(Unk80351284 *request);
 BOOL fn_8035593C(Unk80351284 *request);
 void fn_80355AE8(Unk80351284 *request);
@@ -1461,6 +1738,24 @@ BOOL fn_803567B0(Unk80351284 *request, const char *data, s32 length);
 BOOL fn_80356894(Unk80351284 *request, const char *data, s32 length);
 void fn_80356B00(Unk80351284 *request);
 void fn_80357074(Unk80351284 *request);
+void *fn_803571CC(Unk80336828 **table, const char *name, Unk803571CCType type, const void *value);
+void *fn_8035731C(Unk80336828 **table, const char *name, const void *value);
+s32 fn_80359D64(Unk80359D64 *arg0, const char *name, Unk80359D64Callback callback, s32 value);
+f64 fn_80359DF0(Unk80359D64 *arg0, const char *name, Unk80359D64Callback callback, f64 value);
+const char *fn_80359E7C(Unk80359D64 *arg0, const char *name, Unk80359D64Callback callback, const char *value);
+const char *fn_8035A44C(u32 address, u16 port, char *string);
+u32 fn_8035A530();
+BOOL fn_8035A5CC(s32 socket, Unk8035A8F4 *result);
+BOOL fn_8035A8F0(s32 socket, Unk8035A8F4 *result);
+BOOL fn_8035A8F4(Unk8035A8F4 *result);
+void fn_8035ABB4();
+u32 fn_8035ABE8();
+BOOL fn_8035B128(s32 socket);
+void fn_8035B548(s32 id);
+void fn_8035B5F4(Unk8035B548 *negotiation);
+void fn_8035BADC();
+u8 fn_8035C4F4(const u8 *table, u32 limit, const u8 *key, u32 keyLength, u8 *sum, u32 *position);
+void fn_8035C59C(Unk8035C848 *cipher, const u8 *key, u32 keyLength);
 void fn_8035C848(Unk8035C848 *cipher, u8 *data, s32 length);
 BOOL fn_8035C928(Unk8035C928 *servers, Unk8035D660 *server);
 void fn_8035C99C(Unk8035CC1C *query, Unk8035D660 *server);

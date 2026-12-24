@@ -1506,7 +1506,7 @@ void fn_800726AC(u32 arg0, u32 arg1) {
     if (lbl_8063D4D0->_030->_000c != 4 && lbl_8063D4D0->_030->_000c != 3) {
         if (fn_80162A90(10) != 999999) {
             fn_80162940(10, fn_80162A90(10) + 1, TRUE);
-            save->_000b0 = fn_80162A90(10);
+            save->_00010._a0 = fn_80162A90(10);
         }
         switch (lbl_8063D4D0->_030->_000c) {
             case 0:
@@ -2364,7 +2364,7 @@ void fn_800753F8(f32 deltaTime) {
                 if (fn_80162A90(10) != 999999) {
                     Unk8015F6E0 *save = fn_8015F6E0();
                     fn_80162940(10, fn_80162A90(10) + 1, TRUE);
-                    save->_000b0 = fn_80162A90(10);
+                    save->_00010._a0 = fn_80162A90(10);
                 }
                 if (fn_80162A90(13) != 999999) {
                     fn_80162940(13, fn_80162A90(13) + 1, TRUE);
@@ -4361,7 +4361,7 @@ void fn_8007A530(s16 handle, Unk802540F8 *element) {
             width = quad._00[1] - quad._00[0];
             height = quad._10[2] - quad._10[0];
             color = element->_0c._5 | 0xffffff00;
-            fn_8015C308(14, lbl_8063D4D0->_3f4->_00010);
+            fn_8015C308(14, lbl_8063D4D0->_3f4->_00010._00);
             fn_80250134(0x2f30, x, y, width, height, color);
             break;
         }

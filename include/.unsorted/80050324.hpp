@@ -4,6 +4,7 @@
 #include "gs/GSmath.hpp"
 
 #include <revolution.h>
+#include <revolution/kpad.h>
 
 struct Unk80058FD4;
 
@@ -106,6 +107,8 @@ public:
 
     // TODO Name: draws the pointers and their trails.
     void fn_800514A8();
+    // TODO Name: draws a pointer at a position.
+    void fn_8005183C(GSvec2 *position, u8 alpha);
     // TODO Name: updates and returns the position of the pointer of a Wii Remote on the screen.
     GSvec2 fn_80051954(u8 channel);
     // TODO Name: sets the corners of a button.
@@ -114,15 +117,25 @@ public:
     void fn_80051B14(u32 id, Unk80058FD4 *quad);
     // TODO Name: returns the id of the button under the pointer of a Wii Remote, or 0.
     int fn_80051B68(int channel);
+    // TODO Name: returns whether a point is in the quadrilateral of 4 corners.
+    BOOL fn_80051BEC(GSvec2 *point, GSvec2 *corners);
+    // TODO Name: reads the first Wii Remote and returns the distance to the sensor bar.
+    f32 fn_80051CEC();
+    // TODO Name: reads the first Wii Remote and returns the acceleration along x.
+    f32 fn_80051E3C();
     // TODO Name: sets the links of a button.
     void fn_80051F90(u32 id, int up, int left, int right, int down);
     // TODO Name: returns the links of a button.
     Unk80051FB4 *fn_80051FB4(u32 id);
+    // TODO Name: adds a position to the trail of a pointer.
+    void fn_80051FD4(GSvec2 *position, u8 channel);
 
 private:
-    /* 0x000 */ GSvec2 _000[2];
+    /* 0x000 */ GSvec2 mPositions[2];
     /* 0x010 */ s32 _010;
-    /* 0x014 */ u8 _unk014[0x214];
+    /* 0x014 */ GSvec2 mTrails[2][8];
+    /* 0x094 */ KPADStatus _094;
+    /* 0x118 */ u8 _unk118[0x110];
     /* 0x228 */ Unk800513B8_228 mButtons[100];
 };
 
