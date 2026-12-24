@@ -7,6 +7,9 @@
 extern "C" {
 #endif
 
+#define AXFX_STEREO_CHANNEL_MAX 3
+#define AXFX_DPL2_CHANNEL_MAX 4
+
 typedef struct AXFX_BUS {
     s32* left;      // 0x00
     s32* right;     // 0x04
