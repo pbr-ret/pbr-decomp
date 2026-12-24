@@ -22,7 +22,7 @@ void fn_800E5670();
 const u16 *fn_800E5674(u32 arg0, u32 arg1, Unk80058EA0 *arg2);
 const u16 *fn_800E59B8(u32 arg0, u32 arg1);
 void fn_800E59D4(s32 arg0, u8 arg1);
-void fn_800E59FC(u8 arg0);
+void fn_800E59FC(s8 arg0);
 void fn_800E5A48(s32 arg0, s32 arg1);
 u8 fn_800E5A80(s32 arg0);
 Unk80058EA0 *fn_800E5AD0(s32 index);
