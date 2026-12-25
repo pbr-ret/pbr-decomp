@@ -75,7 +75,6 @@ void fn_800E553C();
 s32 fn_800E55A8();
 s32 fn_800E55D4();
 const u16 *fn_800E5630(u32 arg0, u32 arg1, u32 index);
-void fn_800E5670();
 const u16 *fn_800E5674(u32 arg0, u32 arg1, Unk80058EA0 *arg2);
 u16 *fn_800E59B8(u32 arg0, u32 arg1);
 void fn_800E59D4(s32 arg0, u8 arg1);
