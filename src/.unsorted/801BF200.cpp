@@ -2624,9 +2624,6 @@ Unk8017DB9C *fn_801C3AC8(Unk8048DFB8 *battler) {
     return fn_801C3AA4(fn_8017F05C(battler));
 }
 
-// TODO Not a function: the end of fn_801C3AC8, which symbols.txt still splits.
-void fn_801C3AEC() {}
-
 int fn_801C3AF0(Unk8048DFB8 *battler) {
     Unk8017CE00 *member;
     if (battler == NULL) {
@@ -3253,9 +3250,6 @@ u8 fn_801C5AC0(Unk8017DB9C *mon, u16 moveSlot) {
     return fn_801C655C(Unk8017DB9C_GetMove(mon, moveSlot), Unk8017DB9C_GetPpUps(mon, moveSlot));
 }
 
-// TODO Not a function: the end of fn_801C5AC0, which symbols.txt still splits.
-void fn_801C5B4C() {}
-
 // TODO Whether a move slot of a Pokemon holds a move.
 u32 fn_801C5B50(Unk8017DB9C *mon, u16 moveSlot) {
     if (mon == NULL) {
@@ -3336,9 +3330,6 @@ u8 fn_801C5E98(Unk8017DB9C *mon) {
     }
     return fn_801C5E08(mon, fn_8017EB68(mon));
 }
-
-// TODO Not a function: the end of fn_801C5E98, which symbols.txt still splits.
-void fn_801C5EBC() {}
 
 // TODO Gives an item to a Pokemon, or takes its item away, and returns the item.
 u16 fn_801C5EC0(Unk8017DB9C *mon, u16 item, BOOL give) {
