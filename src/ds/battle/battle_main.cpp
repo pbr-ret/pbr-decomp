@@ -65,8 +65,6 @@ static const u8 sLink2vs2BattleBattlerTypes[MAX_BATTLERS][MAX_BATTLERS] = {
      BATTLER_TYPE_PLAYER_SIDE_SLOT_1},
 };
 
-extern "C" {
-
 enum BattleState {
     BATTLE_STATE_CREATE_HEAP = 0,
     BATTLE_STATE_INIT_LINK_COMM,
@@ -561,7 +559,6 @@ BOOL fn_803AB534(ApplicationManager *appMan, s32 *state) {
     }
 
     return FALSE;
-}
 }
 
 // TODO probably BattleMain_CopyBattleSysToDTOAndFree (pret); the battle results are mostly not copied back in this
