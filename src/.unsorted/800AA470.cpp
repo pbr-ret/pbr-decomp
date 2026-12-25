@@ -24,9 +24,7 @@
 #include "common.hpp"
 
 extern "C" {
-// TODO Replace with proper imports: the constructor of GSvertexFormat, and a method of GSrender
-void *
-fn_8023C814(void *format, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9);
+// TODO Replace with a proper import: a method of GSrender
 void fn_802380BC(GSrender *render, GSvertexFormat *format);
 }
 
@@ -1039,11 +1037,7 @@ void fn_800AA470() {
         lbl_8063D500->_000[i] = NULL;
         lbl_8063D500->_080[i] = -1;
     }
-    void *format = operator new(sizeof(GSvertexFormat));
-    if (format != NULL) {
-        format = fn_8023C814(format, 0, 4, 0, 0, 1, 5, 1, 1, 4);
-    }
-    lbl_8063EEC0 = static_cast<GSvertexFormat *>(format);
+    lbl_8063EEC0 = new GSvertexFormat(GX_POS_XY, GX_F32, 0, 0, 1, GX_RGBA8, 1, GX_TEX_ST, GX_F32);
 }
 
 // TODO Opens the scene in the mode arg0 on a text of the caller, or on a buffer of the scene when it is NULL; arg2 is

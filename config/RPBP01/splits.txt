@@ -1592,6 +1592,8 @@ src/.unsorted/8022D72C.cpp:
 src/.unsorted/80230BD4.cpp:
 	.text       start:0x80230BD4 end:0x80230E48
 	.ctors      start:0x803E2150 end:0x803E2154
+	.bss        start:0x80494468 end:0x80496748
+	.sbss       start:0x8063F688 end:0x8063F690
 
 src/gs/render/GSrender.cpp:
 	.text       start:0x80230E48 end:0x8023234C
