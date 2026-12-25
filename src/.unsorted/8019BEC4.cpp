@@ -1,5 +1,6 @@
 #include ".unsorted/8019BEC4.hpp"
 
+#include ".unsorted/8017C980.hpp"
 #include ".unsorted/8017E3F4.hpp"
 #include ".unsorted/8017E954.hpp"
 #include ".unsorted/80185AE0.hpp"
@@ -12,9 +13,6 @@
 #include "ds/constants/items.hpp"
 #include "ds/constants/moves.hpp"
 #include "ds/constants/types.hpp"
-
-extern Unk8063F248 *lbl_8063F248;
-extern Unk8063F24C *lbl_8063F24C;
 
 s32 fn_8019BEC4(Unk8048DFA8 *trainer, Unk8048DFB8 *attacker, u16 move, Unk8048DFB8 *defender) {
     Unk801C6798 callback;
