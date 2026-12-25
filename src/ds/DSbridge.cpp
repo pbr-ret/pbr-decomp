@@ -346,8 +346,6 @@ u8 fn_803D9A44(Strbuf *str, void *param) {
 }
 
 // TODO Formats a battle message into the battle system's buffer and returns its text and size in bytes.
-// The call to fn_803D9E48 below is not inlined in the original.
-#pragma dont_inline on
 const u16 *fn_803D9AEC(BattleMessage *battleMsg, u32 *size) {
     const u16 *text;
     MessageLoader *msgLoader;
@@ -366,7 +364,6 @@ const u16 *fn_803D9AEC(BattleMessage *battleMsg, u32 *size) {
     *size = (Strbuf_Length(battleSys->msgBuffer) + 1) * sizeof(u16);
     return text;
 }
-#pragma dont_inline reset
 
 // TODO Accessors of a mode that fn_801697AC sets from the result of fn_80058B10; it selects battle message variants.
 s32 fn_803D9BAC() {
