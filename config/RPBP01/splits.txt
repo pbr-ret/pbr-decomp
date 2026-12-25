@@ -3127,28 +3127,55 @@ libs/nw4r/src/math/math_triangular.cpp:
 	.data       start:0x8044D120 end:0x8044E238
 	.sdata2     start:0x80642E20 end:0x80642E40
 
-src/.unsorted/80384F4C.cpp:
+libs/nw4r/src/lyt/lyt_pane.cpp:
 	.text       start:0x80384F4C end:0x80385E20
 	.ctors      start:0x803E226C end:0x803E2270
+	.data       start:0x8044E238 end:0x8044E2A0
+	.sbss       start:0x80640568 end:0x80640570
+	.sdata2     start:0x80642E40 end:0x80642E60
 
-src/.unsorted/80385E20.cpp:
-	.text       start:0x80385E20 end:0x803872DC
+libs/nw4r/src/lyt/lyt_group.cpp:
+	.text       start:0x80385E20 end:0x80386144
+	.data       start:0x8044E2A0 end:0x8044E2B0
+
+libs/nw4r/src/lyt/lyt_layout.cpp:
+	.text       start:0x80386144 end:0x80386DB4
+	.data       start:0x8044E2B0 end:0x8044E2E8
+	.sbss       start:0x80640570 end:0x80640578
+	.sdata2     start:0x80642E60 end:0x80642E68
+
+libs/nw4r/src/lyt/lyt_picture.cpp:
+	.text       start:0x80386DB4 end:0x803872DC
 	.ctors      start:0x803E2270 end:0x803E2274
+	.data       start:0x8044E2E8 end:0x8044E350
+	.sbss       start:0x80640578 end:0x80640580
+	.sdata2     start:0x80642E68 end:0x80642E70
 
-src/.unsorted/803872DC.cpp:
+libs/nw4r/src/lyt/lyt_textBox.cpp:
 	.text       start:0x803872DC end:0x80387EB4
 	.ctors      start:0x803E2274 end:0x803E2278
+	.data       start:0x8044E350 end:0x8044E3C8
+	.sbss       start:0x80640580 end:0x80640588
+	.sdata2     start:0x80642E70 end:0x80642E88
 
-src/.unsorted/80387EB4.cpp:
+libs/nw4r/src/lyt/lyt_window.cpp:
 	.text       start:0x80387EB4 end:0x8038A32C
 	.ctors      start:0x803E2278 end:0x803E227C
+	.data       start:0x8044E3C8 end:0x8044E480
+	.sbss       start:0x80640588 end:0x80640590
+	.sdata2     start:0x80642E88 end:0x80642EA0
 
-src/.unsorted/8038A32C.cpp:
+libs/nw4r/src/lyt/lyt_bounding.cpp:
 	.text       start:0x8038A32C end:0x8038A3D8
 	.ctors      start:0x803E227C end:0x803E2280
+	.data       start:0x8044E480 end:0x8044E4E8
+	.sbss       start:0x80640590 end:0x80640598
 
-src/.unsorted/8038A3D8.cpp:
+libs/nw4r/src/lyt/lyt_material.cpp:
 	.text       start:0x8038A3D8 end:0x8038D388
+	.data       start:0x8044E4E8 end:0x8044E550
+	.sdata2     start:0x80642EA0 end:0x80642EC0
+	.sbss2      start:0x80643048 end:0x80643050
 
 libs/nw4r/src/lyt/lyt_texMap.cpp:
 	.text       start:0x8038D388 end:0x8038D688
@@ -3159,8 +3186,10 @@ libs/nw4r/src/lyt/lyt_drawInfo.cpp:
 	.data       start:0x8044E550 end:0x8044E560
 	.sdata2     start:0x80642ED8 end:0x80642EE0
 
-src/.unsorted/8038D73C.cpp:
+libs/nw4r/src/lyt/lyt_animation.cpp:
 	.text       start:0x8038D73C end:0x8038E2E0
+	.data       start:0x8044E560 end:0x8044E580
+	.sdata2     start:0x80642EE0 end:0x80642F00
 
 libs/nw4r/src/lyt/lyt_resourceAccessor.cpp:
 	.text       start:0x8038E2E0 end:0x8038E338
