@@ -315,6 +315,16 @@ struct GSmtx : public _UnkMatrixBase {
         MTXCopy(other, mMatrix);
     }
 
+    explicit GSmtx(bool identity) {
+        if (identity) {
+            setIdentity();
+        }
+    }
+
+    explicit GSmtx(const GSvec &scale) {
+        setScale(scale);
+    }
+
     GSmtx(GSvec scale, GSvec trans) {
         MTXScale(mMatrix, scale.x, scale.y, scale.z);
         MTXTransApply(mMatrix, mMatrix, trans.x, trans.y, trans.z);
@@ -388,6 +398,12 @@ struct GSmtx : public _UnkMatrixBase {
 
     void setRotRad(char axis, f32 rad) {
         MTXRotRad(mMatrix, axis, rad);
+    }
+
+    void rotate(char axis, f32 rad) {
+        GSmtx rotation;
+        rotation.setRotRad(axis, rad);
+        preConcat(rotation);
     }
 
     void setRotAxisRad(const GSvec &axis, f32 rad) {

@@ -1499,6 +1499,9 @@ src/.unsorted/80220DC4.cpp:
 src/.unsorted/802233C8.cpp:
 	.text       start:0x802233C8 end:0x80223694
 	.ctors      start:0x803E2104 end:0x803E2108
+	.bss        start:0x804932B0 end:0x80493310
+	.sbss       start:0x8063F580 end:0x8063F588
+	.sdata2     start:0x80642220 end:0x80642228
 
 src/gs/math/GSmtx44.cpp:
 	.text       start:0x80223694 end:0x802236C0
