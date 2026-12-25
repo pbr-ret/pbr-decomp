@@ -1,5 +1,6 @@
 #include ".unsorted/80050324.hpp"
 
+#include ".unsorted/8000748C.hpp"
 #include ".unsorted/800097D8.hpp"
 #include ".unsorted/8000ADC0.hpp"
 #include ".unsorted/80032FE8.hpp"
@@ -8,7 +9,10 @@
 #include ".unsorted/8005A588.hpp"
 #include ".unsorted/80158E50.hpp"
 #include ".unsorted/8015D390.hpp"
+#include ".unsorted/80162784.hpp"
+#include ".unsorted/80162B70.hpp"
 #include ".unsorted/801E07E8.hpp"
+#include ".unsorted/80225E44.hpp"
 #include ".unsorted/8024052C.hpp"
 #include ".unsorted/80249D38.hpp"
 #include ".unsorted/80250F18.hpp"
@@ -471,15 +475,19 @@ enum {
     BACKGROUND_SHOWN  = 2,
 };
 
+/* 0x8063EB28 */ static s32 lbl_8063EB28;
 // TODO State of the title.
 /* 0x8063EB2C */ static u32 lbl_8063EB2C;
 /* 0x8063EB30 */ static u32 lbl_8063EB30;
 /* 0x8063EB44 */ static Unk8015F690 *lbl_8063EB44;
+/* 0x8063EB48 */ static u8 lbl_8063EB48;
 /* 0x8063EB4C */ static u32 lbl_8063EB4C;
 
 /* 0x80475338 */ Unk80475338 lbl_80475338;
 /* 0x8063D488 */ Unk80475338 *lbl_8063D488 = &lbl_80475338;
+/* 0x8063D48C */ static u8 lbl_8063D48C = 1;
 /* 0x8063D48D */ static u8 lbl_8063D48D = 1;
+/* 0x8063D48E */ static u8 lbl_8063D48E = 1;
 
 // No layout.
 #define LAYOUT_NONE -1
@@ -503,24 +511,86 @@ enum {
 };
 /* 0x804753B0 */ static void *lbl_804753B0[16];
 
-extern "C" {
+static void fn_80053770();
+static void fn_80053C48(s16 handle, Unk8025402C *element);
+static void fn_80053D24(s16 handle, Unk802540F8 *element);
+static void fn_80053DF4(s16 handle, Unk8025402C *element);
+static void fn_80053FE8(s16 handle, Unk8025402C *element);
+static void fn_80054054(s16 handle, Unk802540F8 *element);
+static void fn_800540C4(s16 handle, Unk8025402C *element);
+static void fn_80054154(s16 handle, Unk802540F8 *element);
+static void fn_80054200(s16 handle);
+static void fn_80054210(s16 handle, Unk8025402C *element);
+static void fn_800543C0(s16 handle, Unk802540F8 *element);
 
-extern u8 lbl_8040AEA4[];
-
-void fn_80052060(u8 *p) {
-    *(u8 **)(p + 0x0) = lbl_8040AEA4;
-}
-void fn_800520B0(void) {}
-void fn_8005376C(void) {}
-}
-
-// TODO fn_80052070, fn_800520B4, fn_80052350 and fn_80053650 are not here yet: they are members of the floor module
-// FloorModule_MenuTitle, whose base class no header declares.
+/* 0x8063EB50 */ static FloorModule_MenuTitle lbl_8063EB50;
+/* 0x80475408 */ static Unk80225E44 lbl_80475408(2000, &lbl_8063EB50);
 
 // TODO Name: returns count, a number of frames at 60 frames a second, scaled to the frame rate of the game.
 static inline int scaleFrameCount(f32 count) {
     return 0.5f + count * lbl_8063D988;
 }
+
+extern "C" {
+extern u8 __vt__21FloorModule_MenuTitle[];
+
+// TODO Stub of the constructor of FloorModule_MenuTitle. The real one adds a copy of the destructor of
+// FloorModuleInterface to the object. The linker drops that copy and symbols.txt does not have it.
+void __ct__21FloorModule_MenuTitleFv(u8 **arg0) {
+    *arg0 = __vt__21FloorModule_MenuTitle;
+}
+}
+
+FloorModule_MenuTitle::~FloorModule_MenuTitle() {}
+
+// TODO Name
+void FloorModule_MenuTitle::fn_80169888(u32, u32) {}
+
+// TODO Name: loads the title.
+void FloorModule_MenuTitle::fn_801698C0(u32, u32) {
+    GSfsys::loadFsys(1000);
+    lbl_8063EB4C = 0;
+    lbl_8063EB2C = 0;
+    if (lbl_8063D48C) {
+        lbl_8063EB28 = fn_80253F6C(NULL, fn_80053770, -1);
+        lbl_804753B0[0] = fn_80055D98(1000, 0x0B3E1A00);
+        lbl_804753B0[1] = fn_80055D98(14, 0x044C1A00);
+        lbl_804753B0[2] = fn_80055D98(14, 0x19A51A00);
+        lbl_804753B0[3] = fn_80055D98(1000, 0x0B3C1A00);
+        lbl_804753B0[4] = fn_80055D98(1000, 0x0B3D1A00);
+        lbl_804753B0[5] = fn_80055D98(1000, 0x27611A00);
+        lbl_8040ACB0[0] = fn_80253C38(lbl_804753B0[0], NULL, fn_80053C48, fn_80053D24, 0xFFFFFFFF, 0, TRUE, 0);
+        lbl_8040ACB0[1] = fn_80253C38(lbl_804753B0[1], NULL, fn_80053FE8, fn_80054054, 0xFFFFFFFF, 0, TRUE, 0);
+        lbl_8040ACB0[2] = fn_80253C38(lbl_804753B0[2], NULL, fn_800540C4, fn_80054154, 0xFFFFFFFF, 0, TRUE, 0);
+        lbl_8040ACB0[3] = fn_80253C38(lbl_804753B0[3], fn_80054200, fn_80054210, fn_800543C0, 0xFFFFFFFF, 0, TRUE, 0);
+        lbl_8040ACB0[4] = fn_80253C38(lbl_804753B0[4], NULL, fn_80053DF4, NULL, 0xFFFFFFC0, 0, TRUE, 0);
+        lbl_8040ACB0[5] = fn_80253C38(lbl_804753B0[5], NULL, NULL, NULL, 0xFFFFFFFF, 0, TRUE, 0);
+    }
+    fn_80057558();
+    fn_800576B0();
+    if (lbl_8063D48E) {
+        lbl_8063EB2C = 13;
+        lbl_8063D48E = 0;
+        lbl_8063D488->fn_80055280();
+        lbl_8063D488->fn_80054A34(0);
+        lbl_8063EB48 = 1;
+    } else {
+        lbl_8063EB2C = 14;
+        fn_800562BC();
+        if (lbl_8063D48C == 0) {
+            lbl_8063EB2C = 52;
+        } else {
+            lbl_8063D488->fn_80054A34(0);
+        }
+    }
+    lbl_8063D488->fn_80054498();
+    fn_80162FD4();
+    fn_80007564(1);
+    fn_80162940(0x261, 1, 1);
+}
+
+// TODO fn_80169E88 is not here yet: it needs a const accessor for GSvideo::_a0, and GSvideo::_unkCondition1 const. It
+// runs the states from 14 on, except 29.
 
 // TODO Name: applies the announcer's voice setting, and turns the pointer off when the Wii Remote is held sideways.
 static inline void applySettings() {
@@ -533,11 +603,41 @@ static inline void applySettings() {
     }
 }
 
-// TODO Only fn_800520B4 uses fn_80053770 and the layout callbacks from fn_80053C48 to fn_800543C0. They can be static
-// once it is here.
+// TODO Name: frees the title.
+void FloorModule_MenuTitle::fn_80169E8C(u32, u32) {
+    if (lbl_8063D48C) {
+        fn_80253CCC(lbl_8040ACB0[0]);
+        fn_80253CCC(lbl_8040ACB0[1]);
+        fn_80253CCC(lbl_8040ACB0[2]);
+        fn_80253CCC(lbl_8040ACB0[3]);
+        fn_80253CCC(lbl_8040ACB0[4]);
+        fn_80253CCC(lbl_8040ACB0[5]);
+        fn_80055E30(lbl_804753B0[0]);
+        fn_80055E30(lbl_804753B0[1]);
+        fn_80055E30(lbl_804753B0[2]);
+        fn_80055E30(lbl_804753B0[3]);
+        fn_80055E30(lbl_804753B0[4]);
+        fn_80055E30(lbl_804753B0[5]);
+        for (int i = 0; i < 6; i++) {
+            lbl_8040ACB0[i] = LAYOUT_NONE;
+            lbl_804753B0[i] = NULL;
+        }
+        fn_80253F8C(lbl_8063EB28);
+        lbl_8063EB28 = -1;
+    }
+    lbl_8063D488->fn_80054730();
+    lbl_8063D488->fn_80054914();
+    lbl_8063EB44 = NULL;
+    GSfsys::fn_80249890(1000);
+    GScache::freeFsysCacheEntries(1000);
+    fn_80007564(1);
+}
+
+// TODO Name
+void FloorModule_MenuTitle::fn_8016A088(u32, u32) {}
 
 // TODO Name: draws the messages of the title and runs its states up to 13, and the state 29.
-void fn_80053770() {
+static void fn_80053770() {
     fn_80234BF8(GSrender::sInstance, 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 100000.0f);
     switch (lbl_8063EB2C) {
         case 1:
@@ -677,7 +777,7 @@ static inline void setText(s16 handle, Unk8025402C *element, u32 message) {
 }
 
 // TODO Name: sets the texts of the layout 0, the three buttons.
-void fn_80053C48(s16 handle, Unk8025402C *element) {
+static void fn_80053C48(s16 handle, Unk8025402C *element) {
     int id;
     fn_80253E8C(handle, element, 3, &id);
     switch (id) {
@@ -688,7 +788,7 @@ void fn_80053C48(s16 handle, Unk8025402C *element) {
 }
 
 // TODO Name: gives the corners of the three buttons of the layout 0 to 800598F8.
-void fn_80053D24(s16 handle, Unk802540F8 *element) {
+static void fn_80053D24(s16 handle, Unk802540F8 *element) {
     int id;
     Unk80058FD4 quad;
     fn_80253EDC(handle, element, 3, &id);
@@ -709,7 +809,7 @@ void fn_80053D24(s16 handle, Unk802540F8 *element) {
 }
 
 // TODO Name: sets the texts of the layout 4, for the setting _4c of fn_8015F690.
-void fn_80053DF4(s16 handle, Unk8025402C *element) {
+static void fn_80053DF4(s16 handle, Unk8025402C *element) {
     u16 messages[3][3] = {
         {0x5096, 0x509A, 0x509B},
         {0x5097, 0x509B, 0x509A},
@@ -747,7 +847,7 @@ void fn_80053DF4(s16 handle, Unk8025402C *element) {
 }
 
 // TODO Name: sets the texture of the layout 1.
-void fn_80053FE8(s16 handle, Unk8025402C *element) {
+static void fn_80053FE8(s16 handle, Unk8025402C *element) {
     int id;
     fn_80253E8C(handle, element, 3, &id);
     switch (id) {
@@ -756,7 +856,7 @@ void fn_80053FE8(s16 handle, Unk8025402C *element) {
 }
 
 // TODO Name: gives the corners of the button of the layout 1 to 800598F8.
-void fn_80054054(s16 handle, Unk802540F8 *element) {
+static void fn_80054054(s16 handle, Unk802540F8 *element) {
     int id;
     Unk80058FD4 quad;
     fn_80253EDC(handle, element, 3, &id);
@@ -769,7 +869,7 @@ void fn_80054054(s16 handle, Unk802540F8 *element) {
 }
 
 // TODO Name: sets the text of the layout 2, except in the states 50 to 52.
-void fn_800540C4(s16 handle, Unk8025402C *element) {
+static void fn_800540C4(s16 handle, Unk8025402C *element) {
     int id;
     fn_80253E8C(handle, element, 3, &id);
     switch (id) {
@@ -782,7 +882,7 @@ void fn_800540C4(s16 handle, Unk8025402C *element) {
 }
 
 // TODO Name: other element callback of the layout 2.
-void fn_80054154(s16, Unk802540F8 *) {}
+static void fn_80054154(s16, Unk802540F8 *) {}
 
 // TODO Name: hides the layouts of the title.
 void fn_80054158() {
@@ -799,12 +899,12 @@ void fn_800541AC() {
 }
 
 // TODO Name: moves the layout 3.
-void fn_80054200(s16 handle) {
+static void fn_80054200(s16 handle) {
     fn_80253E10(handle, 4, 60.0f);
 }
 
 // TODO Name: shows a text from a buffer of lbl_8063D488.
-void fn_80054210(s16 handle, Unk8025402C *element) {
+static void fn_80054210(s16 handle, Unk8025402C *element) {
     int id;
     fn_80253E8C(handle, element, 3, &id);
     Unk80250F18_88 *value;
@@ -850,7 +950,7 @@ void fn_80054210(s16 handle, Unk8025402C *element) {
 }
 
 // TODO Name: gives the corners of the three buttons of the layout 3 to 800598F8.
-void fn_800543C0(s16 handle, Unk802540F8 *element) {
+static void fn_800543C0(s16 handle, Unk802540F8 *element) {
     int id;
     Unk80058FD4 quad;
     fn_80253EDC(handle, element, 3, &id);
@@ -870,8 +970,8 @@ void fn_800543C0(s16 handle, Unk802540F8 *element) {
     }
 }
 
-// TODO Name: fn_80052350 calls it with 0 to 3, and fn_80161208 with the index of the save that it clears. The argument
-// is probably the index of one of the four saves.
+// TODO Name: FloorModule_MenuTitle::fn_80169E88 calls it with 0 to 3, and fn_80161208 with the index of the save that
+// it clears. The argument is probably the index of one of the four saves.
 void fn_80054490(int) {}
 
 // TODO Name: called with the opacity of the states 2 to 7 of the title.
@@ -964,7 +1064,7 @@ void Unk80475338::fn_80054730() {
     }
 }
 
-// TODO Name: fn_80052350 plays the animations of the title on the object it returns.
+// TODO Name: FloorModule_MenuTitle::fn_80169E88 plays the animations of the title on the object it returns.
 GSobject *Unk80475338::fn_800547F4() {
     return mObject;
 }
@@ -1007,7 +1107,7 @@ void Unk80475338::fn_80054914() {
     }
 }
 
-// TODO Name: fn_80052350 plays the animations of the button prompt on the object it returns.
+// TODO Name: FloorModule_MenuTitle::fn_80169E88 plays the animations of the button prompt on the object it returns.
 GSobject *Unk80475338::fn_8005498C() {
     return mButtonObject;
 }
@@ -1132,12 +1232,13 @@ void Unk80475338::fn_80055064() {
     mBackgroundState = BACKGROUND_NONE;
 }
 
-// TODO Name: fn_80052350 and fn_80105298 play the animations of the background on the object it returns.
+// TODO Name: FloorModule_MenuTitle::fn_80169E88 and fn_80105298 play the animations of the background on the object it
+// returns.
 GSobject *Unk80475338::fn_80055278() {
     return mBackgroundObject;
 }
 
-// TODO Name: fn_800520B4 calls it the first time that the title is loaded.
+// TODO Name: FloorModule_MenuTitle::fn_801698C0 calls it the first time that the title is loaded.
 void Unk80475338::fn_80055280() {
     mScene = NULL;
     mButtonScene = NULL;
@@ -1199,11 +1300,4 @@ void Unk80475338::fn_800553F4() {
 void Unk80475338::fn_80055428() {
     GScache::freeFsysCacheEntries(lbl_803FB7BC[fn_80058BA4()]);
     GSfsys::fn_80249890(lbl_803FB7BC[fn_80058BA4()]);
-}
-
-extern "C" {
-
-s32 fn_80055474(void) {
-    return 0;
-}
 }

@@ -8,6 +8,31 @@ namespace gsapi {
 
 class FloorModuleList;
 
+// Name known from RTTI. fn_8022773C calls the functions 0x0C to 0x1C, and so do fn_80226020, fn_8022604C, fn_80226094,
+// fn_802260DC and fn_80226124, on the module of the Unk80225E44 they receive. The names are those of the
+// FloorModule_BattleMain overrides. Every module overrides these five, so the game has no body for them. They are not
+// pure: the vtable of a base with only pure and inline functions would keep a copy of fn_80055474 in 8000A7C4.cpp.
+// size: 0x4
+class FloorModuleInterface {
+public:
+    // vtable pointer: 0x0
+    /* 0x08 */ virtual ~FloorModuleInterface() {}
+    /* 0x0C */ virtual void fn_80169888(u32 id, u32 arg1);
+    /* 0x10 */ virtual void fn_801698C0(u32 id, u32 arg1);
+    /* 0x14 */ virtual void fn_80169E88(u32 id, u32 arg1);
+    /* 0x18 */ virtual void fn_80169E8C(u32 id, u32 arg1);
+    /* 0x1C */ virtual void fn_8016A088(u32 id, u32 arg1);
+    // Probably inline in the original. 8000A7C4.cpp holds the copies of these four, and defines them.
+    /* 0x20 */ virtual void fn_8000AA94(s32 arg0, void *buffer, u32 size);
+    /* 0x24 */ virtual void fn_8000AA90(s32 arg0, void *buffer, u32 size);
+    /* 0x28 */ virtual s32 fn_8000AA88(s32 arg0);
+    /* 0x2C */ virtual u32 fn_8000AA80();
+    // TODO Name: the override of FloorGlobalFuntion returns the name of its class.
+    /* 0x30 */ virtual const char *fn_80055474() {
+        return NULL;
+    }
+};
+
 // Name known from RTTI. Every virtual function is pure; the names are those of the PBRFloor overrides.
 // size: 0x4
 class GSfloor {
