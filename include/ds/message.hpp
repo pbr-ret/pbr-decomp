@@ -28,6 +28,7 @@ BOOL fn_803DFEAC(u32 bankID, u32 entryID, const u16 **text, s32 *length);
 void fn_803DFF20(u32 bankID, u32 entryID, Strbuf *str);
 Strbuf *fn_803DFFA8(u32 bankID, u32 entryID, u32 heapId);
 MessageLoader *MessageLoader_Init(u32 mode, u32 narcID, u32 bankID, u32 heapId);
+// NO_INLINE: the game calls it from MessageLoader_GetSpeciesName, where the compiler would inline it.
 void MessageLoader_Free(MessageLoader *loader) NO_INLINE;
 void MessageLoader_Get(const MessageLoader *loader, u32 entryID, u16 *dst);
 void MessageLoader_GetString(const MessageLoader *loader, u32 entryID, Strbuf *str);

@@ -15,10 +15,8 @@
 #include <cstring>
 
 // TODO Replace with proper imports
-extern "C" {
 extern const u8 gGameVersion;
 extern const u8 gGameLanguage;
-}
 
 /* lbl_80405BE0 */ static const s8 sNatureFlavorAffinities[NUM_NATURES][5] = {
     { 0,  0,  0,  0,  0},

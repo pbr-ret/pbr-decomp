@@ -1,5 +1,6 @@
 #include ".unsorted/80185AE0.hpp"
 
+#include ".unsorted/8017C980.hpp"
 #include ".unsorted/8017E3F4.hpp"
 #include ".unsorted/8018777C.hpp"
 #include ".unsorted/801BF200.hpp"
@@ -59,9 +60,6 @@ struct Unk8042163C {
     /* 0x0 */ u8 _0;
     /* 0x4 */ u8 *actions[2];
 };
-
-extern Unk8063F248 *lbl_8063F248;
-extern Unk8063F24C *lbl_8063F24C;
 
 // Advances the random seed and returns its high half.
 inline u16 randomNumber() {

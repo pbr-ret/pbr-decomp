@@ -1,5 +1,6 @@
 #include ".unsorted/801A5A54.hpp"
 
+#include ".unsorted/8017C980.hpp"
 #include ".unsorted/8017E3F4.hpp"
 #include ".unsorted/8017E954.hpp"
 #include ".unsorted/80185AE0.hpp"
@@ -17,8 +18,6 @@
 #include "ds/constants/species.hpp"
 #include "ds/constants/types.hpp"
 
-extern Unk8063F248 *lbl_8063F248;
-extern Unk8063F24C *lbl_8063F24C;
 extern Unk801C6798 lbl_804225D8[198];
 
 // TODO Hold effects of the berries eaten at a quarter of the HP or less

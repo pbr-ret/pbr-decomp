@@ -7,6 +7,7 @@
 #include ".unsorted/8017CC8C.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include ".unsorted/803DEEA4.hpp"
+#include "ds/battle/battle_main.hpp"
 #include "ds/battle/battle_system.hpp"
 #include "ds/field_battle_data_transfer.hpp"
 #include "ds/overlay_manager.hpp"
@@ -19,14 +20,10 @@
 #include "common.hpp"
 
 // TODO Replace with proper imports
-extern "C" {
-BOOL fn_803AB534(ApplicationManager *appMan, s32 *state);
-
 extern ItemData *gItemTable;
 extern u32 gLCRNGState;
 // TODO Counts the calls to LCRNG_Next; nothing decompiled reads it yet.
 extern u32 lbl_806405E4;
-}
 
 /* lbl_80405B38 */ static const u16 sMailItemIDs[NUM_MAIL_ITEMS] = {
     137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148};
@@ -346,8 +343,6 @@ u8 fn_803D9A44(Strbuf *str, void *param) {
 }
 
 // TODO Formats a battle message into the battle system's buffer and returns its text and size in bytes.
-// The call to fn_803D9E48 below is not inlined in the original.
-#pragma dont_inline on
 const u16 *fn_803D9AEC(BattleMessage *battleMsg, u32 *size) {
     const u16 *text;
     MessageLoader *msgLoader;
@@ -366,7 +361,6 @@ const u16 *fn_803D9AEC(BattleMessage *battleMsg, u32 *size) {
     *size = (Strbuf_Length(battleSys->msgBuffer) + 1) * sizeof(u16);
     return text;
 }
-#pragma dont_inline reset
 
 // TODO Accessors of a mode that fn_801697AC sets from the result of fn_80058B10; it selects battle message variants.
 s32 fn_803D9BAC() {

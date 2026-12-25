@@ -1,6 +1,7 @@
 #include "ds/battle/battle_lib.hpp"
 
 #include ".unsorted/8016EFCC.hpp"
+#include ".unsorted/8017C980.hpp"
 #include ".unsorted/8017E954.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include ".unsorted/8039A068.hpp"
@@ -21,9 +22,6 @@
 #include "ds/trainer_info.hpp"
 
 #include <cstring>
-
-extern Unk8048DFA8 *lbl_8048DFA8[4];
-extern Unk8048DFB8 *lbl_8048DFB8[4];
 
 static BOOL MoveCannotTriggerAnticipation(BattleContext *battleCtx, int move);
 
