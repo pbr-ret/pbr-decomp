@@ -9,6 +9,8 @@
 // NOTE Name known from RTTI
 // Size: 0x148
 class GSvolume : public GSnull {
+    friend class _UnkClass801FA38C;
+
 private:
     /* 0x104 */ u16 _104;
     // TODO Name. Bit 4: the vertices and face normals must be rebuilt (fn_801DFFFC)

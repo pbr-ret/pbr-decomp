@@ -1,6 +1,5 @@
 #include "gs/scene/GSlensFlare.hpp"
 
-#include ".unsorted/801FA38C.hpp"
 #include "gs/GSmath.hpp"
 #include "gs/GSmem.hpp"
 #include "gs/GSrender.hpp"
@@ -8,6 +7,7 @@
 #include "gs/render/GSrenderPass.hpp"
 #include "gs/render/GSrenderTarget.hpp"
 #include "gs/render/GStexture.hpp"
+#include "gs/scene/801FA38C.hpp"
 #include "gs/scene/GScamera.hpp"
 #include "gs/scene/GSnull.hpp"
 

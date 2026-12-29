@@ -1,6 +1,5 @@
 #include "gs/GShierarchyModule.hpp"
 
-#include ".unsorted/801FA38C.hpp"
 #include ".unsorted/80204058.hpp"
 #include ".unsorted/8021D0E0.hpp"
 #include "gs/GSobject.hpp"
@@ -9,6 +8,7 @@
 #include "gs/render/80235A74.hpp"
 #include "gs/render/GSrenderTarget.hpp"
 #include "gs/render/GStexture.hpp"
+#include "gs/scene/801FA38C.hpp"
 #include "gs/scene/GSmodel.hpp"
 
 #include <cstring>
