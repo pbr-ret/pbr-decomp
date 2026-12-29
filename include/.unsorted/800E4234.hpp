@@ -98,7 +98,7 @@ u8 fn_800E63E4(s32 arg0);
 u8 fn_800E644C();
 void fn_800E6460(u8 arg0);
 void fn_800E6478();
-void fn_800E6498(u8 arg0);
+void fn_800E6498(u8 arg0, GStexture *texture);
 u8 fn_800E64BC(u32 index);
 void fn_800E64E0();
 void fn_800E695C(GStexture *texture, BOOL arg1);

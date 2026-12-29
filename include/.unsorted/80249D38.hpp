@@ -94,7 +94,7 @@ struct Unk8024AA80 {
 
 typedef void (*Unk80249D38Callback0)(Unk8015AAF0 *track);
 typedef void (*Unk80249D38Callback1)(s32 id, const void *data);
-typedef u32 (*Unk80249D38Callback2)(u32 id);
+typedef u32 (*Unk80249D38Callback2)(s32 id);
 
 // The texts of the game: the tables of texts, the bitmap fonts with a cache of their glyphs in a texture, the font made
 // of polygons, and the texts on screen.

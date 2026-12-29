@@ -1,5 +1,6 @@
 #pragma once
 
+#include <nw4r/snd.h>
 #include <revolution/types.h>
 
 // The 0x100-byte object passed to fn_802565C0, fn_80256850 and the other functions of this unit.
@@ -16,5 +17,6 @@ struct Unk80256850 {
     /* 0xFC */ int _fc;
 };
 
+void fn_802544D8(nw4r::snd::OutputMode mode);
 void fn_80256880(Unk80256850 *arg0, u8 arg1, f32 arg2, int arg3);
 int fn_80256C34(Unk80256850 *arg0);

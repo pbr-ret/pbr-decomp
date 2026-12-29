@@ -1,5 +1,6 @@
 #include ".unsorted/8019A8B0.hpp"
 
+#include ".unsorted/8017C980.hpp"
 #include ".unsorted/8017E954.hpp"
 #include ".unsorted/8019BEC4.hpp"
 #include ".unsorted/801BF200.hpp"
@@ -12,8 +13,6 @@
 #include "gs/GSmath.hpp"
 
 #include "common.hpp"
-
-extern Unk8063F248 *lbl_8063F248;
 
 // Advances the random seed and returns its high half.
 inline u16 randomNumber() {

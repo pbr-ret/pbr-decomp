@@ -424,7 +424,7 @@ void fn_800E9F50(u32 arg0) {
 
 // TODO The result of the screen: 0xFFFF open, 0x8000 left without a choice, 0x4000 not open, or the place of the chosen
 // Pokemon.
-s32 fn_800EA338() {
+u16 fn_800EA338() {
     if (lbl_8047DAE0._00ae == 0xFFFF) {
         return 0xFFFF;
     }
@@ -4435,7 +4435,7 @@ u16 fn_800F78A4(u32 arg0) {
 
 // TODO Changes the bits of the Pokemon: 0 sets those of the party, 2 clears all, 3 and 4 set and clear the one of a
 // Pokemon of the boxes, 5 and 6 the one of a party member.
-void fn_800F796C(u32 arg0, u32 arg1) {
+void fn_800F796C(u32 arg0, u16 arg1) {
     switch (arg0) {
         case 0: lbl_8047DAE0._00d0_6_1 = arg1; break;
         case 1: break;
@@ -4443,8 +4443,8 @@ void fn_800F796C(u32 arg0, u32 arg1) {
             lbl_8047DAE0._00d0_6_1 = 0;
             memset(lbl_8047DAE0._27a8, 0, sizeof(lbl_8047DAE0._27a8));
             break;
-        case 3: lbl_8047DAE0._27a8[(u16)arg1 >> 3] |= 1 << (arg1 & 7); break;
-        case 4: lbl_8047DAE0._27a8[(u16)arg1 >> 3] &= ~(1 << (arg1 & 7)); break;
+        case 3: lbl_8047DAE0._27a8[arg1 >> 3] |= 1 << (arg1 & 7); break;
+        case 4: lbl_8047DAE0._27a8[arg1 >> 3] &= ~(1 << (arg1 & 7)); break;
         case 5: lbl_8047DAE0._00d0_6_1 |= 1 << arg1; break;
         case 6: lbl_8047DAE0._00d0_6_1 &= ~(1 << arg1); break;
     }

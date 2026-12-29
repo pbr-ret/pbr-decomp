@@ -168,7 +168,7 @@ void fn_8007C3E0(BOOL arg0);
 u32 fn_8007C6D0();
 u8 fn_8007C6D4();
 void fn_8007C734(u32 arg0, u32 arg1, u32 arg2, BOOL arg3);
-void fn_8007C80C(u16 *arg0);
+void fn_8007C80C(Unk80058EA0 *arg0);
 u8 fn_8007C810(int team);
 BOOL fn_8007CD68();
 u8 fn_8007CE48(u32 arg0);

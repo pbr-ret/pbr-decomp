@@ -1,17 +1,18 @@
 #include ".unsorted/8038F424.hpp"
 
+#include ".unsorted/8038F1CC.hpp"
 #include "decomp.h"
 
 // TODO Each class was probably a source file of its own: the getters that return 0.0f belong to four classes, and each
 // class has its own copy of the constant.
-// TODO fn_8038F424, the first function of this unit, is not written: it is the implicit destructor of Unk8063CE34,
-// which the compiler emits after the static initializer of 8038F1CC.
 
 // Turns a pointer that holds an offset from base into an address.
 template <typename T>
 static inline void AddBase(T *&pointer, u32 base) {
     pointer = (T *)((u32)pointer + base);
 }
+
+Unk8063CE34::~Unk8063CE34() {}
 
 Unk8038F600::Unk8038F600(DataTableHeader *data) {
     mData = NULL;

@@ -274,7 +274,7 @@ int fn_8000B210(int a, int b, f32 f) {
 }
 
 // TODO Returns lbl_8063D328.
-u8 fn_8000B2C8() {
+BOOL fn_8000B2C8() {
     return lbl_8063D328;
 }
 

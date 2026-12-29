@@ -29,6 +29,7 @@
 
 // Start of a message of fn_8034C1C4: lbl_8063E580, type, number of the message and next number that is expected.
 #define MESSAGE_TYPE_OFFSET 2
+#define MESSAGE_NUMBER_OFFSET 3
 #define MESSAGE_NEXT_NUMBER_OFFSET 5
 #define MESSAGE_SHORT_HEADER_SIZE 3 // of a message without a number
 #define MESSAGE_HEADER_SIZE 7
@@ -64,6 +65,7 @@
 
 #define KEY_COUNT 154
 #define CRC32_POLYNOMIAL 0xEDB88320
+#define CRC8_POLYNOMIAL 0x07
 // Version of the SBCM commands ("Got different version SBcommand."), also the value of the keys VER and dwc_mver.
 #define SB_COMMAND_VERSION 3
 
@@ -82,6 +84,7 @@ extern Unk8031D4B0 *lbl_806402F8;
 extern Unk8031E1E8 *lbl_806402FC;
 extern Unk8031D528 *lbl_80640300;
 extern Unk8031F4AC *lbl_80640308;
+extern s32 lbl_8064030C;
 extern Unk80320E98 *lbl_80640310;
 extern Unk80322E90 *lbl_80640318;
 extern s32 lbl_8064031C;
@@ -115,11 +118,15 @@ extern s32 lbl_80640370;   // buffer that fn_8034DB4C used last
 extern char lbl_80620C60[2][22];
 extern Unk8034E5C0 *lbl_8063E5A8; // lbl_8044B608
 extern Unk8034E5C0 lbl_8044B608;
+extern char lbl_8044B5E0[33];               // text of 32 characters, from which fn_80348644 takes two
+extern char lbl_8044BFF8[];                 // characters that fn_80354A68 sends as they are
 extern u32 lbl_80620C90[OWN_ADDRESS_COUNT]; // own IP addresses
 extern char lbl_80620CA8[64];               // host in place of "%s.master.gs.nintendowifi.net". No code writes it
 extern s32 lbl_80640378;                    // number of addresses in lbl_80620C90
 extern const char *lbl_8044BB78[254];       // names of the keys
 extern char lbl_80620CE8[256];
+extern char lbl_80620DE8[256];
+extern char lbl_80620EE8[256];
 extern s32 lbl_8063E650;   // number of bytes to read at once when the speed is limited
 extern s32 lbl_8063E654;   // time in ms between two reads when the speed is limited
 extern u16 lbl_80640380;   // port to connect to with lbl_80640384
@@ -145,7 +152,12 @@ extern s32 lbl_806403B8;           // last integer of the functions from fn_8035
 extern f64 lbl_806403C0;           // last floating-point number of the same functions
 extern Unk80336828 **lbl_806403C8; // table for the functions that get none. No code writes it
 extern Unk80359D64 *lbl_806403D0;  // object for the functions that get none. No code writes it
+extern char *lbl_806403D4;         // received text
+extern s32 lbl_806403D8;           // size of its memory, without the end
+extern s32 lbl_806403DC;           // its length
 extern s32 lbl_8063E6F0;           // socket for "gamestats.gs.nintendowifi.net", or -1
+extern const char *lbl_8063E6F4;   // characters for changeText
+extern char lbl_8044C318[16];      // "\0rojectAphex"; no code writes the first letter
 extern Unk80335EE8 *lbl_806403E4;  // Unk80359C10
 extern s32 lbl_806403E8;           // buffer that getText used last
 extern char lbl_80620FE8[2][256];
@@ -549,6 +561,49 @@ void fn_8031D280(s32 id) {
     }
 }
 
+// TODO Turns a ghttp error into an error and a code for fn_8031C580 ("Main, DWCGHTTP error"); returns the ghttp error.
+s32 fn_8031D2FC(s32 result) {
+    s32 code = -98000;
+    s32 error = 7;
+
+    if (result == 0) {
+        return 0;
+    }
+    fn_8031CB34(DWC_ERROR, "Main, DWCGHTTP error %d\n", result);
+    switch (result) {
+        case -7: code -= 800; break;
+        case -6: code -= 810; break;
+        case -5: code -= 840; break;
+        case -4:
+        case -3:
+        case -2: code -= 820; break;
+        case -1: code -= 830; break;
+        case 1:
+        case 20:
+            error = 9;
+            code -= 1;
+            break;
+        case 2:  code -= 840; break;
+        case 3:  code -= 850; break;
+        case 4:  code -= 30; break;
+        case 5:  code -= 50; break;
+        case 6:
+        case 11:
+        case 12: code -= 20; break;
+        case 7:  code -= 860; break;
+        case 8:
+        case 9:
+        case 10: code -= 870; break;
+        case 13:
+        case 14: code -= 880; break;
+        case 15: code -= 890; break;
+        case 16: code -= 900; break;
+        case 17: code -= 910; break;
+    }
+    fn_8031C580(error, code);
+    return result;
+}
+
 // TODO Takes an entry out of the list lbl_806402F0 and frees it.
 void fn_8031D424(Unk8031CF8C *entry) {
     Unk8031CF8C *previous;
@@ -655,6 +710,16 @@ s32 fn_8031E0B0(s32 idx, void *data, s32 size, s32 arg3) {
 // TODO cn_sockerror, from its assertion; socket error callback of fn_8031E1E8.
 void fn_8031E144(Unk80349DE8 *socket) {
     OSPanic("dwc_lanmatch.c", 424, "cn_sockerror\n");
+}
+
+// TODO CBServerBrowsing, from the message it prints; callback that fn_8031D528 gives to fn_8035E3B8.
+void fn_8031E160(Unk8035E8B0 *browser, Unk8035E3B8Event event, Unk8035D660 *server, void *param) {
+    fn_8031CB34(DWC_INFO, "CBServerBrowsing:(%d)\n", event);
+    switch (event) {
+        case UNK_8035E3B8_END:     lbl_806402F8->_008._04 = TRUE; return;
+        case UNK_8035E3B8_NO_KEYS: return;
+        case UNK_8035E3B8_REMOVED: return;
+    }
 }
 
 // TODO QR2 callback that fn_8031D528 sets.
@@ -1044,11 +1109,13 @@ void fn_8031F7F0(s32 error, s32 code) {
 }
 
 // TODO Buddy request callback, from the message it prints; looks the sender up with fn_80320A10 as the callback.
-void fn_8031F888(Unk8033DB54 **arg0, Unk8031F888 *arg1) {
-    fn_8031CB34(DWC_UPDATE_SV, "Received buddy request from %u\n", arg1->_000);
+void fn_8031F888(Unk8033DB54 **arg0, void *arg1, void *param) {
+    Unk8031F888 *request = static_cast<Unk8031F888 *>(arg1);
+
+    fn_8031CB34(DWC_UPDATE_SV, "Received buddy request from %u\n", request->_000);
     if (lbl_80640308->_1C != NULL) {
         fn_8031CB34(DWC_UPDATE_SV, "Begin to search gpInfo.\n");
-        fn_8033D13C(arg0, arg1->_000, 0, 0, fn_80320A10, NULL);
+        fn_8033D13C(arg0, request->_000, 0, 0, fn_80320A10, NULL);
     }
 }
 
@@ -1078,6 +1145,80 @@ void fn_8031FC10() {
 // TODO Drops the state of the friend list; fn_80321E84 calls it.
 void fn_8031FD68(void) {
     lbl_80640308 = NULL;
+}
+
+// TODO Reads the status of a friend; returns FALSE when the friend is not a buddy.
+BOOL fn_803203F0(const Unk803331D0 *friendData, Unk8033D5AC *status) {
+    s32 idx = 0;
+    s32 profileId;
+    u8 isRead;
+
+    if (lbl_80640308 == NULL || !fn_80321BD4()) {
+        return FALSE;
+    }
+    profileId = fn_803336FC(fn_803211B4(), friendData);
+    if (profileId > 0 && fn_8033D6FC(lbl_80640308->_04, profileId, &idx) != 0) {
+        return FALSE;
+    }
+    if (profileId <= 0 || idx == -1) {
+        return FALSE;
+    }
+    isRead = fn_8033D5AC(lbl_80640308->_04, idx, status) == 0;
+    return isRead;
+}
+
+// Sets the last error after a "persistent error", resets the state of the stats server and calls _50.
+static inline void stopStats(s32 error, s32 code) {
+    if (lbl_80640308 == NULL || error == 0) {
+        return;
+    }
+    fn_8031C580(error, code);
+    fn_80358364();
+    lbl_8064030C = 0;
+    if (lbl_80640308 != NULL) {
+        lbl_80640308->_24 = 0;
+    }
+    if (lbl_80640308->_50 != NULL) {
+        lbl_80640308->_50(error, lbl_80640308->_54);
+    }
+}
+
+// TODO Converts a "persistent error" for stopStats when lbl_8064030C is 1; returns the error.
+s32 fn_803205E4(s32 error) {
+    s32 type;
+    s32 code;
+
+    if (error == 0) {
+        return 0;
+    }
+    fn_8031CB34(DWC_ERROR, "Friend, persistent error %d\n", error);
+    switch (error) {
+        case 1:
+            type = 6;
+            code = -50;
+            break;
+        case 2:
+            type = 6;
+            code = -30;
+            break;
+        case 3:
+            type = 6;
+            code = -20;
+            break;
+        case 5:
+            type = 6;
+            code = -40;
+            break;
+        case 7:
+            type = 6;
+            code = -70;
+            break;
+    }
+    // The switch gives type and code no value for a result that it does not list, as in the game.
+    if (lbl_8064030C == 1) {
+        stopStats(type, code - 92000);
+    }
+    return error;
 }
 
 // TODO Starts the login of lbl_80640310 when fn_80321554 accepts it.
@@ -1127,6 +1268,181 @@ BOOL fn_80321BD4() {
         return TRUE;
     }
     return FALSE;
+}
+
+// TODO DWC_InitFriendsMatch, from the message it prints.
+void fn_80321BFC(void *control,
+                 Unk80333578 *loginIds,
+                 s32 arg2,
+                 const char *arg3,
+                 const char *arg4,
+                 s32 arg5,
+                 s32 arg6,
+                 Unk803331D0 *friendList,
+                 s32 friendCount) {
+    s32 length;
+
+    fn_8031CB34(DWC_DEBUG, "!!DWC_InitFriendsMatch() was called!!\n");
+    lbl_80640318 = static_cast<Unk80322E90 *>(fn_8031C8EC(4, sizeof(Unk80322E90)));
+    memset(lbl_80640318, 0, sizeof(Unk80322E90));
+    fn_8031C550();
+    lbl_80640318->_000 = NULL;
+    lbl_80640318->_004._0 = fn_80326A5C;
+    lbl_80640318->_004._4 = fn_80323E20;
+    lbl_80640318->_004._8 = fn_80323E24;
+    lbl_80640318->_004._C = fn_80324278;
+    lbl_80640318->_014 = arg5 != 0 ? arg5 : 0x2000;
+    lbl_80640318->_018 = arg6 != 0 ? arg6 : 0x2000;
+    lbl_80640318->_01C = NULL;
+    lbl_80640318->_020 = loginIds;
+    lbl_80640318->_024 = 0;
+    lbl_80640318->_028 = 0;
+    lbl_80640318->_02C = 0;
+    lbl_80640318->_02D = 0;
+    lbl_80640318->_064 = 0;
+    lbl_80640318->_068 = lbl_80620DE8;
+    lbl_80640318->_06C = lbl_80620EE8;
+    lbl_80640318->_070 = NULL;
+    lbl_80640318->_074 = NULL;
+    lbl_80640318->_078 = NULL;
+    lbl_80640318->_07C = NULL;
+    lbl_80640318->_080 = NULL;
+    lbl_80640318->_084 = NULL;
+    lbl_80640318->_088 = NULL;
+    lbl_80640318->_08C = NULL;
+    lbl_80640318->_090 = NULL;
+    lbl_80640318->_094 = NULL;
+    memset(lbl_8060FC08, 0, sizeof(lbl_8060FC08));
+    memset(lbl_8060FC88, 0, sizeof(lbl_8060FC88));
+    fn_80320E98(&lbl_80640318->_098,
+                loginIds,
+                &lbl_80640318->_01C,
+                arg2,
+                loginIds->_24,
+                lbl_80640318->_02E,
+                fn_803234D4,
+                NULL);
+    fn_8031F4AC(&lbl_80640318->_300, &lbl_80640318->_01C, lbl_80640318->_02E, friendList, friendCount);
+    fn_80324A0C(&lbl_80640318->_360,
+                &lbl_80640318->_01C,
+                &lbl_80640318->_000,
+                &lbl_80640318->_004,
+                lbl_80620DE8,
+                lbl_80620EE8,
+                friendList,
+                friendCount);
+    fn_80330FF4(&lbl_80640318->_7F8);
+    length = strlen(arg4) < sizeof(lbl_80620EE8) ? strlen(arg4) : sizeof(lbl_80620EE8) - 1;
+    memcpy(lbl_80620EE8, arg4, length);
+    lbl_80620EE8[length] = '\0';
+}
+
+// Frees what fn_8034DE38 sets up for QR2 ("QR2 is already set up").
+static inline void closeQR2() {
+    if (lbl_80640318->_360._010 != NULL) {
+        fn_8034E634(lbl_80640318->_360._010);
+        lbl_80640318->_360._010 = NULL;
+    }
+    lbl_80640318->_360._018 = 0;
+}
+
+// TODO DWC_ShutdownFriendsMatch, from the message it prints.
+void fn_80321E84() {
+    fn_8031CB34(DWC_DEBUG, "!!DWC_ShutdownFriendsMatch() was called!! stpDwcCnt = 0x%x\n", lbl_80640318);
+    if (lbl_80640318 == NULL) {
+        return;
+    }
+    closeQR2();
+    if (lbl_80640318->_360._0E4 != NULL) {
+        fn_8035E49C(lbl_80640318->_360._0E4);
+        lbl_80640318->_360._0E4 = NULL;
+    }
+    fn_8035ABB4();
+    fn_80358364();
+    if (lbl_80640318->_01C != NULL) {
+        fn_8033CE74(&lbl_80640318->_01C, 0, NULL, NULL);
+        fn_8033CE74(&lbl_80640318->_01C, 3, NULL, NULL);
+        fn_8033CE74(&lbl_80640318->_01C, 1, NULL, NULL);
+        fn_8033CE74(&lbl_80640318->_01C, 2, NULL, NULL);
+        fn_8033CE38(&lbl_80640318->_01C);
+        fn_8033CE18(&lbl_80640318->_01C);
+        lbl_80640318->_01C = NULL;
+    }
+    fn_80321254();
+    fn_8031FD68();
+    fn_80327E8C();
+    fn_80331450();
+    if (lbl_80640318->_000 != NULL) {
+        fn_803499F8(lbl_80640318->_000);
+        lbl_80640318->_000 = NULL;
+    }
+    fn_8031C988(4, lbl_80640318, 0);
+    lbl_80640318 = NULL;
+}
+
+// Changes the state and keeps the one before.
+static inline void setState(s32 state) {
+    lbl_80640318->_028 = lbl_80640318->_024;
+    lbl_80640318->_024 = state;
+}
+
+// TODO Runs the part of the library that the state of lbl_80640318 calls for.
+void fn_80321FEC() {
+    if (lbl_80640318 == NULL || lbl_80640318->_024 == 0 || fn_8031C56C()) {
+        return;
+    }
+    switch (lbl_80640318->_024) {
+        case 1:
+            switch (fn_803394D4()) {
+                case 1:
+                    fn_8031CB34(DWC_ACHECK, "Confirmed the backend of GameSpy server.\n");
+                    if (fn_8032328C(fn_8033CDEC(&lbl_80640318->_01C, lbl_80640318->_098._08, 16, 11)) != 0) {
+                        return;
+                    }
+                    if (fn_8032328C(fn_8033CE74(&lbl_80640318->_01C, 0, fn_80323834, NULL)) != 0) {
+                        return;
+                    }
+                    if (fn_8032328C(fn_8033CE74(&lbl_80640318->_01C, 3, fn_80323CA4, NULL)) != 0) {
+                        return;
+                    }
+                    if (fn_8032328C(fn_8033CE74(&lbl_80640318->_01C, 1, fn_8031F888, NULL)) != 0) {
+                        return;
+                    }
+                    if (fn_8032328C(fn_8033CE74(&lbl_80640318->_01C, 2, fn_8031F9C0, NULL)) != 0) {
+                        return;
+                    }
+                    setState(2);
+                    if (!fn_80320FEC()) {
+                        fn_803211D0(2, -20100);
+                    }
+                    break;
+                case 2: fn_803211D0(3, -20110); return;
+                case 3: fn_803211D0(4, -20101); return;
+            }
+            break;
+        case 2: fn_80321038(); break;
+        case 3:
+        case 4:
+            fn_8031F57C();
+            fn_803254A8(FALSE);
+            break;
+        case 5:
+            fn_803254A8(TRUE);
+            fn_8031F57C();
+            break;
+        case 6:
+            fn_803311C0();
+            fn_8031F57C();
+            if (lbl_80640318->_360._015 == 2 || lbl_80640318->_360._015 == 3) {
+                fn_803254A8(TRUE);
+            } else if (lbl_80640318->_000 != NULL) {
+                fn_803254A8(FALSE);
+            }
+            break;
+    }
+    if (lbl_80640318->_360._018 == 1) {
+        closeQR2();
+    }
 }
 
 // TODO DWC_UpdateServersAsync, from the message it prints.
@@ -1380,6 +1696,50 @@ s32 fn_8032328C(s32 result) {
     return result;
 }
 
+// TODO Stops the login on a "GT2 error"; returns the error.
+s32 fn_80323404(s32 result) {
+    s32 error;
+    s32 code;
+
+    if (result == 0) {
+        return 0;
+    }
+    fn_8031CB34(DWC_ERROR, "Main, GT2 error %d\n", result);
+    switch (result) {
+        case 1:
+            error = 9;
+            code = -1;
+            break;
+        case 2:
+        case 5:
+            error = 0;
+            code = 0;
+            result = 0;
+            break;
+        case 3:
+            error = 6;
+            code = -10;
+            break;
+        case 4:
+            error = 6;
+            code = -30;
+            break;
+        case 6:
+            error = 6;
+            code = -70;
+            break;
+        case 7:
+            error = 6;
+            code = -80;
+            break;
+    }
+    // The switch gives error and code no value for a result that it does not list, as in the game.
+    if (error != 0) {
+        fn_803211D0(error, code - 67000);
+    }
+    return result;
+}
+
 // TODO Login callback that fn_80321BFC sets.
 void fn_803234D4(s32 error, s32 profileId, void *param) {
     if (error == 0) {
@@ -1405,6 +1765,47 @@ void fn_80323574(s32 error, s32 changed, void *param) {
         lbl_80640318->_024 = state;
     }
     lbl_80640318->_078(error, changed, lbl_80640318->_07C);
+}
+
+// Returns the "AID bitmap" of a list, with the bit of each aid.
+static inline u32 getAidBitmap(const u8 *aids, s32 count) {
+    u32 bitmap = 0;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        bitmap |= 1 << aids[i];
+    }
+    return bitmap;
+}
+
+// TODO Matching callback that fn_803224B0, fn_803225B8 and fn_803226C4 give; calls the callback of these functions.
+void fn_803235A8(s32 result, s32 arg1, s32 arg2, s32 arg3, s32 idx, void *param) {
+    s32 i;
+
+    if (result == 0 && arg1 != 0) {
+        if (lbl_80640318->_360._1A4 == 0) {
+            fn_8032708C();
+            setState(3);
+        }
+    } else if (result == 0) {
+        setState(6);
+        for (i = 0; i <= lbl_80640318->_360._00D; i++) {
+            if (lbl_80640318->_064 == lbl_80640318->_360._0F8[i]) {
+                lbl_80640318->_02C = lbl_80640318->_360._2E0[i];
+                break;
+            }
+        }
+    }
+    lbl_80640318->_360._300 = getAidBitmap(lbl_80640318->_360._2E0, lbl_80640318->_360._00D + 1);
+    fn_80327BF8();
+    if (lbl_80640318->_360._015 == 2 || lbl_80640318->_360._015 == 3) {
+        lbl_80640318->_088(result, arg1, arg2, arg3, idx, lbl_80640318->_08C);
+    } else {
+        lbl_80640318->_080(result, arg1, lbl_80640318->_084);
+    }
+    if (result != 0 && lbl_80640318 != NULL && lbl_80640318->_024 == 5) {
+        setState(3);
+    }
 }
 
 // TODO Received callback that fn_80321BFC sets.
@@ -1631,12 +2032,119 @@ void fn_80326E3C(s32 arg0, s32 profileId, char *text) {
     fn_80328D70(text[0], profileId, 0, 0, values, i);
 }
 
+// The state of the matching, where the result of a call goes into it or is given to its callback.
+static inline Unk8032708C *getControl() {
+    return lbl_80640328;
+}
+
+// Closes all the connections; fn_80327860 does nothing while _1AC is 2.
+static inline void closeConnections() {
+    lbl_80640328->_1AC = 2;
+    fn_80349D70(*lbl_80640328->_004);
+    lbl_80640328->_1AC = 0;
+}
+
+// Closes the matching, from the message it prints.
+static inline void closeMatching() {
+    fn_8031CB34(DWC_MATCH_NN, " Close Matching....\n");
+    if (lbl_80640328 == NULL) {
+        return;
+    }
+    if (lbl_80640328->_0E4 != NULL) {
+        fn_8035E49C(lbl_80640328->_0E4);
+        lbl_80640328->_0E4 = NULL;
+    }
+    fn_8035ABB4();
+    lbl_80640328->_1A4 = 0;
+    if (lbl_80640320 != NULL) {
+        fn_8031C988(4, lbl_80640320, 0);
+        lbl_80640320 = NULL;
+    }
+    clearKeys();
+    lbl_80640328->_018 = 1;
+}
+
+// TODO Closes the matching after an error and gives the error to the callback _478.
+void fn_80326F00(s32 error, s32 code) {
+    if (lbl_80640328 == NULL || error == 0) {
+        return;
+    }
+    closeConnections();
+    fn_8031C580(error, code);
+    fn_8031FC50(1, "", NULL);
+    getControl()->_478(error,
+                       0,
+                       getControl()->_21C == 0 ? TRUE : FALSE,
+                       getControl()->_015 == 2 ? TRUE : FALSE,
+                       fn_8031FB48(getControl()->_21C),
+                       getControl()->_47C);
+    closeMatching();
+}
+
 // TODO Resets _014, the "numHost nn" of fn_8032C540, and calls QR2, except in state 2.
 void fn_8032708C() {
     if (lbl_80640328->_015 != 2) {
         lbl_80640328->_014 = 0;
         lbl_80640328->_016 = 0;
         fn_8034E5C0(lbl_80640328->_010);
+    }
+}
+
+// TODO Handles a received SYN packet, from the message it prints; fn_8033145C calls it.
+void fn_803270BC(u8 aid, u16 type, u8 *data) {
+    fn_8031CB34(DWC_MATCH_GT2, "Received SYN %d packet from aid %d.\n", type - 2, aid);
+    switch (type) {
+        case 2:
+            if (lbl_80640328->_1A4 == 1) {
+                u8 idx;
+
+                if (data[0] == 1) {
+                    lbl_80640328->_21C = 0;
+                }
+                idx = data[1];
+                lbl_80640328->_2E0[idx] = data[2];
+                lbl_80640328->_0F8[idx] = lbl_80640328->_210;
+                if (lbl_80640328->_015 == 0 || lbl_80640328->_015 == 1) {
+                    lbl_80640328->_016 = lbl_80640328->_00D;
+                }
+                lbl_80640328->_1B1 = 0;
+                lbl_80640328->_1A4 = 9;
+            }
+            fn_8032D05C(aid, 3);
+            break;
+        case 3:
+            if (lbl_80640328->_1A4 == 16) {
+                Unk8032708C *control;
+                s32 latency;
+                u32 aidMask;
+                s32 i;
+
+                lbl_80640328->_1E0 |= 1 << aid;
+                control = lbl_80640328;
+                latency = data[0] | data[1] << 8;
+                if (latency > control->_1B4) {
+                    control->_1B4 = latency;
+                }
+                aidMask = 0;
+                for (i = 1; i <= lbl_80640328->_00D; i++) {
+                    aidMask |= 1 << lbl_80640328->_2E0[i];
+                }
+                if (aidMask == lbl_80640328->_1E0) {
+                    for (i = 1; i <= lbl_80640328->_00D; i++) {
+                        fn_8032D05C(lbl_80640328->_2E0[i], 4);
+                    }
+                    lbl_80640328->_1A4 = 17;
+                    fn_8031CB34(DWC_MATCH_GT2, "Wait max latency %d msec.\n", lbl_80640328->_1B4);
+                }
+            } else {
+                fn_8032D05C(aid, 4);
+            }
+            break;
+        case 4:
+            if (lbl_80640328->_1A4 == 9) {
+                fn_8032BB1C(4);
+            }
+            break;
     }
 }
 
@@ -1796,7 +2304,7 @@ void fn_80327F64(s32 level) {
     memset(lbl_80640328->_024, 0, sizeof(lbl_80640328->_024));
     memset(lbl_80640328->_0A4, 0, sizeof(lbl_80640328->_0A4));
     memset(lbl_80640328->_0F8, 0, sizeof(lbl_80640328->_0F8));
-    memset(lbl_80640328->_198, 0, sizeof(lbl_80640328->_198));
+    memset(&lbl_80640328->_198, 0, sizeof(lbl_80640328->_198));
     memset(lbl_80640328->_220, 0, sizeof(lbl_80640328->_220));
     memset(lbl_80640328->_2A0, 0, sizeof(lbl_80640328->_2A0));
     memset(lbl_80640328->_2E0, 0, sizeof(lbl_80640328->_2E0));
@@ -1821,10 +2329,72 @@ void fn_80327F64(s32 level) {
     lbl_80640328->_484 = NULL;
 }
 
+// Sends a command of the matching as a buddy message: "GPCM", the version, 'v', "MAT", the command and its values.
+static inline s32 sendBuddyMessage(Unk8033DB54 **connection, s32 profileId, u8 command, const char *text) {
+    char message[0x200];
+    s32 length = snprintf(message, sizeof(message), "%s%dv%s", "GPCM", SB_COMMAND_VERSION, "MAT");
+    char *end = &message[1];
+    s32 textLength;
+
+    message[length] = command;
+    end += length;
+    end[0] = '\0';
+    textLength = strlen(text);
+    memcpy(end, text, textLength);
+    end[textLength] = '\0';
+    return fn_8033DABC(connection, profileId, message);
+}
+
+// TODO Sends a command with values, with fn_80328B6C or as a buddy message ("<GP> SEND-0x%02x").
+s32 fn_80328944(u8 command, s32 profileId, u32 address, u16 port, const u32 *values, s32 count) {
+    s32 length = 0;
+    const u32 *value;
+    s32 numberLength;
+    s32 i;
+    s32 result;
+    OSTime now;
+
+    if (lbl_80640328->_015 == 0 || ((lbl_80640328->_015 == 3 || lbl_80640328->_1AA != 0) && command == 6)) {
+        result = fn_80328B6C(command, address, port, values, count);
+    } else {
+        char text[0x200];
+
+        if (values != NULL && count != 0) {
+            length = snprintf(text, sizeof(text), "%u", values[0]);
+            value = &values[1];
+            for (i = 1; i < count; i++) {
+                char number[16];
+
+                numberLength = snprintf(number, sizeof(number), "/%u", *value);
+                memcpy(&text[length], number, numberLength);
+                length += numberLength;
+                value++;
+            }
+        }
+        text[length] = '\0';
+        result = sendBuddyMessage(lbl_80640328->_000, profileId, command, text);
+        fn_8031CB34(DWC_MATCH_NN, "<GP> SEND-0x%02x -> [--------:-----] [pid=%u]\n", command, profileId);
+    }
+    if (command == 2 || command == 6 || command == 8 || command == 9) {
+        lbl_80640328->_3E0._00 = command;
+        lbl_80640328->_3E0._02 = port;
+        lbl_80640328->_3E0._04 = address;
+        lbl_80640328->_3E0._88 = profileId;
+        lbl_80640328->_3E0._8C = count;
+        now = OSGetTime();
+        lbl_80640328->_3E0._90 = now;
+        if (values != NULL && count != 0) {
+            memcpy(lbl_80640328->_3E0._08, values, count * sizeof(u32));
+        }
+    }
+    return result;
+}
+
 // Reverses the bytes of a value.
 static inline u32 swap32(u32 v) {
-    v = v >> 8 & 0x00FF00FF | v << 8 & 0xFF00FF00;
-    return v >> 16 | v << 16;
+    u32 w = v >> 8 & 0x00FF00FF | v << 8 & 0xFF00FF00;
+
+    return w >> 16 | w << 16;
 }
 
 // Reverses the bytes of a value.
@@ -1896,10 +2466,408 @@ s32 fn_80328CAC(char *dst, const char *text, s32 idx) {
     return length;
 }
 
+// Gives the result of a call to fn_8032E498 when _015 is 0, and to fn_8032E290 otherwise.
+static inline s32 reportResult(s32 result) {
+    if (lbl_80640328->_015 == 0) {
+        return fn_8032E498(result);
+    }
+    return fn_8032E290(result);
+}
+
+// Sends command 5 to a profile ID, and stops waiting for a reservation.
+static inline s32 cancelReservation(s32 profileId) {
+    s32 result = fn_80328944(5, profileId, lbl_80640328->_024[0], lbl_80640328->_0A4[0], NULL, 0);
+
+    lbl_80640328->_214 = 0;
+    return result;
+}
+
+// Tells whether the profile ID of a friend is in _314.
+static inline BOOL isInFriendIdxList(s32 profileId) {
+    s32 i;
+
+    if (lbl_80640328->_30C == NULL) {
+        return FALSE;
+    }
+    for (i = 0; i < lbl_80640328->_354; i++) {
+        s32 friendId = fn_8031FADC(lbl_80640328->_314[i]);
+
+        if (friendId > 0 && friendId == profileId) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// TODO Decides the answer to the reservation of a profile, which fn_80328D70 sends: 2 accepts it.
+u8 fn_8032A7A8(s32 profileId, u32 address, u16 port, u32 type, BOOL arg4) {
+    u8 answer;
+
+    switch (lbl_80640328->_015) {
+        case 1:
+            if (!fn_8033D794(lbl_80640328->_000, profileId)) {
+                answer = 0xFF;
+                break;
+            }
+            if (!isInFriendIdxList(profileId)) {
+                answer = 3;
+                fn_8031CB34(DWC_MATCH_NN, "This friend doesn't exist in friendIdxList.\n");
+                break;
+            }
+        case 0:
+            if (type != lbl_80640328->_015 || lbl_80640328->_1AD != 0 || lbl_80640328->_014 == lbl_80640328->_016 ||
+                (lbl_80640328->_017 != 0 && lbl_80640328->_020 == lbl_80640328->_210)) {
+                answer = 3;
+                if (lbl_80640328->_015 == 0 && lbl_80640328->_010->_0B4 == 0 && lbl_80640328->_017 != 0 &&
+                    lbl_80640328->_020 == lbl_80640328->_210) {
+                    fn_8034E5C0(lbl_80640328->_010);
+                }
+                break;
+            }
+            if ((lbl_80640328->_1A4 != 3 && lbl_80640328->_1A4 != 4) ||
+                (lbl_80640328->_01C == 0 && lbl_80640328->_01A == 0) || (address == 0 && port == 0)) {
+                answer = 4;
+                break;
+            }
+            if (lbl_80640328->_214 != 0) {
+                if (profileId == lbl_80640328->_214) {
+                    if (arg4 != 0 || (lbl_80640328->_210 < profileId && profileId != lbl_80640328->_218)) {
+                        answer = 2;
+                        break;
+                    }
+                    answer = 0xFF;
+                    break;
+                }
+                if (arg4 != 0 || (lbl_80640328->_210 < profileId && lbl_80640328->_218 == 0)) {
+                    if (reportResult(cancelReservation(lbl_80640328->_214))) {
+                        return 0xFF;
+                    }
+                    answer = 2;
+                    break;
+                }
+                answer = 3;
+                break;
+            }
+            answer = 2;
+            break;
+        case 2:
+            if (!fn_8033D794(lbl_80640328->_000, profileId)) {
+                answer = 0xFF;
+                break;
+            }
+            if (type != 3 || lbl_80640328->_014 == lbl_80640328->_016) {
+                answer = 3;
+                break;
+            }
+            if (lbl_8064032C._0 == 1 && lbl_8064032C._1 == 1) {
+                answer = 19;
+                break;
+            }
+            if (lbl_80640328->_1A4 != 10 || (lbl_80640328->_01C == 0 && lbl_80640328->_01A == 0) ||
+                (address == 0 && port == 0)) {
+                answer = 4;
+                break;
+            }
+            answer = 2;
+            break;
+    }
+    // The switch gives answer no value when _015 is above 2, as in the game.
+    return answer;
+}
+
+// Forgets the polls of the option of fn_8032488C.
+static inline void resetOption() {
+    if (lbl_80640324 != NULL && lbl_80640324->_00 != 0) {
+        lbl_80640324->_08 = 0;
+        lbl_80640324->_0C = 0;
+        lbl_80640324->_02 = 0;
+        lbl_80640324->_18 = OSGetTime();
+    }
+}
+
+// Returns the index of an aid in _2E0, or _014 + 1 when no client has it.
+static inline s32 findAidIndex(u8 aid) {
+    s32 i;
+
+    for (i = 0; i <= lbl_80640328->_014; i++) {
+        if (aid == lbl_80640328->_2E0[i]) {
+            break;
+        }
+    }
+    return i;
+}
+
+// The profile ID becomes the client after the last one, with the first free aid. Command 7 sends both to the others.
+// TODO Stores a profile ID with its address as a client.
+s32 fn_8032AAFC(s32 profileId, u32 address, u16 port) {
+    u32 data[2];
+    s32 result;
+    u8 aid;
+    s32 i;
+
+    if (lbl_80640328->_017 != 0 && profileId == lbl_80640328->_020) {
+        return 0;
+    }
+    lbl_80640328->_017 = 1;
+    lbl_80640328->_020 = profileId;
+    lbl_80640328->_1C0 = 0;
+    lbl_80640328->_1D0 = 0;
+    fn_8034E5C0(lbl_80640328->_010);
+    lbl_80640328->_214 = 0;
+    lbl_80640328->_0F8[lbl_80640328->_014 + 1] = profileId;
+    lbl_80640328->_024[lbl_80640328->_014 + 1] = address;
+    lbl_80640328->_0A4[lbl_80640328->_014 + 1] = port;
+    lbl_80640328->_1BC = address;
+    lbl_80640328->_1B8 = port;
+    for (aid = 0; aid < 32; aid++) {
+        if (findAidIndex(aid) > lbl_80640328->_014) {
+            break;
+        }
+    }
+    lbl_80640328->_2E0[lbl_80640328->_014 + 1] = aid;
+    data[0] = swap32(profileId);
+    data[1] = swap32(lbl_80640328->_2E0[lbl_80640328->_014 + 1]);
+    for (i = 1; i <= lbl_80640328->_014; i++) {
+        result = fn_80328944(7, lbl_80640328->_0F8[i], lbl_80640328->_024[i], lbl_80640328->_0A4[i], data, 2);
+        if (result != 0) {
+            return result;
+        }
+    }
+    resetOption();
+    return 0;
+}
+
+// TODO Sends the reservation, command 1 or 11, to a profile ("Delay ResvCommand" when it has to wait).
+s32 fn_8032AE08(s32 profileId, s32 arg1) {
+    u32 data[3];
+    s32 count;
+    u8 command;
+    OSTime now;
+
+    if (arg1 != 0 || (lbl_80640328->_01C == 0 && lbl_80640328->_01A == 0)) {
+        lbl_80640328->_1C0 = 1;
+        now = OSGetTime();
+        lbl_80640328->_1C8 = now;
+        lbl_80640328->_0F8[0] = profileId;
+        if (arg1 == 0) {
+            fn_8031CB34(DWC_DEBUG, "Delay ResvCommand - qr2IP & qr2Port = 0.\n");
+        }
+        return 0;
+    }
+    if (lbl_80640328->_015 == 0) {
+        Unk8035D660 *server = fn_8035E8B0(lbl_80640328->_0E4, 0);
+
+        getControl()->_0F8[0] = fn_8035D660(server, "dwc_pid", 0);
+        getControl()->_024[0] = fn_8035D824(server);
+        getControl()->_0A4[0] = fn_8035D82C(server);
+        count = 1;
+        lbl_80640328->_214 = lbl_80640328->_0F8[0];
+    } else {
+        if (lbl_80640328->_015 == 1) {
+            lbl_80640328->_0F8[0] = profileId;
+        }
+        count = 3;
+        lbl_80640328->_214 = profileId;
+        data[1] = lbl_80640328->_01C;
+        data[2] = swap32(lbl_80640328->_01A);
+    }
+    lbl_80640328->_1D0 = 6000;
+    now = OSGetTime();
+    lbl_80640328->_1D8 = now;
+    lbl_80640328->_1C0 = 0;
+    command = lbl_80640328->_218 != 0 ? 11 : 1;
+    data[0] = swap32(lbl_80640328->_015);
+    return fn_80328944(command, profileId, lbl_80640328->_024[0], lbl_80640328->_0A4[0], data, count);
+}
+
+// TODO Looks for the next friend in _314 whose status has the values of this matching and gives it to fn_8032AE08.
+s32 fn_8032AFF4(s32 arg0, s32 arg1, s32 arg2) {
+    BOOL isFirst;
+    s32 lastIdx;
+    s32 profileId;
+    BOOL isNext;
+    s32 i;
+    Unk8033D5AC status;
+    char version[12];
+    char fme[4];
+    s32 buddyIdx;
+    char mdf[4];
+    OSTime now;
+
+    if (arg1 != 0) {
+        lastIdx = lbl_80640328->_1A9;
+    } else {
+        lastIdx = lbl_80640328->_1A9 < lbl_80640328->_354 - 1 ? lbl_80640328->_1A9 + 1 : 0;
+    }
+    isFirst = arg1 == 0;
+    isNext = FALSE;
+    while (TRUE) {
+        s32 foundResult;
+        s32 statusResult;
+        s32 versionLength;
+        s32 fmeLength;
+        s32 mdfLength;
+
+        if (isFirst || isNext) {
+            lbl_80640328->_1A9++;
+            if (lbl_80640328->_1A9 >= lbl_80640328->_354) {
+                lbl_80640328->_1A9 = 0;
+            }
+        }
+        if (isNext && lastIdx == lbl_80640328->_1A9) {
+            lbl_80640328->_1D0 = 3000;
+            now = OSGetTime();
+            lbl_80640328->_1D8 = now;
+            lbl_80640328->_1C0 = 0;
+            return 0;
+        }
+        isNext = TRUE;
+        profileId = fn_803336FC(fn_803211B4(), &lbl_80640328->_30C[lbl_80640328->_314[lbl_80640328->_1A9]]);
+        if (profileId == 0 || profileId == -1) {
+            continue;
+        }
+        if (!fn_803331E8(&lbl_80640328->_30C[lbl_80640328->_314[lbl_80640328->_1A9]])) {
+            continue;
+        }
+        for (i = 1; i <= lbl_80640328->_00D; i++) {
+            if (profileId == lbl_80640328->_0F8[i]) {
+                break;
+            }
+        }
+        if (i <= lbl_80640328->_00D) {
+            continue;
+        }
+        foundResult = fn_8033D6FC(lbl_80640328->_000, profileId, &buddyIdx);
+        statusResult = fn_8033D5AC(lbl_80640328->_000, buddyIdx, &status);
+        if ((foundResult | statusResult) != 0) {
+            continue;
+        }
+        if (status._004 != 4) {
+            continue;
+        }
+        versionLength = fn_8031EED4("VER", version, status._008, '/');
+        fmeLength = fn_8031EED4("FME", fme, status._008, '/');
+        mdfLength = fn_8031EED4("MDF", mdf, status._008, '/');
+        if (versionLength <= 0 || fmeLength <= 0 || mdfLength <= 0) {
+            continue;
+        }
+        if (strtoul(version, NULL, 10) != SB_COMMAND_VERSION) {
+            continue;
+        }
+        if (strtoul(fme, NULL, 10) != getControl()->_016) {
+            continue;
+        }
+        break;
+    }
+    if (profileId == arg2) {
+        arg0 = 1;
+    }
+    return fn_8032AE08(profileId, arg0);
+}
+
+// Closes the matching after a cancel and calls the callback of the matching.
+static inline void finishCancel() {
+    if (fn_8032E290(fn_8031FC50(1, "", NULL))) {
+        return;
+    }
+    closeMatching();
+    getControl()->_478(0,
+                       1,
+                       getControl()->_21C == 0 ? TRUE : FALSE,
+                       getControl()->_21C != 0 ? TRUE : getControl()->_015 == 2,
+                       fn_8031FB48(getControl()->_21C),
+                       getControl()->_47C);
+    lbl_80640328->_1AD = 0;
+}
+
+// Sends command 12 to the profile ID of _020, unless it is the own one.
+static inline s32 cancelNextProfile() {
+    u32 data = 0;
+    s32 result = 0;
+
+    if (lbl_80640328->_017 != 0 && lbl_80640328->_020 != 0 && lbl_80640328->_020 != lbl_80640328->_210) {
+        s32 idx = lbl_80640328->_00D + 1;
+
+        result = fn_80328944(12, lbl_80640328->_020, lbl_80640328->_024[idx], lbl_80640328->_0A4[idx], &data, 1);
+        lbl_80640328->_017 = 0;
+        lbl_80640328->_020 = 0;
+    }
+    return result;
+}
+
+// TODO Cancels the matching, from the message it prints.
+void fn_8032C540() {
+    fn_8031CB34(DWC_DEBUG,
+                "CANCEL! state %d, numHost nn=%d gt2=%d.\n",
+                lbl_80640328->_1A4,
+                lbl_80640328->_014,
+                lbl_80640328->_00D);
+    lbl_80640328->_21C = 0;
+    if (lbl_80640328->_1A4 == 2) {
+        finishCancel();
+        return;
+    }
+    lbl_80640328->_1AD = 1;
+    if (lbl_80640328->_015 == 3) {
+        lbl_80640328->_1AD = 1;
+        if (lbl_80640328->_00D != 0) {
+            fn_80349D70(*lbl_80640328->_004);
+        } else if (reportResult(cancelReservation(lbl_80640328->_0F8[0]))) {
+            return;
+        }
+        finishCancel();
+        return;
+    }
+    if (lbl_80640328->_1A4 == 4 || lbl_80640328->_1A4 == 5 || lbl_80640328->_1A4 == 6 || lbl_80640328->_1A4 == 7 ||
+        lbl_80640328->_1A4 == 11 || lbl_80640328->_1A4 == 12) {
+        if (lbl_80640328->_214 != 0 && reportResult(cancelReservation(lbl_80640328->_0F8[0]))) {
+            return;
+        }
+        if (reportResult(cancelNextProfile())) {
+            return;
+        }
+    }
+    if (lbl_80640328->_198._8 != 0) {
+        fn_8035B548(lbl_80640328->_198._8);
+        lbl_80640328->_198._8 = 0;
+    }
+    if (lbl_80640328->_00D != 0) {
+        lbl_80640328->_1AD = 1;
+        fn_80349D70(*lbl_80640328->_004);
+    }
+    finishCancel();
+}
+
+// TODO DWCi_RestartFromCancel, from the message it prints; level 0 closes the matching.
+void fn_8032CB70(s32 level) {
+    if (level == 0) {
+        finishCancel();
+        return;
+    }
+    fn_80327F64(level);
+    if (lbl_80640328->_015 == 2 || lbl_80640328->_015 == 3) {
+        getControl()->_478(0,
+                           1,
+                           getControl()->_21C == 0 ? TRUE : FALSE,
+                           0,
+                           fn_8031FB48(getControl()->_21C),
+                           getControl()->_47C);
+    } else if (lbl_80640328->_015 == 0) {
+        if (level == 1 && fn_8032E498(fn_80328240(0))) {
+            return;
+        }
+    } else if (lbl_80640328->_015 == 1) {
+        if (level == 1) {
+            fn_8032AFF4(0, 0, 0);
+        }
+    } else {
+        fn_8031CB34(DWC_ERROR, "ERROR - DWCi_RestartFromCancel : matchType %d, level %d\n", lbl_80640328->_015, level);
+    }
+}
+
 // TODO Goes back to state 3 or 4 of _1A4 and calls the function for it.
 s32 fn_8032CDC0() {
     s32 result;
-    s32 isError;
 
     lbl_80640328->_017 = 0;
     lbl_80640328->_020 = 0;
@@ -1914,12 +2882,7 @@ s32 fn_8032CDC0() {
         } else if (lbl_80640328->_015 == 1) {
             lbl_80640328->_1A4 = 4;
             result = fn_8032AE08(lbl_80640328->_218, 0);
-            if (lbl_80640328->_015 == 0) {
-                isError = fn_8032E498(result);
-            } else {
-                isError = fn_8032E290(result);
-            }
-            if (isError) {
+            if (reportResult(result)) {
                 return result;
             }
         }
@@ -1943,7 +2906,7 @@ static inline u8 findAid(s32 profileId) {
 
 // TODO Sends command 16, with the profile IDs that a bitmap of aids leaves out, to the ones it holds.
 s32 fn_8032CEA4(u32 aidMask) {
-    s32 others[32];
+    u32 others[32];
     s32 selected[32];
     s32 i;
     s32 result;
@@ -2008,6 +2971,176 @@ void fn_8032D05C(u8 aid, u16 type) {
     lbl_80640328->_1F0 = OSGetTime();
 }
 
+// Sends a CANCEL SYN command, from the message it prints.
+static inline BOOL sendCancelSyn(s32 type, s32 profileId) {
+    u32 data;
+    s32 result;
+
+    fn_8031CB34(DWC_MATCH_GT2, "Sent CANCEL SYN %d command to %u.\n", type, profileId);
+    if (type == 0) {
+        data = swap32(lbl_80640328->_21C);
+        result = fn_80328944(13, profileId, 0, 0, &data, 1);
+    } else if (type == 1) {
+        result = fn_80328944(14, profileId, 0, 0, &data, 0);
+    } else {
+        result = fn_80328944(15, profileId, 0, 0, &data, 0);
+    }
+    if (reportResult(result)) {
+        return FALSE;
+    }
+    lbl_80640328->_1F8 = OSGetTime();
+    return TRUE;
+}
+
+// TODO Follows the time limits of the CANCEL SYN commands, from the messages it prints.
+s32 fn_8032D888() {
+    u64 elapsed;
+    s32 i;
+
+    if (lbl_80640328->_1A4 == 8 || lbl_80640328->_1A4 == 14 || lbl_80640328->_1A4 == 15) {
+        elapsed = OSTicksToMilliseconds(OSGetTime() - getControl()->_1F8);
+    } else {
+        return TRUE;
+    }
+    switch (lbl_80640328->_1A4) {
+        case 8:
+            if (elapsed > 6000 && !sendCancelSyn(1, lbl_80640328->_0F8[0])) {
+                return FALSE;
+            }
+            break;
+        case 14:
+            if (elapsed > 6000) {
+                lbl_80640328->_1B0++;
+                if (lbl_80640328->_1B0 > 5) {
+                    fn_8031CB34(DWC_MATCH_NN, "Timeout: wait cancel SYN-ACK (aidbitmap 0x%x).\n", lbl_80640328->_1E4);
+                    if (!fn_8032CEA4(lbl_80640328->_1E4)) {
+                        return FALSE;
+                    }
+                    if (lbl_80640328->_00D != 0) {
+                        lbl_80640328->_1B0 = 0;
+                        lbl_80640328->_1F8 = OSGetTime();
+                    } else {
+                        fn_8032CB70(2);
+                    }
+                } else {
+                    for (i = 1; i <= lbl_80640328->_00D; i++) {
+                        if (!(lbl_80640328->_1E4 & 1 << lbl_80640328->_2E0[i]) &&
+                            !sendCancelSyn(0, lbl_80640328->_0F8[i])) {
+                            return FALSE;
+                        }
+                    }
+                }
+            }
+            break;
+        case 15:
+            if (elapsed > lbl_80640328->_1B6) {
+                fn_8032CB70(2);
+            }
+            break;
+    }
+    return TRUE;
+}
+
+#define EVAL_LIMIT 0x7FFFFF
+
+// Sets the key "dwc_eval" of a server from the callback _488, or deletes it when the value is not above 0.
+static inline void evaluateServer(Unk8035D660 *server, s32 *idx, BOOL *isDeleted) {
+    if (lbl_80640328->_488 != NULL) {
+        s32 value = lbl_80640328->_488(*idx, lbl_80640328->_48C);
+
+        if (value > 0) {
+            if (value > EVAL_LIMIT) {
+                value = EVAL_LIMIT;
+            }
+            fn_8035D594(server, "dwc_eval", value << 8 | fn_8031F02C(0x100));
+        } else {
+            fn_8035E7B4(lbl_80640328->_0E4, server);
+            fn_8031CB34(DWC_SB_UPDATE, "Deleted server [%d] (eval point is %d).\n", *idx, value);
+            *isDeleted = TRUE;
+            (*idx)--;
+        }
+    } else {
+        fn_8035D594(server, "dwc_eval", fn_8031F02C(0x80));
+    }
+}
+
+// TODO Sets the key "dwc_eval" of each server from the callback _488; returns FALSE when no server stays.
+BOOL fn_8032F848(BOOL isSorted) {
+    BOOL isDeleted = FALSE;
+    s32 i;
+    Unk8035D660 *server;
+
+    for (i = 0; i < fn_8035E8B8(lbl_80640328->_0E4); i++) {
+        server = fn_8035E8B0(lbl_80640328->_0E4, i);
+        if (lbl_80640328->_015 == 0) {
+            s32 profileId = fn_8035D660(server, "dwc_pid", 0);
+            BOOL isKnown = FALSE;
+            s32 j;
+
+            for (j = 1; j <= lbl_80640328->_00D; j++) {
+                if (profileId == lbl_80640328->_0F8[j]) {
+                    fn_8035E7B4(lbl_80640328->_0E4, server);
+                    isKnown = TRUE;
+                    i--;
+                    break;
+                }
+            }
+            if (isKnown) {
+                continue;
+            }
+        }
+        evaluateServer(server, &i, &isDeleted);
+    }
+    if (isSorted && fn_8035E8B8(lbl_80640328->_0E4) != 0) {
+        fn_8035E8C0(lbl_80640328->_0E4, FALSE, "dwc_eval", UNK_8035ED94_INTEGER);
+    }
+    if (isDeleted && fn_8035E8B8(lbl_80640328->_0E4) == 0) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+#define SERVER_LIMIT 6
+
+// TODO Draws a server by its place in the list and puts it first ("Server[%d] is selected").
+void fn_8032FA30() {
+    static const s32 weights[SERVER_LIMIT] = {3, 3, 2, 2, 1, 1};
+    s32 thresholds[SERVER_LIMIT];
+    u32 number;
+    s32 highestValue = 0;
+    s32 weightSum = 0;
+    s32 i;
+
+    if (fn_8035E8B8(lbl_80640328->_0E4) <= 1) {
+        return;
+    }
+    for (i = 0; i < fn_8035E8B8(lbl_80640328->_0E4); i++) {
+        s32 value = fn_8035D660(fn_8035E8B0(lbl_80640328->_0E4, i), "dwc_eval", -1);
+
+        if (value > highestValue) {
+            highestValue = value;
+        }
+        weightSum += weights[i];
+    }
+    number = fn_8031F02C(100);
+    for (i = 0; i < fn_8035E8B8(lbl_80640328->_0E4); i++) {
+        if (i == fn_8035E8B8(lbl_80640328->_0E4) - 1) {
+            thresholds[i] = 100;
+            break;
+        }
+        thresholds[i] = weights[i] * 100 / weightSum + (i > 0 ? thresholds[i - 1] : 0);
+        if (number < thresholds[i]) {
+            break;
+        }
+    }
+    fn_8031CB34(DWC_MATCH_NN, "Server[%d] is selected (%d/100: rand %d)\n", i, thresholds[i], number);
+    if (highestValue < 0x7FFFFFFF) {
+        highestValue++;
+    }
+    fn_8035D594(fn_8035E8B0(lbl_80640328->_0E4, i), "dwc_eval", highestValue);
+    fn_8035E8C0(lbl_80640328->_0E4, FALSE, "dwc_eval", UNK_8035ED94_INTEGER);
+}
+
 // TODO QR2 callback for the value of a server key ("Received ServerKeyReq").
 void fn_8032FBE8(s32 keyId, Unk8034E714 *arg1, void *) {
     switch (keyId) {
@@ -2059,11 +3192,11 @@ void fn_8032FE1C(s32, s32, Unk8034E714 *, void *) {}
 void fn_8032FE20(s32, s32, Unk8034E714 *, void *) {}
 
 // TODO QR2 callback for the list of the keys ("Received KeyListReq").
-void fn_8032FE24(s32 keyType, Unk8034E6D4 *keys, void *) {
+void fn_8032FE24(Unk8034EEB4Type keyType, Unk8034E6D4 *keys, void *) {
     s32 i;
 
     switch (keyType) {
-        case 0:
+        case UNK_8034EEB4_SERVER:
             fn_8034E6D4(keys, 8);
             fn_8034E6D4(keys, 10);
             fn_8034E6D4(keys, 50);
@@ -2077,14 +3210,14 @@ void fn_8032FE24(s32 keyType, Unk8034E6D4 *keys, void *) {
                 }
             }
             break;
-        case 1: break;
-        case 2: break;
+        case UNK_8034EEB4_INDEXED_1: break;
+        case UNK_8034EEB4_INDEXED_2: break;
     }
     fn_8031CB34(DWC_QR2_REQ, "QR2, Received KeyListReq : keytype %d\n", keyType);
 }
 
 // TODO QR2 callback that fn_80324B90 sets.
-s32 fn_8032FF14(s32, void *) {
+s32 fn_8032FF14(Unk8034EEB4Type, void *) {
     return 0;
 }
 
@@ -2258,6 +3391,95 @@ void fn_80331168(Unk80349DB8 *connection, s32 latency) {
     }
 }
 
+// The value is compared as signed, as the one of getRecvState is.
+static inline s32 getSendState(u8 aid) {
+    return lbl_80640330->_000[aid]._1C;
+}
+
+// Free space for an aid without a margin of 519 bytes, or 0.
+static inline s32 getFreeSpace(u8 aid) {
+    s32 size = fn_80349DD8(fn_80322F88(aid)) - 519;
+
+    return size > 0 ? size : 0;
+}
+
+// Sends data to the connection of an aid.
+static inline void sendData(u8 aid, const void *data, s32 size) {
+    Unk80349DB8 *connection = fn_80322F88(aid);
+
+    fn_80349C3C(connection, data, size, TRUE);
+}
+
+// Sends the next part of the data of an aid, and calls the callback of fn_80330F94 once all of it is sent.
+static inline void sendNextPart(u8 aid) {
+    Unk80330E7C *transfer = &lbl_80640330->_000[aid];
+    s32 size;
+    s32 freeSpace;
+    s32 total;
+
+    if (getSendState(aid) != 1) {
+        return;
+    }
+    size = transfer->_14 - transfer->_0C;
+    if (size > lbl_80640330->_710) {
+        size = lbl_80640330->_710;
+    }
+    freeSpace = getFreeSpace(aid);
+    if (freeSpace < size) {
+        fn_8031CB34(DWC_SEND, "DWCi_TransportProcess:freeSpace < sendSize:aid:%d, %d < %d\n", aid, freeSpace, size);
+        return;
+    }
+    sendData(aid, transfer->_00 + transfer->_0C, size);
+    transfer->_0C += size;
+    total = transfer->_14;
+    if (transfer->_0C == total) {
+        transfer->_1C = 0;
+        transfer->_00 = NULL;
+        transfer->_0C = 0;
+        transfer->_14 = 0;
+        if (lbl_80640330->_700 != NULL) {
+            lbl_80640330->_700(total, aid);
+        }
+    }
+}
+
+// TODO DWCi_TransportProcess, from the messages it prints: reports the aids that time out and sends the waiting data.
+void fn_803311C0() {
+    Unk80330E7C *transfer;
+    s32 i;
+    u8 aid;
+    s32 count;
+    u8 *aidList;
+
+    if (lbl_80640330 == NULL) {
+        return;
+    }
+    count = fn_80322C14(&aidList);
+    for (i = 0; i < count; i++) {
+        aid = aidList[i];
+        if (fn_80322DC8(aid)) {
+            transfer = &lbl_80640330->_000[aid];
+            if (lbl_80640330->_708 != NULL && transfer->_30 != 0) {
+                OSTime now = OSGetTime();
+                u32 elapsed = OSTicksToMilliseconds(now - transfer->_28);
+
+                if (elapsed > transfer->_30) {
+                    fn_8031CB34(DWC_RECV,
+                                "DWCi_TransportProcess:timeout aid=%d,time=%d[ms],timeout time=%d[ms]\n",
+                                aid,
+                                elapsed,
+                                transfer->_30);
+                    lbl_80640330->_708(aid);
+                    transfer->_28 = now;
+                }
+            }
+        }
+        if (aid != fn_80322BF8()) {
+            sendNextPart(aid);
+        }
+    }
+}
+
 // TODO Clears the transfers of an aid; the receive buffer stays.
 void fn_803313D4(s32 aid) {
     if (lbl_80640330 == NULL) {
@@ -2277,6 +3499,68 @@ void fn_803313D4(s32 aid) {
 // TODO Drops the state of the transport; fn_80321E84 calls it.
 void fn_80331450(void) {
     lbl_80640330 = NULL;
+}
+
+// Reads a value whose bytes are reversed.
+static inline u32 readSwapped32(const u32 *value) {
+    return swap32(*value);
+}
+
+// Reads a value whose bytes are reversed.
+static inline u16 readSwapped16(const u16 *value) {
+    return *value >> 8 | *value << 8;
+}
+
+// Returns the type in a header, or 0 for data without the mark.
+static inline u16 getType(const void *data) {
+    Unk80331618 header;
+
+    memcpy(&header, data, sizeof(header));
+    if (memcmp(header._6, "DT", sizeof(header._6)) == 0) {
+        return swap16(header._4);
+    }
+    return 0;
+}
+
+// Copies a header and puts its numbers in the order of the console.
+static inline void readHeader(Unk80331618 *header, const void *data) {
+    memcpy(header, data, sizeof(*header));
+    header->_0 = readSwapped32(&header->_0);
+    header->_4 = readSwapped16(&header->_4);
+}
+
+// TODO Reads the header of a message and sets the state of its aid.
+void fn_80331618(u8 aid, const void *data, s32 size) {
+    Unk80330E7C *transfer = &lbl_80640330->_000[aid];
+    Unk80331618 header;
+    u16 type;
+
+    transfer->_1E = transfer->_1D;
+    type = getType(data);
+    switch (type) {
+        case 1:
+            if (size != sizeof(header)) {
+                fn_8031CB34(DWC_RECV, "+++ Invalid header from aid %d\n", aid);
+                return;
+            }
+            readHeader(&header, data);
+            transfer->_18 = header._0;
+            transfer->_10 = 0;
+            if (transfer->_04 != NULL && transfer->_08 >= transfer->_18) {
+                transfer->_1D = 2;
+            } else {
+                transfer->_1D = 4;
+            }
+            break;
+        case 2:
+        case 3:
+        case 4:
+            fn_8031CB34(DWC_RECV, "Received system header.\n");
+            transfer->_1D = 3;
+            break;
+        default: fn_8031CB34(DWC_RECV, "+++ Invalid header from aid %d\n", aid); break;
+    }
+    transfer->_22 = type;
 }
 
 // TODO Adds received data to the buffer of an aid; calls the callback of fn_80330FB4 once all of it is there.
@@ -2312,6 +3596,150 @@ void fn_80331798(u8 aid, const void *data, s32 size) {
     if (lbl_80640330->_708 != NULL && connection->_30 != 0) {
         connection->_28 = OSGetTime();
     }
+}
+
+#define BLOCK_SIZE 0x40
+
+#define LENGTH_OFFSET 0x38 // of the length in the last block
+
+// Size left when the end of the data takes one padded block, which is then the first one.
+#define SINGLE_BLOCK_LEFT (BLOCK_SIZE - 1)
+
+#define ROTATE_LEFT(value, count) (((value) << (count)) | ((value) >> (32 - (count))))
+
+#define CHOOSE(x, y, z) (((x) & (y)) | (~(x) & (z)))
+
+#define PARITY(x, y, z) ((x) ^ (y) ^ (z))
+
+#define MAJORITY(x, y, z) (((x) & (y)) | ((x) & (z)) | ((y) & (z)))
+
+#define ROUND(function, constant)                                                                                      \
+    do {                                                                                                               \
+        mixed = function(b, c, d);                                                                                     \
+        temp = ROTATE_LEFT(a, 5);                                                                                      \
+        temp += mixed + e + constant + *word++;                                                                        \
+        e = d;                                                                                                         \
+        d = c;                                                                                                         \
+        c = ROTATE_LEFT(b, 30);                                                                                        \
+        b = a;                                                                                                         \
+        a = temp;                                                                                                      \
+    } while (0)
+
+#define ROUNDS(function, constant)                                                                                     \
+    do {                                                                                                               \
+        ROUND(function, constant);                                                                                     \
+        ROUND(function, constant);                                                                                     \
+        ROUND(function, constant);                                                                                     \
+        ROUND(function, constant);                                                                                     \
+        ROUND(function, constant);                                                                                     \
+    } while (0)
+
+// TODO Computes the SHA-1 of the data.
+void fn_80331A4C(u8 *digest, const u8 *data, u32 size) {
+    u8 padded[BLOCK_SIZE * 2]; // end of the data, 0x80, zeros, then the length in bits
+    u32 words[80];
+    u32 h0 = 0x67452301;
+    u32 h1 = 0xEFCDAB89;
+    u32 h2 = 0x98BADCFE;
+    u32 h3 = 0x10325476;
+    u32 h4 = 0xC3D2E1F0;
+    s32 rest = size & (BLOCK_SIZE - 1);
+    u32 *word;
+
+    if (rest > 0) {
+        memcpy(padded, data + (size - rest), rest);
+    }
+    padded[rest++] = 0x80;
+    if (rest <= LENGTH_OFFSET) {
+        memset(padded + rest, 0, LENGTH_OFFSET - rest);
+        rest = LENGTH_OFFSET;
+    } else {
+        memset(padded + rest, 0, BLOCK_SIZE + LENGTH_OFFSET - rest);
+        rest = BLOCK_SIZE + LENGTH_OFFSET;
+    }
+    padded[rest++] = 0;
+    padded[rest++] = 0;
+    padded[rest++] = 0;
+    padded[rest++] = 0;
+    padded[rest++] = size >> 21;
+    padded[rest++] = size >> 13;
+    padded[rest++] = size >> 5;
+    padded[rest++] = size << 3;
+
+    // From here on, the size left.
+    rest = rest == BLOCK_SIZE ? (size + 8) | (BLOCK_SIZE - 1) : ((size + 8) | (BLOCK_SIZE - 1)) + 1;
+
+    while (rest > 0) {
+        const u32 *block;
+        u32 a;
+        u32 b;
+        u32 c;
+        u32 d;
+        u32 e;
+        u32 mixed;
+        u32 temp;
+        s32 i;
+
+        // SHA-1 reads the bytes as big-endian words, which a load of the console gives.
+        switch (rest) {
+            case SINGLE_BLOCK_LEFT: block = (const u32 *)padded; break;
+            case BLOCK_SIZE:        block = &((const u32 *)padded)[BLOCK_SIZE / sizeof(u32)]; break;
+            case BLOCK_SIZE * 2:    block = (const u32 *)padded; break;
+            default:
+                block = (const u32 *)data;
+                data += BLOCK_SIZE;
+                break;
+        }
+
+        word = words;
+        for (i = 0; i < 16; i++) {
+            *word++ = *block++;
+        }
+        for (i = 16; i < 80; i++) {
+            u32 value = word[-3] ^ word[-8] ^ word[-14] ^ word[-16];
+            *word++ = ROTATE_LEFT(value, 1);
+        }
+
+        word = words;
+        a = h0;
+        b = h1;
+        c = h2;
+        d = h3;
+        e = h4;
+        ROUNDS(CHOOSE, 0x5A827999);
+        ROUNDS(CHOOSE, 0x5A827999);
+        ROUNDS(CHOOSE, 0x5A827999);
+        ROUNDS(CHOOSE, 0x5A827999);
+
+        ROUNDS(PARITY, 0x6ED9EBA1);
+        ROUNDS(PARITY, 0x6ED9EBA1);
+        ROUNDS(PARITY, 0x6ED9EBA1);
+        ROUNDS(PARITY, 0x6ED9EBA1);
+
+        ROUNDS(MAJORITY, 0x8F1BBCDC);
+        ROUNDS(MAJORITY, 0x8F1BBCDC);
+        ROUNDS(MAJORITY, 0x8F1BBCDC);
+        ROUNDS(MAJORITY, 0x8F1BBCDC);
+
+        ROUNDS(PARITY, 0xCA62C1D6);
+        ROUNDS(PARITY, 0xCA62C1D6);
+        ROUNDS(PARITY, 0xCA62C1D6);
+        ROUNDS(PARITY, 0xCA62C1D6);
+
+        h0 += a;
+        h1 += b;
+        h2 += c;
+        h3 += d;
+        h4 += e;
+        rest -= BLOCK_SIZE;
+    }
+
+    word = (u32 *)digest;
+    word[0] = h0;
+    word[1] = h1;
+    word[2] = h2;
+    word[3] = h3;
+    word[4] = h4;
 }
 
 // Flags of a friend entry or of an id of the login.
@@ -2395,6 +3823,40 @@ void fn_80332BB4(Unk803331D0 *friendData) {
     }
 }
 
+// Copies words with the bytes of each reversed.
+static inline void swapWords(u32 *to, const u32 *from, s32 count) {
+    s32 i;
+
+    for (i = 0; i < count; i++, to++, from++) {
+        *to = swap32(*from);
+    }
+}
+
+// Bits 0 to 6 of the CRC-8 of a profile ID and of the game code, with the bytes of both reversed. It is the high word
+// of a friend entry of type 2.
+static inline s32 getFriendCheck(u32 profileId, u32 gameCode) {
+    u8 table[256];
+    u32 words[2];
+    u32 values[2] = {profileId, gameCode};
+
+    fn_802EE638(table, CRC8_POLYNOMIAL);
+    swapWords(words, values, 2);
+    return fn_802EE778(table, reinterpret_cast<const u8 *>(words), sizeof(words)) & 0x7F;
+}
+
+// TODO Tells whether the high word of a friend key is the one that fn_803338A4 makes for its low word, a profile ID.
+// Returns FALSE when bit 31 of the low word is set.
+BOOL fn_80332BE8(const Unk80333578 *loginIds, u64 friendKey) {
+    u32 gameCode = loginIds->_24;
+    s32 check;
+
+    if (friendKey & 0x80000000) {
+        return FALSE;
+    }
+    check = getFriendCheck(friendKey, gameCode);
+    return check == friendKey >> 32;
+}
+
 // TODO Tells whether ids are of type 1; fn_80321554 tests the ones of the login.
 BOOL fn_803331A0(const Unk803331D0 *ids) {
     return (getFlags(ids) & 3) == 1;
@@ -2457,6 +3919,17 @@ void fn_80333584(Unk80333578 *loginIds) {
 void fn_80333588(Unk80333578 *loginIds) {
     loginIds->_20 &= ~1;
     loginIds->_3C = getChecksum(loginIds);
+}
+
+// TODO Returns the friend key of the profile ID of the login, 0 without a profile ID. The low word is the profile ID.
+u64 fn_803338A4(const Unk80333578 *loginIds) {
+    u32 profileId = loginIds->_1C;
+    u64 friendKey = 0;
+
+    if (profileId != 0) {
+        friendKey = static_cast<u64>(getFriendCheck(profileId, loginIds->_24)) << 32 | profileId;
+    }
+    return friendKey;
 }
 
 // TODO Makes a friend entry of type 2 from a 64-bit value.
@@ -5319,6 +6792,60 @@ void fn_8033FDF8(Unk8033DB54 **connection, Unk8033FD28 *call) {
     fn_80339338(call);
 }
 
+// TODO Name: makes the calls that wait: those for a request and the errors, or all with id 0
+Unk8033FC68Result fn_80340000(Unk8033DB54 **connection, s32 id) {
+    Unk8033DB54 *data = *connection;
+    Unk8033FD28 *next;
+    Unk8033FD28 *first;
+    Unk8033FD28 *last;
+    Unk8033FD28 *following;
+    Unk8033FD28 *previous;
+    Unk8033FD28 *call;
+
+    if (id != 0) {
+        first = data->_454;
+        last = data->_458;
+        data->_454 = NULL;
+        data->_458 = NULL;
+        previous = NULL;
+        for (call = first; call != NULL; call = next) {
+            next = call->_14;
+            if (call->_10 == id || call->_0C == UNK_8033FD28_ERROR) {
+                if (previous != NULL) {
+                    previous->_14 = next;
+                } else {
+                    first = next;
+                }
+                if (last == call) {
+                    last = previous;
+                }
+                fn_8033FDF8(connection, call);
+            } else {
+                previous = call;
+            }
+        }
+        if (data->_454 != NULL) {
+            data->_458->_14 = first;
+            data->_458 = last;
+        } else {
+            data->_454 = first;
+            data->_458 = last;
+        }
+        return UNK_8033FC68_SUCCESS;
+    }
+    while (data->_454 != NULL) {
+        call = data->_454;
+        data->_454 = NULL;
+        data->_458 = NULL;
+        while (call != NULL) {
+            following = call->_14;
+            fn_8033FDF8(connection, call);
+            call = following;
+        }
+    }
+    return UNK_8033FC68_SUCCESS;
+}
+
 // TODO Name: tests whether the connection to the server is made
 Unk8033FC68Result fn_80341390(Unk8033DB54 **connection) {
     Unk8033DB54 *data = *connection;
@@ -6035,12 +7562,44 @@ BOOL fn_8034560C(Unk8033DB54 **connection) {
     return data->_444 != NULL;
 }
 
-// TODO Name: finds a profile
-BOOL fn_803458D0(Unk8033DB54 **connection, s32 profileId, Unk80345578 **profile) {
+// Shared by the functions below that look for a profile by its id.
+static inline Unk80345578 *findProfile(Unk8033DB54 **connection, s32 profileId) {
     Unk8033DB54 *data = *connection;
     Unk80345578 key;
     key._00 = profileId;
-    Unk80345578 *found = (Unk80345578 *)fn_80336B1C(data->_444, &key);
+    return (Unk80345578 *)fn_80336B1C(data->_444, &key);
+}
+
+// TODO Name: finds a profile, or adds it
+Unk80345578 *fn_803457FC(Unk8033DB54 **connection, s32 profileId) {
+    Unk8033DB54 *data = *connection;
+    if (profileId <= 0) {
+        return NULL;
+    }
+    Unk80345578 *profile = findProfile(connection, profileId);
+    if (profile != NULL) {
+        return profile;
+    }
+    Unk80345578 created;
+    memset(&created, 0, sizeof(created));
+    created._00 = profileId;
+    created._04 = 0;
+    created._0C = NULL;
+    created._10 = NULL;
+    created._18 = NULL;
+    created._14 = 0;
+    fn_803369D0(data->_444, &created);
+    data->_448++;
+    profile = findProfile(connection, profileId);
+    if (profile != NULL) {
+        return profile;
+    }
+    return NULL;
+}
+
+// TODO Name: finds a profile
+BOOL fn_803458D0(Unk8033DB54 **connection, s32 profileId, Unk80345578 **profile) {
+    Unk80345578 *found = findProfile(connection, profileId);
     if (profile != NULL) {
         *profile = found;
     }
@@ -6079,9 +7638,7 @@ Unk8033FC68Result fn_80345924(Unk8033DB54 **connection, Unk80343EDC *request, co
 // TODO Name: removes a profile by its id
 void fn_80345A64(Unk8033DB54 **connection, s32 profileId) {
     Unk8033DB54 *data = *connection;
-    Unk80345578 key;
-    key._00 = profileId;
-    Unk80345578 *profile = (Unk80345578 *)fn_80336B1C(data->_444, &key);
+    Unk80345578 *profile = findProfile(connection, profileId);
     if (profile != NULL) {
         fn_80336A78(data->_444, profile);
     }
@@ -6139,7 +7696,7 @@ Unk80345CC4Bool fn_80345CC4(const Unk80345578 *profile) {
 }
 
 // TODO Name: allocates the data of a search
-Unk8033FC68Result fn_80345EE4(Unk8033DB54 **connection, Unk80345EE4 **search, s32 type) {
+Unk8033FC68Result fn_80345EE4(Unk8033DB54 **connection, Unk80345EE4 **search, Unk80345EE4Type type) {
     Unk80345EE4 *created = (Unk80345EE4 *)fn_80339314(sizeof(Unk80345EE4));
     if (created == NULL) {
         fn_80348458(connection, "Out of memory.");
@@ -6163,6 +7720,93 @@ Unk8033FC68Result fn_80345EE4(Unk8033DB54 **connection, Unk80345EE4 **search, s3
     created->_140 = FALSE;
     created->_144 = FALSE;
     *search = created;
+    return UNK_8033FC68_SUCCESS;
+}
+
+// Makes the request of a search and starts its connection.
+static inline Unk8033FC68Result
+startSearch(Unk8033DB54 **connection, Unk80345EE4 *search, BOOL wait, Unk8033CE74Callback callback, void *param) {
+    Unk8033DB54 *data = *connection;
+    Unk80343EDC *request;
+    Unk8033FC68Result result;
+
+    data->_22C++;
+    result = fn_80343EDC(connection, UNK_80343EDC_SEARCH, search, &request, wait, callback, param);
+    if (result != UNK_8033FC68_SUCCESS) {
+        return result;
+    }
+    result = fn_80345D14(connection, request);
+    if (result != UNK_8033FC68_SUCCESS) {
+        return result;
+    }
+    if (request->_08) {
+        result = fn_8033E1AC(connection, request->_18);
+        if (result != UNK_8033FC68_SUCCESS) {
+            return result;
+        }
+    }
+    return UNK_8033FC68_SUCCESS;
+}
+
+// TODO Name: starts a search of type UNK_80345EE4_SEARCH
+Unk8033FC68Result fn_80345FD0(Unk8033DB54 **connection,
+                              const char *arg1,
+                              const char *arg2,
+                              const char *arg3,
+                              const char *arg4,
+                              const char *arg5,
+                              s32 arg6,
+                              s32 arg7,
+                              BOOL wait,
+                              Unk8033CE74Callback callback,
+                              void *param) {
+    Unk80345EE4 *search;
+    Unk8033FC68Result result;
+
+    if ((arg1 == NULL || arg1[0] == '\0') && (arg3 == NULL || arg3[0] == '\0') && (arg4 == NULL || arg4[0] == '\0') &&
+        (arg5 == NULL || arg5[0] == '\0') && arg6 == 0 && (arg2 == NULL || arg2[0] == '\0')) {
+        fn_80348458(connection, "No search criteria.");
+        return UNK_8033FC68_2;
+    }
+    result = fn_80345EE4(connection, &search, UNK_80345EE4_SEARCH);
+    if (result != UNK_8033FC68_SUCCESS) {
+        return result;
+    }
+    if (arg1 == NULL) {
+        search->_028[0] = '\0';
+    } else {
+        fn_80347F50(search->_028, arg1, sizeof(search->_028));
+    }
+    if (arg2 == NULL) {
+        search->_047[0] = '\0';
+    } else {
+        fn_80347F50(search->_047, arg2, sizeof(search->_047));
+    }
+    if (arg3 == NULL) {
+        search->_05C[0] = '\0';
+    } else {
+        fn_80347F50(search->_05C, arg3, sizeof(search->_05C));
+    }
+    fn_80338F74(search->_05C);
+    if (arg4 == NULL) {
+        search->_08F[0] = '\0';
+    } else {
+        fn_80347F50(search->_08F, arg4, sizeof(search->_08F));
+    }
+    if (arg5 == NULL) {
+        search->_0AE[0] = '\0';
+    } else {
+        fn_80347F50(search->_0AE, arg5, sizeof(search->_0AE));
+    }
+    search->_134 = arg6;
+    if (arg7 < 0) {
+        arg7 = 0;
+    }
+    search->_138 = arg7;
+    result = startSearch(connection, search, wait, callback, param);
+    if (result != UNK_8033FC68_SUCCESS) {
+        return result;
+    }
     return UNK_8033FC68_SUCCESS;
 }
 
@@ -6321,6 +7965,76 @@ void fn_80348494(const char *source, char *destination) {
     }
     text[i] = '\0';
     fn_803390EC(text, destination, length, 1);
+}
+
+// Questions and answers hold characters from '!' to '}'. fn_80348534 can also store '~', as it adds 1 to some of them.
+#define FIRST_CHARACTER '!'
+
+#define CHARACTER_COUNT 93
+
+// Computes whether "byte" is odd, from its index, the first byte of the question, the byte before it and whether that
+// one was odd.
+static inline BOOL isOdd(const u8 *byte, u8 first, s32 index, BOOL previousOdd) {
+    return previousOdd ^ ((index ^ byte[-1]) & 1) ^ (first & 1) ^
+           (first < FIRST_CHARACTER + CHARACTER_COUNT / 2 ? 1 : 0) ^ (byte[-1] < first ? 1 : 0);
+}
+
+// TODO Name: makes the 32 bytes that the other side has to answer
+u8 *fn_80348534(u8 *question) {
+    s32 i;
+    BOOL odd;
+
+    srand(fn_80338FD8());
+    question[0] = rand() % CHARACTER_COUNT + FIRST_CHARACTER;
+    odd = FALSE;
+    for (i = 1; i < QUESTION_LENGTH; i++) {
+        odd = isOdd(&question[i], question[0], i, odd);
+        question[i] = rand() % CHARACTER_COUNT + FIRST_CHARACTER;
+        if ((odd && (question[i] & 1) == 0) || (!odd && (question[i] & 1) == 1)) {
+            question[i]++;
+        }
+    }
+    return question;
+}
+
+// Tells whether a question comes from fn_80348534.
+static inline BOOL isRight(const u8 *question) {
+    s32 i;
+    BOOL odd = FALSE;
+
+    for (i = 1; i < QUESTION_LENGTH; i++) {
+        odd = isOdd(&question[i], question[0], i, odd);
+        if ((odd && (question[i] & 1) == 0) || (!odd && (question[i] & 1) == 1)) {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+// TODO Name: computes the answer to a question
+u8 *fn_80348644(u8 *answer, const u8 *question) {
+    s32 length = strlen(lbl_8044B5E0);
+    BOOL right = isRight(question);
+    s32 i;
+
+    for (i = 0; i < QUESTION_LENGTH; i++) {
+        if (!right || i == 0 || i == 13) {
+            answer[i] = rand() % CHARACTER_COUNT + FIRST_CHARACTER;
+        } else {
+            char previous;
+
+            if (i == 1 || i == 14) {
+                previous = question[i];
+            } else {
+                previous = question[i - 1];
+            }
+            answer[i] = abs(question[(i * question[i] + lbl_8044B5E0[(question[i] + i) % length]) % QUESTION_LENGTH] ^
+                            lbl_8044B5E0[previous * (i * 0x4647) % length]) %
+                            CHARACTER_COUNT +
+                        FIRST_CHARACTER;
+        }
+    }
+    return answer;
 }
 
 // TODO Name: whether two answers of fn_80348644 are the same. Bytes 0 and 13 are random and not compared
@@ -7044,6 +8758,204 @@ BOOL fn_80349F38(Unk80349DB8 *connection, const u8 *message, s32 length) {
     return TRUE;
 }
 
+// Sends a message of type UNK_8034C1C4_NO_CONNECTION. fn_8034B7F0 and fn_8034C1C4 have the same code.
+static inline BOOL sendNoConnection(Unk80349DE8 *socket, u32 address, u16 port) {
+    u8 message[5];
+    s32 length = 0;
+
+    if (socket->_40 == UNK_80349DE8_LENGTH_IN_FRONT) {
+        u16 dataLength = 3;
+        memcpy(message, &dataLength, 2);
+        length = 2;
+    }
+    memcpy(message + length, lbl_8063E580, 2);
+    length += 2;
+    message[length++] = UNK_8034C1C4_NO_CONNECTION;
+    return fn_8034D648(socket, address, port, message, length) != FALSE;
+}
+
+// Tells the other side that it has no connection here.
+static inline BOOL sendClosed(Unk80349DB8 *connection) {
+    return sendNoConnection(connection->_08, connection->_00, connection->_04);
+}
+
+// TODO Name: handles a message of type UNK_8034C1C4_ANSWER
+BOOL fn_8034A26C(Unk80349DB8 *connection, u8 *message, s32 length) {
+    s32 time;
+
+    if (connection->_0C != UNK_80349DB8_QUESTION_SENT) {
+        return closeForMessage(connection);
+    }
+    if (length < QUESTION_LENGTH) {
+        return closeForMessage(connection);
+    }
+    if (!fn_80348834(message, connection->_68)) {
+        return closeForMessage(connection);
+    }
+    if (connection->_08->_20 == NULL) {
+        if (!sendClosed(connection)) {
+            return FALSE;
+        }
+        fn_803498F0(connection);
+        return TRUE;
+    }
+    connection->_0C = UNK_80349DB8_UNDECIDED;
+    time = fn_80338FD8() - connection->_8C;
+    message += QUESTION_LENGTH;
+    length -= QUESTION_LENGTH;
+    return fn_80348B30(connection->_08, connection, connection->_00, connection->_04, time, message, length) != FALSE;
+}
+
+// Handles a message of type UNK_8034C1C4_DATA.
+static inline BOOL receiveData(Unk80349DB8 *connection, u8 *message, s32 length) {
+    if (connection->_0C != UNK_80349DB8_OPEN && connection->_0C != UNK_80349DB8_CLOSING) {
+        if (!closeForMessage(connection)) {
+            return FALSE;
+        }
+    } else {
+        if (fn_80335EE8(connection->_9C) != 0) {
+            if (!fn_8034904C(connection, 0, message, length, TRUE)) {
+                return FALSE;
+            }
+            return TRUE;
+        }
+        if (!fn_80348CF4(connection, message, length, TRUE)) {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+// Sends a message of type UNK_8034C1C4_QUESTION_AND_ANSWER.
+static inline BOOL sendQuestionAndAnswer(Unk80349DB8 *connection, const u8 *answer, const u8 *question) {
+    BOOL overflow;
+
+    if (!fn_8034C1C4(connection,
+                     UNK_8034C1C4_QUESTION_AND_ANSWER,
+                     connection->_08->_44 + MESSAGE_HEADER_SIZE + QUESTION_LENGTH * 2,
+                     &overflow)) {
+        return FALSE;
+    }
+    if (overflow) {
+        return TRUE;
+    }
+    fn_803489A4(&connection->_50, answer, QUESTION_LENGTH);
+    fn_803489A4(&connection->_50, question, QUESTION_LENGTH);
+    if (!sendLastMessage(connection)) {
+        return FALSE;
+    }
+    connection->_8C = connection->_88;
+    return TRUE;
+}
+
+// Handles a message of type UNK_8034C1C4_QUESTION.
+static inline BOOL receiveQuestion(Unk80349DB8 *connection, const u8 *message, s32 length) {
+    u8 answer[QUESTION_LENGTH];
+    u8 question[QUESTION_LENGTH];
+
+    if (connection->_0C != UNK_80349DB8_STARTED_BY_PEER) {
+        if (!closeForMessage(connection)) {
+            return FALSE;
+        }
+        return TRUE;
+    }
+    if (length < QUESTION_LENGTH) {
+        if (!closeForMessage(connection)) {
+            return FALSE;
+        }
+        return TRUE;
+    }
+    fn_80348644(answer, message);
+    fn_80348534(question);
+    fn_80348644(connection->_68, question);
+    if (!sendQuestionAndAnswer(connection, answer, question)) {
+        return FALSE;
+    }
+    connection->_0C = UNK_80349DB8_QUESTION_SENT;
+    return TRUE;
+}
+
+// Handles a message of type UNK_8034C1C4_ACCEPT.
+static inline BOOL receiveAccept(Unk80349DB8 *connection) {
+    if (connection->_0C != UNK_80349DB8_ANSWER_SENT) {
+        if (!closeForMessage(connection)) {
+            return FALSE;
+        }
+        return TRUE;
+    }
+    connection->_0C = UNK_80349DB8_OPEN;
+    return fn_80348C18(connection, UNK_8034D060_SUCCESS, NULL, 0) != FALSE;
+}
+
+// Handles a message of type UNK_8034C1C4_REFUSE.
+static inline BOOL receiveRefuse(Unk80349DB8 *connection, u8 *message, s32 length) {
+    if (connection->_0C != UNK_80349DB8_ANSWER_SENT) {
+        if (!closeForMessage(connection)) {
+            return FALSE;
+        }
+        return TRUE;
+    }
+    fn_803498F0(connection);
+    if (!sendClosed(connection)) {
+        return FALSE;
+    }
+    if (!fn_80348C18(connection, UNK_8034D060_REFUSED, message, length)) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// Closes a connection that the other side does not have or has no more.
+static inline BOOL closeForPeer(Unk80349DB8 *connection) {
+    bool isClosing = connection->_0C == UNK_80349DB8_CLOSING;
+    return closeConnection(connection,
+                           UNK_8034D060_REFUSED,
+                           isClosing ? UNK_80348DCC_OWN_END : UNK_80348DCC_OTHER_END) != FALSE;
+}
+
+// Handles a message of type UNK_8034C1C4_END.
+static inline BOOL receiveEnd(Unk80349DB8 *connection) {
+    if (!sendClosed(connection)) {
+        return FALSE;
+    }
+    return closeForPeer(connection);
+}
+
+// TODO Name: handles a message with the number that is expected
+BOOL fn_8034A574(Unk80349DB8 *connection, s32 type, u8 *message, s32 length) {
+    connection->_66++;
+    if (type == UNK_8034C1C4_DATA) {
+        if (!receiveData(connection, message, length)) {
+            return FALSE;
+        }
+    } else if (type == UNK_8034C1C4_QUESTION) {
+        if (!receiveQuestion(connection, message, length)) {
+            return FALSE;
+        }
+    } else if (type == UNK_8034C1C4_QUESTION_AND_ANSWER) {
+        if (!fn_80349F38(connection, message, length)) {
+            return FALSE;
+        }
+    } else if (type == UNK_8034C1C4_ANSWER) {
+        if (!fn_8034A26C(connection, message, length)) {
+            return FALSE;
+        }
+    } else if (type == UNK_8034C1C4_ACCEPT) {
+        if (!receiveAccept(connection)) {
+            return FALSE;
+        }
+    } else if (type == UNK_8034C1C4_REFUSE) {
+        if (!receiveRefuse(connection, message, length)) {
+            return FALSE;
+        }
+    } else if (type == UNK_8034C1C4_END) {
+        if (!receiveEnd(connection)) {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
 // TODO Name: compares the numbers of two elements of the array at 0x5C of a connection
 int fn_8034AD30(const void *element0, const void *element1) {
     const Unk8034AD44 *message0 = (const Unk8034AD44 *)element0;
@@ -7100,17 +9012,117 @@ BOOL fn_8034AD44(Unk80349DB8 *connection, s32 type, u16 number, const u8 *messag
     return TRUE;
 }
 
+// Remembers that a message of type UNK_8034C1C4_RECEIVED is due.
+static inline void setReceived(Unk80349DB8 *connection) {
+    if (!connection->_90) {
+        connection->_90 = TRUE;
+        connection->_94 = fn_80338FD8();
+    }
+}
+
+// Takes a message out of the buffer at 0x44.
+static inline void removeKept(Unk80349DB8 *connection, const Unk8034AD44 *message, s32 index) {
+    s32 start = message->mStart;
+    s32 length = message->mLength;
+    s32 end = 0; // end of the last message, not used
+    s32 count;
+    s32 i;
+
+    fn_80336270(connection->_5C, index);
+    count = fn_80335EE8(connection->_5C);
+    for (i = 0; i < count; i++) {
+        Unk8034AD44 *other = (Unk8034AD44 *)fn_80335EF0(connection->_5C, i);
+        if (other->mStart > start) {
+            other->mStart -= length;
+            s32 otherEnd = other->mStart + other->mLength;
+            end = end > otherEnd ? end : otherEnd;
+        }
+    }
+    fn_80348A30(&connection->_44, start, length);
+}
+
+// Handles the messages that came too early and whose number is now expected.
+static inline BOOL receiveKept(Unk80349DB8 *connection) {
+    s32 i;
+
+restart:
+    for (i = fn_80335EE8(connection->_5C) - 1; i >= 0; i--) {
+        const Unk8034AD44 *message = (const Unk8034AD44 *)fn_80335EF0(connection->_5C, i);
+        if (message->_C == connection->_66) {
+            if (!fn_8034A574(connection, message->_8, connection->_44.mData + message->mStart, message->mLength)) {
+                return FALSE;
+            }
+            removeKept(connection, message, i);
+            goto restart;
+        }
+    }
+    return TRUE;
+}
+
+// Closes a connection because a buffer has no space for a message.
+static inline BOOL closeForSpace(Unk80349DB8 *connection) {
+    if (!sendClosed(connection)) {
+        return FALSE;
+    }
+    return closeConnection(connection, UNK_8034D060_OUT_OF_MEMORY, UNK_80348DCC_NO_SPACE);
+}
+
 // Reads a 16-bit value, high byte first.
 static inline u16 readShort(const u8 *data) {
     return (data[0] << 8) | data[1];
 }
 
-// Closes a connection that the other side does not have or has no more.
-static inline BOOL closeForPeer(Unk80349DB8 *connection) {
-    BOOL isClosing = connection->_0C == UNK_80349DB8_CLOSING;
-    return closeConnection(connection,
-                           UNK_8034D060_REFUSED,
-                           isClosing ? UNK_80348DCC_OWN_END : UNK_80348DCC_OTHER_END) != FALSE;
+// TODO Name: handles a message with a number
+BOOL fn_8034AEF0(Unk80349DB8 *connection, s32 type, u8 *message, s32 length) {
+    s32 headerSize = connection->_08->_44 + MESSAGE_HEADER_SIZE;
+    s32 dataLength;
+    u8 *data;
+    u16 number;
+    u16 nextNumber;
+    BOOL overflow;
+
+    if (length < headerSize) {
+        return closeForMessage(connection);
+    }
+    number = readShort(message + connection->_08->_44 + MESSAGE_NUMBER_OFFSET);
+    nextNumber = readShort(message + connection->_08->_44 + MESSAGE_NEXT_NUMBER_OFFSET);
+    if (connection->_08->_40 == UNK_80349DE8_LENGTH_IN_FRONT && type == UNK_8034C1C4_DATA) {
+        // The length is put again before the data, over the next number.
+        message[connection->_08->_44 + MESSAGE_NEXT_NUMBER_OFFSET] = message[0];
+        s32 to = connection->_08->_44 + MESSAGE_NEXT_NUMBER_OFFSET + 1;
+        message[to] = message[1];
+        data = message + (headerSize - connection->_08->_44);
+        dataLength = length - (headerSize - connection->_08->_44);
+    } else {
+        data = message + headerSize;
+        dataLength = length - headerSize;
+    }
+    if (!fn_80349E08(connection, nextNumber)) {
+        return FALSE;
+    }
+    if (number == connection->_66) {
+        setReceived(connection);
+        if (!fn_8034A574(connection, type, data, dataLength)) {
+            return FALSE;
+        }
+        if (!receiveKept(connection)) {
+            return FALSE;
+        }
+        return TRUE;
+    }
+    if ((s16)(number - connection->_66) < 0) {
+        setReceived(connection);
+        return TRUE;
+    }
+    if (!fn_8034AD44(connection, type, number, data, dataLength, &overflow)) {
+        return FALSE;
+    }
+    if (overflow) {
+        if (!closeForSpace(connection)) {
+            return FALSE;
+        }
+    }
+    return TRUE;
 }
 
 // Handles a message of type UNK_8034C1C4_RECEIVED.
@@ -7179,6 +9191,92 @@ BOOL fn_8034B528(Unk80349DB8 *connection, s32 type, u8 *message, s32 length) {
     return TRUE;
 }
 
+// Handles a message that does not start with lbl_8063E580.
+static inline BOOL receivePlain(Unk80349DB8 *connection, u8 *message, s32 length) {
+    if (connection->_0C != UNK_80349DB8_OPEN && connection->_0C != UNK_80349DB8_CLOSING) {
+        return TRUE;
+    }
+    if (fn_80335EE8(connection->_9C) != 0) {
+        if (!fn_8034904C(connection, 0, message, length, FALSE)) {
+            return FALSE;
+        }
+        return TRUE;
+    }
+    return fn_80348CF4(connection, message, length, FALSE) != FALSE;
+}
+
+// TODO Name: handles what a socket received from an address
+BOOL fn_8034B7F0(Unk80349DE8 *socket, u8 *message, s32 length, u32 address, u16 port) {
+    Unk80349DB8 *connection;
+    BOOL hasHeader;
+    s32 headerLength;
+    BOOL handled;
+    s32 type;
+    u8 *header;
+
+    header = message + socket->_44;
+    headerLength = length - socket->_44;
+    connection = fn_8034D014(socket, address, port);
+    if (socket->_2C != NULL) {
+        if (!fn_80349154(socket, connection, address, port, FALSE, message, length, FALSE)) {
+            return FALSE;
+        }
+    }
+    hasHeader = headerLength > 2 && memcmp(header, lbl_8063E580, 2) == 0;
+    if (connection == NULL) {
+        if (!fn_80349250(socket, address, port, message, length, &handled)) {
+            return FALSE;
+        }
+        if (handled) {
+            return TRUE;
+        }
+        if (!hasHeader || header[MESSAGE_TYPE_OFFSET] != UNK_8034C1C4_QUESTION) {
+            if (!hasHeader || header[MESSAGE_TYPE_OFFSET] != UNK_8034C1C4_NO_CONNECTION) {
+                if (!sendNoConnection(socket, address, port)) {
+                    return FALSE;
+                }
+            }
+            return TRUE;
+        }
+        if (socket->_20 == NULL) {
+            return TRUE;
+        }
+        Unk8034D060Result result = fn_80349370(socket, &connection, address, port);
+        if (result != UNK_8034D060_SUCCESS) {
+            if (result != UNK_8034D060_EXISTS) {
+                if (!sendNoConnection(socket, address, port)) {
+                    return FALSE;
+                }
+            }
+            return TRUE;
+        }
+    }
+    if (connection->_0C == UNK_80349DB8_CLOSED) {
+        if (!hasHeader || header[MESSAGE_TYPE_OFFSET] != UNK_8034C1C4_NO_CONNECTION) {
+            if (!sendClosed(connection)) {
+                return FALSE;
+            }
+        }
+        return TRUE;
+    }
+    if (hasHeader && headerLength >= 4 && memcmp(header + 2, lbl_8063E580, 2) == 0) {
+        hasHeader = FALSE;
+        length -= 2;
+        message[3] = message[1];
+        message[2] = message[0];
+        message = header;
+        header += socket->_44;
+    }
+    if (!hasHeader) {
+        return receivePlain(connection, message, length) != FALSE;
+    }
+    type = header[MESSAGE_TYPE_OFFSET];
+    if (type < UNK_8034C1C4_NUMBERED_COUNT) {
+        return fn_8034AEF0(connection, type, message, length) != FALSE;
+    }
+    return fn_8034B528(connection, type, message, length) != FALSE;
+}
+
 // TODO Name: closes the connection to an address after error -15 of the socket. In state UNK_80349DB8_STARTED_HERE, it
 // is closed only if its time limit is over
 BOOL fn_8034BC4C(Unk80349DE8 *socket, u32 address, u16 port) {
@@ -7220,6 +9318,52 @@ BOOL fn_8034BE64(Unk80349DE8 *socket, u32 address, u16 port, BOOL sent) {
         return TRUE;
     }
     return closeConnection(connection, UNK_8034D060_NO_ANSWER, UNK_80348DCC_OTHER_END) != FALSE;
+}
+
+// Adds a message to the array at 0x60.
+static inline BOOL addMessage(Unk80349DB8 *connection, s32 length) {
+    u16 number = connection->_64;
+    Unk8034CE0C message;
+    s32 count;
+
+    memset(&message, 0, sizeof(message));
+    message.mStart = connection->_50.mLength;
+    message.mLength = length;
+    message._8 = number;
+    message._C = fn_80338FD8();
+    count = fn_80335EE8(connection->_60);
+    fn_80335F20(connection->_60, &message);
+    return fn_80335EE8(connection->_60) == count + 1;
+}
+
+// TODO Name: puts the start of a message with a number in the buffer at 0x50. overflow tells whether there is no space
+// for the message; the connection is then closed
+BOOL fn_8034C1C4(Unk80349DB8 *connection, s32 type, s32 length, BOOL *overflow) {
+    u16 dataLength = length - connection->_08->_44;
+
+    if (fn_80348950(&connection->_50) < length) {
+        if (!closeForSpace(connection)) {
+            return FALSE;
+        }
+        *overflow = TRUE;
+        return TRUE;
+    }
+    if (!addMessage(connection, length)) {
+        if (!closeForSpace(connection)) {
+            return FALSE;
+        }
+        *overflow = TRUE;
+        return TRUE;
+    }
+    if (connection->_08->_40 == UNK_80349DE8_LENGTH_IN_FRONT) {
+        fn_803489A4(&connection->_50, &dataLength, connection->_08->_44);
+    }
+    fn_803489A4(&connection->_50, lbl_8063E580, 2);
+    fn_80348960(&connection->_50, type);
+    fn_80348978(&connection->_50, connection->_64++);
+    fn_80348978(&connection->_50, connection->_66);
+    *overflow = FALSE;
+    return TRUE;
 }
 
 // TODO Name: sends a message of type UNK_8034C1C4_QUESTION
@@ -7408,22 +9552,6 @@ BOOL fn_8034CC6C(Unk80349DB8 *connection) {
         return FALSE;
     }
     return TRUE;
-}
-
-// fn_8034B7F0 and fn_8034C1C4 have the same code.
-static inline BOOL sendNoConnection(Unk80349DE8 *socket, u32 address, u16 port) {
-    u8 message[5];
-    s32 length = 0;
-
-    if (socket->_40 == UNK_80349DE8_LENGTH_IN_FRONT) {
-        u16 dataLength = 3;
-        memcpy(message, &dataLength, 2);
-        length = 2;
-    }
-    memcpy(message + length, lbl_8063E580, 2);
-    length += 2;
-    message[length++] = UNK_8034C1C4_NO_CONNECTION;
-    return fn_8034D648(socket, address, port, message, length) != FALSE;
 }
 
 // TODO Name: sends a message of type UNK_8034C1C4_NO_CONNECTION
@@ -8063,6 +10191,85 @@ BOOL fn_8034E84C(const char *host, s32 port, SOSockAddrIn *address, SOHostEnt **
     return TRUE;
 }
 
+// Returns the character of 6 bits in the alphabet A-Z, a-z, 0-9, + and /.
+static inline u8 encode(u8 value) {
+    if (value < 26) {
+        return value + 'A';
+    }
+    if (value < 52) {
+        return value - 26 + 'a';
+    }
+    if (value < 62) {
+        return value - 52 + '0';
+    }
+    if (value == 62) {
+        return '+';
+    }
+    if (value == 63) {
+        return '/';
+    }
+    return 0;
+}
+
+// TODO Name: writes data in base 64. Zeros complete the last three bytes, and no '=' marks them
+void fn_8034E930(const u8 *data, s32 length, char *text) {
+    s32 i = 0;
+    s32 j;
+    u8 in[3];
+    u8 out[4];
+    while (i < length) {
+        for (j = 0; j < 3; j++, i++) {
+            if (i < length) {
+                in[j] = *data++;
+            } else {
+                in[j] = 0;
+            }
+        }
+        out[0] = in[0] >> 2;
+        out[1] = ((in[0] & 0x03) << 4) + (in[1] >> 4);
+        out[2] = ((in[1] & 0x0F) << 2) + (in[2] >> 6);
+        out[3] = in[2] & 0x3F;
+        for (j = 0; j < 4; j++) {
+            *text++ = encode(out[j]);
+        }
+    }
+    *text = '\0';
+}
+
+// TODO Name: encodes data in place with a key. fn_8034F81C calls it with _044 of the server, before fn_8034E930.
+void fn_8034EAC8(const u8 *key, s32 keyLength, u8 *data, s32 length) {
+    u8 idx;
+    u8 swapIdx;
+    u8 value;
+    u8 sumIdx;
+    s16 i;
+    u8 state[256];
+
+    for (i = 0; i < 256; i++) {
+        state[i] = i;
+    }
+    idx = 0;
+    swapIdx = 0;
+    for (i = 0; i < 256; i++) {
+        swapIdx = (swapIdx + state[i] + key[idx]) % 256;
+        idx = (idx + 1) % keyLength;
+        value = state[i];
+        state[i] = state[swapIdx];
+        state[swapIdx] = value;
+    }
+    idx = 0;
+    swapIdx = 0;
+    for (i = 0; i < length; i++) {
+        idx = (idx + data[i] + 1) % 256;
+        swapIdx = (state[idx] + swapIdx) % 256;
+        value = state[idx];
+        state[idx] = state[swapIdx];
+        state[swapIdx] = value;
+        sumIdx = (state[idx] + state[swapIdx]) % 256;
+        data[i] ^= state[sumIdx];
+    }
+}
+
 // TODO Name: adds the values of keys to a message
 void fn_8034EEB4(Unk8034E5C0 *server, Unk8034E714 *message, Unk8034EEB4Type type, s32 count, const u8 *keys) {
     Unk8034E6D4 list;
@@ -8129,6 +10336,75 @@ void fn_8034EEB4(Unk8034E5C0 *server, Unk8034E714 *message, Unk8034EEB4Type type
     }
 }
 
+// TODO Name: writes a part of a split answer. Returns whether to send it, and state->_000 is 3 after the last one
+BOOL fn_8034F1C8(Unk8034E5C0 *server, Unk8034E714 *message, Unk8034F1C8 *state) {
+    if (state->_000 < UNK_8034EEB4_SERVER || state->_000 >= UNK_8034EEB4_COUNT) {
+        return FALSE;
+    }
+    if ((s32)(sizeof(message->mData) - message->mLength) < 32) {
+        return FALSE;
+    }
+    addText(message, "splitnum");
+    s32 position = message->mLength++;
+    message->mData[position] = state->_004++;
+    while (state->_000 < UNK_8034EEB4_COUNT) {
+        if (state->_014.mLength == 0) {
+            server->_094(state->_000, &state->_014, server->_10C);
+        }
+        if (state->_00C == 0 && state->_000 != UNK_8034EEB4_SERVER) {
+            state->_00C = server->_098(state->_000, server->_10C);
+        }
+        if ((s32)(sizeof(message->mData) - message->mLength) < 100) {
+            return TRUE;
+        }
+        message->mData[message->mLength++] = state->_000;
+        while (state->_008 < state->_014.mLength) {
+            u8 key = state->_014.mData[state->_008];
+            const char *name = lbl_8044BB78[key];
+            if (!addText(message, name)) {
+                return TRUE;
+            }
+            if (state->_000 == UNK_8034EEB4_SERVER) {
+                server->_088(key, message, server->_10C);
+                if ((s32)(sizeof(message->mData) - message->mLength) < 1) {
+                    return TRUE;
+                }
+            } else {
+                if ((s32)(sizeof(message->mData) - message->mLength) < 1) {
+                    return TRUE;
+                }
+                message->mData[message->mLength++] = state->_010;
+                while (state->_010 < state->_00C) {
+                    if (state->_000 == UNK_8034EEB4_INDEXED_1) {
+                        server->_08C(key, state->_010, message, server->_10C);
+                    } else if (state->_000 == UNK_8034EEB4_INDEXED_2) {
+                        server->_090(key, state->_010, message, server->_10C);
+                    }
+                    if ((s32)(sizeof(message->mData) - message->mLength) < 1) {
+                        return TRUE;
+                    }
+                    state->_010++;
+                }
+                if ((s32)(sizeof(message->mData) - message->mLength) > 0) {
+                    message->mData[message->mLength++] = '\0';
+                }
+            }
+            state->_010 = 0;
+            state->_008++;
+        }
+        if ((s32)(sizeof(message->mData) - message->mLength) > 0) {
+            message->mData[message->mLength++] = '\0';
+        }
+        state->_008 = 0;
+        state->_000 = (Unk8034EEB4Type)(state->_000 + 1);
+        state->_00C = 0;
+        state->_010 = 0;
+        state->_014.mLength = 0;
+    }
+    message->mData[position] |= 0x80;
+    return TRUE;
+}
+
 // TODO Name: sends the values of the keys that a packet asks for
 void fn_8034F518(Unk8034E5C0 *server, Unk8034E714 *message, const u8 *data, s32 length, const SOSockAddrIn *address) {
     u8 count0;
@@ -8178,7 +10454,7 @@ void fn_8034F518(Unk8034E5C0 *server, Unk8034E714 *message, const u8 *data, s32 
     if ((flags & UNK_8034F518_SPLIT) == UNK_8034F518_SPLIT) {
         Unk8034F1C8 state;
         state._004 = 0;
-        state._000 = 0;
+        state._000 = UNK_8034EEB4_SERVER;
         state._008 = 0;
         state._00C = 0;
         state._010 = 0;
@@ -9894,6 +12170,48 @@ BOOL fn_803547DC(Unk80351284 *request) {
     return TRUE;
 }
 
+// TODO Name: sends an element of type UNK_803542DC_TEXT. If _10 of the element is set, and neither _0C nor _10 of
+// Unk80354240 is, a space becomes "+", and the characters that are not in lbl_8044BFF8 become "%" and two digits
+Unk80351638Result fn_80354A68(Unk80354720 *element, Unk80351284 *request) {
+    if (element->_0->mText._0C == 0) {
+        return UNK_80351638_SENT;
+    }
+    if (!request->_160->_0C && !request->_160->_10 && element->_0->mText._10) {
+        const char *text = (const char *)element->_0->_08;
+        static char digits[] = "0123456789ABCDEF";
+        char code[4] = "%00";
+        s32 character;
+        Unk80350ABC *buffer = !request->_190._04 ? &request->_054 : &request->_078;
+        while ((character = *text) != '\0') {
+            if (strchr(lbl_8044BFF8, character) != NULL) {
+                fn_80350EAC(buffer, character);
+            } else if (character == ' ') {
+                fn_80350EAC(buffer, '+');
+            } else {
+                code[1] = digits[character / 16];
+                code[2] = digits[character % 16];
+                fn_80350ABC(buffer, code, 3);
+            }
+            text++;
+        }
+    } else {
+        if (fn_80351638(request, (const char *)element->_0->_08, element->_0->mText._0C) == UNK_80351638_FAILED) {
+            return UNK_80351638_FAILED;
+        }
+        return UNK_80351638_SENT;
+    }
+    if (!request->_190._04) {
+        if (!fn_80351054(request)) {
+            return UNK_80351638_FAILED;
+        }
+        if (request->_054._10 == request->_054.mLength) {
+            fn_80351030(&request->_054);
+        }
+        return UNK_80351638_SENT;
+    }
+    return UNK_80351638_SENT;
+}
+
 // TODO Name: sends an element of type UNK_803542DC_BUFFER
 Unk80351638Result fn_80354C14(Unk80354720 *element, Unk80351284 *request) {
     s32 length;
@@ -10090,6 +12408,62 @@ Unk80351638Result fn_803556F0(Unk80351284 *request) {
         return UNK_80351638_LATER;
     }
     return UNK_80351638_SENT;
+}
+
+// TODO Name: finds the host, the port and the rest in the address of a request
+BOOL fn_8035593C(Unk80351284 *request) {
+    char *text;
+    char *space;
+    s32 length;
+    char last;
+
+    if (request == NULL) {
+        return FALSE;
+    }
+    if (request->_014 == NULL) {
+        return FALSE;
+    }
+    text = request->_014;
+    if (strncmp(text, "http://", 7) == 0) {
+        request->_028 = 0;
+        text += 7;
+    } else if (strncmp(text, "https://", 8) == 0) {
+        request->_028 = 1;
+        text += 8;
+    } else {
+        return FALSE;
+    }
+    length = strcspn(text, ":/");
+    last = text[length];
+    text[length] = '\0';
+    request->_018 = fn_80338F04(text);
+    if (request->_018 == NULL) {
+        return FALSE;
+    }
+    text[length] = last;
+    text += length;
+    if (*text == ':') {
+        text++;
+        request->_020 = atoi(text);
+        if (request->_020 == 0) {
+            return FALSE;
+        }
+        do {
+            text++;
+        } while (*text != '\0' && *text != '/');
+    } else if (request->_028 == 1) {
+        request->_020 = 443;
+    } else {
+        request->_020 = 80;
+    }
+    if (*text == '\0') {
+        text = "/";
+    }
+    request->_024 = fn_80338F04(text);
+    while ((space = strchr(request->_024, ' ')) != NULL) {
+        *space = '+';
+    }
+    return request->_024 != NULL;
 }
 
 // TODO Name: state UNK_80353D2C_START
@@ -10716,6 +13090,76 @@ void *fn_80357F18(Unk80336828 **table, const char *name, const char *text) {
     return getValue(element);
 }
 
+// TODO Name: puts a number in the average that a value of a table holds
+void *fn_803580A0(Unk80336828 **table, const char *name, void *value) {
+    Unk803571CC *element = findElement(table, name);
+
+    if (element == NULL) {
+        return NULL;
+    }
+    if (element->_04 == UNK_803571CC_INTEGER) {
+        s32 sum = *(const s32 *)value + element->_08 * *(const s32 *)getValue(element);
+        element->_08++;
+        lbl_806403B8 = sum / element->_08;
+        const s32 *result = &lbl_806403B8;
+        return changeValue(element, result);
+    }
+    if (element->_04 == UNK_803571CC_FLOAT) {
+        f64 sum = *(const f64 *)value + element->_08 * *(const f64 *)getValue(element);
+        element->_08++;
+        lbl_806403C0 = sum / element->_08;
+        const f64 *result = &lbl_806403C0;
+        return changeValue(element, result);
+    }
+    return getValue(element);
+}
+
+// Combines each character of a text with one of lbl_8063E6F4.
+static inline void changeText(char *text, s32 length) {
+    s32 i;
+    const char *position;
+
+    position = lbl_8063E6F4;
+    for (i = 0; i < length; i++) {
+        text[i] ^= *position++;
+        if (*position == '\0') {
+            position = lbl_8063E6F4;
+        }
+    }
+}
+
+// Removes the requests after a call of their functions.
+static inline void removeRequests() {
+    if (lbl_806403E4 != NULL) {
+        for (s32 i = fn_80335EE8(lbl_806403E4) - 1; i >= 0; i--) {
+            char text[] =
+                "\x13\x1D\x01\x04\0\0\0(\x1F\x06"
+                "E4?\x01\x1B";
+            lbl_8063E6F4 = lbl_8044C318;
+            changeText(text, sizeof(text) - 1);
+            fn_80359C10(i, 0, 0, text, 0);
+        }
+        fn_80335E54(lbl_806403E4);
+        lbl_806403E4 = NULL;
+    }
+}
+
+// TODO Name: closes the socket, removes the requests after a call of their functions, and frees the received text
+void fn_80358364() {
+    if (lbl_8063E6F0 != -1) {
+        fn_80337C30(lbl_8063E6F0, 2);
+        fn_80337BFC(lbl_8063E6F0);
+    }
+    lbl_8063E6F0 = -1;
+    removeRequests();
+    if (lbl_806403D4 != NULL) {
+        fn_80339338(lbl_806403D4);
+        lbl_806403D4 = NULL;
+        lbl_806403D8 = 0;
+        lbl_806403DC = 0;
+    }
+}
+
 // TODO Name: whether the socket for "gamestats.gs.nintendowifi.net" exists
 s32 fn_8035858C() {
     return lbl_8063E6F0 != -1;
@@ -11282,6 +13726,44 @@ BOOL fn_8035C928(Unk8035C928 *servers, Unk8035D660 *server) {
     return FALSE;
 }
 
+// Writes the request for UNK_8035CC1C_BINARY; returns its length.
+static inline s32 writeBinaryRequest(Unk8035CC1C *query, Unk8035D660 *server, u8 *data) {
+    s32 length = 0;
+
+    if (server->_14 & UNK_8035D660_NUMBER_FIRST) {
+        data[length++] = 0xFE;
+        data[length++] = 0xFD;
+        data[length++] = 9;
+        memcpy(data + length, &server->_1C, sizeof(server->_1C));
+        length += sizeof(server->_1C);
+        return length;
+    }
+    u32 number = SOHtoNl(server->_20);
+    data[length++] = 0xFE;
+    data[length++] = 0xFD;
+    data[length++] = 0;
+    memcpy(data + length, &server->_1C, sizeof(server->_1C));
+    length += sizeof(server->_1C);
+    if (number != 0) {
+        memcpy(data + length, &number, sizeof(number));
+        length += sizeof(number);
+    }
+    if (server->_14 & UNK_8035D660_ASK_SOME_KEYS) {
+        data[length++] = query->_40;
+        for (s32 i = 0; i < query->_40; i++) {
+            data[length++] = query->_2C[i];
+        }
+        data[length++] = 0;
+        data[length++] = 0;
+        return length;
+    }
+    data[length++] = 0xFF;
+    data[length++] = 0xFF;
+    data[length++] = 0xFF;
+    data[length++] = 1;
+    return length;
+}
+
 // Adds a server at the end of a linked list.
 static inline void appendServer(Unk8035C928 *servers, Unk8035D660 *server) {
     if (servers->mLast != NULL) {
@@ -11293,6 +13775,42 @@ static inline void appendServer(Unk8035C928 *servers, Unk8035D660 *server) {
         servers->mFirst = server;
     }
     servers->mCount++;
+}
+
+// TODO Name: asks a server for its keys and adds it to the servers that were asked
+void fn_8035C99C(Unk8035CC1C *query, Unk8035D660 *server) {
+    SOSockAddrIn address;
+    u8 data[256];
+    s32 length;
+    BOOL sent = FALSE;
+
+    address.family = SO_PF_INET;
+    server->_1C = fn_80338FD8();
+    if (!(server->_14 & UNK_8035D660_ASK_NOTHING)) {
+        if (query->_00 == UNK_8035CC1C_BINARY) {
+            length = writeBinaryRequest(query, server, data);
+        } else if (server->_14 & UNK_8035D660_ASK_SOME_KEYS) {
+            memcpy(data, "\\basic\\\\info\\", 13);
+            length = 13;
+        } else {
+            memcpy(data, "\\status\\", 8);
+            length = 8;
+        }
+        if (server->_00 == query->_28 && (server->_15 & UNK_803605F0_PRIVATE_ADDRESS)) {
+            address.addr.addr = server->_08;
+            address.port = server->_0C;
+        } else {
+            address.addr.addr = server->_00;
+            address.port = server->_04;
+        }
+        fn_80337E94(query->_20, data, length, 0, &address, sizeof(address));
+        sent = TRUE;
+    }
+    if (sent) {
+        appendServer(&query->_08, server);
+    } else {
+        server->_1C = 0;
+    }
 }
 
 // Empties a linked list without freeing its servers.

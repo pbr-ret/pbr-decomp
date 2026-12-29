@@ -251,7 +251,7 @@ int fn_8000AFE0(int x);
 void fn_8000B030(int h, int a, int b, f32 f);
 int fn_8000B170(int a, int b, f32 f);
 int fn_8000B210(int a, int b, f32 f);
-u8 fn_8000B2C8();
+BOOL fn_8000B2C8();
 int fn_8000B2D0(int x);
 u32 fn_8000B31C(int x);
 int fn_8000B3B4(int x, int y);

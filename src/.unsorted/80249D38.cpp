@@ -357,25 +357,36 @@ s32 Unk80249D38::fn_8024A978() {
 }
 
 // TODO Name: adds the glyphs of one font of a file.
-// TODO Does not match yet: only the registers of entry, i and two temporaries differ.
 void Unk80249D38::fn_8024AA80(Unk8024AA80 *table, u32 font, u8 slot) {
     if (table == NULL) {
         return;
     }
+    Unk8024AA80_8 *entry = table->_8;
     s16 count = table->_4;
     _D94[font]._0 = table->_6;
     _D94[font]._1 = table->_7;
-    Unk8024AA80_8 *entry = table->_8;
+    u8 width;
+    u16 *glyphs;
+    u16 glyph;
     for (s16 i = 0; i < count; i++) {
-        u8 width = entry->_2;
-        u16 glyph = _D2C[entry->_0];
+        width = entry->_2;
+        glyphs = _D2C;
+        glyphs += entry->_0;
+        glyph = *glyphs;
         if (glyph != 0xFFFF) {
             _D94[font]._4[glyph]._4 = width;
-            _D94[font]._4[glyph]._5 = entry->_3 - 1;
+            u8 top = entry->_3;
+            top = top - 1;
+            _D94[font]._4[glyph]._5 = top;
             _D94[font]._4[glyph]._6 = entry->_4;
-            _D94[font]._4[glyph]._7 = entry->_5 - 1;
-            _D94[font]._4[glyph]._0 = reinterpret_cast<u8 *>(table) + *reinterpret_cast<u32 *>(entry->_6);
-            _D94[font]._8004[glyph] = _D94[font]._8004[glyph] | (u16)(1 << slot);
+            u8 base = entry->_5;
+            base = base - 1;
+            _D94[font]._4[glyph]._7 = base;
+            u8 *pixels = reinterpret_cast<u8 *>(table);
+            pixels += *reinterpret_cast<u32 *>(entry->_6);
+            _D94[font]._4[glyph]._0 = pixels;
+            u16 slotBit = 1 << slot;
+            _D94[font]._8004[glyph] |= slotBit;
             entry++;
         } else {
             entry++;
@@ -1542,7 +1553,6 @@ static inline void setLineWidth(u8 width, GXTexOffset texOffsets) {
 }
 
 // TODO Name: draws a glyph made of polygons if arg5 is set, and moves the position to the next one.
-// TODO Does not match yet: the registers of the locals and the order of a few instructions.
 void Unk80249D38::fn_8024E7F8(u16 code, s16 dx, s16 dy, s16 scale, u8 flags, BOOL arg5) {
     s16 spacing = _D54;
     Unk80249D38_D40_8 *shape;
@@ -1556,18 +1566,23 @@ void Unk80249D38::fn_8024E7F8(u16 code, s16 dx, s16 dy, s16 scale, u8 flags, BOO
     f32 vScale;
     f32 scaleX;
     f32 scaleY;
-    s16 advance;
-    f32 left;
-    s16 width;
-    u16 *outline;
-    s16 i;
-    s16 j;
-    u16 pointCount;
-    u16 count;
-    f32 px;
-    f32 py;
+    f32 left = 0.0f;
     f32 x;
     f32 y;
+    f32 py;
+    f32 px;
+    s16 advance;
+    s16 width;
+    u16 *outline;
+    u16 *point;
+    s16 i;
+    s16 j;
+    u16 count;
+    u16 pointCount;
+    s32 penX;
+    s16 offsetX;
+    s32 penY;
+    s16 offsetY;
     if (!(flags & 0x10)) {
         u = 0.0f;
         v = 0.0f;
@@ -1587,9 +1602,9 @@ void Unk80249D38::fn_8024E7F8(u16 code, s16 dx, s16 dy, s16 scale, u8 flags, BOO
         }
     }
     if (lbl_8063F8E4 != 0) {
-        spacing *= 3;
         scaleX = scale / 16384.0f * lbl_8063F8D8;
         scaleY = scale / 16384.0f;
+        spacing *= 3;
     } else {
         scaleY = scale / 16384.0f;
         scaleX = scaleY;
@@ -1597,16 +1612,16 @@ void Unk80249D38::fn_8024E7F8(u16 code, s16 dx, s16 dy, s16 scale, u8 flags, BOO
     scales.x = scaleX;
     scales.y = scaleY;
     if (shape == NULL) {
-        advance = (spacing + 4800) * scaleX;
         color = _D48;
+        advance = (spacing + 4800) * scaleX;
         if (arg5) {
             f32 screenX = lbl_8063F8DC / 32.0f + dx;
             f32 screenY = lbl_8063F8E0 / 32.0f + dy;
             if (screenX >= -790.0f && screenX <= 790.0f && screenY >= -630.0f && screenY <= 630.0f) {
                 GSrender::sInstance->setPrimitiveType(GX_TRIANGLESTRIP);
                 GSrender::sInstance->fn_8023352C(4);
-                left = -75.0f * scaleX;
                 px = -75.0f;
+                left = -75.0f * scaleX;
                 py = 75.0f;
                 x = px * scaleX;
                 x += dx;
@@ -1658,25 +1673,27 @@ void Unk80249D38::fn_8024E7F8(u16 code, s16 dx, s16 dy, s16 scale, u8 flags, BOO
         width = 4800;
         left = -75.0f * scaleX;
     }
-    advance = (s16)(width + spacing) * scaleX;
+    width += spacing;
+    advance = width * scaleX;
     if (arg5) {
         f32 screenX = lbl_8063F8DC / 32.0f + dx;
         f32 screenY = lbl_8063F8E0 / 32.0f + dy;
         if (screenX >= -790.0f && screenX <= 790.0f && screenY >= -630.0f && screenY <= 630.0f) {
             // The outline follows the strips.
+            point = shape->_A;
             count = shape->_8;
-            outline = shape->_A;
             for (i = 0; i < count; i++) {
-                pointCount = *outline++;
+                pointCount = *point++;
                 for (j = 0; j < pointCount; j++) {
-                    outline += 3;
+                    point += 3;
                 }
             }
+            outline = point;
             if (flags & 1) {
                 color = _D4C;
                 color.a = color.a * _D48.a / 255;
                 GSrender::sInstance->setPrimitiveType(GX_TRIANGLESTRIP);
-                u16 *point = shape->_A;
+                point = shape->_A;
                 count = shape->_8;
                 for (i = 0; i < count; i++) {
                     pointCount = *point++;
@@ -1684,12 +1701,12 @@ void Unk80249D38::fn_8024E7F8(u16 code, s16 dx, s16 dy, s16 scale, u8 flags, BOO
                     for (j = 0; j < pointCount; j++) {
                         px = (s16)point[0] / 32.0f;
                         py = (s16)point[1] / 32.0f;
-                        px += 15.0f;
-                        py += 12.0f;
                         point += 3;
+                        px += 15.0f;
                         x = px * scaleX;
                         x += dx;
                         x += lbl_8063F8DC / 32.0f - left;
+                        py += 12.0f;
                         y = py * scaleY;
                         y += dy;
                         y += lbl_8063F8E0 / 32.0f;
@@ -1705,8 +1722,9 @@ void Unk80249D38::fn_8024E7F8(u16 code, s16 dx, s16 dy, s16 scale, u8 flags, BOO
                 setLineWidth(12, GX_TO_ZERO);
                 for (u32 corner = 0; corner < 4; corner++) {
                     GSvec2 direction(lbl_80424D20[corner][0], lbl_80424D20[corner][1]);
-                    offset.x = direction.x * scales.x - left;
+                    offset.x = direction.x * scales.x;
                     offset.y = direction.y * scales.y;
+                    offset.x -= left;
                     fn_8024E338(reinterpret_cast<s16 *>(outline), position, color, scales, offset);
                 }
             }
@@ -1716,14 +1734,14 @@ void Unk80249D38::fn_8024E7F8(u16 code, s16 dx, s16 dy, s16 scale, u8 flags, BOO
                 GSrender::sInstance->setPrimitiveType(GX_TRIANGLESTRIP);
                 for (u32 copy = 0; copy < 8; copy++) {
                     count = shape->_8;
-                    u16 *point = shape->_A;
+                    point = shape->_A;
                     for (i = 0; i < count; i++) {
                         pointCount = *point++;
                         GSrender::sInstance->fn_8023352C(pointCount);
-                        s32 penX = lbl_8063F8DC;
-                        s32 penY = lbl_8063F8E0;
-                        s16 offsetX = lbl_80424D40[copy];
-                        s16 offsetY = lbl_80424D50[copy];
+                        penX = lbl_8063F8DC;
+                        penY = lbl_8063F8E0;
+                        offsetX = lbl_80424D40[copy];
+                        offsetY = lbl_80424D50[copy];
                         for (j = 0; j < pointCount; j++) {
                             px = (s16)point[0] / 32.0f;
                             py = (s16)point[1] / 32.0f;
@@ -1746,7 +1764,7 @@ void Unk80249D38::fn_8024E7F8(u16 code, s16 dx, s16 dy, s16 scale, u8 flags, BOO
             }
             color = _D48;
             GSrender::sInstance->setPrimitiveType(GX_TRIANGLESTRIP);
-            u16 *point = shape->_A;
+            point = shape->_A;
             count = shape->_8;
             if (!(flags & 8)) {
                 for (i = 0; i < count; i++) {
@@ -1770,8 +1788,7 @@ void Unk80249D38::fn_8024E7F8(u16 code, s16 dx, s16 dy, s16 scale, u8 flags, BOO
                 if ((flags & 0x44) == 4) {
                     color = _D50;
                     color.a = color.a * _D48.a / 255;
-                    u32 alpha = color.a;
-                    color.a = (s32)alpha / 2;
+                    color.a = (color.a & 0xFF) / 2;
                     offset.x = -left;
                     offset.y = 0.0f;
                     setLineWidth(6, GX_TO_ZERO);
@@ -1784,11 +1801,11 @@ void Unk80249D38::fn_8024E7F8(u16 code, s16 dx, s16 dy, s16 scale, u8 flags, BOO
                     pointCount = *point++;
                     GSrender::sInstance->fn_8023352C(pointCount);
                     for (j = 0; j < pointCount; j++) {
-                        px = (s16)point[0] / 32.0f;
-                        py = (s16)point[1] / 32.0f;
                         const Unk80249D38_Vertex *vertex = reinterpret_cast<const Unk80249D38_Vertex *>(point);
-                        u32 s = vertex->_4;
-                        u32 t = vertex->_5;
+                        u16 s = vertex->_4;
+                        u16 t = vertex->_5;
+                        px = vertex->_0 / 32.0f;
+                        py = vertex->_2 / 32.0f;
                         f32 textureU = (f32)s / _D58->getWidth();
                         f32 textureV = (f32)t / _D58->getHeight();
                         x = px * scaleX;
@@ -1813,7 +1830,7 @@ void Unk80249D38::fn_8024E7F8(u16 code, s16 dx, s16 dy, s16 scale, u8 flags, BOO
             if (!(flags & 0xE)) {
                 count = *outline;
                 if (count != 0xFFFF) {
-                    u16 *point = outline + 1;
+                    point = outline + 1;
                     color = _D48;
                     color.a /= 2;
                     GSrender::sInstance->setPrimitiveType(GX_LINESTRIP);
