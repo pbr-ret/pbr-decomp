@@ -38,6 +38,19 @@
 
 #include "common.hpp"
 
+/* 0x80416AB8 */ Unk802540F8_38 lbl_80416AB8[5] = {
+    {150.f, 491.f, 491.f, 150.f, 134.f, 134.f, 347.f, 347.f}
+};
+/* 0x80416B58 */ Unk802540F8_38 lbl_80416B58 = {5.f, 5.f, 5.f, 5.f, 5.f, 5.f, 5.f, 5.f};
+/* 0x8047D0D8 */ Unk802540F8_38 lbl_8047D0D8[8];
+/* 0x8047D1D8 */ u16 lbl_8047D1D8[16][32];
+/* 0x8047D5D8 */ Unk802540F8_38 lbl_8047D5D8;
+/* 0x8063EEEE */ u16 lbl_8063EEEE;
+/* 0x8063EEF0 */ u8 lbl_8063EEF0;
+/* 0x8063EEF1 */ u8 lbl_8063EEF1;
+/* 0x8063EEF2 */ s8 lbl_8063EEF2;
+/* 0x8063EEF3 */ u8 lbl_8063EEF3;
+
 // TODO Replace with proper imports: these are methods of GSrender.
 extern "C" void fn_80234BF8(GSrender *render, f32 left, f32 top, f32 right, f32 bottom, f32 near, f32 far);
 extern "C" void fn_802380BC(GSrender *render, GSvertexFormat *format);

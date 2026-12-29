@@ -8,8 +8,6 @@ namespace detail {
 
 NW4R_UT_RTTI_DEF_DERIVED(SeqSound, BasicSound);
 
-// TODO Does not match yet: the two flags are cleared after mStartOffset instead
-// of before mTempSpecialHandle (0x9C bytes in both).
 SeqSound::SeqSound(SoundInstanceManager<SeqSound>* pManager)
     : mTempSpecialHandle(NULL),
       mManager(pManager),
