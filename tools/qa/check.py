@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import Dict, Iterator, List, Optional, Set, Tuple
 import argparse
 import dataclasses
+import hashlib
 import json
 import os
 import re
@@ -516,6 +517,102 @@ def compile_tree(tree: Tree, jobs: int) -> List[CompileResult]:
 
 
 # --------------------------------------------------------------------------
+# Cache of the base tree's results
+
+BASE_CACHE = QA_DIR / "base-cache.json"
+BASE_CACHE_VERSION = 1
+
+
+def file_stamp(path: str) -> list:
+    try:
+        info = Path(path).stat()
+    except OSError:
+        return [path, None, None]  # a command such as wine, or a missing file
+    return [path, info.st_size, info.st_mtime_ns]
+
+
+def base_cache_key(base_sha: str, base: Tree) -> str:
+    """Identifies everything the base's compile and symbol results depend on:
+    the base commit, this script, the units and flags, the compilers and
+    binutils, and the game files that split the headers."""
+    tools = base.tools
+    paths = [tools["sjiswrap"], tools["readelf"]]
+    if tools["wrapper"]:
+        paths.append(tools["wrapper"])
+    paths += sorted({unit["compiler"] for unit in base.units})
+    paths.append(str(ROOT / "orig" / VERSION / "sys" / "main.dol"))
+    parts = {
+        "version": BASE_CACHE_VERSION,
+        "sha": base_sha,
+        "check.py": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "trees": {"tools": tools, "units": base.units},
+        "files": [file_stamp(path) for path in paths],
+    }
+    text = json.dumps(parts, sort_keys=True)
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def load_base_cache(key: str) -> Optional[dict]:
+    try:
+        data = json.loads(BASE_CACHE.read_text())
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) and data.get("key") == key else None
+
+
+def save_base_cache(
+    key: str, compiled: List[CompileResult], symbols: Optional[List[Issue]]
+) -> None:
+    data = {
+        "key": key,
+        "compiled": [
+            {
+                "object": str(r.object_path) if r.object_path else None,
+                "diagnostics": [dataclasses.asdict(d) for d in r.diagnostics],
+                "failed": r.failed,
+            }
+            for r in compiled
+        ],
+        "symbols": (
+            None if symbols is None else [dataclasses.asdict(i) for i in symbols]
+        ),
+    }
+    BASE_CACHE.parent.mkdir(parents=True, exist_ok=True)
+    temporary = BASE_CACHE.with_suffix(f".{os.getpid()}.tmp")
+    temporary.write_text(json.dumps(data))
+    temporary.replace(BASE_CACHE)
+
+
+def cached_compiled(tree: Tree, cache: dict) -> Optional[List[CompileResult]]:
+    """The cached compile results, or None when they don't fit the tree, an
+    object file is gone or the entries are malformed."""
+    try:
+        entries = cache["compiled"]
+        if len(entries) != len(tree.units):
+            return None
+        results = []
+        for unit, entry in zip(tree.units, entries):
+            path = Path(entry["object"]) if entry["object"] else None
+            if path is not None and not path.exists():
+                return None
+            diagnostics = [Diagnostic(**d) for d in entry["diagnostics"]]
+            results.append(CompileResult(unit, path, diagnostics, entry["failed"]))
+        return results
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def cached_symbol_issues(cache: dict) -> Optional[List[Issue]]:
+    try:
+        entries = cache["symbols"]
+        if entries is None:
+            return None
+        return [Issue(**{**e, "key": tuple(e["key"])}) for e in entries]
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+# --------------------------------------------------------------------------
 # Check: diagnostics
 
 
@@ -715,7 +812,7 @@ def is_compiler_name(name: str) -> bool:
     )
 
 
-def symbol_issues(tree: Tree, results: List[CompileResult]) -> List[Issue]:
+def symbol_issues(tree: Tree, results: List[CompileResult], jobs: int) -> List[Issue]:
     symbols = load_symbols(Path(tree.tools["symbols"]))
     splits = load_splits(Path(tree.tools["splits"]))
     readelf = tree.tools["readelf"]
@@ -723,10 +820,12 @@ def symbol_issues(tree: Tree, results: List[CompileResult]) -> List[Issue]:
 
     per_unit: Dict[str, List[ElfSymbol]] = {}
     defined: Set[str] = set()
-    for result in results:
-        if result.object_path is None:
-            continue
-        elf_symbols = read_elf_symbols(readelf, result.object_path)
+    compiled = [result for result in results if result.object_path is not None]
+    with ThreadPoolExecutor(jobs) as pool:  # one readelf process per object
+        all_symbols = list(
+            pool.map(lambda r: read_elf_symbols(readelf, r.object_path), compiled)
+        )
+    for result, elf_symbols in zip(compiled, all_symbols):
         per_unit[result.unit["name"]] = elf_symbols
         defined.update(
             s.name for s in elf_symbols if s.section != "UND" and s.bind != "local"
@@ -1441,7 +1540,23 @@ def main() -> None:
     if {"diagnostics", "symbols"} & set(checks):
         exit_if_missing(compile_tools(head, "symbols" in checks))
         head_compiled = compile_tree(head, args.jobs)
-        base_compiled = compile_tree(base, args.jobs) if base else None
+        base_compiled = None
+        base_symbols = None
+        cache_key = base_cache_key(base_sha, base) if base else None
+        cache = load_base_cache(cache_key) if base else None
+        if cache:
+            base_compiled = cached_compiled(base, cache)
+            if base_compiled is not None:
+                base_symbols = cached_symbol_issues(cache)
+                print(
+                    f"reusing the base's compile results from {BASE_CACHE}",
+                    file=sys.stderr,
+                )
+        cache_stale = base_compiled is None or (
+            "symbols" in checks and base_symbols is None
+        )
+        if base and base_compiled is None:
+            base_compiled = compile_tree(base, args.jobs)
         if "diagnostics" in checks:
             diagnostics = compare(
                 "diagnostics",
@@ -1457,17 +1572,17 @@ def main() -> None:
             ]
             results.append(diagnostics)
         if "symbols" in checks:
+            if base and base_symbols is None:
+                base_symbols = symbol_issues(base, base_compiled, args.jobs)
             results.append(
                 compare(
                     "symbols",
-                    symbol_issues(head, head_compiled),
-                    (
-                        symbol_issues(base, base_compiled)
-                        if base and base_compiled
-                        else None
-                    ),
+                    symbol_issues(head, head_compiled, args.jobs),
+                    base_symbols,
                 )
             )
+        if base and cache_stale:
+            save_base_cache(cache_key, base_compiled, base_symbols)
     if "format" in checks:
         results.append(check_format(base_sha))
     if "lint" in checks:
