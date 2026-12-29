@@ -16,6 +16,7 @@ Sections:
 src/main.cpp:
 	.text       start:0x80006980 end:0x8000748C
 	.ctors      start:0x803E1E64 end:0x803E1E68
+	.rodata     start:0x803E22C0 end:0x803E22D8
 	.data       start:0x80405D60 end:0x80405D88
 	.sdata      start:0x8063D2C0 end:0x8063D2D0
 	.sbss       start:0x8063E8E8 end:0x8063E918
@@ -452,6 +453,11 @@ src/.unsorted/800B9E10.cpp:
 src/.unsorted/800C5968.cpp:
 	.text       start:0x800C5968 end:0x800D7C90
 	.ctors      start:0x803E1F64 end:0x803E1F68
+	.rodata     start:0x803FBE98 end:0x803FBF48
+	.data       start:0x80416AB8 end:0x80416F98
+	.bss        start:0x8047D0D8 end:0x8047D5F8
+	.sbss       start:0x8063EEE8 end:0x8063EEF8
+	.sdata2     start:0x80641038 end:0x806410C8
 
 src/.unsorted/800D7C90.cpp:
 	.text       start:0x800D7C90 end:0x800E4234
@@ -608,6 +614,11 @@ src/.unsorted/801581B8.cpp:
 src/.unsorted/80158E50.cpp:
 	.text       start:0x80158E50 end:0x8015D390
 	.ctors      start:0x803E1FB4 end:0x803E1FB8
+	.rodata     start:0x803FC3E8 end:0x803FC460
+	.data       start:0x8041E980 end:0x8041EC10
+	.bss        start:0x80487730 end:0x80488300
+	.sbss       start:0x8063EFE8 end:0x8063EFF8
+	.sdata2     start:0x806415A0 end:0x80641608
 
 src/.unsorted/8015D390.cpp:
 	.text       start:0x8015D390 end:0x80162784
@@ -1843,6 +1854,7 @@ src/.unsorted/8025DCC0.cpp:
 src/.unsorted/8025DF80.cpp:
 	.text       start:0x8025DF80 end:0x8025E348
 	.ctors      start:0x803E2214 end:0x803E2218
+	.sbss       start:0x8063F990 end:0x8063F9A0
 
 src/.unsorted/8025E348.cpp:
 	.text       start:0x8025E348 end:0x8025E86C
@@ -1875,6 +1887,7 @@ src/.unsorted/8025FFF8.cpp:
 src/.unsorted/802609E0.cpp:
 	.text       start:0x802609E0 end:0x8026138C
 	.ctors      start:0x803E222C end:0x803E2230
+	.sbss       start:0x8063F9E0 end:0x8063F9E8
 
 src/.unsorted/8026138C.cpp:
 	.text       start:0x8026138C end:0x80262B00
@@ -2310,6 +2323,9 @@ libs/RVL_SDK/src/ax/AXVPB.c:
 	.bss        start:0x8051FAC0 end:0x805311C0
 	.sbss       start:0x8063FED8 end:0x8063FEF8
 	.sdata2     start:0x80642818 end:0x80642838
+
+libs/RVL_SDK/src/ax/AXComp.c:
+	.data       start:0x804373C0 end:0x80438380
 
 libs/RVL_SDK/src/ax/AXProf.c:
 	.text       start:0x80292324 end:0x80292364
