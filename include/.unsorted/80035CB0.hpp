@@ -47,12 +47,10 @@ struct Unk8000EC58 {
     /* 0x04 */ u16 _04;
     /* 0x06 */ u16 _06;
     /* 0x08 */ u16 _08;
-    /* 0x0A */ u8 _unk0A[0x2];
     /* 0x0C */ u32 _0c[2];
     /* 0x14 */ u16 _14;
     /* 0x16 */ u16 _16;
     /* 0x18 */ u16 _18;
-    /* 0x1A */ u8 _unk1A[0x2];
 };
 
 // An entry of the array at 0x2C of an Unk80035CB0Sub, indexed by fn_8002267C.
@@ -70,18 +68,12 @@ struct Unk8002267C {
     /* 0x0B */ u8 _0B;
     // Indexed by _08 - 1
     /* 0x0C */ u16 _0C[4];
-    /* 0x14 */ u8 _14;
-    /* 0x15 */ u8 _15;
-    /* 0x16 */ u8 _16;
-    /* 0x17 */ u8 _17;
-    /* 0x18 */ u8 _18;
-    /* 0x19 */ u8 _19;
-    /* 0x1A */ u8 _1A;
-    /* 0x1B */ u8 _1B;
+    /* 0x14 */ u8 _14[4];
+    /* 0x18 */ u8 _18[4];
     /* 0x1C */ u16 _1C;
     /* 0x1E */ u16 _1E;
     /* 0x20 */ int _20;
-    /* 0x24 */ u8 _unk24[0x4];
+    /* 0x24 */ int _24;
     /* 0x28 */ u16 _28;
     /* 0x2A */ u16 _2A;
     /* 0x2C */ u8 _unk2C[0x8];
@@ -99,14 +91,14 @@ struct Unk80035CB0Sub {
     // Battler that acts (the actClient of the same message)
     /* 0x05 */ u8 _05;
     /* 0x06 */ u8 _06;
-    /* 0x07 */ u8 _unk07;
+    /* 0x07 */ u8 _07;
     // Offset of a text, see fn_80036068
     /* 0x08 */ u16 _08;
     /* 0x0A */ u16 _0A;
     /* 0x0C */ u16 _0C;
     /* 0x0E */ u8 _unk0E[0x2];
     /* 0x10 */ int _10;
-    /* 0x14 */ u8 _unk14[0x4];
+    /* 0x14 */ int _14;
     // Offsets of two texts, see fn_80035FB4
     /* 0x18 */ u16 _18;
     /* 0x1A */ u16 _1A;

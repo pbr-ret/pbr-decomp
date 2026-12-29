@@ -44,7 +44,12 @@ public:
     void fn_80229EB4(void *file);
     // TODO Name; runs a function of the script, with argCount arguments
     s32 fn_8022A2B4(s32 function, Unk8022DD34 *args, s32 argCount, s32 arg3);
+    // TODO Name; stops the thread arg0
+    void fn_8022A8A8(s32 arg0);
+    // TODO Name; whether the thread arg0 still runs
     s32 fn_8022A900(s32 arg0);
+    // TODO Name; stops all the threads
+    void fn_8022A940();
     // TODO Name; returns the id of a function of the script
     s32 fn_8022D02C(const char *name);
 };

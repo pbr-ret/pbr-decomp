@@ -763,6 +763,8 @@ src/.unsorted/8016EFCC.cpp:
 src/.unsorted/801708DC.cpp:
 	.text       start:0x801708DC end:0x80176EB4
 	.ctors      start:0x803E2010 end:0x803E2014
+	.data       start:0x8041F9B0 end:0x80420320
+	.sbss       start:0x8063F208 end:0x8063F210
 
 src/.unsorted/80176EB4.cpp:
 	.text       start:0x80176EB4 end:0x80177C24
