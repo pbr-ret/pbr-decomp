@@ -22,6 +22,14 @@ public:
     /* 0x20 */ virtual u32 fn_8000AB18() = 0;
 };
 
+// Name known from RTTI.
+// size: 0x4
+class GSfloorData {
+public:
+    // vtable pointer: 0x0
+    /* 0x08 */ virtual GSfloor *fn_8000AC44(u32 id) = 0;
+};
+
 } // namespace gsapi
 
 struct Unk80226364_00 {
@@ -52,7 +60,8 @@ namespace gsapi {
 // size: 0x40
 class FloorManager {
 public:
-    BOOL fn_802267A8(u32 id);
+    BOOL fn_802265DC(u32 floorId);
+    BOOL fn_802267A8(u32 floorId);
     u32 fn_8022683C();
     BOOL fn_802268D8();
     BOOL fn_802268F4();
@@ -88,9 +97,11 @@ extern "C" {
 u32 fn_80226910(gsapi::FloorManager *obj);
 u32 fn_80228B84(Unk80226364_00 *obj);
 void fn_80228CF8(Unk80226364_00 *obj);
-void fn_80227574();
 }
 
 BOOL fn_80226700(gsapi::FloorManager *arg0, u32 arg1);
 BOOL fn_8022673C(gsapi::FloorManager *arg0);
 void fn_80226A68(gsapi::FloorManager *arg0);
+// TODO Name; creates a thread for the current floor
+GSthreadHandle *fn_80227574(void *(*func)(void *), void *userParam, u32 stackSize, OSPriority priority, u16 attributes);
+void fn_802276A4(u32 arg0, u32 arg1, gsapi::GSfloorData *floorData);

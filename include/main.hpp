@@ -4,6 +4,8 @@
 
 #include <revolution/types.h>
 
+/* 0x8063E8FC */ extern u8 lbl_8063E8FC;
+
 // The error passed to fn_80007090, until fn_80007164 clears it.
 /* 0x8063E904 */ extern GSdvdError lbl_8063E904;
 

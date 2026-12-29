@@ -2,6 +2,7 @@
 
 #include ".unsorted/8000748C.hpp"
 #include ".unsorted/800097D8.hpp"
+#include ".unsorted/8000AAC4.hpp"
 #include ".unsorted/8000ADC0.hpp"
 #include ".unsorted/80024914.hpp"
 #include ".unsorted/800477E8.hpp"
@@ -45,7 +46,6 @@ void fn_80007260();
 void fn_800072C4();
 
 void fn_8000748C();
-void fn_8000AC94();
 void fn_8021C274(u32);
 void fn_802353F8(void *);
 void fn_80237794(void *, u32);
