@@ -12,9 +12,7 @@
 #include "common.hpp"
 
 extern "C" {
-// TODO Replace with proper imports: the constructor of GSvertexFormat, and a method of GSrender
-void *
-fn_8023C814(void *format, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9);
+// TODO Replace with a proper import: a method of GSrender
 void fn_802380BC(GSrender *render, GSvertexFormat *format);
 }
 
@@ -60,11 +58,7 @@ void Unk80250F18::fn_80250FF8(u16 count) {
     _20 = _00 * 64;
     fn_80250F58(false);
 
-    void *format = operator new(sizeof(GSvertexFormat));
-    if (format != NULL) {
-        format = fn_8023C814(format, 0, 4, 0, 0, 1, 5, 1, 1, 4);
-    }
-    _14 = (GSvertexFormat *)format;
+    _14 = new GSvertexFormat(GX_POS_XY, GX_F32, 0, 0, 1, GX_RGBA8, 1, GX_TEX_ST, GX_F32);
     _24 = NULL;
     _28 = NULL;
     _14C = NULL;
