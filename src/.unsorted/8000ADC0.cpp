@@ -1,7 +1,7 @@
 #include ".unsorted/8000ADC0.hpp"
 
 #include ".unsorted/800097D8.hpp"
-#include ".unsorted/80024914.hpp"
+#include ".unsorted/80024924.hpp"
 #include ".unsorted/80036F88.hpp"
 #include ".unsorted/80044F28.hpp"
 #include ".unsorted/8005CEAC.hpp"
@@ -39,17 +39,10 @@ int fn_802553B8(void *, int, int);
 void fn_80255350(void *, int, int);
 void fn_8025643C(void *, int, int, void *, int);
 int fn_802552AC(void *, int, int);
-void fn_80024924();
-void fn_80024A34();
-void fn_80024BCC();
-void fn_80024D80();
-int fn_80024AEC(int);
-int fn_80024A70(int, u32);
 u32 fn_80255834(void *, int);
 int fn_80254E70(void *, int, int, int, int);
 int fn_802550F8(void *, int, int, int, int);
 void fn_80254460(void *, void *, int, Unk8000ADC0 *, int);
-u8 fn_80024B50(int, int);
 u32 fn_80256E24(void *);
 void fn_802565C0(void *, int, int, int, int, int);
 void fn_80256850(void *, int, int, int);
@@ -135,12 +128,9 @@ extern char lbl_80408B2E[];
 extern char lbl_80408C47[];
 extern char lbl_80408C90[];
 extern char lbl_80408CC2[];
-extern Unk80393740 *lbl_8063E988;
-extern Unk80394ADC *lbl_8063E9A0;
 extern char lbl_80407304[];
 extern char lbl_80408AB9[];
 extern char lbl_80406534[];
-extern int lbl_8063E980;
 extern char lbl_80406312[];
 extern char lbl_8040639E[];
 extern const f32 lbl_8064067C;
@@ -3348,9 +3338,9 @@ void fn_8001297C(Unk8063E970 *arg0) {
             roll = 99;
         }
         if (roll < 30) {
-            s16 first;
-            s16 middle;
-            s16 last;
+            int first;
+            int middle;
+            int last;
             if (roll & 1) {
                 first = fn_80024960(0x4C);
                 middle = fn_80024960(0x4E);
@@ -4231,7 +4221,7 @@ int fn_8001515C(void *p, int n, void *x) {
     u32 r;
     u8 c;
     int i;
-    u8 cnt;
+    int cnt;
     u32 sum;
     if (n <= 0 || n >= 0x26a) {
         return 0;
@@ -4299,7 +4289,7 @@ void fn_80015234(Unk8063E970 *p, int x) {
 void fn_800153A8(Unk8063E970 *p, int n, int c, int x, int y) {
     int buf1[4];
     int buf2[4];
-    u8 m;
+    int m;
     int cnt;
     int i;
     if (n <= 0 || n >= 0x26a) {
@@ -4325,7 +4315,7 @@ void fn_800153A8(Unk8063E970 *p, int n, int c, int x, int y) {
         buf2[3] = 0;
         cnt = 0;
         for (i = 0; i < m; i++) {
-            s16 id = fn_80024A70(n, i);
+            int id = fn_80024A70(n, i);
             int v;
             if (i > 0 && c != -1 && fn_80024B50(n, i) && i != c) {
                 continue;
@@ -4371,8 +4361,8 @@ void fn_80015608(Unk8063E970 *p, int n, int *a, int *b) {
     int cnt;
     int j;
     int i;
-    u8 m;
-    s16 id;
+    int m;
+    int id;
     if (!n) {
         return;
     }
@@ -4431,7 +4421,7 @@ void fn_80015740(Unk8063E970 *p, int n, int *a) {
 // TODO Appends the sounds of message n to outA and outB.
 void fn_8001585C(Unk8063E970 *p, int n, int *a, int *b, int *cnt, u32 max) {
     u32 i;
-    u8 c;
+    int c;
     if (!fn_80023E28(p, n)) {
         return;
     }
@@ -4442,7 +4432,7 @@ void fn_8001585C(Unk8063E970 *p, int n, int *a, int *b, int *cnt, u32 max) {
         return;
     }
     for (i = 0; i < c; i++) {
-        s16 id = fn_80024A70(n, i);
+        int id = fn_80024A70(n, i);
         a[*cnt] = fn_8000BC78(id);
         b[*cnt] = fn_8000BCA4(id);
         (*cnt)++;
@@ -8533,12 +8523,12 @@ void fn_80020E34(Unk8063E970 *p) {
 void fn_80020EB8(Unk8063E970 *p, int k) {
     int buf1[4];
     int buf2[4];
-    u8 n;
+    int n;
     int i;
     int &index = k; // the compiler merges the addresses indexed by k without a reference to it
     n = fn_80024AEC(p->_1174[k]);
     for (i = 0; i < n; i++) {
-        s16 id = fn_80024A70(p->_1174[k], i);
+        int id = fn_80024A70(p->_1174[k], i);
         buf1[i] = fn_8000BC78(id);
         buf2[i] = fn_8000BCA4(id);
         if (buf1[i] >= 0x4a38) {
@@ -9843,9 +9833,9 @@ void fn_800241A8(Unk8063E970 *p, int bit, int idx) {
 // TODO Returns whether one of the sounds of x is 0x145D to 0x1461.
 u32 fn_800241D4(void *p, int x) {
     u32 i;
-    u8 n = fn_80024AEC(x);
+    int n = fn_80024AEC(x);
     for (i = 0; i < n; i++) {
-        switch ((s16)fn_80024A70(x, i)) {
+        switch (fn_80024A70(x, i)) {
             case 0x145d:
             case 0x145e:
             case 0x145f:

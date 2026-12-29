@@ -42,11 +42,15 @@ public:
 
     Tiga();
     void fn_80229EB4(void *file);
+    void fn_80229F44();
     // TODO Name; runs a function of the script, with argCount arguments
     s32 fn_8022A2B4(s32 function, Unk8022DD34 *args, s32 argCount, s32 arg3);
     s32 fn_8022A900(s32 arg0);
+    void fn_8022A9AC(u32 arg0);
+    void fn_8022ABA8(f32 deltaTime);
     // TODO Name; returns the id of a function of the script
     s32 fn_8022D02C(const char *name);
+    void fn_8022D6C0();
 };
 
 } // namespace GSscript

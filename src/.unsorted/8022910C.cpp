@@ -20,7 +20,12 @@ s32 fn_80229EAC(void) {
     return 0;
 }
 void fn_8022CF7C(void) {}
-void fn_8022D6C0(void) {}
+}
+
+// TODO Name: called by fn_80025024
+void GSscript::Tiga::fn_8022D6C0() {}
+
+extern "C" {
 void fn_8022D704(void) {}
 void fn_8022D708(void) {}
 }
