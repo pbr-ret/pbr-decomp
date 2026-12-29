@@ -2,10 +2,7 @@
 
 #include "common.hpp"
 
-extern "C" {
-
-void fn_80157854(void) {}
-}
+void fn_80157854() {}
 
 #include "common.hpp"
 

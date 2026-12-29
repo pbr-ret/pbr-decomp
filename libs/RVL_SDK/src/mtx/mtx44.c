@@ -1,12 +1,6 @@
 // Imported from doldecomp/ogws (CC0), src/revolution/MTX/mtx44.c
-#include <decomp.h>
-
 #define ASM asm
 #include <math.h>
-
-// ogws uses a single-precision pi here
-#undef M_PI
-#define M_PI 3.141592653589793f
 #include <revolution/mtx.h>
 
 void C_MTXFrustum(Mtx44 mtx, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
@@ -36,13 +30,13 @@ void C_MTXFrustum(Mtx44 mtx, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
     mtx[3][3] = 0.0f;
 }
 
-DECOMP_FORCE_LITERAL(mtx44_c, 0.5f);
-
 void C_MTXPerspective(Mtx44 mtx, f32 fovy, f32 aspect, f32 n, f32 f) {
     f32 rad, cot;
     f32 invrange;
 
-    rad = M_PI / 180.0f * (0.5f * fovy);
+    // In two steps, as in koopthekoopa/wii-ipl (CC0), libs/RVL_SDK/src/mtx/mtx44.c
+    rad = 0.5f * fovy;
+    rad = MTXDegToRad(rad);
     cot = 1.0f / tanf(rad);
 
     mtx[0][0] = cot / aspect;

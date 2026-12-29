@@ -1012,9 +1012,6 @@ void BattleDisplay_InitTaskShowMoveSelectMenu(BattleSystem *battleSys,
     fn_803DEF00(battlerData->taskFuncs.showMoveSelectMenu, moveSelectMenuData, 0);
 }
 
-// The game calls the copy assignment of TargetMonData instead of inlining it.
-#pragma push
-#pragma dont_inline on
 void BattleDisplay_InitTaskShowTargetSelectMenu(BattleSystem *battleSys,
                                                 BattlerData *battlerData,
                                                 TargetSelectMenuMessage *message) {
@@ -1044,7 +1041,6 @@ void BattleDisplay_InitTaskShowTargetSelectMenu(BattleSystem *battleSys,
 
     fn_803DEF00(battlerData->taskFuncs.showTargetSelectMenu, targetSelectMenuData, 0);
 }
-#pragma pop
 
 void BattleDisplay_InitTaskShowBagMenu(BattleSystem *battleSys, BattlerData *battlerData, BagMenuMessage *message) {
     BagMenuData *bagMenuData = (BagMenuData *)fn_8016DF70(HEAP_ID_BATTLE, sizeof(BagMenuData));

@@ -2605,7 +2605,7 @@ void fn_800753F8(f32 deltaTime) {
                         fn_80057450(lbl_8063D4D0->_030->_4984[0]._1fc[i].boxMon());
                     }
                 }
-                fn_8007C80C(reinterpret_cast<u16 *>(&lbl_8063D4D0->_030->_4984[0]));
+                fn_8007C80C(&lbl_8063D4D0->_030->_4984[0]);
                 if (lbl_8063D4D0->_604 == 0) {
                     fn_80058EA0(&lbl_8063D4D0->_030->_4984[0]);
                 }
@@ -5265,8 +5265,8 @@ void fn_8007C734(u32 arg0, u32 arg1, u32 arg2, BOOL arg3) {
     }
 }
 
-// TODO Name
-void fn_8007C80C(u16 *arg0) {
+// TODO Name: called by fn_800753F8.
+void fn_8007C80C(Unk80058EA0 *arg0) {
     fn_80058E34(arg0);
 }
 

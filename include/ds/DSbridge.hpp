@@ -1,5 +1,6 @@
 #pragma once
 
+#include "decomp.h"
 #include "ds/battle/battle_constants.hpp"
 #include "ds/battle/battle_system.hpp"
 
@@ -313,5 +314,6 @@ Unk806405F4 *fn_803D9C18();
 u32 fn_803D9D1C();
 void fn_803D9D7C();
 BOOL fn_803D9E08();
-ApplicationManager *fn_803D9E48();
+// NO_INLINE: the game calls it from fn_803D9AEC, where the compiler would inline it.
+ApplicationManager *fn_803D9E48() NO_INLINE;
 BOOL fn_803D9E54();
