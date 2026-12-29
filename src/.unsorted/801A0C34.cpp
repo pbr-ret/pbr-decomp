@@ -1,5 +1,6 @@
 #include ".unsorted/801A0C34.hpp"
 
+#include ".unsorted/8017C980.hpp"
 #include ".unsorted/8017E954.hpp"
 #include ".unsorted/80185AE0.hpp"
 #include ".unsorted/8018777C.hpp"
@@ -14,9 +15,6 @@
 #include "ds/constants/items.hpp"
 #include "ds/constants/moves.hpp"
 #include "ds/constants/types.hpp"
-
-extern Unk8063F248 *lbl_8063F248;
-extern Unk8063F24C *lbl_8063F24C;
 
 inline Unk8017DB9C *Unk8017CE00_Get004(Unk8017CE00 *member) {
     if (member == NULL) {

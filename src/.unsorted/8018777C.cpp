@@ -1,5 +1,6 @@
 #include ".unsorted/8018777C.hpp"
 
+#include ".unsorted/8017C980.hpp"
 #include ".unsorted/8017E3F4.hpp"
 #include ".unsorted/80185AE0.hpp"
 #include ".unsorted/8019A8B0.hpp"
@@ -15,9 +16,6 @@
 #include "ds/constants/moves.hpp"
 #include "ds/constants/types.hpp"
 #include "ds/pokemon.hpp"
-
-extern Unk8063F248 *lbl_8063F248;
-extern Unk8063F24C *lbl_8063F24C;
 
 // TODO Returns the index of one of the moves with the best score, or -1 when none is above the minimum
 s8 fn_8018777C(u8 *scores, s16 *moveSlots, u16 count, u8 minimum) {

@@ -560,7 +560,7 @@ s32 fn_800E55D4() {
     return variant * 6 + lbl_8063CE34._28.fn_80395E38(record->_000._020._0);
 }
 
-// TODO Does not match yet: symbols.txt ends it before its last instruction, fn_800E5670.
+// TODO Gives a text of the record index, or of the current one if index is 0xFF; see fn_800E5674.
 const u16 *fn_800E5630(u32 arg0, u32 arg1, u32 index) {
     u32 record;
     if (index == 0xFF) {
@@ -572,9 +572,6 @@ const u16 *fn_800E5630(u32 arg0, u32 arg1, u32 index) {
     }
     return fn_800E5674(arg0, arg1, &lbl_8047D604._00[record]);
 }
-
-// TODO Not a function: the last instruction of fn_800E5630.
-void fn_800E5670() {}
 
 // TODO Gives a text of a record. With arg1, the texts 1 to 6 come from the table _38.
 const u16 *fn_800E5674(u32 arg0, u32 arg1, Unk80058EA0 *arg2) {
