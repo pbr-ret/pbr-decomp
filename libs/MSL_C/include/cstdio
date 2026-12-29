@@ -21,6 +21,7 @@ int sscanf(const char*, const char*, ...);
 
 int fclose(FILE*);
 int fflush(FILE*);
+int _fseek(FILE*, long, int);
 
 #ifdef __cplusplus
 }

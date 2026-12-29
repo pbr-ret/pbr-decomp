@@ -214,7 +214,7 @@ int fn_803C90E0(void);
 SideConditions *fn_803C90E8(BattleContext *battleCtx, u8 side);
 MoveEffectsData *fn_803C90F8(BattleContext *battleCtx, int battler);
 FieldConditions *fn_803C9108(BattleContext *battleCtx);
-u8 fn_803C9110(void);
+u32 fn_803C9110(void);
 u32 fn_803C9158(void);
 BOOL fn_803C9180(u32 mask);
 u8 fn_803C91C0(int battler, int slot);

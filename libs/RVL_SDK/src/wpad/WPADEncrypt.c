@@ -393,14 +393,11 @@ void WPADiCreateKeyFor3rd(s32 chan) {
 
 void WPADiDecode(s32 chan, u8* data, u16 length, u16 offset) {
     WPADCB* p = _wpdcb[chan];
-    u8* buffer;
     u8 tableIndex;
     u16 i;
 
-    buffer = (u8*)data;
-
     for (i = 0; i < length; i++) {
         tableIndex = (offset + i) % 8;
-        buffer[i] = p->decryptAddTable[tableIndex] + (buffer[i] ^ p->decryptXorTable[tableIndex]);
+        data[i] = p->decryptAddTable[tableIndex] + (data[i] ^ p->decryptXorTable[tableIndex]);
     }
 }

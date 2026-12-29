@@ -1,5 +1,6 @@
 #pragma once
 
+#include "decomp.h"
 #include "ds/battle/battle_constants.hpp"
 #include "ds/battle/battle_system.hpp"
 
@@ -205,7 +206,7 @@ struct Unk806405F4 {
 // TODO The message window owned by the Wii battle code.
 // size: 0x40
 struct Unk8048CE28 {
-    /* 0x0 */ u8 unk0[0x4];
+    /* 0x0 */ u32 _00;
     /* 0x4 */ u32 pendingCommand;
     /* 0x8 */ u8 unk8[0x4];
     /* 0xC */ u32 _0C;
@@ -313,5 +314,6 @@ Unk806405F4 *fn_803D9C18();
 u32 fn_803D9D1C();
 void fn_803D9D7C();
 BOOL fn_803D9E08();
-ApplicationManager *fn_803D9E48();
+// NO_INLINE: the game calls it from fn_803D9AEC, where the compiler would inline it.
+ApplicationManager *fn_803D9E48() NO_INLINE;
 BOOL fn_803D9E54();

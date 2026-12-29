@@ -1,0 +1,53 @@
+#pragma once
+
+#include <revolution/types.h>
+
+BOOL fn_80007B18(u32 fsysId);
+bool fn_80007B74(void *buffer, u32 fsysId, u32 fileId);
+void *fn_80007C54(u32 fsysId, u32 fileId, u32 size);
+void *fn_80007D18(u32 fsysId, u32 fileId);
+bool fn_80007E50(void *buffer, u32 fsysId, u32 fileId);
+void *fn_80007EA0(u32 fsysId, u32 fileId, u32 size);
+void *fn_80007F14(u32 fsysId, u32 fileId);
+bool fn_80007FA0(void *buffer, u32 fsysId, u32 fileId);
+void *fn_80007FCC(u32 fsysId, u32 fileId, u32 size);
+void *fn_80008040(u32 fsysId, u32 fileId);
+bool fn_800080A0(void *buffer, u32 fsysId, u32 fileId);
+void *fn_800080CC(u32 fsysId, u32 fileId, u32 size);
+void *fn_80008140(u32 fsysId, u32 fileId);
+bool fn_800081A0(void *buffer, u32 fsysId, u32 fileId);
+void *fn_800081A8(u32 fsysId, u32 fileId, u32 size);
+void *fn_8000821C(u32 fsysId, u32 fileId);
+bool fn_80008260(void *buffer, u32 fsysId, u32 fileId);
+void *fn_800087A0(u32 fsysId, u32 fileId, u32 size);
+void *fn_80008814(u32 fsysId, u32 fileId);
+bool fn_80008E0C(void *buffer, u32 fsysId, u32 fileId);
+bool fn_80008E3C(void *buffer, u32 fsysId, u32 fileId);
+void *fn_80008E68(u32 fsysId, u32 fileId, u32 size);
+void *fn_80008F20(u32 fsysId, u32 fileId);
+bool fn_80009020(void *buffer, u32 fsysId, u32 fileId);
+void *fn_8000904C(u32 fsysId, u32 fileId, u32 size);
+void *fn_800090C0(u32 fsysId, u32 fileId);
+bool fn_8000911C(void *buffer, u32 fsysId, u32 fileId);
+void *fn_80009148(u32 fsysId, u32 fileId, u32 size);
+void *fn_800091BC(u32 fsysId, u32 fileId);
+bool fn_80009218(void *buffer, u32 fsysId, u32 fileId);
+void *fn_80009220(u32 fsysId, u32 fileId, u32 size);
+bool fn_80009294(void *buffer, u32 fsysId, u32 fileId);
+void *fn_800092E8(u32 fsysId, u32 fileId);
+bool fn_80009360(void *buffer, u32 fsysId, u32 fileId);
+void *fn_80009390(u32 fsysId, u32 fileId, u32 size);
+bool fn_80009404(void *buffer, u32 fsysId, u32 fileId);
+void *fn_80009448(u32 fsysId, u32 fileId);
+bool fn_800094C0(void *buffer, u32 fsysId, u32 fileId);
+void *fn_800094F0(u32 fsysId, u32 fileId, u32 size);
+bool fn_80009564(void *buffer, u32 fsysId, u32 fileId);
+void *fn_80009590(u32 fsysId, u32 fileId);
+bool fn_80009640();
+bool fn_80009644(u32 fsysId);
+void *fn_80009648(u32 fsysId, u32 fileId, u32 size);
+void *fn_8000964C(u32 fsysId, u32 fileId, u32 size);
+void *fn_80009650(u32 fsysId, u32 fileId, u32 size);
+void *fn_800096C0(u32 fsysId, u32 fileId);
+void *fn_80009704(u32 fsysId, u32 fileId, u32 size);
+void *fn_80009774(u32 fsysId, u32 fileId);

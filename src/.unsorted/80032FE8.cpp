@@ -467,51 +467,51 @@ void fn_8003452C(Unk80033090 *manager, f32 x, f32 duration, u32 easing) {
 }
 
 // TODO Script command; shakes the horizontal split.
-void fn_800345C4(Unk80033090 *manager, s32 arg1, u32 arg2, f32 arg3, f32 arg4) {
-    if (arg4 <= 0.f) {
+void fn_800345C4(Unk80033090 *manager, f32 arg1, s32 arg2, f32 arg3, u32 arg4) {
+    if (arg3 <= 0.f) {
         manager->_1d4 = 0.f;
     } else if (manager->_1a0 == 2) {
-        manager->_264.fn_80050E7C(arg1, &manager->_1d4, arg2, 0, 0, arg3, arg4);
+        manager->_264.fn_80050E7C(arg2, &manager->_1d4, arg4, 0, 0, arg1, arg3);
         manager->_200 = 2;
     }
 }
 
 // TODO Script command; shakes the vertical split.
-void fn_80034630(Unk80033090 *manager, s32 arg1, u32 arg2, f32 arg3, f32 arg4) {
-    if (arg4 <= 0.f) {
+void fn_80034630(Unk80033090 *manager, f32 arg1, s32 arg2, f32 arg3, u32 arg4) {
+    if (arg3 <= 0.f) {
         manager->_1d0 = 0.f;
     } else if (manager->_1a0 == 3) {
-        manager->_204.fn_80050E7C(arg1, &manager->_1d0, arg2, 0, 0, arg3, arg4);
+        manager->_204.fn_80050E7C(arg2, &manager->_1d0, arg4, 0, 0, arg1, arg3);
         manager->_200 = 3;
     }
 }
 
 // TODO Script command; springs the horizontal split. fn_800347BC has no PAL case.
-void fn_8003469C(Unk80033090 *manager, s32 arg1, u32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {
-    if (0.f == arg6 || 0.f == arg7) {
+void fn_8003469C(Unk80033090 *manager, f32 arg1, f32 arg2, f32 arg3, s32 arg4, f32 arg5, f32 arg6, u32 arg7) {
+    if (0.f == arg5 || 0.f == arg6) {
         return;
     }
     if (manager->_1a0 != 2) {
         return;
     }
     fn_800349B4(manager);
-    if (GSrender::sInstance->mVideoFmt == VID_FMT_PAL && 4.f == arg5) {
-        arg5 = 0.1f;
+    if (GSrender::sInstance->mVideoFmt == VID_FMT_PAL && 4.f == arg3) {
+        arg3 = 0.1f;
     }
-    manager->_45c.fn_80051134(arg1, &manager->_1cc, arg2, 1, arg3, arg6, arg7, arg5, arg4);
+    manager->_45c.fn_80051134(arg4, &manager->_1cc, arg7, 1, arg1, arg5, arg6, arg3, arg2);
     manager->_200 = 2;
 }
 
 // TODO Script command; springs the vertical split.
-void fn_800347BC(Unk80033090 *manager, s32 arg1, u32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {
-    if (0.f == arg6 || 0.f == arg7) {
+void fn_800347BC(Unk80033090 *manager, f32 arg1, f32 arg2, f32 arg3, s32 arg4, f32 arg5, f32 arg6, u32 arg7) {
+    if (0.f == arg5 || 0.f == arg6) {
         return;
     }
     if (manager->_1a0 != 3) {
         return;
     }
     fn_800349B4(manager);
-    manager->_39c.fn_80051134(arg1, &manager->_1c8, arg2, 1, arg3, arg6, arg7, arg5, arg4);
+    manager->_39c.fn_80051134(arg4, &manager->_1c8, arg7, 1, arg1, arg5, arg6, arg3, arg2);
     manager->_200 = 3;
 }
 
@@ -618,47 +618,47 @@ void fn_80034B48(Unk80033090 *manager, f32 arg1, f32 arg2) {
 }
 
 // TODO Script command; animated form of fn_80034B10.
-void fn_80034B54(Unk80033090 *manager, s32 mode, const GScolor<u8> *target, u32 easing, f32 duration) {
+void fn_80034B54(Unk80033090 *manager, s32 mode, const GScolor<u8> *target, f32 duration, u32 easing) {
     manager->_690.fn_8005033C(manager->_1dc, *target, &manager->_1dc, easing, duration);
     manager->_200 = mode;
 }
 
 // TODO Script command; animated form of fn_80034B34.
-void fn_80034BA0(Unk80033090 *manager, f32 arg1, f32 arg2, s32 mode, u32 easing, f32 duration) {
+void fn_80034BA0(Unk80033090 *manager, f32 arg1, f32 arg2, s32 mode, f32 duration, u32 easing) {
     manager->_2c4[0].fn_8005033C(manager->_1e8, arg1, &manager->_1e8, easing, duration);
     manager->_2c4[1].fn_8005033C(manager->_1ec, arg2, &manager->_1ec, easing, duration);
     manager->_200 = mode;
 }
 
 // TODO Script command; animated form of fn_80034B40.
-void fn_80034C30(Unk80033090 *manager, f32 arg1, s32 mode, u32 easing, f32 duration) {
+void fn_80034C30(Unk80033090 *manager, f32 arg1, s32 mode, f32 duration, u32 easing) {
     manager->_2c4[2].fn_8005033C(manager->_1f0, arg1, &manager->_1f0, easing, duration);
     manager->_200 = mode;
 }
 
 // TODO Script command; animated form of fn_80034B48.
-void fn_80034C88(Unk80033090 *manager, f32 arg1, f32 arg2, s32 mode, u32 easing, f32 duration) {
+void fn_80034C88(Unk80033090 *manager, f32 arg1, f32 arg2, s32 mode, f32 duration, u32 easing) {
     manager->_2c4[3].fn_8005033C(manager->_1f4, arg1, &manager->_1f4, easing, duration);
     manager->_2c4[4].fn_8005033C(manager->_1f8, arg2, &manager->_1f8, easing, duration);
     manager->_200 = mode;
 }
 
 // TODO Script command; animates the parameter of layout 7.
-void fn_80034D18(Unk80033090 *manager, f32 arg1, u32 easing, f32 duration) {
+void fn_80034D18(Unk80033090 *manager, f32 arg1, f32 duration, u32 easing) {
     manager->_2c4[5].fn_8005033C(manager->_1fc, arg1, &manager->_1fc, easing, duration);
     manager->_200 = 7;
 }
 
 // TODO Script command; springs the parameter of layout 7.
-void fn_80034D68(Unk80033090 *manager, s32 arg1, u32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7) {
-    if (0.f == arg6 || 0.f == arg7) {
+void fn_80034D68(Unk80033090 *manager, f32 arg1, f32 arg2, f32 arg3, s32 arg4, f32 arg5, f32 arg6, u32 arg7) {
+    if (0.f == arg5 || 0.f == arg6) {
         return;
     }
     if (manager->_1a0 != 7) {
         return;
     }
     fn_800349B4(manager);
-    manager->_51c.fn_80051134(arg1, &manager->_1fc, arg2, 1, arg3, arg6, arg7, arg5, arg4);
+    manager->_51c.fn_80051134(arg4, &manager->_1fc, arg7, 1, arg1, arg5, arg6, arg3, arg2);
     manager->_200 = 7;
 }
 
@@ -678,7 +678,7 @@ void fn_80034EA0(Unk80033090 *manager, f32 value) {
 }
 
 // TODO Script command; animated form of fn_80034EA0.
-void fn_80034EDC(Unk80033090 *manager, f32 value, u32 easing, f32 duration) {
+void fn_80034EDC(Unk80033090 *manager, f32 value, f32 duration, u32 easing) {
     clamp01(value);
     manager->_5dc.fn_8005033C(manager->_16c, value, &manager->_16c, easing, duration);
 }
@@ -711,7 +711,7 @@ void fn_80034FAC(Unk80033090 *manager, f32 value) {
 }
 
 // TODO Script command; animated form of fn_80034FAC.
-void fn_8003500C(Unk80033090 *manager, f32 value, u32 easing, f32 duration) {
+void fn_8003500C(Unk80033090 *manager, f32 value, f32 duration, u32 easing) {
     clamp01(value);
     manager->_624.fn_8005033C(manager->_174, value, &manager->_174, easing, duration);
 }
@@ -765,7 +765,7 @@ void fn_800350B4(Unk80033090 *manager, f32 x, f32 y) {
 }
 
 // TODO Script command; animated form of fn_800350B4.
-void fn_80035148(Unk80033090 *manager, f32 x, f32 y, u32 easing, f32 duration) {
+void fn_80035148(Unk80033090 *manager, f32 x, f32 y, f32 duration, u32 easing) {
     if (x > 1.f) {
         x = 1.f;
     }
@@ -829,7 +829,7 @@ void fn_800352CC(Unk80033090 *manager, u8 value) {
 }
 
 // TODO Script command; animated form of fn_800352CC.
-void fn_800352E0(Unk80033090 *manager, u8 value, u32 easing, f32 duration) {
+void fn_800352E0(Unk80033090 *manager, u8 value, f32 duration, u32 easing) {
     if (value > 100) {
         value = 100;
     }
@@ -875,8 +875,8 @@ void fn_800353FC(Unk80035380 *viewport, u32 id) {
             camera->_4e0 = (scene->_104 & CAMERA_PROJECTION_MASK) == GS_CAMERA_PERSPECTIVE ? scene->_168 : 0.f;
             camera->_004[0].fn_80050388();
             camera->_001 = 1;
-            fn_800410AC(camera, &viewport->_04->_1ac);
-            fn_80042534(camera, &viewport->_04->_1c4);
+            fn_800410AC(camera, viewport->_04->_1ac);
+            fn_80042534(camera, viewport->_04->_1c4);
         }
     }
     viewport->_08 = id;
@@ -1063,8 +1063,8 @@ void fn_80035AB8(Unk80035380 *viewport) {
                 entry->_4e0 = (camera->_104 & CAMERA_PROJECTION_MASK) == GS_CAMERA_PERSPECTIVE ? camera->_168 : 0.f;
                 entry->_004[0].fn_80050388();
                 entry->_001 = 1;
-                fn_800410AC(entry, &camera->_1ac);
-                fn_80042534(entry, &camera->_1c4);
+                fn_800410AC(entry, camera->_1ac);
+                fn_80042534(entry, camera->_1c4);
             }
         }
     }

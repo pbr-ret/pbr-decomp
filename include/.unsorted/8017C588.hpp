@@ -14,7 +14,7 @@ class Unk8017C604 {
 public:
     Unk8017C604();
 
-    u8 fn_8017C648();
+    BOOL fn_8017C648();
     void fn_8017C650(Unk8048D068 *arg0, s32 count);
     void fn_8017C6D8(Unk8011C974 *arg0);
     void fn_8017C7F0(s32 arg0, Party *party);

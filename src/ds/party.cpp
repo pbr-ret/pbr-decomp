@@ -1,12 +1,8 @@
 #include "ds/party.hpp"
 
-#include <cstring>
+#include ".unsorted/8016A25C.hpp"
 
-// TODO Replace with proper imports
-extern "C" {
-void *fn_8016DF70(u32 heapId, u32 size);
-void fn_8016E0A0(void *ptr);
-}
+#include <cstring>
 
 s32 Party_SaveSize() {
     return sizeof(Party);

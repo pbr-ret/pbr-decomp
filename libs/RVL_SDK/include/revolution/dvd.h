@@ -173,6 +173,8 @@ s32 DVDGetDriveStatus(void);
 void DVDPause(void);
 void DVDResume(void);
 
+BOOL DVDSetAutoInvalidation(BOOL autoInv);
+
 s32 DVDCancel(DVDCommandBlock* block);
 BOOL DVDCancelAsync(DVDCommandBlock* block, DVDCommandCallback callback);
 BOOL DVDCancelAllAsync(DVDCommandCallback callback);

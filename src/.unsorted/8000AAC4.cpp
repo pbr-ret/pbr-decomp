@@ -31,9 +31,14 @@ u8 fn_8000AB18(Unk8000AAC4 *obj) {
 u16 fn_8000AB24(Unk8000AAC4 *obj) {
     return obj->_04->_00;
 }
+}
+
+// TODO Name
 u8 fn_8000AB30(Unk8000AAC4 *obj) {
     return obj->_04->_03;
 }
+
+extern "C" {
 void fn_8000AC34(Unk8000AAC4 *obj) {
     obj->_00 = lbl_80405F60;
 }

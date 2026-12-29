@@ -5,7 +5,7 @@
 #include <private/nand.h>
 
 static NANDFileInfo NandInfo;
-static NANDCommandBlock NandCb ALIGN32;
+static NANDCommandBlock NandCb;
 
 DVDErrorInfo __ErrorInfo ALIGN32;
 static DVDErrorCallback Callback;

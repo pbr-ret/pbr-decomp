@@ -18,6 +18,8 @@
 #define BATTLE_TYPE_UNK_11 (1 << 11)
 // TODO Battle type flag only this game has; with BATTLE_TYPE_UNK_19, BattleDisplay_SetAlertMessage sets lbl_806405C8.
 #define BATTLE_TYPE_UNK_12 (1 << 12)
+// TODO Battle type flag only this game has; fn_8016E72C sets it when fn_80168B14 returns TRUE.
+#define BATTLE_TYPE_UNK_13 (1 << 13)
 // TODO Battle type flag only this game has; with it, the battlers of the enemy side are controlled by the AI.
 #define BATTLE_TYPE_UNK_14 (1 << 14)
 // TODO Battle type flag only this game has; with it, all the battlers are controlled by the player.
@@ -479,6 +481,11 @@ enum HoldEffect {
     HOLD_EFFECT_ARCEUS_DARK,
     HOLD_EFFECT_ARCEUS_STEEL,
 };
+#define HOLD_EFFECT_EXTEND_HAIL 109
+#define HOLD_EFFECT_EXTEND_SANDSTORM 110
+#define HOLD_EFFECT_EXTEND_SUN 111
+#define HOLD_EFFECT_EXTEND_RAIN 112
+#define HOLD_EFFECT_EXTEND_TRAPPING 113
 #define HOLD_EFFECT_CHOICE_SPEED 114
 #define HOLD_EFFECT_DITTO_SPEED_UP 101
 #define HOLD_EFFECT_PINCH_PRIORITY 44
@@ -973,3 +980,14 @@ enum BattleControlSequence {
 #define BATTLE_SUBSCRIPT_RECOIL_1_3 147
 #define BATTLE_SUBSCRIPT_RECOIL_1_2 246
 #define BATTLE_STATUS_FIRST_BATTLE (1 << 0)
+#define BATTLE_EFFECT_BYPASS_ACCURACY 17
+#define BATTLE_EFFECT_PRIORITY_NEG_1_BYPASS_ACCURACY 78
+#define BATTLE_EFFECT_BOOST_ALLY_POWER_BY_50_PERCENT 176
+#define HOLD_EFFECT_CHARGE_SKIP 98
+#define HOLD_EFFECT_LEECH_BOOST 123
+#define MOVE_EFFECT_MINIMIZE (1 << 8)
+#define BATTLE_EFFECT_NEXT_ATTACK_ALWAYS_HITS 94
+#define BATTLE_EFFECT_FLINCH_DOUBLE_DAMAGE_FLY_OR_BOUNCE 146
+#define BATTLE_EFFECT_DOUBLE_DAMAGE_DIG 147
+#define BATTLE_EFFECT_DOUBLE_DAMAGE_FLY_OR_BOUNCE 149
+#define BATTLE_EFFECT_HIT_FLY 207

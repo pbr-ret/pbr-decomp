@@ -1,5 +1,8 @@
 // 803AB534-803AC820 (part of battle_main.c): creation and teardown of the battle.
 
+#include "ds/battle/battle_main.hpp"
+
+#include ".unsorted/8016A25C.hpp"
 #include ".unsorted/8039A068.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_common.hpp"
@@ -61,8 +64,6 @@ static const u8 sLink2vs2BattleBattlerTypes[MAX_BATTLERS][MAX_BATTLERS] = {
      BATTLER_TYPE_PLAYER_SIDE_SLOT_2,  BATTLER_TYPE_ENEMY_SIDE_SLOT_2,
      BATTLER_TYPE_PLAYER_SIDE_SLOT_1},
 };
-
-extern "C" {
 
 enum BattleState {
     BATTLE_STATE_CREATE_HEAP = 0,
@@ -562,7 +563,7 @@ BOOL fn_803AB534(ApplicationManager *appMan, s32 *state) {
 
 // TODO probably BattleMain_CopyBattleSysToDTOAndFree (pret); the battle results are mostly not copied back in this
 // game.
-void fn_803AC5F0(void) {
+void fn_803AC5F0() {
     ApplicationManager *appMan = fn_803D9E48();
     BattleSystem *battleSys = (BattleSystem *)ApplicationManager_Data(appMan);
     FieldBattleDTO *dto = (FieldBattleDTO *)ApplicationManager_Args(appMan);
@@ -611,11 +612,11 @@ void fn_803AC5F0(void) {
 }
 
 // TODO Counts the battlers up to the first one of a single controller in a double battle
-int fn_803AC78C(void) {
+u8 fn_803AC78C() {
     BattleSystem *battleSys = lbl_806405C0;
     u32 battleType = BattleSystem_GetBattleType(battleSys);
     int maxBattlers = BattleSystem_GetMaxBattlers(battleSys);
-    int count = 0;
+    u8 count = 0;
 
     for (u8 i = 0; i < maxBattlers; i++) {
         if ((battleType & BATTLE_TYPE_2vs2) == FALSE && (BattleSystem_GetBattleType(battleSys) & BATTLE_TYPE_DOUBLES) &&
@@ -627,5 +628,4 @@ int fn_803AC78C(void) {
     }
 
     return count;
-}
 }

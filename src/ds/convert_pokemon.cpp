@@ -7,11 +7,6 @@
 
 #include <cstring>
 
-// TODO Replace with proper imports
-extern "C" {
-void fn_80177080(u16 *dst, const void *src, u32 length);
-}
-
 static u32 Swap16(u16 value);
 static u32 Swap32(u32 value);
 static u64 Swap64(u64 value);
@@ -457,7 +452,10 @@ void Party_FromDS(DSParty *src, Party *dst) {
         if (!checksumValid) {
             dst->pokemon[i].box.checksumFailed = TRUE;
             fn_80177080(nickname,
-                        BoxPokemon_GetDataBlock(&dst->pokemon[i].box, dst->pokemon[i].box.personality, DATA_BLOCK_C),
+                        ((PokemonDataBlockC *)BoxPokemon_GetDataBlock(&dst->pokemon[i].box,
+                                                                      dst->pokemon[i].box.personality,
+                                                                      DATA_BLOCK_C))
+                            ->nickname,
                         MON_NAME_LEN + 1);
             fn_8017714C(unused, nickname, sizeof(unused));
         }

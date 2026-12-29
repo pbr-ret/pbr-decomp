@@ -43,6 +43,9 @@ u32 OSGetResetCode(void);
 void OSRebootSystem(void);
 void OSReturnToMenu(void);
 void OSShutdownSystem(void);
+void OSRestart(u32 resetCode);
+
+void OSGetSaveRegion(void** start, void** end);
 
 void OSResetSystem(int reset, u32 resetCode, BOOL forceMenu);
 

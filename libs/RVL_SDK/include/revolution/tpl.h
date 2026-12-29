@@ -10,6 +10,8 @@
 extern "C" {
 #endif
 
+#define TPL_MAGIC 0x0020AF30
+
 typedef struct TPLHeader {
     u16 height;  // 0x00
     u16 width;   // 0x02

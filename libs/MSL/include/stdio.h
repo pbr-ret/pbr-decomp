@@ -16,6 +16,7 @@ int setvbuf(FILE* stream, char* buffer, int mode, size_t size);
 int fclose(FILE* stream);
 int fflush(FILE* stream);
 long ftell(FILE* stream);
+int fseek(FILE*, long, int);
 
 int sscanf(const char* s, const char* format, ...);
 
@@ -34,6 +35,8 @@ int vsnprintf(char* s, size_t n, const char* format, va_list arg);
 #define _IONBF 0
 #define _IOLBF 1
 #define _IOFBF 2
+
+#define SEEK_END 2
 
 #ifdef __cplusplus
 }

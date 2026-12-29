@@ -30,8 +30,8 @@ void fn_8039A22C(void) {
     fn_8039B474(lbl_806405A0);
 }
 
-s32 fn_8039A258(u32 a) {
-    fn_8039BD7C(lbl_806405A0, a);
+s32 fn_8039A258(const Unk8039A258 *controllers) {
+    fn_8039BD7C(lbl_806405A0, controllers);
     u8 *p = lbl_806405A0;
     if (*(s32 *)(p + 0x10) != 0x12) {
         return -1;
@@ -47,7 +47,7 @@ s32 fn_8039A3C8(void) {
     return *(s32 *)(p + 0xb0);
 }
 
-void fn_8039A3E8(u32 a) {
+void fn_8039A3E8(BOOL a) {
     fn_803A2E70(lbl_806405A0, a);
 }
 
@@ -55,7 +55,7 @@ void fn_8039A3F4(void) {
     fn_803A3078(lbl_806405A0);
 }
 
-u8 fn_8039A3FC(void) {
+BOOL fn_8039A3FC(void) {
     return *(u8 *)(lbl_806405A0 + 0x88);
 }
 

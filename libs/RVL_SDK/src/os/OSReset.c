@@ -20,9 +20,6 @@
 #include <string.h>
 
 
-// TODO(samm) Replace with proper import
-extern void fn_8026C328(void);
-
 static OSShutdownFunctionQueue ShutdownFunctionQueue;
 
 // TODO(samm) Give proper name
@@ -272,7 +269,7 @@ void OSShutdownSystemForBS(u32 resetCode) {
     __OSShutdownDevices(OS_SHUTDOWN_RESTART);
     OSEnableScheduler();
 
-    fn_8026C328();
+    __OSRelaunchTitle();
 }
 
 void OSRestart(u32 resetCode) {

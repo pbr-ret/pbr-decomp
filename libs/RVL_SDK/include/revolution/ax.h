@@ -11,7 +11,15 @@
 #include <revolution/ax/AXPB.h>
 #include <revolution/ax/AXVPB.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 void AXInit(void);
 BOOL AXIsInit(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // REVOLUTION_AX_H

@@ -28,6 +28,12 @@ struct Unk80035380 {
     /* 0xB0 */ GSobject *_b0;
 
     Unk80035380();
+
+    // The edges in pixels, defined in 8002ABE8.cpp
+    f32 getPixelX0();
+    f32 getPixelY0();
+    f32 getPixelX1();
+    f32 getPixelY1();
 };
 
 // size: 0x6B4
@@ -164,10 +170,10 @@ void fn_80034280(Unk80033090 *manager, f32 x);
 void fn_80034390(Unk80033090 *manager, f32 x0, f32 y0, f32 x1, f32 y1, f32 duration, u32 easing);
 void fn_80034494(Unk80033090 *manager, f32 y, f32 duration, u32 easing);
 void fn_8003452C(Unk80033090 *manager, f32 x, f32 duration, u32 easing);
-void fn_800345C4(Unk80033090 *manager, s32 arg1, u32 arg2, f32 arg3, f32 arg4);
-void fn_80034630(Unk80033090 *manager, s32 arg1, u32 arg2, f32 arg3, f32 arg4);
-void fn_8003469C(Unk80033090 *manager, s32 arg1, u32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
-void fn_800347BC(Unk80033090 *manager, s32 arg1, u32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
+void fn_800345C4(Unk80033090 *manager, f32 arg1, s32 arg2, f32 arg3, u32 arg4);
+void fn_80034630(Unk80033090 *manager, f32 arg1, s32 arg2, f32 arg3, u32 arg4);
+void fn_8003469C(Unk80033090 *manager, f32 arg1, f32 arg2, f32 arg3, s32 arg4, f32 arg5, f32 arg6, u32 arg7);
+void fn_800347BC(Unk80033090 *manager, f32 arg1, f32 arg2, f32 arg3, s32 arg4, f32 arg5, f32 arg6, u32 arg7);
 void fn_800348BC(Unk80033090 *manager, s32 mode);
 void fn_80034918();
 s32 fn_80034930(Unk80033090 *manager);
@@ -179,30 +185,30 @@ void fn_80034B10(Unk80033090 *manager, GScolor<u8> *color);
 void fn_80034B34(Unk80033090 *manager, f32 arg1, f32 arg2);
 void fn_80034B40(Unk80033090 *manager, f32 arg1);
 void fn_80034B48(Unk80033090 *manager, f32 arg1, f32 arg2);
-void fn_80034B54(Unk80033090 *manager, s32 mode, const GScolor<u8> *target, u32 easing, f32 duration);
-void fn_80034BA0(Unk80033090 *manager, f32 arg1, f32 arg2, s32 mode, u32 easing, f32 duration);
-void fn_80034C30(Unk80033090 *manager, f32 arg1, s32 mode, u32 easing, f32 duration);
-void fn_80034C88(Unk80033090 *manager, f32 arg1, f32 arg2, s32 mode, u32 easing, f32 duration);
-void fn_80034D18(Unk80033090 *manager, f32 arg1, u32 easing, f32 duration);
-void fn_80034D68(Unk80033090 *manager, s32 arg1, u32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
+void fn_80034B54(Unk80033090 *manager, s32 mode, const GScolor<u8> *target, f32 duration, u32 easing);
+void fn_80034BA0(Unk80033090 *manager, f32 arg1, f32 arg2, s32 mode, f32 duration, u32 easing);
+void fn_80034C30(Unk80033090 *manager, f32 arg1, s32 mode, f32 duration, u32 easing);
+void fn_80034C88(Unk80033090 *manager, f32 arg1, f32 arg2, s32 mode, f32 duration, u32 easing);
+void fn_80034D18(Unk80033090 *manager, f32 arg1, f32 duration, u32 easing);
+void fn_80034D68(Unk80033090 *manager, f32 arg1, f32 arg2, f32 arg3, s32 arg4, f32 arg5, f32 arg6, u32 arg7);
 void fn_80034E68(Unk80033090 *manager, bool arg1);
 void fn_80034EA0(Unk80033090 *manager, f32 value);
-void fn_80034EDC(Unk80033090 *manager, f32 value, u32 easing, f32 duration);
+void fn_80034EDC(Unk80033090 *manager, f32 value, f32 duration, u32 easing);
 void fn_80034F48(Unk80033090 *manager);
 void fn_80034FA4(Unk80033090 *manager, bool arg1);
 void fn_80034FAC(Unk80033090 *manager, f32 value);
-void fn_8003500C(Unk80033090 *manager, f32 value, u32 easing, f32 duration);
+void fn_8003500C(Unk80033090 *manager, f32 value, f32 duration, u32 easing);
 void fn_80035078(Unk80033090 *manager, bool arg1);
 void fn_80035080(Unk80033090 *manager, s32 value);
 void fn_800350A0(Unk80033090 *manager, u8 value);
 void fn_800350B4(Unk80033090 *manager, f32 x, f32 y);
-void fn_80035148(Unk80033090 *manager, f32 x, f32 y, u32 easing, f32 duration);
+void fn_80035148(Unk80033090 *manager, f32 x, f32 y, f32 duration, u32 easing);
 void fn_80035228(Unk80033090 *manager);
 void fn_80035278(Unk80033090 *manager, bool arg1);
 void fn_80035280(Unk80033090 *manager, f32 value);
 void fn_800352AC(Unk80033090 *manager, s32 value);
 void fn_800352CC(Unk80033090 *manager, u8 value);
-void fn_800352E0(Unk80033090 *manager, u8 value, u32 easing, f32 duration);
+void fn_800352E0(Unk80033090 *manager, u8 value, f32 duration, u32 easing);
 void fn_80035354(f32 *value);
 u32 fn_800353F4(Unk80035380 *viewport);
 void fn_800353FC(Unk80035380 *viewport, u32 id);

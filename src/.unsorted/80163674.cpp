@@ -179,7 +179,7 @@ s32 fn_80163CB4(Unk80058EA0 *arg0) {
         if (!arg0->_1fc[i]._8a_7) {
             break;
         }
-        Pokemon_FromBoxPokemon(&arg0->_1fc[i]._00, mon);
+        Pokemon_FromBoxPokemon(arg0->_1fc[i].boxMon(), mon);
         BOOL encrypt = Pokemon_EnterDecryptionContext(mon);
         Pokemon_ToDS(mon, &party[count], TRUE);
         Pokemon_ExitDecryptionContext(mon, encrypt);
@@ -477,7 +477,7 @@ s32 fn_80164978(s32 arg0, const char *name, void *data, s32 size, u16 arg4) {
         Unk8025DF80::fn_8025DFD0()->fn_8025DFC8(copy);
         return -4;
     }
-    if (CXCompressLZ(data, size, copy, work) == 0) {
+    if (CXCompressLZ((const u8 *)data, size, copy, work) == 0) {
         memcpy(copy, data, size);
     }
     Unk8025DF80::fn_8025DFD0()->fn_8025DFC8(work);

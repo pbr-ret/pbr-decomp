@@ -1,14 +1,9 @@
 #include "ds/strbuf.hpp"
 
+#include ".unsorted/8016A25C.hpp"
 #include "ds/DSbridge.hpp"
 
 #include <cstring>
-
-// TODO Replace with proper imports
-extern "C" {
-void *fn_8016DF70(u32 heapId, u32 size);
-void fn_8016E0A0(void *ptr);
-}
 
 Strbuf *Strbuf_Init(u32 size, u32 heapId) {
     Strbuf *str = (Strbuf *)fn_8016DF70(heapId, size * sizeof(u16) + 10);

@@ -125,9 +125,9 @@ void GXDrawCylinder(u8 sides) {
     GXSetVtxAttrFmtv(GX_VTXFMT3, vat);
 }
 
-// TODO Does not match yet: tex0 is written back to the stack after every inner loop (0x3E8 bytes instead of 0x3E4).
 void GXDrawTorus(f32 rc, u8 numc, u8 numt) {
-    GXAttrType tex0;
+    GXAttrType tex0, tex0_copy;
+    s32 ring, side;
     s32 i, j, k;
     f32 s, t;
     f32 x, y, z;
@@ -159,10 +159,15 @@ void GXDrawTorus(f32 rc, u8 numc, u8 numt) {
     for (i = 0; i < numc; i++) {
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT3, (numt + 1) * 2);
         {
+            tex0_copy = tex0;
+
             for (j = 0; j <= numt; j++) {
+                side = j % numt;
+
                 for (k = 1; k >= 0; k--) {
-                    s = (i + k) % numc;
-                    t = j % numt;
+                    ring = i + k;
+                    s = ring % numc;
+                    t = side;
 
                     x = (rt - rc * cosf(s * twoPi / numc)) * cosf(t * twoPi / numt);
                     y = (rt - rc * cosf(s * twoPi / numc)) * sinf(t * twoPi / numt);
@@ -174,8 +179,8 @@ void GXDrawTorus(f32 rc, u8 numc, u8 numt) {
                     z = sinf(s * twoPi / numc);
                     GXNormal3f32(x, y, z);
 
-                    if (tex0 != GX_NONE) {
-                        GXTexCoord2f32((f32)(i + k) / numc, (f32)j / numt);
+                    if (tex0_copy != GX_NONE) {
+                        GXTexCoord2f32((f32)ring / numc, (f32)j / numt);
                     }
                 }
             }

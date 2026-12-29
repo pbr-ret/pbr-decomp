@@ -55,6 +55,9 @@ NWC24Err NWC24FRead(void *pDst, s32 size, NWC24File *pFile);
 NWC24Err NWC24FWrite(const void *pSrc, s32 size, NWC24File *pFile);
 NWC24Err NWC24FGetLength(NWC24File *pFile, u32 *pLength);
 
+NWC24Err NWC24FDelete(const char *pPath);
+
+NWC24Err NWC24CreateVF(const char *pPath, u32 size);
 NWC24Err NWC24FDeleteVF(const char *pPath);
 NWC24Err NWC24MountVF(const char *pDrive, const char *pFileName);
 NWC24Err NWC24UnmountVF(const char *pDrive);

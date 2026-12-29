@@ -37,16 +37,16 @@ void fn_80254334(Unk80250F18 *arg0, s32 arg1, u32 arg2, u32 *arg3) {
     }
 
     Unk80250F18_08 *element = &arg0->_08[arg1];
+    // The f32 values (3 to 7 and 12) go out in the bits of *arg3, the way fn_80254260 takes them.
     switch (arg2) {
         case 1:  *arg3 = element->_06; break;
         case 13: *arg3 = element->_12; break;
         case 11: *arg3 = element->_08; break;
         case 2:  *arg3 = (element->_20 << 24) | (element->_21 << 16) | (element->_22 << 8) | element->_23; break;
-        case 12: *arg3 = element->_0C; break;
+        case 12: *arg3 = *(u32 *)&element->_0C; break;
         case 8:  *arg3 = element->_9F; break;
         case 9:  *arg3 = element->_07; break;
         case 10: *arg3 = element->_A1; break;
-        // The f32 values go out in the bits of *arg3, the way fn_80254260 takes them.
         case 3:  *arg3 = *(u32 *)&element->_24; break;
         case 4:  *arg3 = *(u32 *)&element->_28; break;
         case 5:  *arg3 = *(u32 *)&element->_2C; break;

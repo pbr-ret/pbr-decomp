@@ -26,6 +26,7 @@
 #define SPECIES_NIDORAN_F 29
 #define SPECIES_NIDORAN_M 32
 #define SPECIES_SHEDINJA 292
+#define SPECIES_SABLEYE 302
 #define SPECIES_DEOXYS 386
 #define SPECIES_WORMADAM 413
 #define SPECIES_EGG 494
@@ -453,6 +454,8 @@ u32 BoxPokemon_GetDataInternal(BoxPokemon *boxMon, s32 param, void *dest);
 void Pokemon_SetValue(Pokemon *mon, u32 param, const void *value);
 void BoxPokemon_SetValue(BoxPokemon *boxMon, u32 param, const void *value);
 SpeciesData *SpeciesData_FromMonSpecies(s32 species, u32 heapId);
+// NO_INLINE, here and below: the game calls these functions from others of the same file, where the compiler would
+// inline them.
 u32 SpeciesData_GetValue(SpeciesData *speciesData, u32 param) NO_INLINE;
 void SpeciesData_Free(SpeciesData *speciesData);
 u32 SpeciesData_GetFormValue(s32 species, s32 form, u32 param) NO_INLINE;

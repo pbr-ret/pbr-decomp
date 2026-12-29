@@ -1,7 +1,7 @@
 // Imported from koopthekoopa/wii-ipl (CC0), libs/RVL_SDK/src/vi/vi.c
 #include <revolution/verdefs.h>
 
-SDKDefineVersion(VI, "Apr 20 2010", "11:20:54");
+SDKDefineVersion(VI, "Nov 30 2006", "03:31:49");
 
 #include <private/vi.h>
 #include <revolution/vi.h>
@@ -148,48 +148,6 @@ static VITiming timing[11] = {{6, 240, 24, 25, 3, 2, 12, 13, 12, 13, 520, 519, 5
 static u16 taps[25] = {0x01F0, 0x01DC, 0x01AE, 0x0174, 0x0129, 0x00DB, 0x008E, 0x0046, 0x000C, 0x00E2, 0x00CB, 0x00C0, 0x00C4,
                        0x00CF, 0x00DE, 0x00EC, 0x00FC, 0x0008, 0x000F, 0x0013, 0x0013, 0x000F, 0x000C, 0x0008, 0x0001};
 
-GXRenderModeObj GXPal528Prog = {VI_TVMODE_PAL_PROG,
-                                640,
-                                528,
-                                528,
-                                40,
-                                23,
-                                640,
-                                528,
-                                VI_XFBMODE_SF,
-                                0,
-                                0,
-                                {6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6},
-                                {0, 0, 21, 22, 21, 0, 0}};
-
-GXRenderModeObj GXPal528ProgSoft = {VI_TVMODE_PAL_PROG,
-                                    640,
-                                    528,
-                                    528,
-                                    40,
-                                    23,
-                                    640,
-                                    528,
-                                    VI_XFBMODE_SF,
-                                    0,
-                                    0,
-                                    {6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6},
-                                    {8, 8, 10, 12, 10, 8, 8}};
-
-GXRenderModeObj GXPal524ProgAa = {VI_TVMODE_PAL_PROG,
-                                  640,
-                                  264,
-                                  524,
-                                  40,
-                                  23,
-                                  640,
-                                  524,
-                                  VI_XFBMODE_SF,
-                                  0,
-                                  1,
-                                  {3, 2, 9, 6, 3, 10, 3, 2, 9, 6, 3, 10, 9, 2, 3, 6, 9, 10, 9, 2, 3, 6, 9, 10},
-                                  {4, 8, 12, 16, 12, 8, 4}};
-
 static u32 getCurrentFieldEvenOdd();
 VITiming* __VISetExtraTiming(VITiming* t);
 void __VIEnableRawPositionInterrupt(s16 x, s16 y, void (*callback)(s16, s16));
@@ -293,8 +251,8 @@ static void __VIRetraceHandler(__OSInterrupt unused, OSContext* context) {
     u32 value;
     static u32 old_dtvStatus = 999;
     static u32 old_tvtype = 999;
-    u32 dtvStatus = 0;
-    u32 tvtype = 0;
+    u32 dtvStatus;
+    u32 tvtype;
     static BOOL __VIDimmingFlag_Enable_old = TRUE;
     static BOOL __VIDVDStopFlag_Enable_old = TRUE;
     u32 i;
@@ -377,7 +335,7 @@ static void __VIRetraceHandler(__OSInterrupt unused, OSContext* context) {
 
     old_dtvStatus = dtvStatus;
     tvtype = VIGetTvFormat();
-    if (tvtype != (u32)old_tvtype) {
+    if (tvtype != old_tvtype) {
         if (tvtype == VI_EURGB60) {
             __VISetFilter4EURGB60(TRUE);
         } else {
@@ -429,8 +387,8 @@ static void __VIRetraceHandler(__OSInterrupt unused, OSContext* context) {
 
     if (flushFlag3in1) {
         while (Vdac_Flag_Changed) {
-            value = (u32)__cntlzw(Vdac_Flag_Changed);
-            value = (u32)(1 << (31 - value));
+            value = __cntlzw(Vdac_Flag_Changed);
+            value = (1 << (31 - value));
 
             switch (value) {
                 case 1: {
@@ -674,19 +632,19 @@ void __VIInit(VITVMode mode) {
 
     // Setup the VI registers
     __VIRegs[VI_DISPLAY_CONFIG] = 0;
-    __VIRegs[VI_HORIZONTAL_TIME0 + 1] = (u32)tm->hlw;
+    __VIRegs[VI_HORIZONTAL_TIME0 + 1] = tm->hlw;
     __VIRegs[VI_HORIZONTAL_TIME0] = tm->hce | (tm->hcs << 8);
     __VIRegs[VI_HORIZONTAL_TIME1 + 1] = tm->hsy | ((tm->hbe640 & 0x1FF) << 7);
     __VIRegs[VI_HORIZONTAL_TIME1] = (tm->hbe640 >> 9) | ((tm->hbs640) << 1);
     if (encoderType == 0) {
         __VIRegs[VI_HBE_BORDER] = tm->hbeCCIR656 | 0x8000;
-        __VIRegs[VI_HBS_BORDER] = (u32)tm->hbsCCIR656;
+        __VIRegs[VI_HBS_BORDER] = tm->hbsCCIR656;
     }
-    __VIRegs[VI_VERTICAL_TIME] = (u32)tm->equ;
-    __VIRegs[VI_VERTICAL_TIME_ODD_FIELD + 1] = (u32)(tm->prbOdd + (tm->acv * 2) - 2);
-    __VIRegs[VI_VERTICAL_TIME_ODD_FIELD] = (u32)(tm->psbOdd + 2);
-    __VIRegs[VI_VERTICAL_TIME_EVEN_FIELD + 1] = (u32)(tm->prbEven + (tm->acv * 2) - 2);
-    __VIRegs[VI_VERTICAL_TIME_EVEN_FIELD] = (u32)(tm->psbEven + 2);
+    __VIRegs[VI_VERTICAL_TIME] = tm->equ;
+    __VIRegs[VI_VERTICAL_TIME_ODD_FIELD + 1] = tm->prbOdd + (tm->acv * 2) - 2;
+    __VIRegs[VI_VERTICAL_TIME_ODD_FIELD] = tm->psbOdd + 2;
+    __VIRegs[VI_VERTICAL_TIME_EVEN_FIELD + 1] = tm->prbEven + (tm->acv * 2) - 2;
+    __VIRegs[VI_VERTICAL_TIME_EVEN_FIELD] = tm->psbEven + 2;
     __VIRegs[VI_BURST_BLANK_ODD_FIELD + 1] = tm->bs1 | (tm->be1 << 5);
     __VIRegs[VI_BURST_BLANK_ODD_FIELD] = tm->bs3 | (tm->be3 << 5);
     __VIRegs[VI_BURST_BLANK_EVEN_FIELD + 1] = tm->bs2 | (tm->be2 << 5);
@@ -696,7 +654,7 @@ void __VIInit(VITVMode mode) {
     __VIRegs[VI_DISPLAY_INTERRUPT_1] = 0x1001;
     hct = tm->hlw + 1;
     vct = (tm->nhlines / 2) + 1;
-    __VIRegs[VI_DISPLAY_INTERRUPT_0 + 1] = (u16)(u32)hct;
+    __VIRegs[VI_DISPLAY_INTERRUPT_0 + 1] = hct;
     __VIRegs[VI_DISPLAY_INTERRUPT_0] = vct | 0x1000;
 
     // what is the point of this??
@@ -791,7 +749,7 @@ void VIInit() {
     tvInBootrom = *(u32*)OSPhysicalToCached(OS_ADDR_TV_VIDEO_FORMAT);
     dspCfg = __VIRegs[VI_DISPLAY_CONFIG];
     HorVer.nonInter = VIGetScanMode();
-    HorVer.tv = ((u32)dspCfg & 0x300) >> 8;
+    HorVer.tv = (dspCfg & 0x300) >> 8;
 
     if (tvInBootrom == VI_EURGB60 || (tvInBootrom == VI_PAL && HorVer.tv == VI_NTSC)) {
         HorVer.tv = VI_EURGB60;
@@ -826,15 +784,9 @@ void VIInit() {
     OSInitThreadQueue(&retraceQueue);
     value = __VIRegs[VI_DISPLAY_INTERRUPT_0];
     value &= ~0x8000;
-#if !DEBUG
-    value = (u16)value;
-#endif
     __VIRegs[VI_DISPLAY_INTERRUPT_0] = value;
     value = __VIRegs[VI_DISPLAY_INTERRUPT_1];
     value = value & ~0x8000;
-#if !DEBUG
-    value = (u16)value;
-#endif
     __VIRegs[VI_DISPLAY_INTERRUPT_1] = value;
 
     PreCB = NULL;
@@ -899,15 +851,13 @@ static void setInterruptRegs(VITiming* tm) {
     hct = borrow ? tm->hlw : 0;
     vct++;
     hct++;
-    regs[VI_DISPLAY_INTERRUPT_0 + 1] = (u16)(u32)hct;
+    regs[VI_DISPLAY_INTERRUPT_0 + 1] = hct;
     MARK_CHANGED(VI_DISPLAY_INTERRUPT_0 + 1);
     regs[VI_DISPLAY_INTERRUPT_0] = vct | 0x1000;
     MARK_CHANGED(VI_DISPLAY_INTERRUPT_0);
-
-    (void)vct;  // fixes regalloc
 }
 
-static inline void setPicConfig(u16 fbSizeX, VIXFBMode xfbMode, u16 panPosX, u16 panSizeX, u8* wordPerLine, u8* std, u8* wpl, u8* xof) {
+static void setPicConfig(u16 fbSizeX, VIXFBMode xfbMode, u16 panPosX, u16 panSizeX, u8* wordPerLine, u8* std, u8* wpl, u8* xof) {
     *wordPerLine = (fbSizeX + 15) / 16;
     *std = (xfbMode == VI_XFBMODE_SF) ? *wordPerLine : (u8)(*wordPerLine * 2);
     *xof = panPosX % 16;
@@ -916,7 +866,7 @@ static inline void setPicConfig(u16 fbSizeX, VIXFBMode xfbMode, u16 panPosX, u16
     MARK_CHANGED(VI_SCALE_WIDTH);
 }
 
-static inline void setBBIntervalRegs(VITiming* tm) {
+static void setBBIntervalRegs(VITiming* tm) {
     u16 val;
 
     val = tm->bs1 | (tm->be1 << 5);
@@ -944,7 +894,7 @@ static void setScalingRegs(u16 panSizeX, u16 dispSizeX, BOOL threeD) {
         scale = (u32)(dispSizeX + (panSizeX << 8) - 1) / dispSizeX;
         regs[VI_SCALE_WIDTH + 1] = scale | 0x1000;
         MARK_CHANGED(VI_SCALE_WIDTH + 1);
-        regs[VI_PAN_SIZE_X] = (u32)panSizeX;
+        regs[VI_PAN_SIZE_X] = panSizeX;
         MARK_CHANGED(VI_PAN_SIZE_X);
     } else {
         regs[VI_SCALE_WIDTH + 1] = 0x100;
@@ -956,7 +906,7 @@ static void calcFbbs(u32 bufAddr, u16 panPosX, u16 panPosY, u8 wordPerLine, VIXF
     u32 bytesPerLine;
     u32 xoffInWords;
 
-    xoffInWords = (u32)panPosX / 16;
+    xoffInWords = panPosX / 16;
     bytesPerLine = wordPerLine * 32;
     *tfbb = bufAddr + (xoffInWords << 5) + (bytesPerLine * panPosY);
     *bfbb = (xfbMode == VI_XFBMODE_SF) ? *tfbb : *tfbb + bytesPerLine;
@@ -1013,23 +963,18 @@ static void setFbbRegs(SomeVIStruct* HorVer, u32* tfbb, u32* bfbb, u32* rtfbb, u
     }
 }
 
-static inline void setHorizontalRegs(VITiming* tm, u16 dispPosX, u16 dispSizeX) {
+static void setHorizontalRegs(VITiming* tm, u16 dispPosX, u16 dispSizeX) {
     u32 hbe;
     u32 hbs;
     u32 hbeLo;
     u32 hbeHi;
 
-    regs[VI_HORIZONTAL_TIME0 + 1] = (u16)(u32)tm->hlw;
+    regs[VI_HORIZONTAL_TIME0 + 1] = tm->hlw;
     MARK_CHANGED(VI_HORIZONTAL_TIME0 + 1);
     regs[VI_HORIZONTAL_TIME0] = tm->hce | (tm->hcs << 8);
     MARK_CHANGED(VI_HORIZONTAL_TIME0);
-    if (HorVer.tv == 8) {
-        hbe = tm->hbe640 + 172;
-        hbs = tm->hbs640;
-    } else {
-        hbe = tm->hbe640 - 40 + dispPosX;
-        hbs = tm->hbs640 + 40 + dispPosX - (720 - dispSizeX);
-    }
+    hbe = tm->hbe640 - 40 + dispPosX;
+    hbs = tm->hbs640 + 40 + dispPosX - (720 - dispSizeX);
     hbeLo = hbe & 0x1FF;
     hbeHi = hbe >> 9;
     regs[VI_HORIZONTAL_TIME1 + 1] = tm->hsy | (hbeLo << 7);
@@ -1079,13 +1024,13 @@ static void setVerticalRegs(u16 dispPosY, u16 dispSizeY, u8 equ, u16 acv, u16 pr
 
     regs[VI_VERTICAL_TIME] = equ | (actualAcv << 4);
     MARK_CHANGED(VI_VERTICAL_TIME);
-    regs[VI_VERTICAL_TIME_ODD_FIELD + 1] = (u16)(u32)actualPrbOdd;
+    regs[VI_VERTICAL_TIME_ODD_FIELD + 1] = actualPrbOdd;
     MARK_CHANGED(VI_VERTICAL_TIME_ODD_FIELD + 1);
-    regs[VI_VERTICAL_TIME_ODD_FIELD] = (u16)(u32)actualPsbOdd;
+    regs[VI_VERTICAL_TIME_ODD_FIELD] = actualPsbOdd;
     MARK_CHANGED(VI_VERTICAL_TIME_ODD_FIELD);
-    regs[VI_VERTICAL_TIME_EVEN_FIELD + 1] = (u16)(u32)actualPrbEven;
+    regs[VI_VERTICAL_TIME_EVEN_FIELD + 1] = actualPrbEven;
     MARK_CHANGED(VI_VERTICAL_TIME_EVEN_FIELD + 1);
-    regs[VI_VERTICAL_TIME_EVEN_FIELD] = (u16)(u32)actualPsbEven;
+    regs[VI_VERTICAL_TIME_EVEN_FIELD] = actualPsbEven;
     MARK_CHANGED(VI_VERTICAL_TIME_EVEN_FIELD);
 }
 
@@ -1210,15 +1155,11 @@ void VIConfigure(const GXRenderModeObj* rm) {
     regDspCfg = regs[VI_DISPLAY_CONFIG];
     regClksel = regs[VI_CLOCK_SELECT];
     if (HorVer.nonInter == VI_PROGRESSIVE || HorVer.nonInter == 3) {
-        regDspCfg = (((u32)(regDspCfg)) & ~0x00000004) | (((u32)(1)) << 2);
-        if (HorVer.tv == 8) {
-            regClksel = (((u32)(regClksel)) & ~0x00000001) | 0;
-        } else {
-            regClksel = (((u32)(regClksel)) & ~0x00000001) | (((u32)(1)) << 0);
-        }
+        OLD_GX_SET_REG_FIELD(regDspCfg, 1, 2, 1);
+        OLD_GX_SET_REG_FIELD(regClksel, 1, 0, 1);
     } else {
         OLD_GX_SET_REG_FIELD(regDspCfg, 1, 2, HorVer.nonInter & 1);
-        regClksel = (((u32)(regClksel)) & ~0x00000001);
+        OLD_GX_SET_REG_FIELD(regClksel, 1, 0, 0);
     }
 
     OLD_GX_SET_REG_FIELD(regDspCfg, 1, 3, HorVer.threeD);
@@ -1226,11 +1167,11 @@ void VIConfigure(const GXRenderModeObj* rm) {
     if ((HorVer.tv == VI_PAL) || (HorVer.tv == VI_MPAL) || (HorVer.tv == 3)) {
         OLD_GX_SET_REG_FIELD(regDspCfg, 2, 8, HorVer.tv);
     } else {
-        regDspCfg = (((u32)(regDspCfg)) & ~0x00000300);
+        OLD_GX_SET_REG_FIELD(regDspCfg, 2, 8, 0);
     }
 
     regs[VI_DISPLAY_CONFIG] = regDspCfg;
-    regs[VI_CLOCK_SELECT] = (u16)regClksel;
+    regs[VI_CLOCK_SELECT] = regClksel;
 
     MARK_CHANGED(VI_DISPLAY_CONFIG);
     MARK_CHANGED(VI_CLOCK_SELECT);
@@ -1316,11 +1257,11 @@ void VISetNextFrameBuffer(void* fb) {
 }
 
 void* VIGetNextFrameBuffer() {
-    return *(void**)(&NextBufAddr);
+    return (void*)NextBufAddr;
 }
 
 void* VIGetCurrentFrameBuffer() {
-    return *(void**)(&CurrBufAddr);
+    return (void*)CurrBufAddr;
 }
 
 void VISetNextRightFrameBuffer(void* fb) {
@@ -1395,9 +1336,6 @@ static u32 getCurrentFieldEvenOdd() {
 u32 VIGetNextField() {
     s32 nextField;
     BOOL enabled;
-#if !DEBUG
-    u8 unused[4];
-#endif
 
     enabled = OSDisableInterrupts();
     nextField = getCurrentFieldEvenOdd() ^ 1;
@@ -1631,7 +1569,7 @@ BOOL __VIGetLatch0Position(s16* px, s16* py) {
     u32 hcount;
     u32 vcount;
 
-    if (((u32)(__VIRegs[VI_DISPLAY_L_INTERRUPT_0] & 0x8000) / 0x8000) != 0) {
+    if (__VIRegs[VI_DISPLAY_L_INTERRUPT_0] & 0x8000) {
         vcount = __VIRegs[VI_DISPLAY_L_INTERRUPT_0] & 0x7FF;
         hcount = __VIRegs[VI_DISPLAY_L_INTERRUPT_0 + 1] & 0x7FF;
         __VIRegs[VI_DISPLAY_L_INTERRUPT_0] = 0;
@@ -1648,7 +1586,7 @@ BOOL __VIGetLatch1Position(s16* px, s16* py) {
     u32 hcount;
     u32 vcount;
 
-    if (((u32)(__VIRegs[VI_DISPLAY_L_INTERRUPT_1] & 0x8000) / 0x8000) != 0) {
+    if (__VIRegs[VI_DISPLAY_L_INTERRUPT_1] & 0x8000) {
         vcount = __VIRegs[VI_DISPLAY_L_INTERRUPT_1] & 0x7FF;
         hcount = __VIRegs[VI_DISPLAY_L_INTERRUPT_1 + 1] & 0x7FF;
         __VIRegs[VI_DISPLAY_L_INTERRUPT_1] = 0;

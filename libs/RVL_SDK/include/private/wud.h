@@ -39,7 +39,6 @@ WUDHidConnCallback WUDSetHidConnCallback(WUDHidConnCallback pCallback);
 void WUDSetVisibility(u8 disc, u8 conn);
 u8 WUDGetConnectable();
 
-void WUDiGetFirmwareVersion();
 void WUDiInitSub();
 
 void WUDiEnableStack();

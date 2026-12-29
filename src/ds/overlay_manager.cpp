@@ -1,10 +1,6 @@
 #include "ds/overlay_manager.hpp"
 
-// TODO Replace with proper imports
-extern "C" {
-void *fn_8016DF70(u32 heapId, u32 size);
-void fn_8016E0A0(void *ptr);
-}
+#include ".unsorted/8016A25C.hpp"
 
 ApplicationManager *ApplicationManager_New(const ApplicationManagerTemplate *appTemplate, void *args, u32 heapId) {
     ApplicationManager *appMan = (ApplicationManager *)fn_8016DF70(heapId, sizeof(ApplicationManager));

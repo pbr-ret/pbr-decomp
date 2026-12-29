@@ -44,5 +44,6 @@ struct MoveTable {
 void MoveTable_Load(MoveTable *moveTable);
 u32 MoveTable_LoadParam(u32 move, u32 param);
 u8 MoveTable_CalcMaxPP(u32 move, u8 ppUps);
+// NO_INLINE: the game calls it from MoveTable_CalcMaxPP, where the compiler would inline it.
 u32 MoveTable_Get(MoveTable *entry, u32 param) NO_INLINE;
 void MoveTable_LoadEntry(u32 move, MoveTable *entry);

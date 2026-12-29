@@ -115,7 +115,7 @@ Unk80058EA0 *fn_80168900(void) {
     return fn_80166D20(obj);
 }
 
-// TODO Name: fn_80140068 passes records of the fn_8011C974 object (_c608)
+// TODO Name: fn_80140068 passes records of the fn_8011C974 object (_6c0c)
 void fn_8016894C(Unk80058EA0 *arg0) {
     if (lbl_8063F114 == NULL) {
         lbl_8063F114 = (Unk80058EA0 *)Unk8025DF80::fn_8025DFD0()->fn_8025DFC0(sizeof(Unk80058EA0));
@@ -134,15 +134,15 @@ u16 *fn_801689A8(void) {
     memset(lbl_8048CB28, 0, sizeof(lbl_8048CB28));
 
     s32 i = 0;
-    if (lbl_8063F114->_004[0] == 0xffff && lbl_8063F114->_004[1] == 0x13) {
+    if (lbl_8063F114->_000._004[0] == 0xffff && lbl_8063F114->_000._004[1] == 0x13) {
         i = 2;
     }
     for (; i < 12; i++) {
-        if (lbl_8063F114->_004[i] == 0 || lbl_8063F114->_004[i] == 0xffff) {
+        if (lbl_8063F114->_000._004[i] == 0 || lbl_8063F114->_000._004[i] == 0xffff) {
             *out = 0;
             break;
         }
-        *out++ = lbl_8063F114->_004[i];
+        *out++ = lbl_8063F114->_000._004[i];
     }
     return lbl_8048CB28;
 }
@@ -242,7 +242,7 @@ void fn_80168B6C(Unk80058EA0 *arg0) {
         case 0:
             for (s32 i = 0; i < MAX_PARTY_SIZE; i++) {
                 if (arg0->_1fc[i]._8a_7) {
-                    BoxPokemon_ResetNickname(&arg0->_1fc[i]._00, FALSE);
+                    BoxPokemon_ResetNickname(arg0->_1fc[i].boxMon(), FALSE);
                 }
             }
             break;

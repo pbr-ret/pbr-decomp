@@ -2,9 +2,11 @@
 
 #include "common.hpp"
 
+// TODO Name; receives the messages of the conversion errors and does nothing with them
+void fn_8022910C(const char *message) {}
+
 extern "C" {
 
-void fn_8022910C(void) {}
 s32 fn_80229E94(void) {
     return 1;
 }

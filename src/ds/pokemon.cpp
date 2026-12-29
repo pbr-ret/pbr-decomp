@@ -1,5 +1,6 @@
 #include "ds/pokemon.hpp"
 
+#include ".unsorted/8016A25C.hpp"
 #include ".unsorted/8038F1CC.hpp"
 #include "ds/DSbridge.hpp"
 #include "ds/battle/battle_system.hpp"
@@ -14,13 +15,8 @@
 #include <cstring>
 
 // TODO Replace with proper imports
-extern "C" {
-void *fn_8016DF70(u32 heapId, u32 size);
-void fn_8016E0A0(void *ptr);
-
 extern const u8 gGameVersion;
 extern const u8 gGameLanguage;
-}
 
 /* lbl_80405BE0 */ static const s8 sNatureFlavorAffinities[NUM_NATURES][5] = {
     { 0,  0,  0,  0,  0},
@@ -476,6 +472,7 @@ u32 BoxPokemon_GetDataInternal(BoxPokemon *boxMon, s32 param, void *dest) {
         case MON_DATA_FESTIVAL_RIBBON:
         case MON_DATA_CARNIVAL_RIBBON:
         case MON_DATA_CLASSIC_RIBBON:
+        case MON_DATA_PREMIER_RIBBON:
         case MON_DATA_UNUSED_RIBBON_53:      {
             u64 mask = (u64)1 << (param - MON_DATA_SINNOH_CHAMP_RIBBON);
             result = (blockA->ribbonsDS1 & mask) != 0;
