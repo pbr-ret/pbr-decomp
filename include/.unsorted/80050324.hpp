@@ -1,5 +1,6 @@
 #pragma once
 
+#include ".unsorted/80226364.hpp"
 #include "gs/GScolor.hpp"
 #include "gs/GSmath.hpp"
 
@@ -182,13 +183,14 @@ public:
     void fn_80054498();
     // TODO Name: frees what fn_80054498 loads.
     void fn_80054730();
-    // TODO Name: fn_80052350 plays the animations of the title on the object it returns.
+    // TODO Name: FloorModule_MenuTitle::fn_80169E88 plays the animations of the title on the object it returns.
     GSobject *fn_800547F4();
     // TODO Name: loads the scene of the button prompt, in the current language.
     void fn_800547FC();
     // TODO Name: frees what fn_800547FC loads.
     void fn_80054914();
-    // TODO Name: fn_80052350 plays the animations of the button prompt on the object it returns.
+    // TODO Name: FloorModule_MenuTitle::fn_80169E88 plays the animations of the button prompt on the object it
+    // returns.
     GSobject *fn_8005498C();
     // TODO Name: shows or hides the objects of the scene of the title.
     void fn_80054994(u32 isVisible);
@@ -198,9 +200,10 @@ public:
     void fn_80054E58();
     // TODO Name: frees the background.
     void fn_80055064();
-    // TODO Name: fn_80052350 and fn_80105298 play the animations of the background on the object it returns.
+    // TODO Name: FloorModule_MenuTitle::fn_80169E88 and fn_80105298 play the animations of the background on the object
+    // it returns.
     GSobject *fn_80055278();
-    // TODO Name: fn_800520B4 calls it the first time that the title is loaded.
+    // TODO Name: FloorModule_MenuTitle::fn_801698C0 calls it the first time that the title is loaded.
     void fn_80055280();
     // TODO Name: starts the particles of the title from their first frame.
     void fn_800552D8();
@@ -218,6 +221,21 @@ public:
     void fn_80055428();
 };
 
+// Name known from RTTI.
+// size: 0x4
+class FloorModule_MenuTitle : public gsapi::FloorModuleInterface {
+public:
+    FloorModule_MenuTitle();
+
+    // vtable pointer: 0x0
+    /* 0x08 */ virtual ~FloorModule_MenuTitle();
+    /* 0x0C */ virtual void fn_80169888(u32 id, u32 arg1);
+    /* 0x10 */ virtual void fn_801698C0(u32 id, u32 arg1);
+    /* 0x14 */ virtual void fn_80169E88(u32 id, u32 arg1);
+    /* 0x18 */ virtual void fn_80169E8C(u32 id, u32 arg1);
+    /* 0x1C */ virtual void fn_8016A088(u32 id, u32 arg1);
+};
+
 extern Unk80475338 lbl_80475338;
 extern Unk80475338 *lbl_8063D488;
 
@@ -225,8 +243,8 @@ extern Unk80475338 *lbl_8063D488;
 void fn_80054158();
 // TODO Name: shows the layouts of the title.
 void fn_800541AC();
-// TODO Name: fn_80052350 calls it with 0 to 3, and fn_80161208 with the index of the save that it clears. The argument
-// is probably the index of one of the four saves.
+// TODO Name: FloorModule_MenuTitle::fn_80169E88 calls it with 0 to 3, and fn_80161208 with the index of the save that
+// it clears. The argument is probably the index of one of the four saves.
 void fn_80054490(int arg0);
 // TODO Name: called with the opacity of the states 2 to 7 of the title.
 void fn_80054494(u8 alpha);
